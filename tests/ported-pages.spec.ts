@@ -9,8 +9,8 @@ import phase from './fixtures/phase-original.json' with { type: 'json' }
 import notation from './fixtures/circle_notation-original.json' with { type: 'json' }
 import cpu from './fixtures/cpu_vs_qpu_operations-original.json' with { type: 'json' }
 import write from './fixtures/write_operation-original.json' with { type: 'json' }
-// Intro fixture includes the added figures: capacitor vs spin bits (Figma frame 6:2),
-// quantum vs linear search (23:2) and quantum factoring (23:66).
+// Intro fixture includes the split Figma figures: capacitor/spin bits (57:2, 57:92),
+// linear/quantum search (57:182, 57:244), public-key crypto/factoring time (57:306, 57:340).
 import intro from './fixtures/index-original.json' with { type: 'json' }
 import x from './fixtures/x_gate-original.json' with { type: 'json' }
 import phaseGate from './fixtures/phase_gate-original.json' with { type: 'json' }

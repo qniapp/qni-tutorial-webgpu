@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test'
+
+const figures = [
+  ['bit_capacitor.svg', 'これは、ビットが電磁気学に基づいたトランジスタなどの電子回路として実装されているからです。'],
+  ['bit_quantum.svg', '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。'],
+  ['search_linear.svg', 'ふつうの探し方では 1 枚ずつ順に見ていくので、最悪の場合は 100 万枚すべてを見なければなりません。'],
+  ['search_quantum.svg', '一方、量子探索アルゴリズムならば、1000回ほどの探索で見つかります。このように、量子探索アルゴリズムは、巨大なリストの中から特定のアイテムを効率的に探索できます。'],
+  ['public_key_crypto.svg', 'というのも、インターネット・セキュリティの最も一般的な方式である公開鍵暗号は、特定の数学問題 (長さ数百桁の数の因数分解など) を事実上解くことが不可能であることに依存しているためです。'],
+  ['factoring_time.svg', '量子アルゴリズムは、最もよく知られた古典的なアルゴリズムよりも桁違いに速くこのタスクを実行できるため、十分な規模の誤り耐性量子コンピュータが実現すれば、現在広く使われている公開鍵暗号は破られてしまいます。'],
+]
+
+for (const width of [390, 640, 768, 1280]) {
+  test(`introduction figures follow their explanations within the prose column at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/qni-tutorial-webgpu/')
+    const rendered = page.locator('.content-with-margin > figure')
+    await expect(rendered).toHaveCount(figures.length)
+    let bottom = 0
+    for (const [index, [file, explanation]] of figures.entries()) {
+      const figure = rendered.nth(index)
+      await expect(figure).not.toHaveClass(/figure-wide/)
+      const image = figure.locator('img')
+      await expect(image).toHaveAttribute('src', `/qni-tutorial-webgpu/images/${file}`)
+      await expect(image).toHaveAttribute('alt', /\S/)
+      await expect.poll(() => image.evaluate(e => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)).toBe(true)
+      const geometry = await figure.evaluate(e => {
+        const paragraph = e.previousElementSibling!
+        const f = e.getBoundingClientRect(), p = paragraph.getBoundingClientRect()
+        return { tag: paragraph.localName, text: paragraph.textContent!.trim().replace(/\s+/g, ' '), left: f.left, right: f.right, width: f.width, top: f.top, bottom: f.bottom, proseLeft: p.left, proseRight: p.right, proseWidth: p.width }
+      })
+      expect(geometry.tag).toBe('p')
+      expect(geometry.text.endsWith(explanation)).toBe(true)
+      expect(geometry.left).toBeCloseTo(geometry.proseLeft, 0)
+      expect(geometry.right).toBeCloseTo(geometry.proseRight, 0)
+      expect(geometry.width).toBeCloseTo(geometry.proseWidth, 0)
+      // The sidebar appears at 768px, temporarily narrowing the shared prose column.
+      if (width === 390) expect(geometry.width).toBe(358)
+      if (width === 1280) expect(geometry.width).toBe(560)
+      expect(geometry.top).toBeGreaterThan(bottom)
+      bottom = geometry.bottom
+    }
+    await expect(page.locator('img[src$="public_key_crypto.svg"]')).toHaveAttribute('alt', /617 桁の数 \(RSA-2048\)/)
+    expect(await page.locator('main').textContent()).not.toMatch(/300\s*桁/)
+    expect(await page.locator('main img').evaluateAll(es => es.map(e => e.getAttribute('alt')).join(' '))).not.toMatch(/300\s*桁/)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
