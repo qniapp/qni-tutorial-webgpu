@@ -23,8 +23,8 @@ for (const width of [390, 1440]) {
       '量子コンピュータのアイデア',
       '「自然は古典的じゃないんだ、ちくしょう。自然をシミュレーションしたいなら、量子力学的に作ったほうがいい。」',
       '電磁気学に基づいたトランジスタなどの電子回路',
-      '原子や電子、光子の量子的な状態をビットとして使います',
-      '1,000 回ほどの検索で見つかります',
+      '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます',
+      '一方、量子探索アルゴリズムならば、1000回ほどの探索で見つかります。このように、量子探索アルゴリズムは、巨大なリストの中から特定のアイテムを効率的に探索できます',
       '桁違いに速く',
       '十分な規模の誤り耐性量子コンピュータが実現すれば、現在広く使われている公開鍵暗号は破られてしまいます',
       'あってもいいのではないでしょうか?',
@@ -45,8 +45,8 @@ for (const width of [390, 1440]) {
     await expect(feynmanNote).toHaveText('Richard P. Feynman, Simulating Physics with Computers, International Journal of Theoretical Physics 21, 467–488 (1982), p. 486。')
     await expect(feynmanNote).not.toContainText('（意訳）')
     await expect(feynmanNote.locator('a')).toHaveAttribute('href', 'https://doi.org/10.1007/BF02650179')
-    await expect(page.locator('img[src$="bit_capacitor_vs_quantum.svg"]')).toHaveAttribute('alt', /ビットの実装例であるコンデンサ/)
-    await expect(page.locator('img[src$="quantum_search_vs_linear.svg"]')).toHaveAttribute('alt', /1,000 回ほどの検索/)
+    await expect(page.locator('img[src$="bit_capacitor.svg"]')).toHaveAttribute('alt', /ビットの実装例であるコンデンサ/)
+    await expect(page.locator('img[src$="search_quantum.svg"]')).toHaveAttribute('alt', /1000 回ほどの探索/)
     await expect(page.locator('.page-title-block .lede')).toHaveText('実践で学ぶ量子コンピュータプログラミング')
     await expect(page.locator('main h2')).toHaveText([
       '量子コンピュータとは',
