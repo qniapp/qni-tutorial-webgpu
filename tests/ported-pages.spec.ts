@@ -70,7 +70,8 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     // The introduction's approved rewrite intentionally changes the original subtitle.
     const description = fixture === intro ? '実践で学ぶ量子コンピュータプログラミング' : approvedSpelling(fixture.description)
     await expect(page.locator('.lede')).toHaveText(description)
-    const sidenotes = fixture === intro ? [...fixture.sidenotes, 'feynman'] : fixture.sidenotes
+    // Intro intentionally adds the Feynman citation and the semiconductor caveat (PR #67).
+    const sidenotes = fixture === intro ? [...fixture.sidenotes, 'feynman', 'semiconductor'] : fixture.sidenotes
     await expect(page.locator('main .margin-note')).toHaveCount(sidenotes.length)
     for (const id of sidenotes) await expect(page.locator(`#margin-note-${id}`)).toHaveCount(1)
     const images = fixture.images.filter(image => !replaced.has(image.split('/').at(-1)!))
