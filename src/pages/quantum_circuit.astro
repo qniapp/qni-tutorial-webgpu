@@ -50,19 +50,19 @@ const base = import.meta.env.BASE_URL
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="現在のコンピュータと比べ、量子コンピュータのプログラミングには抽象度の面でどんな違いがあるか?"
-    answer="量子コンピュータではビットレベルの低水準プログラミングが必要"
+    question="このページで紹介する低水準言語では、何を積み重ねてプログラム全体を記述する?"
+    answer="ビットレベルでの演算"
   >
   </orbit-prompt>
   <orbit-prompt cloze="量子プログラムを図式として表したものを{量子回路}と呼ぶ"></orbit-prompt>
   <orbit-prompt cloze="量子回路で水平方向に伸びる線を{ワイヤ}と呼ぶ"> </orbit-prompt>
   <orbit-prompt
-    question="ワイヤ上に置かれた H などの箱を何と呼ぶか?"
+    question="量子回路で、ワイヤ上の H などの箱は量子ビットに対して何を行う?"
     question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/basic_quantum_circuit.png"
-    answer="QPU 命令"
+    answer="演算"
   >
   </orbit-prompt>
-  <orbit-prompt cloze="4 量子ビットを使用する量子回路は {4} 本のワイヤを持つ"> </orbit-prompt>
+  <orbit-prompt cloze="量子回路のワイヤ 1 本は、{量子ビット 1 つ}に対応する"> </orbit-prompt>
   <orbit-prompt question="量子回路はどの方向に実行される?" answer="左から右 (楽譜と同じ)">
   </orbit-prompt>
 </orbit-reviewarea>
