@@ -22,8 +22,8 @@ for (const width of [390, 1440]) {
     for (const expected of [
       '量子コンピュータのアイデア',
       '「自然は古典的じゃないんだ、ちくしょう。自然を［コンピューターで］シミュレーションしたいなら、そのシミュレーションも量子力学的なものにしたほうがいい。」',
-      '量子コンピュータと従来のコンピュータの大きな違いは、情報の扱い方にあります',
-      '情報を 0 か 1 のどちらかの値を持つビットとして扱います',
+      '量子コンピュータと従来のコンピュータの大きな違いは、情報の単位であるビットの実装方式にあります',
+      '最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。',
       '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます',
       '一方、量子探索アルゴリズムならば、1000回ほどの探索で見つかります。このように、量子探索アルゴリズムは、巨大なリストの中から特定のアイテムを効率的に探索できます',
       '桁違いに速く',
@@ -41,7 +41,20 @@ for (const width of [390, 1440]) {
       'Quantum Computer',
       'Python や JavaScript',
     ]) expect(text).toContain(expected)
-    expect(text).not.toMatch(/古典物理学、より正確には電磁気学で説明できます|電磁気学に基づいたトランジスタ|シミューレータ|基いた|アイディア|ロブ・グローバー|1 問 1 答形式|オープンソースな|株価の下落|指数関数的に速く|約 1,000 回|暗号解読者を阻止できません/)
+    expect(text).not.toMatch(/情報の扱い方にあります|内部構造は|古典物理学、より正確には電磁気学で説明できます|電磁気学に基づいたトランジスタ|シミューレータ|基いた|アイディア|ロブ・グローバー|1 問 1 答形式|オープンソースな|株価の下落|指数関数的に速く|約 1,000 回|暗号解読者を阻止できません/)
+    const semiconductorNote = page.locator('#margin-note-semiconductor + .margin-note')
+    await expect(semiconductorNote).toHaveText('現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。')
+    const semiconductorToggle = page.locator('label[for="margin-note-semiconductor"]')
+    await expect(semiconductorToggle).toHaveClass(/margin-note--numbered/)
+    if (width === 390) {
+      await expect(semiconductorNote).toBeHidden()
+      await semiconductorToggle.click()
+      await expect(semiconductorNote).toBeVisible()
+      await semiconductorToggle.click()
+      await expect(semiconductorNote).toBeHidden()
+    } else {
+      await expect(semiconductorNote).toBeVisible()
+    }
     const feynmanNote = page.locator('#margin-note-feynman + .margin-note')
     await expect(feynmanNote).toHaveText('Richard P. Feynman, Simulating Physics with Computers, International Journal of Theoretical Physics 21, 467–488 (1982), p. 486。［ ］内は文脈を明確にするための訳者による補足')
     await expect(feynmanNote).not.toContainText('（意訳）')
