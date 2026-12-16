@@ -165,7 +165,7 @@ const base = import.meta.env.BASE_URL
 
 <h2>クイズ</h2>
 
-<orbit-reviewarea class="quiz-plain" color="brown">
+<orbit-reviewarea color="brown">
   <orbit-prompt
     question="**量子コンピュータ**の名前の由来は?"
     answer="動作原理が量子力学に基づくことから名付けられた"
@@ -198,13 +198,10 @@ const base = import.meta.env.BASE_URL
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<p>
-  Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。
-</p>
-
-<p>
-  Skip で次の問題へ進みます。
-</p>
+<div class="tutorial-note">
+  <p>Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。</p>
+  <p>Skip で次の問題へ進みます。</p>
+</div>
 
 <h2>フィードバックを歓迎します</h2>
 
