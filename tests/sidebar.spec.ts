@@ -144,5 +144,7 @@ test('wide screens show a sticky sidebar and no menu button', async ({ page }) =
   expect(box).toMatchObject({ x: 0, y: 0, width: 256, height: 900 })
   await page.mouse.wheel(0, 2000)
   await expect.poll(() => page.locator('.sidebar').evaluate(e => e.getBoundingClientRect().top)).toBe(0)
-  await expect(page.locator('.site-header span')).toHaveText('実験版')
+  await expect(page.getByRole('link', { name: 'GitHub で Qni を見る', exact: true })).toHaveAttribute('href', 'https://github.com/qniapp/qni')
+  await expect(page.locator('.site-header .brand-qni')).toHaveText('Qni')
+  await expect(page.locator('.site-header .brand-tutorial')).toHaveText('TUTORIAL')
 })
