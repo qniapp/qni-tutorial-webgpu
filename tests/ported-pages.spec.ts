@@ -105,7 +105,9 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     await expect(page.locator('.toc-static [aria-current="page"]')).toHaveAttribute('href', `/qni-tutorial-webgpu/${fixture.slug ? fixture.slug + '/' : ''}`)
     expect(await page.locator('main').textContent()).not.toMatch(/\{%|endnmargin_note/)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-    await expect(page.locator('.site-header span')).toHaveText('実験版')
+    await expect(page.getByRole('link', { name: 'GitHub で Qni を見る', exact: true })).toHaveAttribute('href', 'https://github.com/qniapp/qni')
+    await expect(page.locator('.site-header .brand-qni')).toHaveText('Qni')
+    await expect(page.locator('.site-header .brand-tutorial')).toHaveText('TUTORIAL')
     if (fixture.slug === 'what_qpu_do_faster') {
       expect(await page.locator('main mjx-container').count()).toBeGreaterThan(10)
       expect(await page.locator('main mjx-merror').count()).toBe(0)
