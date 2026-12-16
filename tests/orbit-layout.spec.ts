@@ -17,7 +17,7 @@ test('Introduction quiz has a plain heading and blue instruction note', async ({
     after: getComputedStyle(el, '::after').content,
   }))
   expect(style).toEqual({ border: '0px', background: 'rgba(0, 0, 0, 0)', before: 'none', after: 'none' })
-  await expect(review.locator('orbit-prompt')).toHaveCount(9)
+  await expect(review.locator('orbit-prompt')).toHaveCount(10)
   await page.goto('/qni-tutorial-webgpu/qpu/')
   expect(await page.locator('orbit-reviewarea').evaluate(el => getComputedStyle(el, '::after').content))
     .not.toContain('Orbit の画面は英語のみ')
