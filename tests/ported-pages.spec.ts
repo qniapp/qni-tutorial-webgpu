@@ -70,10 +70,10 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     // The introduction's approved rewrite intentionally changes the original subtitle.
     const description = fixture === intro ? '実践で学ぶ量子コンピュータプログラミング' : approvedSpelling(fixture.description)
     await expect(page.locator('.lede')).toHaveText(description)
-    // Intro intentionally adds the Feynman citation and the semiconductor caveat (PR #67).
+    // Intro intentionally adds the Feynman citation, semiconductor caveat (PR #67), and FTQC note (PR #105).
     // what_qpu_do_faster intentionally adds the one-step basic instruction caveat (PR #76).
     const sidenotes = fixture === intro
-      ? [...fixture.sidenotes, 'feynman', 'semiconductor']
+      ? [...fixture.sidenotes, 'feynman', 'semiconductor', 'ftqc']
       : fixture === faster
         ? [...fixture.sidenotes, 'one-step-matrix']
         : fixture.sidenotes
