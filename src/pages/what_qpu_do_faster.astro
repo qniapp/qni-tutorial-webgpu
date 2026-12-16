@@ -23,7 +23,7 @@ const base = import.meta.env.BASE_URL
   <MatrixIllustration kind="matrix" />
 </figure>
 
-<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+<div class="tutorial-note">
   本節では QPU の原理を説明するために、行列やベクトルといった数学的な用語をちょっとだけ使います。
   しかしあくまで概略を紹介するだけなので、これらの概念に馴染みがなくても大丈夫です。
 </div>
@@ -79,6 +79,8 @@ const base = import.meta.env.BASE_URL
   年単位の膨大な時間がかかってしまいます。唯一の希望は、まっさらな初期状態のベクトルから始めて、量子コンピュータの中でいろんな行列を掛けていくことによって、計算的に入力データを作ることです。それでもほとんどの場合、合理的な時間では実行できません。
 </p>
 
+<h3>クイズ</h3>
+
 <orbit-reviewarea color="brown">
   <orbit-prompt cloze="量子コンピュータが扱う情報の最小単位を{量子ビット}と呼ぶ"></orbit-prompt>
   <orbit-prompt
@@ -129,6 +131,8 @@ const base = import.meta.env.BASE_URL
   量子コンピュータが扱うユニタリ行列も回転で構成されており、空間上の点や図形をある一定のルールで回転させる回転行列<Sidenote id="rotation-matrix" numbered>3D
   ゲームのキャラクター表示やカメラ移動には、回転行列がたくさん使われています。</Sidenote>と呼ばれるものの一種です。
 </p>
+
+<h3>クイズ</h3>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
@@ -200,6 +204,8 @@ const base = import.meta.env.BASE_URL
   どう考えても奇妙な動作ですが、これも量子力学のルールに従ったものです。
 </p>
 
+<h3>クイズ</h3>
+
 <orbit-reviewarea color="brown">
   <orbit-prompt cloze="量子コンピュータからベクトルを取り出す操作を{測定}と呼ぶ"></orbit-prompt>
   <orbit-prompt
@@ -229,6 +235,4 @@ const base = import.meta.env.BASE_URL
   .italic { font-style: italic; }
   .list-decimal { list-style-type: decimal; }
   .overflow-auto { overflow: auto; }
-  .my-5.border-l-4 { margin-block: 20px; border-left: 4px solid #60A5FA; background: #EFF6FF; padding: 16px; font-size: 16px; line-height: 28px; }
-  @media (min-width: 768px) { .my-5.border-l-4 { width: var(--prose-width); margin-right: auto; } }
 </style>

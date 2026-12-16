@@ -6,7 +6,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1100 })
     await page.goto('/qni-tutorial-webgpu/h_gate/')
     await page.waitForFunction(() => document.documentElement.dataset.mathjax === 'ready')
-    expect(await page.locator('.content-with-margin').evaluate(e => Array.from(e.children).filter(n => ['p','h2','figure'].includes(n.localName)).map(n => ({ tag: n.localName, text: [...n.querySelectorAll<HTMLElement>('[data-original-image]')].reduce((text, diagram) => text.replace(diagram.innerText, ''), (n as HTMLElement).innerText).replace(/\s+/g, '') })))).toEqual(original[width === 1440 ? '1440' : '390'].map(item => ({ ...item, text: item.text.replace('(画像クレジット:physics.stackexchange.com)', '') })))
+    expect(await page.locator('.content-with-margin').evaluate(e => Array.from(e.children).filter(n => ['p','h2','figure'].includes(n.localName)).map(n => ({ tag: n.localName, text: [...n.querySelectorAll<HTMLElement>('[data-original-image]')].reduce((text, diagram) => text.replace(diagram.innerText, ''), (n as HTMLElement).innerText).replace(/\s+/g, '') })))).toEqual(original[width === 1440 ? '1440' : '390'].map(item => ({ ...item, text: item.text.replace('(画像クレジット:physics.stackexchange.com)', '') })).concat([{ tag: 'h2', text: 'クイズ' }]))
     await expect(page.locator('main details, noscript, .qc-figure p, .qc-figure[aria-label]')).toHaveCount(0)
     await expect(page.locator('orbit-reviewarea[color="brown"]')).toHaveCount(1)
     await expect(page.locator('orbit-prompt')).toHaveCount(7)

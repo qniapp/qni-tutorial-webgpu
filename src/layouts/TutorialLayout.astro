@@ -208,24 +208,12 @@ const next = index < 0 ? undefined : pages.slice(index + 1).find(page => isAvail
   figcaption { color: var(--muted); font-size: 14px; line-height: 20px; }
   /* Orbit's shadow iframe is 100% wide; size its host like the prose,
      not the full content area that also reserves space for margin notes. */
-  orbit-reviewarea { display: block; max-width: 76ch; }
-  /* Orbit's card is a cross-origin iframe in a closed shadow root: its
-     English strings and font cannot be changed from here, and its palette
-     only through the color presets (pages use the warm "brown"). Frame it
-     in the site palette with a Japanese title and a key to its buttons. */
-  orbit-reviewarea.quiz-plain { margin: 32px 0; }
-  orbit-reviewarea:not(.quiz-plain) {
-    margin: 32px 0; padding: 12px 12px 0; border: 1px solid var(--border);
-    border-radius: 12px; background: var(--bg-2);
+  orbit-reviewarea { display: block; max-width: 76ch; margin: 32px 0; }
+  .tutorial-note {
+    max-width: 76ch; margin: 20px 0; border-left: 4px solid #60A5FA;
+    background: #EFF6FF; padding: 16px; font-size: 16px; line-height: 28px;
   }
-  orbit-reviewarea:not(.quiz-plain)::before {
-    content: '確認クイズ'; display: block; margin: 0 4px 8px;
-    font-size: 16px; font-weight: 600; line-height: 24px;
-  }
-  orbit-reviewarea:not(.quiz-plain)::after {
-    content: 'Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。Skip で次の問題へ進みます。';
-    display: block; margin: -4px 4px 12px; color: var(--muted); font-size: 14px; line-height: 20px;
-  }
+  .tutorial-note p { margin: 0; }
   details { max-width: 76ch; border-bottom: 1px solid var(--border); padding: 16px 0; }
   summary { cursor: pointer; line-height: 28px; }
   /* Previous/next cards; the next card stays on the right even alone. */
@@ -264,6 +252,7 @@ const next = index < 0 ? undefined : pages.slice(index + 1).find(page => isAvail
     .content-with-margin > qni-webgpu-circuit:not([width]),
     /* A few legacy embeds are wrapped; size the wrapper to the same column. */
     .content-with-margin > :has(qni-webgpu-circuit:not([width])),
+    .content-with-margin > .tutorial-note,
     .content-with-margin > .static-diagram,
     .content-with-margin > details,
     .content-with-margin > orbit-reviewarea,

@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test'
+import { readdirSync, readFileSync } from 'node:fs'
 
-test('Introduction quiz has a plain heading and body instructions', async ({ page }) => {
+test('Introduction quiz has a plain heading and blue instruction note', async ({ page }) => {
   await page.route('https://js.withorbit.com/**', route => route.abort())
   await page.goto('/qni-tutorial-webgpu/')
   const review = page.locator('orbit-reviewarea')
   await expect(page.getByRole('heading', { name: 'クイズ', exact: true })).toBeVisible()
-  await expect(review.locator('xpath=following-sibling::p[1]')).toHaveText(
-    'Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。',
+  await expect(page.locator('.tutorial-note p')).toHaveCount(1)
+  await expect(page.locator('.tutorial-note p').first()).toHaveText(
+    'Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。Skip でその問題を飛ばせます。',
   )
-  await expect(review.locator('xpath=following-sibling::p[2]')).toHaveText('Skip で次の問題へ進みます。')
   const style = await review.evaluate(el => ({
     border: getComputedStyle(el).borderTopWidth,
     background: getComputedStyle(el).backgroundColor,
@@ -46,5 +47,56 @@ for (const width of [390, 639, 640, 767, 768, 1280, 1920]) {
     const figure = await page.locator('.content-with-margin > figure').first().boundingBox()
     expect(figure).not.toBeNull()
     expect(figure!.x).toBe(proseLeft)
+  })
+}
+
+const quizPages = readdirSync('src/pages').filter(file =>
+  file.endsWith('.astro') && readFileSync(`src/pages/${file}`, 'utf8').includes('<orbit-reviewarea'),
+)
+
+for (const width of [390, 1280]) {
+  test(`Every quiz is plain with a semantic heading at ${width}px`, async ({ page }) => {
+    await page.route('https://js.withorbit.com/**', route => route.abort())
+    await page.setViewportSize({ width, height: 900 })
+    for (const file of quizPages) {
+      const slug = file === 'index.astro' ? '' : file.replace('.astro', '/')
+      await page.goto(`/qni-tutorial-webgpu/${slug}`)
+      const reviews = page.locator('orbit-reviewarea')
+      await expect(reviews).toHaveCount(file === 'what_qpu_do_faster.astro' ? 3 : 1)
+      for (const review of await reviews.all()) {
+        const heading = review.locator('xpath=preceding-sibling::*[self::h2 or self::h3][1]')
+        await expect(heading, file).toHaveText('クイズ')
+        expect(await heading.evaluate(el => el.localName), file)
+          .toBe(file === 'what_qpu_do_faster.astro' ? 'h3' : 'h2')
+        expect(await review.evaluate(el => {
+          const style = getComputedStyle(el)
+          return [style.borderWidth, style.backgroundColor, style.padding, style.marginBlockStart, style.marginBlockEnd, style.marginLeft,
+            getComputedStyle(el, '::before').content, getComputedStyle(el, '::after').content]
+        }), file).toEqual(['0px', 'rgba(0, 0, 0, 0)', '0px', '32px', '32px', '0px', 'none', 'none'])
+      }
+      await expect(page.getByRole('heading', { name: '確認クイズ', exact: true })).toHaveCount(0)
+      if (file !== 'index.astro') expect(await page.locator('main').innerText(), file).not.toContain('Show Answer')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), file).toBeLessThanOrEqual(width)
+    }
+  })
+}
+
+for (const width of [390, 639, 640, 767, 768, 1280]) {
+  test(`Blue notes fit the prose column at ${width}px`, async ({ page }) => {
+    await page.route('https://js.withorbit.com/**', route => route.abort())
+    await page.setViewportSize({ width, height: 900 })
+    for (const slug of ['', 'what_qpu_do_faster/']) {
+      await page.goto(`/qni-tutorial-webgpu/${slug}`)
+      const note = page.locator('.tutorial-note')
+      const prose = await page.locator('.content-with-margin > p').first().boundingBox()
+      const box = await note.boundingBox()
+      expect(box!.x).toBeCloseTo(prose!.x, 1)
+      expect(box!.width).toBeCloseTo(prose!.width, 1)
+      expect(await note.evaluate(el => {
+        const style = getComputedStyle(el)
+        return [style.borderLeftWidth, style.borderLeftColor, style.backgroundColor, style.padding]
+      })).toEqual(['4px', 'rgb(96, 165, 250)', 'rgb(239, 246, 255)', '16px'])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
   })
 }
