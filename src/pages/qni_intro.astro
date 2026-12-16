@@ -163,6 +163,44 @@ const base = import.meta.env.BASE_URL
   量子コンピュータプログラミングのような高度なトピックでも途中で挫折せず、楽しく継続的に学べる良い方法です。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Qni は、計算エラーについてどのような量子コンピュータと同じ動きをしますか?"
+    answer="エラーゼロの理想的な量子コンピュータ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni で QPU 命令を動かすと、実行結果はどのタイミングで変わりますか?"
+    answer="リアルタイムに変わる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni で量子回路に置く QPU 命令は、どのツールから選びますか?"
+    answer="命令パレット"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni の命令パレットから量子回路に命令を置くには、どの操作を使いますか?"
+    answer="ドラッグアンドドロップ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni で量子ビットの状態を視覚的に確認するツールの名前は?"
+    answer="状態ベクトル表示"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni でプログラムの途中の状態ベクトルを見るには、量子回路上で何をしますか?"
+    answer="確認したい場所にマウスポインタをホバー"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni でブレークポイントを設定するには、量子回路上で何をしますか?"
+    answer="設定したい場所をクリック"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="本チュートリアルの「動かして学ぶ」学習ループの 3 つの行動を、順に挙げてください。"
+    answer="説明を読む → 自分で実験する → 実行結果を理解する"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 <script>import "../components/circuit-display"</script>
 </TutorialLayout>
 <style>
