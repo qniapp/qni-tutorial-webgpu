@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const figures = [
-  ['bit_capacitor.svg', '最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。'],
+  ['bit_capacitor.svg', '最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。コンデンサに溜まった電荷の量に応じて、ビットの値が 0 か 1 に決まります。'],
   ['bit_quantum.svg', '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。'],
   ['search_linear.svg', 'ふつうの探し方では 1 枚ずつ順に見ていくので、最悪の場合は 100 万枚すべてを見なければなりません。'],
   ['search_quantum.svg', '一方、量子探索アルゴリズムなら、正解かどうかの判定を 1,000 回ほど繰り返すと、高い確率で見つかります。このように、量子探索アルゴリズムは、巨大なリストの中から特定のアイテムを効率的に探索できます。'],
@@ -13,16 +13,22 @@ for (const width of [390, 640, 768, 1280]) {
   test(`introduction figures follow their explanations within the prose column at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/qni-tutorial-webgpu/')
-    const rendered = page.locator('.content-with-margin > figure')
+    const rendered = page.locator('.content-with-margin > figure, .content-with-margin > capacitor-bit-explorer')
     await expect(rendered).toHaveCount(figures.length)
     let bottom = 0
     for (const [index, [file, explanation]] of figures.entries()) {
       const figure = rendered.nth(index)
       await expect(figure).not.toHaveClass(/figure-wide/)
-      const image = figure.locator('img')
-      await expect(image).toHaveAttribute('src', `/qni-tutorial-webgpu/images/${file}`)
-      await expect(image).toHaveAttribute('alt', /\S/)
-      await expect.poll(() => image.evaluate(e => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)).toBe(true)
+      if (file === 'bit_capacitor.svg') {
+        await expect(figure).toHaveAttribute('data-original-image', 'true')
+        await expect(figure.locator('svg')).toHaveAttribute('aria-label', /上下の極板にたまる負と正の電荷/)
+        await expect(figure.getByRole('slider', { name: '電荷量' })).toBeVisible()
+      } else {
+        const image = figure.locator('img')
+        await expect(image).toHaveAttribute('src', `/qni-tutorial-webgpu/images/${file}`)
+        await expect(image).toHaveAttribute('alt', /\S/)
+        await expect.poll(() => image.evaluate(e => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)).toBe(true)
+      }
       const geometry = await figure.evaluate(e => {
         const paragraph = e.previousElementSibling!
         const f = e.getBoundingClientRect(), p = paragraph.getBoundingClientRect()

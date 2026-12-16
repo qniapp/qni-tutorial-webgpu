@@ -1,0 +1,169 @@
+<capacitor-bit-explorer data-bit="0" data-original-image>
+<figure aria-label="従来のコンピュータのビットの実装例であるコンデンサ">
+<div class="diagram">
+<svg viewBox="0 0 500 276" role="img" aria-label="上下の極板にたまる負と正の電荷。電荷量は下のスライダーで変えられます。">
+<defs>
+<pattern id="capacitor-dots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#B7B5AC" opacity=".46"/></pattern>
+<linearGradient id="capacitor-field" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#92BFDB" stop-opacity=".12"/><stop offset=".5" stop-color="#92BFDB" stop-opacity=".45"/><stop offset="1" stop-color="#92BFDB" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect x="20" y="14" width="460" height="246" fill="url(#capacitor-dots)"/>
+<text x="62" y="49">コンデンサ</text>
+<rect x="52" y="61" width="256" height="158" rx="2" fill="none" stroke="#4385BE" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<path class="wire" d="M180 33V106 M180 174V247"/>
+<circle cx="180" cy="30" r="3" fill="#FFFCF0" stroke="#4385BE"/>
+<circle cx="180" cy="250" r="3" fill="#FFFCF0" stroke="#4385BE"/>
+<text x="191" y="34" style="font-size:10px">回路へ</text><text x="191" y="253" style="font-size:10px">回路へ</text>
+<rect data-field x="70" y="118" width="220" height="44" fill="url(#capacitor-field)" opacity=".3"/>
+<g data-field-lines stroke="#4385BE" stroke-width=".7" opacity=".15"></g>
+<path class="plate" d="M70 106H290V118H70Z M70 162H290V174H70Z"/>
+<g data-charges></g>
+<path d="M315 140H350 M345 136L350 140L345 144" fill="none" stroke="#6F6E69" stroke-width="1"/>
+</svg>
+<div class="readout" aria-hidden="true"><span class="readout-label">ビットの値</span><strong class="digit" data-digit>0</strong></div>
+</div>
+<div class="controls">
+<div class="control-heading"><label for="charge-amount">電荷量</label><span class="amount" aria-hidden="true"><span data-amount>30</span><small>%</small></span></div>
+<div class="range-wrap"><div class="track"><div class="fill"></div></div><div class="threshold"></div><input id="charge-amount" type="range" min="0" max="100" step="0.1" value="30" aria-describedby="capacitor-threshold" aria-valuetext="電荷量 30%、ビットの値 0"></div>
+<div class="scale" aria-hidden="true"><span>0%</span><span class="middle">しきい値 50%</span><span>100%</span></div>
+</div>
+<span class="sr-only" id="capacitor-threshold">しきい値は 50%。電荷量が 50% 未満ならビットの値は 0、50% 以上なら 1 です。</span>
+<output class="sr-only" aria-live="polite" aria-atomic="true" data-announcement>電荷量 30%、ビットの値 0</output>
+</figure>
+<noscript><p>この図を操作するには JavaScript を有効にしてください。50% 未満は 0、50% 以上は 1 と判定します。</p></noscript>
+</capacitor-bit-explorer>
+
+<script>
+class CapacitorBitExplorer extends HTMLElement {
+  private cleanup: (() => void) | null = null;
+
+  connectedCallback() {
+    if (this.cleanup) return;
+    const $ = <T extends Element = Element>(selector: string) => this.querySelector<T>(selector)!;
+    const input = $<HTMLInputElement>('input');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const ns = 'http://www.w3.org/2000/svg';
+    const create = (tag: string, attrs: Record<string, string>, parent: Element) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+      parent.append(el); return el;
+    };
+    const pairs = [0,1,2,3,4].map(i => {
+      const x = 92 + i * 44;
+      create('path', {d:`M${x} 148V133 m-2 3 2-3 2 3`}, $('[data-field-lines]'));
+      const negative = create('g', {class:'charge'}, $('[data-charges]'));
+      create('path', {d:'M-4 0H4'}, negative);
+      const positive = create('g', {class:'charge'}, $('[data-charges]'));
+      create('path', {d:'M-4 0H4 M0-4V4'}, positive);
+      return {x, negative, positive, position:1, opacity:0, target:0};
+    });
+    let frame = 0, lastTime = 0;
+    let bit: number | null = null;
+    let spring: Animation | null = null;
+    const clamp = (v: number) => Math.max(0,Math.min(1,v));
+    const paint = (pair: typeof pairs[number]) => {
+      // Travel along the lead, then spread along the inner face of each plate.
+      const p = pair.position;
+      const spread = clamp((p - .55) / .45);
+      const x = 180 + (pair.x - 180) * spread;
+      const y = 38 + 90 * Math.min(1,p/.55);
+      pair.negative.setAttribute('transform',`translate(${x} ${y})`);
+      pair.positive.setAttribute('transform',`translate(${x} ${280-y})`);
+      for (const el of [pair.negative,pair.positive]) el.setAttribute('opacity',String(pair.opacity));
+    };
+    const tick = (time: number) => {
+      const dt = Math.min(32,time-lastTime || 16); lastTime=time;
+      let active = false;
+      for (const pair of pairs) {
+        const destination = pair.target > 0 ? 1 : 0;
+        pair.position += Math.sign(destination-pair.position)*Math.min(Math.abs(destination-pair.position),dt/360);
+        const opacityTarget = pair.target > 0 ? pair.target : pair.position > .2 ? pair.opacity : 0;
+        pair.opacity += (opacityTarget-pair.opacity)*Math.min(1,dt/65);
+        if (Math.abs(pair.opacity-opacityTarget)<.002) pair.opacity=opacityTarget;
+        paint(pair);
+        if (pair.position!==destination || pair.opacity!==pair.target) active=true;
+      }
+      frame = active ? requestAnimationFrame(tick) : 0;
+    };
+    const update = (initial=false) => {
+      const value = Number(input.value), nextBit = value >= 50 ? 1 : 0;
+      this.style.setProperty('--amount',`${value}%`);
+      $('[data-amount]').textContent = String(value);
+      const description = `電荷量 ${value}%、ビットの値 ${nextBit}`;
+      input.setAttribute('aria-valuetext',description);
+      $('[data-announcement]').textContent=description;
+      $('[data-field]').setAttribute('opacity',String(value/100));
+      $('[data-field-lines]').setAttribute('opacity',String(value/100*.55));
+      for (const [i,pair] of pairs.entries()) {
+        const target = clamp(value/100*5-i);
+        if (pair.target===0 && target>0 && pair.opacity===0) pair.position=0;
+        pair.target=target;
+        if (initial || reduced.matches) { pair.opacity=target; pair.position=target>0?1:0; paint(pair); }
+      }
+      if (!initial && !reduced.matches && !frame) { lastTime=0; frame=requestAnimationFrame(tick); }
+      if (bit!==nextBit) {
+        this.dataset.bit=String(nextBit);
+        $('[data-digit]').textContent=String(nextBit);
+        spring?.cancel();
+        if (!initial && !reduced.matches) spring=$('[data-digit]').animate([
+          {transform:'scale(.78) translateY(3px)',offset:0},
+          {transform:'scale(1.13,.93) translateY(-2px)',offset:.4},
+          {transform:'scale(.97,1.03)',offset:.7},
+          {transform:'scale(1)',offset:1}
+        ],{duration:360,easing:'cubic-bezier(.2,.7,.3,1)'});
+        bit=nextBit;
+      }
+    };
+    const onInput = () => update();
+    const onMotion = () => { cancelAnimationFrame(frame); frame=0; spring?.cancel(); update(true); };
+    input.addEventListener('input',onInput);
+    reduced.addEventListener('change',onMotion);
+    update(true);
+    this.cleanup=() => { cancelAnimationFrame(frame); spring?.cancel(); input.removeEventListener('input',onInput); reduced.removeEventListener('change',onMotion); $('[data-charges]').replaceChildren(); $('[data-field-lines]').replaceChildren(); };
+  }
+  disconnectedCallback() { this.cleanup?.(); this.cleanup=null; }
+}
+if (!customElements.get('capacitor-bit-explorer')) customElements.define('capacitor-bit-explorer',CapacitorBitExplorer);
+</script>
+
+<style>
+capacitor-bit-explorer { display:block; width:var(--prose-width, 100%); margin:34px 0 32px; --amount:30%; --paper:#FFFCF0; --ink:#100F0F; --muted:#6F6E69; --blue:#4385BE; --wash:#92BFDB; --teal:#24837B; color:var(--ink); }
+capacitor-bit-explorer figure { margin:0; max-width:540px; }
+capacitor-bit-explorer .diagram { position:relative; }
+capacitor-bit-explorer svg { display:block; width:100%; height:auto; overflow:visible; }
+capacitor-bit-explorer svg text { font-family:inherit; fill:var(--muted); font-size:12px; }
+capacitor-bit-explorer .wire { stroke:var(--blue); stroke-width:1.2; fill:none; }
+capacitor-bit-explorer .plate { fill:var(--wash); fill-opacity:.64; stroke:var(--blue); stroke-width:1.2; }
+capacitor-bit-explorer :global(.charge) { fill:var(--paper); stroke:var(--blue); stroke-width:1.5; stroke-linecap:round; }
+capacitor-bit-explorer .readout { position:absolute; width:26%; right:3%; top:50.724638%; transform:translateY(-50%); text-align:center; }
+capacitor-bit-explorer .readout-label { font-size:11px; color:var(--muted); letter-spacing:.08em; }
+capacitor-bit-explorer .digit { display:block; font-size:64px; line-height:1.12; font-weight:500; font-variant-numeric:tabular-nums; color:var(--ink); transform-origin:50% 70%; }
+capacitor-bit-explorer[data-bit="1"] .digit { color:var(--teal); }
+capacitor-bit-explorer .controls { margin:2px 24px 0; }
+capacitor-bit-explorer .control-heading { display:flex; align-items:baseline; justify-content:space-between; font-size:13px; }
+capacitor-bit-explorer .amount { color:var(--blue); font-size:21px; line-height:1; font-weight:500; font-variant-numeric:tabular-nums; }
+capacitor-bit-explorer .amount small { font-size:12px; margin-left:3px; }
+capacitor-bit-explorer .range-wrap { position:relative; margin-top:6px; }
+capacitor-bit-explorer .track { position:absolute; height:4px; border-radius:4px; top:20px; left:12px; right:12px; background:#DAD8CE; pointer-events:none; }
+capacitor-bit-explorer .fill { width:var(--amount); height:100%; border-radius:inherit; background:var(--blue); }
+capacitor-bit-explorer .threshold { position:absolute; width:1px; height:16px; background:var(--ink); left:50%; top:14px; pointer-events:none; }
+capacitor-bit-explorer input { display:block; appearance:none; -webkit-appearance:none; width:100%; height:44px; margin:0; background:transparent; cursor:ew-resize; position:relative; border-radius:4px; }
+capacitor-bit-explorer input::-webkit-slider-runnable-track { background:transparent; height:4px; }
+capacitor-bit-explorer input::-moz-range-track { background:transparent; height:4px; }
+capacitor-bit-explorer input::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:24px; height:24px; margin-top:-10px; border:2px solid var(--blue); border-radius:50%; background:var(--paper); box-shadow:0 2px 3px #100F0F12; transition:box-shadow 150ms, background 150ms; }
+capacitor-bit-explorer input::-moz-range-thumb { width:20px; height:20px; border:2px solid var(--blue); border-radius:50%; background:var(--paper); box-shadow:0 2px 3px #100F0F12; }
+capacitor-bit-explorer input:hover::-webkit-slider-thumb { box-shadow:0 0 0 5px #4385BE15; }
+capacitor-bit-explorer input:active::-webkit-slider-thumb { background:#E1EAF0; box-shadow:0 0 0 7px #4385BE1A; }
+capacitor-bit-explorer input:hover::-moz-range-thumb { box-shadow:0 0 0 5px #4385BE15; }
+capacitor-bit-explorer input:active::-moz-range-thumb { background:#E1EAF0; }
+capacitor-bit-explorer input:focus, capacitor-bit-explorer input:focus-visible { outline:none; }
+capacitor-bit-explorer input:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px var(--teal); }
+capacitor-bit-explorer input:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px var(--teal); }
+capacitor-bit-explorer input:disabled { cursor:not-allowed; opacity:.45; }
+capacitor-bit-explorer .scale { display:flex; justify-content:space-between; position:relative; margin:0 8px; color:var(--muted); font-size:11px; line-height:1.5; font-variant-numeric:tabular-nums; }
+capacitor-bit-explorer .scale .middle { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; color:var(--ink); }
+
+capacitor-bit-explorer, capacitor-bit-explorer * { box-sizing:border-box; }
+.sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:440px) { capacitor-bit-explorer .controls { margin-inline:4px; } capacitor-bit-explorer .digit { font-size:48px; } capacitor-bit-explorer .readout-label { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { capacitor-bit-explorer *, capacitor-bit-explorer *::before { animation:none!important; transition:none!important; } }
+</style>

@@ -2,6 +2,7 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import CapacitorBitExplorer from '../components/CapacitorBitExplorer.astro'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="はじめに" description="実践で学ぶ量子コンピュータプログラミング" section="イントロダクション" hasCircuit>
@@ -23,15 +24,10 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子力学の原理でコンピュータを作るとはどういうことでしょうか?量子コンピュータと従来のコンピュータの大きな違いは、情報の単位であるビットの実装方式にあります。最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。<Sidenote id="semiconductor" numbered>現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。</Sidenote>
+  量子力学の原理でコンピュータを作るとはどういうことでしょうか?量子コンピュータと従来のコンピュータの大きな違いは、情報の単位であるビットの実装方式にあります。最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。<Sidenote id="semiconductor" numbered>現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。</Sidenote>コンデンサに溜まった電荷の量に応じて、ビットの値が 0 か 1 に決まります。
 </p>
 
-<figure>
-  <img
-    src={`${base}images/bit_capacitor.svg`}
-    alt="従来のコンピュータのビットの実装例であるコンデンサ。電荷なしが 0、電荷ありが 1 を表す。"
-  />
-</figure>
+<CapacitorBitExplorer />
 
 <p>
   一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。
