@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL
   量子コンピュータは従来のコンピュータを置き換えるのではなく、得意な計算を分担するアクセラレータです。ここでは、GPU との共通点から量子コンピュータ（QPU）の正しい位置付けを見ていきます。
 </p>
 
-<h2>アクセラレータとしての量子コンピュータ</h2>
+<h2>量子コンピュータの位置付け</h2>
 
 <p>
   量子コンピュータには、過大な期待も集まっています。最近の報道では、「超高速な量子コンピュータが、近い将来、従来のコンピュータをすべて置き換える」といった論調をよく見かけます。
@@ -18,103 +18,118 @@ const base = import.meta.env.BASE_URL
 
 <p>
   これは、大きな誤解です。<a href={base}>はじめに</a
-  >で述べたように、量子コンピュータは量子探索や量子因数分解といった特定のタスクで威力を発揮するもので、従来のコンピュータでは解けなかったクラスの問題を扱うための特殊なアクセラレータの一種です。
+  >で述べたように、量子コンピュータは量子探索 (グローバー探索) や量子因数分解といった特定のタスクで威力を発揮するもので、従来のコンピュータでは現実的な時間では解けなかった種類の問題を扱うことが期待される、<strong>特定タスク向けのアクセラレータ</strong>の一種です。
 </p>
 
 <p>
-  量子コンピュータが得意なタスクは、実はまだあまり多くは知られていません。
-  古典アルゴリズムよりも高速な量子アルゴリズムの一覧は、<a href="https://quantumalgorithmzoo.org/"
+  量子コンピュータが得意なタスクは、実はまだあまり多くは知られていません。古典アルゴリズムに対する高速化が期待される量子アルゴリズムの一覧は、<a
+    href="https://quantumalgorithmzoo.org/"
     >Quantum Algorithm Zoo</a
   >
-  というサイトにまとまっています。しかし現時点でその数はまだ 70
-  個程度です<Sidenote id="algorithm-zoo-count" numbered><a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> に掲載されているアルゴリズムは 74 個 (2026 年 9 月 10 日更新版)。</Sidenote>。量子コンピュータは得意とするタスクが限られるため、従来のコンピュータをすべて置き換えるものではなく、得意なタスクを分担するアクセラレータと考えるとよいでしょう。
+  というサイトにまとまっていますが、掲載数は数十個 (74 個) です<Sidenote id="algorithm-zoo-count" numbered><a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> の 2026 年 9 月 10 日更新版には 74 個掲載。掲載数は既知の量子アルゴリズムすべての数や、応用できる問題の種類の数を表すものではありません。また、高速化の条件や程度はアルゴリズムによって異なります。</Sidenote>。たとえば、Web 閲覧や文書作成、表計算のような日常の作業は CPU で十分速く、動画編集やデータベースの集計のように大量のデータを扱う処理は、データの読み込みと測定による読み出しに時間がかかって高速化が打ち消されるため、QPU には向きません<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  <a
+    href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
+    class="italic"
+    >Disentangling Hype from Practicality: On Realistically Achieving Quantum Advantage</a
+  >, Communications of the ACM 66(5), 2023。入出力帯域の制約から、量子コンピュータが実用的なのは大量のデータを扱う問題ではなく「小さなデータで大きな計算」を行う問題であり、古典データの読み込みに律速される問題や小さな問題では古典コンピュータの方が速いと説明しています。</Sidenote>。量子コンピュータは得意とするタスクが限られるため、従来のコンピュータをすべて置き換えるものではなく、得意なタスクを分担するアクセラレータと考えるとよいでしょう。
 </p>
 
 <p>
-  とは言っても、いくつかの量子アルゴリズムは期待できるものです。
-  たとえば量子検索や量子因数分解、HHL<Sidenote id="hhl" numbered>連立一次方程式を高速に解くことのできる量子アルゴリズム。HHL はアルゴリズムを開発したホロー
-  (Harrow)、ハシディム (Hassidim)、ロイド (Lloyd) 氏の頭文字を取ったもの。Aram W. Harrow, Avinatan
-  Hassidim, Seth Lloyd,
+  とは言っても、いくつかの量子アルゴリズムは期待できるものです。たとえば量子探索 (グローバー探索) や量子因数分解、<strong>HHL</strong><Sidenote id="hhl" numbered>連立一次方程式の解を量子状態として得る量子アルゴリズム。高速化には、行列が疎で条件数がよいことや、入力を効率よく量子状態として準備できることなどの条件があります。答えはベクトルの各成分ではなく量子状態として得られるため、すべての成分を読み出すと高速化の利点が失われることがあります。HHL はアルゴリズムを開発したホロー (Harrow)、ハシディム (Hassidim)、ロイド (Lloyd) 氏の頭文字を取ったもの。Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
   <a href="https://arxiv.org/abs/0811.3171" class="italic"
     >Quantum Algorithm for Linear Systems of Equations</a
   >
   (2008)</Sidenote>
-  といった量子アルゴリズムは応用できる範囲がとても広いため、特定タスク向けアクセラレータとしての量子コンピュータが期待されているのです。
+  といった量子アルゴリズムは幅広い応用が研究されており、条件が合えば高速化が見込めるため、特定タスク向けアクセラレータとしての量子コンピュータが期待されているのです。
 </p>
 
 <p>
-  特定のタスク向けの設計を「ドメイン指向アーキテクチャ」と呼びます。代表例は GPU (Graphics
-  Processing Unit: 画像処理ユニット) です。GPU
-  はもともと画像処理向けの装置ですが、たくさんのコアで並列に計算できるので、ニューラルネットワークの計算にも向いています。今では、機械学習に特化した
-  GPU もあります。
+  特定のタスク向けの設計を<strong>ドメイン指向アーキテクチャ</strong>と呼びます。代表例は <strong>GPU</strong> (Graphics Processing Unit: 画像処理ユニット) です。GPU はもともと画像処理向けの装置ですが、たくさんのコアで並列に計算できるので、ニューラルネットワークの計算にも向いています。今では、機械学習に特化した GPU もあります。
 </p>
 
 <p>
-  量子コンピュータも、GPU と同じように CPU を助ける装置と考えると分かりやすいでしょう。CPU
-  が処理を進め、量子コンピュータには得意な計算を任せます。
+  量子コンピュータも、GPU と同じように <strong>CPU を助ける装置</strong>と考えると分かりやすいでしょう。CPU が処理全体を進め、量子コンピュータには得意な計算を任せます。
 </p>
 
 <p>
-  そんな GPU からの類推として、量子コンピュータを QPU (Quantum Processing Unit: 量子処理ユニット)
-  と呼ぼうという考えがあります。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは
-  GPU プログラミングの特徴を挙げてみましょう:
+  そんな GPU からの類推として、量子コンピュータのうち量子ビットを使って計算を担う部分や装置を <strong>QPU</strong> (Quantum Processing Unit: 量子処理ユニット) と呼びます。QPU は、制御装置や従来のコンピュータなども含む量子コンピュータ全体とは区別されます。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは GPU プログラミングの特徴を挙げてみましょう:
 </p>
+
+<figure>
+  <img
+    src={`${base}images/qpu_cpu_roles.svg`}
+    alt="CPU と QPU の役割分担。CPU が処理全体を進め、量子回路を QPU に送って実行・測定し、測定結果を受け取る流れを必要なら繰り返す。"
+  />
+</figure>
 
 <ul>
   <li>
     <p><strong>GPU に適したタスクもあれば、まったく適さないタスクもある。</strong></p>
     <p>
-      GPU
-      は大量の単純な演算タスクに適しており、大量の積や和の計算が必要なディープラーニングなどがこれにあたります。
-      一方で、並列化できない処理や、条件分岐が多い複雑な処理には適しません。
+      GPU は大量の単純な演算タスクに適しており、大量の積や和の計算が必要なディープラーニングなどがこれにあたります。一方で、並列化できない処理や、条件分岐が多い複雑な処理には適しません。
     </p>
   </li>
   <li>
     <p><strong>プログラムの処理すべてを GPU 上で実行することは非常にまれ。</strong></p>
     <p>
-      プログラムのメイン処理は通常 CPU 上で実行されます。 CPU
-      で実行するメインプログラムが一部のタスクを GPU
-      で実行し、実行結果を回収しながら処理を進めます。
+      プログラムのメイン処理は通常 CPU 上で実行されます。CPU で実行するメインプログラムが一部のタスクを GPU で実行し、実行結果を回収しながら処理を進めます。
     </p>
   </li>
   <li>
-    <p><strong>GPU プログラミングには、特別な言語やコンパイラ、ライブラリが必要。</strong></p>
+    <p><strong>GPU プログラミングには、専用の開発環境を使うことが多い。</strong></p>
     <p>
-      GPU と CPU はハードウェア構成がまったく異なるため、GPU
-      専用の開発環境とランタイム環境が必要です。 NVIDIA 専用の CUDA や、C や Fortran で使える
-      OpenACC などがその代表です。
+      GPU と CPU はハードウェア構成が異なるため、GPU 向けの特別な言語やコンパイラ、ライブラリなどの開発環境とランタイム環境を使うことが多くあります。NVIDIA の GPU 向けの CUDA や、C や Fortran で使える OpenACC などがその代表です。
     </p>
   </li>
 </ul>
 
 <p>興味深いことに、「GPU」を「QPU」に置き換えてもほぼ同じことがあてはまります!</p>
 
+<figure>
+  <img
+    src={`${base}images/qpu_gpu_vs_qpu.svg`}
+    alt="GPU と QPU の比較。どちらも CPU から仕事の一部を任されるアクセラレータだが、GPU は同じ計算をいっせいに並列実行し、QPU は量子ビットの状態を操作する。"
+  />
+</figure>
+
 <p>
-  GPU の歩みは、QPU の未来を考える手がかりになります。当初、GPU
-  を汎用計算に利用するには特別な手法が必要で、扱える人は限られていました。その後、CUDA
-  などの開発環境が成熟し、今ではふつうの開発者もライブラリを通じて GPU を使えます。QPU
-  も、開発環境が整えば、いずれ当たり前に使える技術になるかもしれません。それならいつかは自分にもできそう、そう思えてきませんか?
+  GPU の歩みは、QPU の未来を考える手がかりになります。1999 年、NVIDIA の GeForce 256 が「GPU」という言葉を広めました<Sidenote id="gpu-history" numbered>NVIDIA の公式ブログでは、<a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/">1999 年の GeForce 256</a> と、<a href="https://blogs.nvidia.com/blog/whats-the-difference-between-a-cpu-and-a-gpu/">2007 年に初めて公開された CUDA</a> が紹介されています。CUDA については <a href="https://developer.nvidia.com/cuda-zone">CUDA Zone</a> も参照。</Sidenote>。当初、GPU を汎用計算に利用するには特別な手法が必要で、扱える人は限られていました。その後、2007 年に公開された CUDA などの開発環境が成熟し、今ではふつうの開発者もライブラリを通じて GPU を使えます。QPU も、開発環境が整えば、いずれ当たり前に使える技術になるかもしれません。それならいつかは自分にもできそう、そう思えてきませんか?
 </p>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="「将来的にはすべてのコンピュータは量子コンピュータになる」
-              という意見に**現時点で**反証できる事実は何?"
-    answer="古典よりも高速な量子アルゴリズムはまだ 70 個程度しか知られていない"
+    question="現在のコンピュータすべてが量子コンピュータに置き換わるとは言えないのは、なぜ?"
+    answer="量子コンピュータが得意なタスクは限られているから"
   ></orbit-prompt>
   <orbit-prompt
-    question="HHL アルゴリズムの用途は?"
-    answer="連立一次方程式の高速な求解"
+    question="古典アルゴリズムより高速化が期待される量子アルゴリズムの一覧をまとめたサイトの名前は?"
+    answer="Quantum Algorithm Zoo"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Web 閲覧・文書作成・表計算のような日常の作業が QPU に向かないのは、なぜ?"
+    answer="CPU で十分速いから"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QPU で大量のデータを扱う処理を行うとき、高速化を打ち消すのはどの段階のコスト?"
+    answer="データの入出力 (量子状態への読み込みと測定による読み出し)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="従来のコンピュータとの役割分担で考えると、量子コンピュータはどのような種類の装置?"
+    answer="特定タスク向けのアクセラレータ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="HHL アルゴリズムが解くのは、どの種類の方程式?"
+    answer="連立一次方程式"
   ></orbit-prompt>
   <orbit-prompt
     question="ドメイン指向アーキテクチャの代表例で、画像処理向けのデバイスの略称は?"
     answer="GPU"
   ></orbit-prompt>
   <orbit-prompt
-    question="量子コンピュータの別名で、特定タスク向けのアクセラレータとしての側面を強調する名前は?"
-    answer="QPU"
+    question="量子コンピュータのうち、量子ビットを使って計算を担う部分や装置を何と呼ぶ?"
+    answer="QPU (Quantum Processing Unit: 量子処理ユニット)"
   ></orbit-prompt>
 </orbit-reviewarea>
 
