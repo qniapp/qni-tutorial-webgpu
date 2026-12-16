@@ -4,27 +4,48 @@
   "description": "量子コンピュータの正しい位置付け",
   "sidenotes": [
     "algorithm-zoo-count",
-    "hhl"
+    "qpu-weak-tasks",
+    "hhl",
+    "gpu-history"
   ],
-  "images": [],
-  "orbitPrompts": 4,
+  "images": [
+    "images/qpu_cpu_roles.svg",
+    "images/qpu_gpu_vs_qpu.svg"
+  ],
+  "orbitPrompts": 8,
   "sourceSha": "acf87bfa9b377ca37ff2f9f733a9011cbf34be1d",
   "orbit": [
     {
-      "question": "「将来的にはすべてのコンピュータは量子コンピュータになる」\n              という意見に**現時点で**反証できる事実は何?",
-      "answer": "古典よりも高速な量子アルゴリズムはまだ 70 個程度しか知られていない"
+      "question": "現在のコンピュータすべてが量子コンピュータに置き換わるとは言えないのは、なぜ?",
+      "answer": "量子コンピュータが得意なタスクは限られているから"
     },
     {
-      "question": "HHL アルゴリズムの用途は?",
-      "answer": "連立一次方程式の高速な求解"
+      "question": "古典アルゴリズムより高速化が期待される量子アルゴリズムの一覧をまとめたサイトの名前は?",
+      "answer": "Quantum Algorithm Zoo"
+    },
+    {
+      "question": "Web 閲覧・文書作成・表計算のような日常の作業が QPU に向かないのは、なぜ?",
+      "answer": "CPU で十分速いから"
+    },
+    {
+      "question": "QPU で大量のデータを扱う処理を行うとき、高速化を打ち消すのはどの段階のコスト?",
+      "answer": "データの入出力 (量子状態への読み込みと測定による読み出し)"
+    },
+    {
+      "question": "従来のコンピュータとの役割分担で考えると、量子コンピュータはどのような種類の装置?",
+      "answer": "特定タスク向けのアクセラレータ"
+    },
+    {
+      "question": "HHL アルゴリズムが解くのは、どの種類の方程式?",
+      "answer": "連立一次方程式"
     },
     {
       "question": "ドメイン指向アーキテクチャの代表例で、画像処理向けのデバイスの略称は?",
       "answer": "GPU"
     },
     {
-      "question": "量子コンピュータの別名で、特定タスク向けのアクセラレータとしての側面を強調する名前は?",
-      "answer": "QPU"
+      "question": "量子コンピュータのうち、量子ビットを使って計算を担う部分や装置を何と呼ぶ?",
+      "answer": "QPU (Quantum Processing Unit: 量子処理ユニット)"
     }
   ]
 }
