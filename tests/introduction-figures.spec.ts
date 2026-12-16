@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const figures = [
   ['bit_capacitor.svg', '最も単純なビットは、原理的には電磁気学に基づいたコンデンサとして実装できます。現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。コンデンサに溜まった電荷の量に応じて、ビットの値が 0 か 1 に決まります。'],
-  ['bit_quantum.svg', '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。'],
+  ['bit_quantum.svg', '一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。量子のビットは、0 か 1 のどちらか一方だけではありません。たとえば電子スピンの向きを変えると、0 多め・1 少なめやちょうど半々など、さまざまな割合で 0 と 1 が重なり合った「重ね合わせ」の状態をとれます。'],
   ['search_linear.svg', 'ふつうの探し方では 1 枚ずつ順に見ていくので、最悪の場合は 100 万枚すべてを見なければなりません。'],
   ['search_quantum.svg', '一方、量子探索アルゴリズムなら、正解かどうかの判定を 1,000 回ほど繰り返すと、高い確率で見つかります。このように、量子探索アルゴリズムは、巨大なリストの中から特定のアイテムを効率的に探索できます。'],
   ['public_key_crypto.svg', 'というのも、インターネット・セキュリティの最も一般的な方式である公開鍵暗号は、特定の数学問題 (長さ数百桁の数の因数分解など) を事実上解くことが不可能であることに依存しているためです。'],
@@ -13,7 +13,7 @@ for (const width of [390, 640, 768, 1280]) {
   test(`introduction figures follow their explanations within the prose column at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/qni-tutorial-webgpu/')
-    const rendered = page.locator('.content-with-margin > figure, .content-with-margin > capacitor-bit-explorer')
+    const rendered = page.locator('.content-with-margin > figure, .content-with-margin > capacitor-bit-explorer, .content-with-margin > quantum-bit-explorer')
     await expect(rendered).toHaveCount(figures.length)
     let bottom = 0
     for (const [index, [file, explanation]] of figures.entries()) {
@@ -23,6 +23,10 @@ for (const width of [390, 640, 768, 1280]) {
         await expect(figure).toHaveAttribute('data-original-image', 'true')
         await expect(figure.locator('svg')).toHaveAttribute('aria-label', /上下の極板にたまる負と正の電荷/)
         await expect(figure.getByRole('slider', { name: '電荷量' })).toBeVisible()
+      } else if (file === 'bit_quantum.svg') {
+        await expect(figure).toHaveAttribute('data-original-image', 'true')
+        await expect(figure.locator('svg')).toHaveAttribute('aria-label', /電子スピンの向き/)
+        await expect(figure.getByRole('slider', { name: 'スピンの向き' })).toBeVisible()
       } else {
         const image = figure.locator('img')
         await expect(image).toHaveAttribute('src', `/qni-tutorial-webgpu/images/${file}`)

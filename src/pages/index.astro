@@ -2,6 +2,7 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import QuantumBitExplorer from '../components/QuantumBitExplorer.astro'
 import CapacitorBitExplorer from '../components/CapacitorBitExplorer.astro'
 const base = import.meta.env.BASE_URL
 ---
@@ -30,15 +31,10 @@ const base = import.meta.env.BASE_URL
 <CapacitorBitExplorer />
 
 <p>
-  一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。
+  一方で、量子コンピューターは原子や電子、光子の量子的な状態をビットとして使えます。量子のビットは、0 か 1 のどちらか一方だけではありません。たとえば電子スピンの向きを変えると、0 多め・1 少なめやちょうど半々など、さまざまな割合で 0 と 1 が重なり合った「重ね合わせ」の状態をとれます。
 </p>
 
-<figure>
-  <img
-    src={`${base}images/bit_quantum.svg`}
-    alt="量子コンピュータのビットである電子スピン。磁場 B の中でスピンが上向きなら |0⟩、下向きなら |1⟩、そのどちらでもない向きなら重ね合わせ α|0⟩ + β|1⟩ を表す。"
-  />
-</figure>
+<QuantumBitExplorer />
 
 <p>
   量子的な状態をビットとして使う目的は、計算の高速化です。量子の不思議な振舞いを利用することで、ミクロな
