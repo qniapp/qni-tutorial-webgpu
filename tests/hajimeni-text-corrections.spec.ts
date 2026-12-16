@@ -66,7 +66,7 @@ for (const width of [390, 1440]) {
     await expect(feynmanNote).not.toContainText('（意訳）')
     await expect(feynmanNote.locator('a')).toHaveAttribute('href', 'https://doi.org/10.1007/BF02650179')
     await expect(page.locator('capacitor-bit-explorer figure')).toHaveAttribute('aria-label', /ビットの実装例であるコンデンサ/)
-    await expect(page.locator('img[src$="search_quantum.svg"]')).toHaveAttribute('alt', /1000 回ほどの探索/)
+    await expect(page.locator('img[src$="search_quantum.svg"]')).toHaveAttribute('alt', /約 1,000 回の判定/)
     await expect(page.locator('.page-title-block .lede')).toHaveText('実践で学ぶ量子コンピュータプログラミング')
     await expect(page.locator('main h2')).toHaveText([
       '量子コンピュータとは',
