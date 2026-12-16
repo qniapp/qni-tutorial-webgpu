@@ -71,7 +71,12 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     const description = fixture === intro ? '実践で学ぶ量子コンピュータプログラミング' : approvedSpelling(fixture.description)
     await expect(page.locator('.lede')).toHaveText(description)
     // Intro intentionally adds the Feynman citation and the semiconductor caveat (PR #67).
-    const sidenotes = fixture === intro ? [...fixture.sidenotes, 'feynman', 'semiconductor'] : fixture.sidenotes
+    // what_qpu_do_faster intentionally adds the one-step basic instruction caveat (PR #76).
+    const sidenotes = fixture === intro
+      ? [...fixture.sidenotes, 'feynman', 'semiconductor']
+      : fixture === faster
+        ? [...fixture.sidenotes, 'one-step-matrix']
+        : fixture.sidenotes
     await expect(page.locator('main .margin-note')).toHaveCount(sidenotes.length)
     for (const id of sidenotes) await expect(page.locator(`#margin-note-${id}`)).toHaveCount(1)
     if (fixture === intro) await expect(page.locator('capacitor-bit-explorer[data-original-image]')).toHaveCount(1)
