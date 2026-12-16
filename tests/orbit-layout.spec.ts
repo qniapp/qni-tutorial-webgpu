@@ -6,10 +6,10 @@ test('Introduction quiz has a plain heading and blue instruction note', async ({
   await page.goto('/qni-tutorial-webgpu/')
   const review = page.locator('orbit-reviewarea')
   await expect(page.getByRole('heading', { name: 'クイズ', exact: true })).toBeVisible()
-  await expect(page.locator('.tutorial-note p').nth(0)).toHaveText(
-    'Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。',
+  await expect(page.locator('.tutorial-note p')).toHaveCount(1)
+  await expect(page.locator('.tutorial-note p').first()).toHaveText(
+    'Show Answer で答えを表示し、思い出せたら Remembered、忘れていたら Forgotten を選びます。Skip でその問題を飛ばせます。',
   )
-  await expect(page.locator('.tutorial-note p').nth(1)).toHaveText('Skip で次の問題へ進みます。')
   const style = await review.evaluate(el => ({
     border: getComputedStyle(el).borderTopWidth,
     background: getComputedStyle(el).backgroundColor,
