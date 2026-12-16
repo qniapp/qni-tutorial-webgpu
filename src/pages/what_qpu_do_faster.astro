@@ -141,12 +141,12 @@ const base = import.meta.env.BASE_URL
     answer="必ず 1 でなければならない"
   ></orbit-prompt>
   <orbit-prompt
-    question="QPU で実数ベクトルを扱う例では、行列を掛ける前後の二乗和はどうなる?"
-    answer="掛ける前と後で二乗和が変わらない"
+    question="QPU で使う行列をベクトルに掛けた前後で、各成分の絶対値の二乗の和はどうなる?"
+    answer="掛ける前と後で変わらない"
   ></orbit-prompt>
   <orbit-prompt
-    question="QPU で使う行列には、二乗和を保つ以外にどんな条件がある?"
-    answer="掛け算後のベクトルを元に戻す行列が存在すること"
+    question="各成分の絶対値の二乗の和を保つ正方行列の掛け算は、いつも何ができる?"
+    answer="別の行列を掛けて元のベクトルに戻せる"
   ></orbit-prompt>
   <orbit-prompt
     cloze="量子コンピュータがベクトルへ掛けることのできる行列を{ユニタリ}行列と呼ぶ"
