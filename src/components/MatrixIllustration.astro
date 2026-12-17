@@ -7,7 +7,7 @@ const labels=kind==='qpu'?['QPU命令','量子ビットの状態']:['巨大な�
 const tex=kind==='reversible'
  ? String.raw`\begin{gathered} A ${vector}\ \longrightarrow\ ${vector} \\ A' ${vector}\ \longrightarrow\ ${vector}\\ \text{元に戻る}\end{gathered}`
  : kind==='norm'
- ? String.raw`${matrix}${vector}\ \longrightarrow\ \underbrace{${vector}}_{\text{二乗和は必ず1}}`
+ ? String.raw`${matrix}${vector}\ \longrightarrow\ \underbrace{${vector}}_{\substack{\text{各成分の絶対値の}\\\text{二乗の和は必ず1}}}`
  : String.raw`\underbrace{${matrix}}_{\text{${labels[0]}}}\times\underbrace{${vector}}_{\text{${labels[1]}}}\ \xrightarrow{\text{更新}}\ ${vector}`
 ---
 <div class="matrix-illustration" data-original-image>{'\\['+tex+'\\]'}</div>
