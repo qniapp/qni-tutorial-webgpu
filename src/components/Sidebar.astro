@@ -7,11 +7,12 @@ interface Props {
   variant: 'static' | 'drawer'
 }
 const { variant } = Astro.props
-const current = Astro.url.pathname
+const base = import.meta.env.BASE_URL
+const currentSlug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
 ---
 <nav class={`toc toc-${variant}`} aria-label="目次">
   {toc.map(chapter => (
-    <details open={chapter.pages.some(page => href(page.slug) === current)}>
+    <details open={chapter.pages.some(page => page.slug === currentSlug)}>
       <summary>{chapter.title}</summary>
       <ul>
         {chapter.pages.map(page => {
@@ -26,7 +27,7 @@ const current = Astro.url.pathname
               </li>
             )
           }
-          const isCurrent = href(page.slug) === current
+          const isCurrent = page.slug === currentSlug
           return (
             <li>
               <a class="toc-item" href={href(page.slug)} aria-current={isCurrent ? 'page' : undefined} data-original-title={page.title} data-slug={page.slug}>
