@@ -6,6 +6,7 @@ export const releaseAssets = [
   ['qni-web_bg.wasm', 'application/wasm'],
   ['qni-embed.mjs', 'text/javascript'],
   ['qni-embed-error.mjs', 'text/javascript'],
+  ['QniJapaneseFallback-Regular.otf', 'font/otf'],
   ['h.svg', 'image/svg+xml'],
   ['design-system.css', 'text/css'],
   ['h-gate.js', 'text/javascript'],

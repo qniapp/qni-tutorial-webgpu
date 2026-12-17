@@ -141,8 +141,9 @@ for (const [name, mutate, error] of failures) {
       expect(fixture.logs.some(line => line.startsWith('pinned embed: installed '))).toBe(false)
       if (name === 'manifest attestation') expect(fixture.logs).toEqual([])
       if (name === 'asset attestation') {
+        const failedIndex = releaseAssets.findIndex(([assetName]) => assetName === 'h-gate.js')
         expect(fixture.logs).toEqual([
-          'manifest.json', 'manifest.json.sha256', ...releaseAssets.slice(0, 6).map(([name]) => name),
+          'manifest.json', 'manifest.json.sha256', ...releaseAssets.slice(0, failedIndex).map(([name]) => name),
         ].map(name => `pinned embed: attestation verified ${name}`))
       }
       if (name === 'missing checksum' || name.startsWith('malformed checksum') || name === 'checksum server error') {
@@ -218,7 +219,7 @@ for (const [name, position, claims, accepted] of [
       fixture.options.verifyAttestation = (filename, sha) => PinnedEmbed.verifyAttestation(filename, sha)
       if (accepted) {
         await PinnedEmbed.fetch(fixture.options)
-        expect(calls).toHaveLength(10)
+        expect(calls).toHaveLength(releaseAssets.length + 2)
         for (const [file, bytes] of fixture.files) expect(await readFile(join(fixture.options.outputDir, file))).toEqual(bytes)
       } else {
         await expect(PinnedEmbed.fetch(fixture.options)).rejects.toThrow(/attestation verification failed for manifest.json: gh error \(1\)/)
