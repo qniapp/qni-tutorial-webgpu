@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  日常の作業や、大量のデータを扱う処理は量子コンピュータには向きません。たとえば Web 閲覧、文書作成、表計算などは、今の CPU で十分速く動きます。動画編集やデータベースの集計のようにデータ量が多い処理も、データの読み込みや結果の取り出しに時間がかかり、計算の速さが打ち消されてしまいます<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  日常の作業や、大量のデータを扱う処理は量子コンピュータには向きません。たとえば Web 閲覧、文書作成、表計算などは、今の CPU で十分速く動くため、わざわざ高価な量子コンピュータを使う必要はありません。また、動画編集やデータベースの集計のようにデータ量が多い処理を量子コンピュータで行おうとすると、データの読み込みや結果の取り出しに時間がかかり、計算の速さが打ち消されてしまいます<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
   <a
     href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
     class="italic"
@@ -112,8 +112,8 @@ const base = import.meta.env.BASE_URL
     answer="Quantum Algorithm Zoo"
   ></orbit-prompt>
   <orbit-prompt
-    question="Web 閲覧・文書作成・表計算のような日常の作業が QPU に向かないのは、なぜ?"
-    answer="CPU で十分速いから"
+    question="Web 閲覧・文書作成・表計算のような日常の作業に、わざわざ量子コンピュータを使う必要がないのは、なぜ?"
+    answer="今の CPU で十分速く動くから"
   ></orbit-prompt>
   <orbit-prompt
     question="QPU で大量のデータを扱う処理を行うとき、高速化を打ち消すのはどの段階のコスト?"
