@@ -75,7 +75,7 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     const sidenotes = fixture === intro
       ? [...fixture.sidenotes, 'feynman', 'semiconductor', 'ftqc']
       : fixture === faster
-        ? [...fixture.sidenotes, 'one-step-matrix']
+        ? [...fixture.sidenotes, 'one-step-matrix', 'approx-sqrt-half']
         : fixture.sidenotes
     await expect(page.locator('main .margin-note')).toHaveCount(sidenotes.length)
     for (const id of sidenotes) await expect(page.locator(`#margin-note-${id}`)).toHaveCount(1)
