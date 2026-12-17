@@ -22,20 +22,24 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子コンピュータが得意なタスクは、実はまだあまり多くは知られていません。古典アルゴリズムに対する高速化が期待される量子アルゴリズムの一覧は、<a
+  量子コンピュータが得意なタスクは、実はまだあまり多くは知られていません。従来のアルゴリズムより速く解けると期待される量子アルゴリズムは、<a
     href="https://quantumalgorithmzoo.org/"
     >Quantum Algorithm Zoo</a
   >
-  というサイトにまとまっていますが、掲載数は数十個 (74 個) です<Sidenote id="algorithm-zoo-count" numbered><a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> の 2026 年 9 月 10 日更新版には 74 個掲載。掲載数は既知の量子アルゴリズムすべての数や、応用できる問題の種類の数を表すものではありません。また、高速化の条件や程度はアルゴリズムによって異なります。</Sidenote>。たとえば、Web 閲覧や文書作成、表計算のような日常の作業は CPU で十分速く、動画編集やデータベースの集計のように大量のデータを扱う処理は、データの読み込みと測定による読み出しに時間がかかって高速化が打ち消されるため、QPU には向きません<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  というサイトにまとまっていますが、掲載数は数十個 (74 個) です<Sidenote id="algorithm-zoo-count" numbered><a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> の 2026 年 9 月 10 日更新版には 74 個掲載。掲載数は既知の量子アルゴリズムすべての数や、応用できる問題の種類の数を表すものではありません。また、高速化の条件や程度はアルゴリズムによって異なります。</Sidenote>。
+</p>
+
+<p>
+  日常の作業や、大量のデータを扱う処理は量子コンピュータには向きません。たとえば Web 閲覧、文書作成、表計算などは、今の CPU で十分速く動くため、わざわざ高価な量子コンピュータを使う必要はありません。また、動画編集やデータベースの集計のようにデータ量が多い処理を量子コンピュータで行おうとすると、データの読み込みや結果の取り出しに時間がかかり、計算の速さが打ち消されてしまいます<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
   <a
     href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
     class="italic"
     >Disentangling Hype from Practicality: On Realistically Achieving Quantum Advantage</a
-  >, Communications of the ACM 66(5), 2023。入出力帯域の制約から、量子コンピュータが実用的なのは大量のデータを扱う問題ではなく「小さなデータで大きな計算」を行う問題であり、古典データの読み込みに律速される問題や小さな問題では古典コンピュータの方が速いと説明しています。</Sidenote>。量子コンピュータは得意とするタスクが限られるため、従来のコンピュータをすべて置き換えるものではなく、得意なタスクを分担するアクセラレータと考えるとよいでしょう。
+  >, Communications of the ACM 66(5), 2023。データの出し入れに時間がかかるため、量子コンピュータが実用的なのは大量のデータを扱う問題ではなく「小さなデータで大きな計算」を行う問題であり、データの読み込みに時間がかかる問題や小さな問題では古典コンピュータの方が速いと説明しています。</Sidenote>。
 </p>
 
 <p>
-  とは言っても、いくつかの量子アルゴリズムは期待できるものです。たとえば量子探索 (グローバー探索) や量子因数分解、<strong>HHL</strong><Sidenote id="hhl" numbered>連立一次方程式の解を量子状態として得る量子アルゴリズム。高速化には、行列が疎で条件数がよいことや、入力を効率よく量子状態として準備できることなどの条件があります。答えはベクトルの各成分ではなく量子状態として得られるため、すべての成分を読み出すと高速化の利点が失われることがあります。HHL はアルゴリズムを開発したホロー (Harrow)、ハシディム (Hassidim)、ロイド (Lloyd) 氏の頭文字を取ったもの。Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
+  とは言っても、いくつかの量子アルゴリズムは期待できるものです。たとえば量子探索 (グローバー探索) や量子因数分解、<strong>HHL</strong><Sidenote id="hhl" numbered>連立一次方程式を解くための量子アルゴリズム。高速化するにはいくつかの前提条件があります。HHL は開発したホロー (Harrow)、ハシディム (Hassidim)、ロイド (Lloyd) の 3 人の頭文字を取ったもの。Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
   <a href="https://arxiv.org/abs/0811.3171" class="italic"
     >Quantum Algorithm for Linear Systems of Equations</a
   >
@@ -48,17 +52,17 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子コンピュータも、GPU と同じように <strong>CPU を助ける装置</strong>と考えると分かりやすいでしょう。CPU が処理全体を進め、量子コンピュータには得意な計算を任せます。
+  量子コンピュータも、GPU と同じように <strong>CPU を助ける装置</strong>と考えると分かりやすいでしょう。つまり、量子コンピュータも特定の計算に特化した<strong>ドメイン指向アーキテクチャ</strong>の一種です。CPU が処理全体を進め、量子コンピュータには得意な計算だけを任せます。
 </p>
 
 <p>
-  そんな GPU からの類推として、量子コンピュータのうち量子ビットを使って計算を担う部分や装置を <strong>QPU</strong> (Quantum Processing Unit: 量子処理ユニット) と呼びます。QPU は、制御装置や従来のコンピュータなども含む量子コンピュータ全体とは区別されます。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは GPU プログラミングの特徴を挙げてみましょう:
+  そんな GPU からの類推として、量子コンピュータの中で計算を担うコアの部分を <strong>QPU</strong> (Quantum Processing Unit: 量子処理ユニット) と呼びます。制御装置や従来のコンピュータなども含めた「量子コンピュータ全体」とは区別して使います。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは GPU プログラミングの特徴を挙げてみましょう:
 </p>
 
 <figure>
   <img
     src={`${base}images/qpu_cpu_roles.svg`}
-    alt="CPU と QPU の役割分担。CPU が処理全体を進め、量子回路を QPU に送って実行・測定し、測定結果を受け取る流れを必要なら繰り返す。"
+    alt="CPU と QPU の役割分担。CPU が処理全体を進め、量子プログラムを QPU に送って計算を実行し、計算結果を受け取る流れを必要なら繰り返す。"
   />
 </figure>
 
@@ -108,12 +112,12 @@ const base = import.meta.env.BASE_URL
     answer="Quantum Algorithm Zoo"
   ></orbit-prompt>
   <orbit-prompt
-    question="Web 閲覧・文書作成・表計算のような日常の作業が QPU に向かないのは、なぜ?"
-    answer="CPU で十分速いから"
+    question="Web 閲覧・文書作成・表計算のような日常の作業に、わざわざ量子コンピュータを使う必要がないのは、なぜ?"
+    answer="今の CPU で十分速く動くから"
   ></orbit-prompt>
   <orbit-prompt
     question="QPU で大量のデータを扱う処理を行うとき、高速化を打ち消すのはどの段階のコスト?"
-    answer="データの入出力 (量子状態への読み込みと測定による読み出し)"
+    answer="データの読み込みと結果の取り出し"
   ></orbit-prompt>
   <orbit-prompt
     question="従来のコンピュータとの役割分担で考えると、量子コンピュータはどのような種類の装置?"
@@ -128,7 +132,7 @@ const base = import.meta.env.BASE_URL
     answer="GPU"
   ></orbit-prompt>
   <orbit-prompt
-    question="量子コンピュータのうち、量子ビットを使って計算を担う部分や装置を何と呼ぶ?"
+    question="量子コンピュータの中で、計算を担うコアの部分を何と呼ぶ?"
     answer="QPU (Quantum Processing Unit: 量子処理ユニット)"
   ></orbit-prompt>
 </orbit-reviewarea>
