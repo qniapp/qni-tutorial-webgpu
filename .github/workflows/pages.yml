@@ -45,14 +45,25 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Test pinned embed release verification
         run: pnpm run test:unit
+      - name: Cache built WebGPU assets
+        id: webgpu-assets-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            public/qni-webgpu
+            public/app
+          key: webgpu-assets-${{ runner.os }}-${{ runner.arch }}-${{ steps.webgpu.outputs.ref }}-${{ hashFiles('scripts/fetch-qni-webgpu.sh') }}
       - name: Install upstream Rust toolchain and wasm target
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         run: |
           env -C .qni-webgpu-source rustup show active-toolchain
           env -C .qni-webgpu-source rustup target add wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         with:
           workspaces: .qni-webgpu-source/apps/web -> target
       - name: Cache prebuilt Trunk
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         id: trunk-cache
         uses: actions/cache@v5
         with:
@@ -61,7 +72,7 @@ jobs:
             ~/.cache/trunk
           key: trunk-${{ runner.os }}-${{ runner.arch }}-0.21.14-${{ hashFiles('.qni-webgpu-source/apps/web/Cargo.lock', '.qni-webgpu-source/apps/web/Trunk.toml') }}
       - name: Install prebuilt Trunk
-        if: steps.trunk-cache.outputs.cache-hit != 'true'
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true' && steps.trunk-cache.outputs.cache-hit != 'true'
         env:
           TRUNK_VERSION: 0.21.14
         run: |
@@ -73,8 +84,10 @@ jobs:
           mkdir -p "$HOME/.local/bin"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$HOME/.local/bin" trunk
       - name: Add Trunk to PATH
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Build pinned WebGPU embed and standalone app
+        if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         run: bash scripts/fetch-qni-webgpu.sh "$GITHUB_WORKSPACE/.qni-webgpu-source"
       - name: Build Astro and upload Pages artifact
         uses: withastro/action@v6
@@ -85,6 +98,39 @@ jobs:
         with:
           node-version: 24
           build-cmd: pnpm run typecheck && pnpm run build
+      - name: Upload built site for Playwright
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+          retention-days: 7
+
+  mobile-acceptance:
+    runs-on: ubuntu-latest
+    env:
+      QNI_EMBED_PREBUILT: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned WebGPU commit
+        id: webgpu
+        shell: bash
+        run: echo "ref=$(tr -d '\r\n' < qni-webgpu.ref)" >> "$GITHUB_OUTPUT"
+      - name: Check out WebGPU source
+        uses: actions/checkout@v7
+        with:
+          repository: qniapp/qni-webgpu
+          ref: ${{ steps.webgpu.outputs.ref }}
+          path: .qni-webgpu-source
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install tutorial dependencies
+        run: pnpm install --frozen-lockfile
       # Exercise the same attested release in an isolated acceptance build.
       - name: Install mobile acceptance Chromium
         run: pnpm exec playwright install --with-deps chromium
@@ -100,8 +146,37 @@ jobs:
           path: test-results/pinned-embed-mobile
           if-no-files-found: ignore
           retention-days: 14
-      # Requires the real pinned public assets and Chromium installed above.
-      # Its temporary outDir builds must not replace the default dist artifact.
+
+  migration-test:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read pinned WebGPU commit
+        id: webgpu
+        shell: bash
+        run: echo "ref=$(tr -d '\r\n' < qni-webgpu.ref)" >> "$GITHUB_OUTPUT"
+      - name: Check out WebGPU source
+        uses: actions/checkout@v7
+        with:
+          repository: qniapp/qni-webgpu
+          ref: ${{ steps.webgpu.outputs.ref }}
+          path: .qni-webgpu-source
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Restore built WebGPU assets
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            public/qni-webgpu
+            public/app
+          key: webgpu-assets-${{ runner.os }}-${{ runner.arch }}-${{ steps.webgpu.outputs.ref }}-${{ hashFiles('scripts/fetch-qni-webgpu.sh') }}
+          fail-on-cache-miss: true
       - name: Test introduction migration build
         run: pnpm run test:migration
       - name: Upload migration test results
@@ -112,18 +187,16 @@ jobs:
           path: test-results/migration
           if-no-files-found: ignore
           retention-days: 14
-      - name: Upload built site for Playwright
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-dist
-          path: dist
-          retention-days: 7
 
   test:
     needs: build
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -136,13 +209,13 @@ jobs:
         with:
           name: site-dist
           path: dist
-      - name: Run Playwright
-        run: pnpm exec playwright test
+      - name: Run Playwright (shard ${{ matrix.shard }}/10)
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/10
       - name: Upload Playwright results
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.shard }}
           path: |
             test-results
             playwright-report
