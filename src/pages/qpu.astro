@@ -47,6 +47,34 @@ const base = import.meta.env.BASE_URL
   といった量子アルゴリズムは幅広い応用が研究されており、条件が合えば高速化が見込めるため、特定タスク向けアクセラレータとしての量子コンピュータが期待されているのです。
 </p>
 
+<table class="task-comparison" role="table">
+  <caption>量子コンピュータに向かない処理・向く処理</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">処理の例</th>
+      <th scope="col" role="columnheader">得意な装置</th>
+      <th scope="col" role="columnheader">量子コンピュータとの相性</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row">
+      <th scope="row" role="rowheader">Web 閲覧・文書作成・表計算</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">得意な装置</span>CPU</td>
+      <td role="cell"><strong>向かない</strong>今の CPU で十分速く動くため、高価な量子コンピュータを使う必要がない。</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">動画編集・データベース集計</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">得意な装置</span>従来のコンピュータ</td>
+      <td role="cell"><strong>向かない</strong>大量データの読み込みと結果の取り出しに時間がかかり、計算の速さが打ち消される。</td>
+    </tr>
+    <tr class="quantum-tasks" role="row">
+      <th scope="row" role="rowheader">量子探索・量子因数分解・HHL など</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">得意な装置</span>量子コンピュータ<span class="condition">条件が合う場合</span></td>
+      <td role="cell"><strong>条件付きで向く</strong>少ないデータで大きな計算を行うため、条件が合えば高速化が見込める。</td>
+    </tr>
+  </tbody>
+</table>
+
 <p>
   特定のタスク向けの設計を<strong>ドメイン指向アーキテクチャ</strong>と呼びます。代表例は <strong>GPU</strong> (Graphics Processing Unit: 画像処理ユニット) です。GPU はもともと画像処理向けの装置ですが、たくさんのコアで並列に計算できるので、ニューラルネットワークの計算にも向いています。今では、機械学習に特化した GPU もあります。
 </p>
@@ -92,7 +120,7 @@ const base = import.meta.env.BASE_URL
 <figure>
   <img
     src={`${base}images/qpu_gpu_vs_qpu.svg`}
-    alt="GPU と QPU の比較。どちらも CPU から仕事の一部を任されるアクセラレータだが、GPU は同じ計算をいっせいに並列実行し、QPU は量子ビットの状態を操作する。"
+    alt="GPU と QPU の類似性。どちらも CPU から適した仕事の一部を任され、専用の開発環境を使う。GPU は同じ計算をいっせいに実行し、開発環境には CUDA や OpenACC がある。QPU は量子ビットの状態を操作し、開発にはシミュレータなどを使う。"
   />
 </figure>
 
@@ -142,4 +170,62 @@ const base = import.meta.env.BASE_URL
 
 <style>
   .italic { font-style: italic; }
+  .task-comparison {
+    width: var(--prose-width);
+    margin: 32px 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .task-comparison caption {
+    margin-bottom: 12px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .task-comparison th, .task-comparison td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .task-comparison thead th {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .task-comparison thead th:nth-child(1) { width: 29%; }
+  .task-comparison thead th:nth-child(2) { width: 27%; }
+  .task-comparison tbody th { font-weight: 500; }
+  .task-comparison strong { display: block; margin-bottom: 4px; font-weight: 600; }
+  .task-comparison .condition { display: block; color: var(--muted); font-size: 12px; }
+  .task-comparison .quantum-tasks { background: rgba(67, 133, 190, 0.08); }
+  .task-comparison .quantum-tasks strong { color: #4385be; }
+  .task-comparison .mobile-label { display: none; }
+  @media (max-width: 639.98px) {
+    .task-comparison, .task-comparison caption, .task-comparison tbody,
+    .task-comparison tr, .task-comparison th, .task-comparison td { display: block; width: 100%; }
+    /* Keep column headers available to assistive technology in the stacked layout. */
+    .task-comparison thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .task-comparison tbody { border-top: 1px solid var(--border); }
+    .task-comparison tr { padding: 16px; border-bottom: 1px solid var(--border); }
+    .task-comparison th, .task-comparison td { padding: 0; border: 0; }
+    .task-comparison tbody th { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+    .task-comparison td + td { margin-top: 12px; }
+    .task-comparison .mobile-label { display: inline; margin-right: 12px; color: var(--muted); font-size: 12px; }
+    .task-comparison .condition { display: inline; margin-left: 8px; }
+  }
 </style>
