@@ -19,7 +19,7 @@ const slug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
 const embedDirectory = hasCircuit ? embedDirectories[slug] : undefined
 // Original prev/next follow the sidebar order; unported pages are skipped.
 const pages = toc.flatMap(chapter => chapter.pages)
-const index = pages.findIndex(page => href(page.slug) === Astro.url.pathname)
+const index = pages.findIndex(page => page.slug === slug)
 const prev = index < 0 ? undefined : pages.slice(0, index).findLast(page => isAvailable(page.slug))
 const next = index < 0 ? undefined : pages.slice(index + 1).find(page => isAvailable(page.slug))
 ---

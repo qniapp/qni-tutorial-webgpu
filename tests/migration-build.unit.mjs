@@ -45,6 +45,17 @@ test('opt-in introduction uses the retained tutorial URLs and assets', async () 
     for (const file of ['qni-embed.mjs', 'qni-embed-error.mjs', 'qni-web.js', 'qni-web_bg.wasm']) {
       assert.ok((await readFile(join(output, 'qni-webgpu', file))).length > 0, file)
     }
+    const qpuHtml = await readFile(join(output, 'qpu/index.html'), 'utf8')
+    assert.match(qpuHtml, /href="\/qni\/qpu\.html" aria-current="page"/)
+    assert.match(qpuHtml, /class="page-footer-link page-footer-prev" href="\/qni\/"/)
+    assert.match(qpuHtml, /class="page-footer-link page-footer-next" href="\/qni\/what_qpu_do_faster\.html"/)
+    assert.match(qpuHtml, /src="\/qni\/images\/qpu_cpu_roles\.svg"/)
+    assert.match(qpuHtml, /src="\/qni\/images\/qpu_gpu_vs_qpu\.svg"/)
+    assert.doesNotMatch(qpuHtml, /\/qni-tutorial-webgpu\//)
+    for (const match of qpuHtml.matchAll(/(?:src|href)="(\/qni\/[^"#]+)"/g)) {
+      if (match[1].endsWith('.html')) continue
+      await readFile(join(output, match[1].slice('/qni/'.length)))
+    }
     await checkBrowser(output)
     execFileSync('pnpm', ['run', 'build', '--outDir', output], {
       env: { ...process.env, QNI_TUTORIAL_MIGRATION: '0', QNI_EMBED_PREBUILT: '0', QNI_H_GATE_PREBUILT: '0' }, stdio: 'pipe',
