@@ -11,10 +11,12 @@
     "amplitude"
   ],
   "images": [
-    "images/what-qpu-do-faster/matrix_multiplication.png",
-    "images/what-qpu-do-faster/qpu_operations_matrix_and_state_vector.png",
-    "images/what-qpu-do-faster/state_vector_norm1.png",
-    "images/what-qpu-do-faster/reversible_matrix_multiplication.png"
+    "images/what_qpu_do_faster/qpu_matrix_and_state.svg",
+    "images/what_qpu_do_faster/qpu_input_vector_3qubit.svg",
+    "images/what_qpu_do_faster/qpu_norm_preserved.svg",
+    "images/what_qpu_do_faster/qpu_reversible_matrix.svg",
+    "images/what_qpu_do_faster/qpu_measurement_prob.svg",
+    "images/what_qpu_do_faster/qpu_measurement_outcome.svg"
   ],
   "orbitPrompts": 12,
   "sourceSha": "acf87bfa9b377ca37ff2f9f733a9011cbf34be1d",

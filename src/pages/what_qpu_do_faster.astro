@@ -1,6 +1,5 @@
 ---
 import MatrixMultiplicationExplorer from '../components/MatrixMultiplicationExplorer.astro'
-import MatrixIllustration from '../components/MatrixIllustration.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 const base = import.meta.env.BASE_URL
@@ -31,6 +30,7 @@ const base = import.meta.env.BASE_URL
 </div>
 
 <p>
+  では、この行列とベクトルは、量子コンピュータではそれぞれ何に対応するのでしょうか。
   QPU では、行列が命令を、ベクトルが<strong>量子ビット</strong><Sidenote id="qubit" numbered>量子コンピュータで扱う情報の最小単位を量子ビットと呼びます。量子ビット数の大きい量子コンピュータほど規模の大きい計算ができます。1,000 量子ビットを超える実機もあります。</Sidenote>の状態を表します。
   ベクトルは、たとえば 3 量子ビットなら 000、001、…、111 のように、0 と 1 の組み合わせ 1 つにつき 1 つの数 (成分) を持ちます。一般に \(n\) 量子ビットでは成分が \(2^n\) 個あり、これらを縦に並べて、ある時点での量子コンピュータの状態を表します。
   行列をベクトルに掛けると、QPU が命令を 1 つ実行し、量子ビットの状態が変わります。
@@ -38,7 +38,10 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <figure>
-  <MatrixIllustration kind="qpu" />
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_matrix_and_state.svg`}
+    alt="QPU 命令による状態の更新（3 量子ビットの例）。8×8 の行列が QPU 命令、000 から 111 までの 8 成分を持つベクトルが量子ビットの状態を表し、行列を掛けて状態を更新する。"
+  />
 </figure>
 
 <p>
@@ -63,7 +66,12 @@ const base = import.meta.env.BASE_URL
   個の量子ビットを持つマシンでは、数を 2 の \(n\) 乗個ならべたベクトルの掛け算を実行します。</Sidenote>
 </p>
 
-<p>{String.raw`$$\begin{bmatrix} 0.5 \\ 0 \\ 0 \\ 0.707 \\ 0 \\ 0 \\ 0.5 \\ 0 \end{bmatrix}$$`}</p>
+<figure>
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_input_vector_3qubit.svg`}
+    alt="3 量子ビットの入力ベクトル。000 から 111 までの 0 と 1 の組み合わせに対して 2 の 3 乗 = 8 個の成分（0.5, 0, 0, 0.707, 0, 0, 0.5, 0）が縦に並ぶ。"
+  />
+</figure>
 
 <p>
   ここでの問題は、値をセットしなければならないベクトルのサイズが \(2\) の \(n\)
@@ -108,7 +116,10 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <figure>
-  <MatrixIllustration kind="norm" />
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_norm_preserved.svg`}
+    alt="行列を掛けても各成分の絶対値の二乗の和は 1 のまま。入力ベクトルも、行列を掛けて得られる新しいベクトルも、各成分の絶対値の二乗の和が 1 で変わらない。"
+  />
 </figure>
 
 <p>
@@ -123,7 +134,10 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <figure>
-  <MatrixIllustration kind="reversible" />
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_reversible_matrix.svg`}
+    alt="行列の可逆性。元の状態に行列 A を掛けて新しい状態になったあと、別の行列 A' を掛けると元の状態に戻る。"
+  />
 </figure>
 
 <p>
@@ -167,31 +181,29 @@ const base = import.meta.env.BASE_URL
   量子コンピュータから結果を取り出す操作を<strong>測定</strong>と呼び、私たちが得られるのは測定の結果だけです。
 </p>
 
-<p>たとえば、量子コンピュータが掛け算の結果として次のベクトルを持っているとします。</p>
+<p>
+  たとえば、量子コンピュータが掛け算の結果として下の図の左側のベクトルを持っているとします。
+  ここで測定を行うと、各成分を二乗した値がそれぞれの結果が出る確率 (\(\%\)) になります<Sidenote id="approx-sqrt-half" numbered>{String.raw`この例の \(0.707\) は \(\frac{1}{\sqrt{2}}\)（約 \(0.7071\)）を小数第 3 位までに丸めた値です。そのため、ここでは 2 乗した値を \(50\%\)（\(0.5\)）として表しています。`}</Sidenote>。
+</p>
 
-<p>{String.raw`$$\begin{bmatrix} 0 \\ 0.5 \\ 0 \\ 0 \\ 0.707 \\ 0 \\ 0.5 \\ 0 \end{bmatrix}$$`}</p>
-
-<p>ここで測定を行うと、各成分を二乗した値がそれぞれの結果が出る確率 (\(\%\)) になります<Sidenote id="approx-sqrt-half" numbered>{String.raw`この例の \(0.707\) は \(\frac{1}{\sqrt{2}}\)（約 \(0.7071\)）を小数第 3 位までに丸めた値です。そのため、ここでは 2 乗した値を \(50\%\)（\(0.5\)）として表しています。`}</Sidenote>。</p>
-
-<p class="overflow-auto"><fit-content>{String.raw`
-  $$\begin{bmatrix} 0 \\ 0.5 \\ 0 \\ 0 \\ 0.707 \\ 0 \\ 0.5 \\ 0 \end{bmatrix} \longrightarrow
-  \begin{bmatrix} 0^2 \\ (0.5)^2 \\ 0^2 \\ 0^2 \\ (0.707)^2 \\ 0^2 \\ (0.5)^2 \\ 0^2 \end{bmatrix}
-  \longrightarrow \begin{bmatrix} 0\% \\ 25\% \\ 0\% \\ 0\% \\ 50\% \\ 0\% \\ 25\% \\ 0\%
-  \end{bmatrix}$$
-`}</fit-content></p>
+<figure>
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_measurement_prob.svg`}
+    alt="測定すると各成分の 2 乗が確率になる。計算後の状態の非ゼロ成分 0.5, 0.707, 0.5 を 2 乗すると、それぞれ 001 が 25%、100 が 50%、110 が 25% になり、合計 100% になる。"
+  />
+</figure>
 
 <p>
   そして量子コンピュータは、それぞれの確率に従って、1 つの成分だけを 1 とするベクトルを出力します。
   ユーザはこれらのベクトルのうちどれか 1 つだけを、確率的に取り出すことしかできません。
 </p>
 
-<p class="overflow-auto">{String.raw`
-  $$ \begin{bmatrix} 0\% \\ \textcolor{red}{25\%} \\ 0\% \\ 0\% \\ \textcolor{red}{50\%} \\ 0\% \\
-  \textcolor{red}{25\%} \\ 0\% \end{bmatrix} \longrightarrow \begin{bmatrix} 0 \\ \textcolor{red}{1}
-  \\ 0 \\ 0 \\ 0 \\ 0 \\ 0 \\ 0 \end{bmatrix}\ または\ \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \\
-  \textcolor{red}{1} \\ 0 \\ 0 \\ 0 \end{bmatrix} または\ \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 0 \\ 0
-  \\ \textcolor{red}{1} \\ 0 \end{bmatrix} $$
-`}</p>
+<figure>
+  <img
+    src={`${base}images/what_qpu_do_faster/qpu_measurement_outcome.svg`}
+    alt="取り出せるのは確率に応じた 1 つだけ。25% で 001、50% で 100、25% で 110 のいずれか 1 つの成分だけが 1 のベクトルが出力される。"
+  />
+</figure>
 
 <p>
   QPU の掛け算は、測定結果の確率のもとを計算します。
