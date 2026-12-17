@@ -75,7 +75,7 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     const sidenotes = fixture === intro
       ? [...fixture.sidenotes, 'feynman', 'semiconductor', 'ftqc']
       : fixture === faster
-        ? [...fixture.sidenotes, 'one-step-matrix', 'approx-sqrt-half']
+        ? [...fixture.sidenotes, 'one-step-matrix', 'matrix-scaling', 'approx-sqrt-half']
         : fixture.sidenotes
     await expect(page.locator('main .margin-note')).toHaveCount(sidenotes.length)
     for (const id of sidenotes) await expect(page.locator(`#margin-note-${id}`)).toHaveCount(1)
@@ -109,6 +109,7 @@ for (const fixture of [qpu, faster, pbit, superposition, qubit, phase, notation,
     await expect(page.locator('.site-header .brand-qni')).toHaveText('Qni')
     await expect(page.locator('.site-header .brand-tutorial')).toHaveText('TUTORIAL')
     if (fixture.slug === 'what_qpu_do_faster') {
+      await expect(page.locator('matrix-multiplication-explorer[data-original-image]')).toHaveCount(1)
       expect(await page.locator('main mjx-container').count()).toBeGreaterThan(10)
       expect(await page.locator('main mjx-merror').count()).toBe(0)
       expect(await page.locator('main img').evaluateAll(es => es.every(e => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0))).toBe(true)
