@@ -213,10 +213,24 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
+    # Playwright shards by test count, not duration, so long @heavy tests would
+    # cluster in one shard. Run them in their own shards: 12 + 6 test jobs plus
+    # mobile-acceptance and migration-test fit the 20 concurrent-job limit.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        group: [main, heavy]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        exclude:
+          - { group: heavy, shard: 7 }
+          - { group: heavy, shard: 8 }
+          - { group: heavy, shard: 9 }
+          - { group: heavy, shard: 10 }
+          - { group: heavy, shard: 11 }
+          - { group: heavy, shard: 12 }
+    env:
+      SHARD_TOTAL: ${{ matrix.group == 'heavy' && 6 || 12 }}
+      GREP_FLAG: ${{ matrix.group == 'heavy' && '--grep' || '--grep-invert' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -229,13 +243,13 @@ jobs:
         with:
           name: site-dist
           path: dist
-      - name: Run Playwright (shard ${{ matrix.shard }}/16)
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/16
+      - name: Run Playwright (${{ matrix.group }} ${{ matrix.shard }})
+        run: pnpm exec playwright test "$GREP_FLAG" @heavy --shard="${{ matrix.shard }}/$SHARD_TOTAL"
       - name: Upload Playwright results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-results-${{ matrix.shard }}
+          name: playwright-results-${{ matrix.group }}-${{ matrix.shard }}
           path: |
             test-results
             playwright-report

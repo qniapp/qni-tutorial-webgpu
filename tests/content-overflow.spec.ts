@@ -10,7 +10,7 @@ const chunkSize = Math.ceil(allSlugs.length / chunkCount)
 
 for (let chunk = 0; chunk < chunkCount; chunk++) {
   const slugs = allSlugs.slice(chunk * chunkSize, (chunk + 1) * chunkSize)
-  test(`ported pages have no inner content scrollbars at 390px and 1440px (chunk ${chunk + 1}/${chunkCount})`, async ({ page }) => {
+  test(`ported pages have no inner content scrollbars at 390px and 1440px (chunk ${chunk + 1}/${chunkCount})`, { tag: '@heavy' }, async ({ page }) => {
     test.setTimeout(180_000)
     const failures: object[] = []
     for (const slug of slugs) {

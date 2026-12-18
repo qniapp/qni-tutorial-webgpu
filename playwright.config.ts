@@ -7,6 +7,8 @@ export default defineConfig({
   testIgnore: '**/pinned-embed-mobile.spec.ts',
   fullyParallel: true,
   workers: 1,
+  // Per-test durations in CI logs keep shard balancing measurable.
+  reporter: 'list',
   timeout: 60_000,
   use: {
     baseURL: `http://127.0.0.1:${port}`,
