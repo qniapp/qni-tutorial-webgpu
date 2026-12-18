@@ -4,7 +4,6 @@
   "description": "量子コンピュータの得意分野と制限",
   "sidenotes": [
     "qubit",
-    "state-vector-size",
     "square-sum",
     "matrix-inverse",
     "rotation-matrix",
