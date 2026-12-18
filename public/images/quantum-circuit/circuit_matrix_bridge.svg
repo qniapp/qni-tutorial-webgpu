@@ -1,0 +1,111 @@
+<svg width="500" height="338" viewBox="0 0 500 338" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#4385BE" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="500" height="338" fill="#FFFCF0" />
+
+  <!-- Dot grid panel (matches existing intro figures) -->
+  <rect x="40" y="16" width="420" height="266" fill="url(#dot-grid)" />
+
+  <!-- Section label: top (Quantum Circuit) -->
+  <text x="56" y="36" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11" font-weight="600">量子回路</text>
+  <text x="328" y="36" fill="#878580" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="10.5">左から右へ実行</text>
+  <line x1="414" y1="32.5" x2="444" y2="32.5" stroke="#878580" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+
+  <!-- Wires (2 qubits) -->
+  <line x1="56" y1="74" x2="444" y2="74" stroke="#6F6E69" stroke-width="1.5" />
+  <line x1="56" y1="118" x2="444" y2="118" stroke="#6F6E69" stroke-width="1.5" />
+
+  <!-- Col 1 (x=102): |0> initialization (WRITE) -->
+  <rect x="84" y="59" width="36" height="30" rx="4" fill="#FFFCF0" stroke="#4385BE" stroke-width="1.4" />
+  <text x="102" y="79" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="13" font-weight="600">|0⟩</text>
+  <rect x="84" y="103" width="36" height="30" rx="4" fill="#FFFCF0" stroke="#4385BE" stroke-width="1.4" />
+  <text x="102" y="123" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="13" font-weight="600">|0⟩</text>
+
+  <!-- Col 2 (x=202): H gate on wire 0 -->
+  <rect x="186" y="58" width="32" height="32" rx="4" fill="#24837B" />
+  <text x="202" y="79.5" text-anchor="middle" fill="#FFFCF0" font-family="'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="15" font-weight="700">H</text>
+
+  <!-- Col 3 (x=302): CNOT (control on wire 0, X on wire 1) -->
+  <line x1="302" y1="74" x2="302" y2="118" stroke="#24837B" stroke-width="2" />
+  <circle cx="302" cy="74" r="5" fill="#24837B" />
+  <circle cx="302" cy="118" r="12" fill="#24837B" />
+  <line x1="296" y1="118" x2="308" y2="118" stroke="#FFFCF0" stroke-width="1.8" />
+  <line x1="302" y1="112" x2="302" y2="124" stroke="#FFFCF0" stroke-width="1.8" />
+
+  <!-- Col 4 (x=402): Measurement on wire 0 & 1 -->
+  <g transform="translate(386, 58)">
+    <rect width="32" height="32" rx="4" fill="#FFFCF0" stroke="#6F6E69" stroke-width="1.4" />
+    <path d="M7 22C7 16 11 12 16 12C21 12 25 16 25 22" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="16" y1="22" x2="22" y2="11" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="16" cy="22" r="1.8" fill="#6F6E69" />
+  </g>
+  <g transform="translate(386, 102)">
+    <rect width="32" height="32" rx="4" fill="#FFFCF0" stroke="#6F6E69" stroke-width="1.4" />
+    <path d="M7 22C7 16 11 12 16 12C21 12 25 16 25 22" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="16" y1="22" x2="22" y2="11" stroke="#6F6E69" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="16" cy="22" r="1.8" fill="#6F6E69" />
+  </g>
+
+  <!-- Vertical correspondence connectors -->
+  <line x1="102" y1="138" x2="102" y2="180" stroke="#4385BE" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrow-blue)" />
+  <line x1="202" y1="138" x2="202" y2="180" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrow-teal)" />
+  <line x1="302" y1="138" x2="302" y2="180" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrow-teal)" />
+  <line x1="402" y1="138" x2="402" y2="180" stroke="#6F6E69" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrow-muted)" />
+
+  <!-- Step cards (bottom row) -->
+  <!-- Card 1: Initial vector -->
+  <rect x="60" y="186" width="84" height="68" rx="6" fill="#EBF3F9" stroke="#4385BE" stroke-width="1.3" />
+  <text x="102" y="209" text-anchor="middle" fill="#205EA6" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">初期ベクトル</text>
+  <text x="102" y="226" text-anchor="middle" fill="#205EA6" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11">を用意</text>
+  <text x="102" y="244" text-anchor="middle" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="9.5">4 個の成分</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="146" y1="220" x2="157" y2="220" stroke="#878580" stroke-width="1.3" marker-end="url(#arrow-muted)" />
+
+  <!-- Card 2: Matrix 1 -->
+  <rect x="160" y="186" width="84" height="68" rx="6" fill="#E6F4F1" stroke="#24837B" stroke-width="1.3" />
+  <text x="202" y="209" text-anchor="middle" fill="#1C6B64" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">行列 1</text>
+  <text x="202" y="226" text-anchor="middle" fill="#1C6B64" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11">を掛ける</text>
+  <text x="202" y="244" text-anchor="middle" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="9.5">状態を更新</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="246" y1="220" x2="257" y2="220" stroke="#878580" stroke-width="1.3" marker-end="url(#arrow-muted)" />
+
+  <!-- Card 3: Matrix 2 -->
+  <rect x="260" y="186" width="84" height="68" rx="6" fill="#E6F4F1" stroke="#24837B" stroke-width="1.3" />
+  <text x="302" y="209" text-anchor="middle" fill="#1C6B64" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">行列 2</text>
+  <text x="302" y="226" text-anchor="middle" fill="#1C6B64" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11">を掛ける</text>
+  <text x="302" y="244" text-anchor="middle" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="9.5">状態を更新</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="346" y1="220" x2="357" y2="220" stroke="#878580" stroke-width="1.3" marker-end="url(#arrow-muted)" />
+
+  <!-- Card 4: Measurement -->
+  <rect x="360" y="186" width="84" height="68" rx="6" fill="#F2F0E5" stroke="#6F6E69" stroke-width="1.3" />
+  <text x="402" y="209" text-anchor="middle" fill="#100F0F" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">測定して</text>
+  <text x="402" y="226" text-anchor="middle" fill="#100F0F" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11">取り出す</text>
+  <text x="402" y="244" text-anchor="middle" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="9.5">確率で 1 つ</text>
+
+  <!-- Section label: bottom (cleanly below cards, zero overlap) -->
+  <text x="60" y="274" fill="#6F6E69" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="11" font-weight="600">内部で行われる計算（前ページ）</text>
+
+  <!-- Dotted divider -->
+  <line x1="40" y1="292" x2="460" y2="292" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+
+  <!-- Figure title -->
+  <text x="250" y="320" text-anchor="middle" fill="#100F0F" font-family="'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">量子回路と行列の掛け算の対応（2 量子ビットの例）</text>
+</svg>
