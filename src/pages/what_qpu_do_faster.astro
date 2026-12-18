@@ -194,7 +194,7 @@ const base = import.meta.env.BASE_URL
 <figure>
   <img
     src={`${base}images/what_qpu_do_faster/qpu_measurement_prob.svg`}
-    alt="測定すると各成分の 2 乗が確率になる。計算後の状態の非ゼロ成分 0.5, 0.707, 0.5 を 2 乗すると、それぞれ 001 が 25%、100 が 50%、110 が 25% になり、合計 100% になる。"
+    alt="測定すると各成分の 2 乗が確率になる。計算後の状態の非ゼロ成分 0.5, 0.707, 0.5 を 2 乗すると、それぞれ 001 が 25%、010 が 50%、111 が 25% になり、合計 100% になる。"
   />
 </figure>
 
@@ -206,7 +206,7 @@ const base = import.meta.env.BASE_URL
 <figure>
   <img
     src={`${base}images/what_qpu_do_faster/qpu_measurement_outcome.svg`}
-    alt="取り出せるのは確率に応じた 1 つだけ。25% で 001、50% で 100、25% で 110 のいずれか 1 つの成分だけが 1 のベクトルが出力される。"
+    alt="取り出せるのは確率に応じた 1 つだけ。25% で 001、50% で 010、25% で 111 のいずれか 1 つの成分だけが 1 のベクトルが出力される。"
   />
 </figure>
 
