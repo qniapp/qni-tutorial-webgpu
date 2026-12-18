@@ -45,7 +45,7 @@ const base = import.meta.env.BASE_URL
   >
   より引用</Sidenote>
   <img
-    src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.jpeg`}
+    src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.png`}
     alt="水平方向に伸びる複数のワイヤの上に QPU 命令が左から右へ並んだ量子回路の例。"
     class="h-auto w-full"
   />
@@ -58,27 +58,6 @@ const base = import.meta.env.BASE_URL
   本のワイヤを持ちます。 量子回路は楽譜と同じく、一番左の列から右に向かって実行されます。
   ワイヤ上に置かれた QPU 命令が各量子ビットに対して演算を行います。
 </p>
-
-<h3>クイズ</h3>
-
-<orbit-reviewarea color="brown">
-  <orbit-prompt
-    question="このページで紹介する低水準言語では、何を積み重ねてプログラム全体を記述する?"
-    answer="ビットレベルでの演算"
-  >
-  </orbit-prompt>
-  <orbit-prompt cloze="量子プログラムを図式として表したものを{量子回路}と呼ぶ"></orbit-prompt>
-  <orbit-prompt cloze="量子回路で水平方向に伸びる線を{ワイヤ}と呼ぶ"> </orbit-prompt>
-  <orbit-prompt
-    question="量子回路で、ワイヤ上の H などの箱は量子ビットに対して何を行う?"
-    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/basic_quantum_circuit.png"
-    answer="演算"
-  >
-  </orbit-prompt>
-  <orbit-prompt cloze="量子回路のワイヤ 1 本は、{量子ビット 1 つ}に対応する"> </orbit-prompt>
-  <orbit-prompt question="量子回路はどの方向に実行される?" answer="左から右 (楽譜と同じ)">
-  </orbit-prompt>
-</orbit-reviewarea>
 
 <h2>代表的な基本 QPU 命令</h2>
 
@@ -239,6 +218,27 @@ const base = import.meta.env.BASE_URL
     </tbody>
   </table>
 </div>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="このページで紹介する低水準言語では、何を積み重ねてプログラム全体を記述する?"
+    answer="ビットレベルでの演算"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="量子プログラムを図式として表したものを{量子回路}と呼ぶ"></orbit-prompt>
+  <orbit-prompt cloze="量子回路で水平方向に伸びる線を{ワイヤ}と呼ぶ"> </orbit-prompt>
+  <orbit-prompt
+    question="量子回路で、ワイヤ上の H などの箱は量子ビットに対して何を行う?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/basic_quantum_circuit.png"
+    answer="演算"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="量子回路のワイヤ 1 本は、{量子ビット 1 つ}に対応する"> </orbit-prompt>
+  <orbit-prompt question="量子回路はどの方向に実行される?" answer="左から右 (楽譜と同じ)">
+  </orbit-prompt>
+</orbit-reviewarea>
 
 <script>import "../components/circuit-display"</script>
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
