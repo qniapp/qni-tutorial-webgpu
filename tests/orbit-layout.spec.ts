@@ -67,7 +67,7 @@ for (const width of [390, 1280]) {
         const heading = review.locator('xpath=preceding-sibling::*[self::h2 or self::h3][1]')
         await expect(heading, file).toHaveText('クイズ')
         expect(await heading.evaluate(el => el.localName), file)
-          .toBe(file === 'what_qpu_do_faster.astro' ? 'h3' : 'h2')
+          .toBe(file === 'what_qpu_do_faster.astro' || file === 'quantum_circuit.astro' ? 'h3' : 'h2')
         expect(await review.evaluate(el => {
           const style = getComputedStyle(el)
           return [style.borderWidth, style.backgroundColor, style.padding, style.marginBlockStart, style.marginBlockEnd, style.marginLeft,
