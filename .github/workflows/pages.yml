@@ -211,8 +211,8 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    # Runs on the bare runner: pulling the Playwright container image cost
+    # ~25s per job. Chromium comes from a cache keyed on the lockfile.
     # Playwright's --shard splits by test count, so slow files would cluster
     # in one shard. plan-shards.mjs balances by measured duration instead.
     # 18 test jobs plus mobile-acceptance and migration-test fit the
@@ -226,8 +226,22 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Cache Playwright Chromium
+        id: chromium-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
       - name: Download built site
         uses: actions/download-artifact@v4
         with:
