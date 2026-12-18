@@ -13,7 +13,7 @@ class FixtureRelease {
     const refFile = join(root, 'qni-embed.ref')
     await writeFile(refFile, `${sha}\n`)
     const { files, manifest } = buildReleaseFixture({ sourceCommit: sha })
-    const fixture = { root, sha, refFile, files, manifest, checksum: true, missing: false, badChecksum: false, checksumStatus: 200, requests: [], attestations: [], logs: [] }
+    const fixture = { root, sha, refFile, files, manifest, checksum: true, missing: false, badChecksum: false, checksumStatus: 200, requests: [], attestations: [], logs: [], trustDirectories: [] }
     const server = createServer((request, response) => {
       fixture.requests.push(request.url)
       const prefix = `/embed-${sha}/`
@@ -33,11 +33,18 @@ class FixtureRelease {
       log: message => fixture.logs.push(message),
       outputDir: join(root, 'output'),
       baseUrl: `http://127.0.0.1:${server.address().port}`,
-      verifyAttestation: async (filename, sha) => {
+      verifyAttestation: async (filename, sha, trustedRoot) => {
         // Record at invocation so concurrent verification still exposes call order.
-        const entry = { filename: filename.split(/[\\/]/).at(-1), sha }
+        const entry = { filename: filename.split(/[\\/]/).at(-1), sha, trustedRoot }
         fixture.attestations.push(entry)
         entry.bytes = await readFile(filename)
+      },
+      // Stand-in for `gh attestation trusted-root`; never touches the network.
+      fetchTrustedRoot: async directory => {
+        fixture.trustDirectories.push(directory)
+        const file = join(directory, 'trusted_root.jsonl')
+        await writeFile(file, '{"fixture":true}\n')
+        return file
       },
     }
     fixture.close = async () => {
@@ -167,13 +174,65 @@ test('default attestation verifier pins repository, workflow, branch and source 
     PinnedEmbed.runGh = async (...args) => { calls.push(args) }
     const sha = 'a'.repeat(40)
     await PinnedEmbed.verifyAttestation('manifest.json', sha)
-    expect(calls).toEqual([['gh', [
+    await PinnedEmbed.verifyAttestation('manifest.json', sha, '/trust/trusted_root.jsonl')
+    const policy = [
       'attestation', 'verify', 'manifest.json', '-R', 'qniapp/qni-webgpu',
       '--signer-workflow', 'qniapp/qni-webgpu/.github/workflows/embed-release.yml',
       '--source-ref', 'refs/heads/master', '--source-digest', sha,
       '--limit', '1000',
-    ], { timeout: 60_000 }]])
+    ]
+    expect(calls).toEqual([
+      ['gh', policy, { timeout: 60_000 }],
+      ['gh', [...policy, '--custom-trusted-root', '/trust/trusted_root.jsonl'], { timeout: 60_000 }],
+    ])
   } finally { PinnedEmbed.runGh = originalRunGh }
+})
+
+test('every verification uses one pre-fetched trusted root that is never published', async () => {
+  const fixture = await FixtureRelease.create()
+  try {
+    await PinnedEmbed.fetch(fixture.options)
+    expect(fixture.trustDirectories).toHaveLength(1)
+    const trustedRoot = join(fixture.trustDirectories[0], 'trusted_root.jsonl')
+    expect(fixture.attestations).toHaveLength(releaseAssets.length + 2)
+    expect(fixture.attestations.every(entry => entry.trustedRoot === trustedRoot)).toBe(true)
+    expect(await readdir(fixture.options.outputDir)).not.toContain('trusted_root.jsonl')
+    // The temporary trust directory is removed once verification is done.
+    await expect(readdir(fixture.trustDirectories[0])).rejects.toThrow(/ENOENT/)
+  } finally { await fixture.close() }
+})
+
+test('a trusted root failure stops before any verification and publishes nothing', async () => {
+  const fixture = await FixtureRelease.create()
+  try {
+    fixture.options.fetchTrustedRoot = async () => { throw new Error('Pinned embed: could not fetch the Sigstore trusted root: gh error (1)') }
+    await expect(PinnedEmbed.fetch(fixture.options)).rejects.toThrow(/could not fetch the Sigstore trusted root/)
+    expect(fixture.attestations).toEqual([])
+    expect(fixture.logs).toEqual([])
+    expect((await readdir(fixture.root)).sort()).toEqual(['qni-embed.ref'])
+  } finally { await fixture.close() }
+})
+
+test('default trusted root fetch runs gh once, writes its output and reports failures', async () => {
+  const originalRunGh = PinnedEmbed.runGh
+  const directory = await mkdtemp(join(tmpdir(), 'trusted-root-test-'))
+  try {
+    const calls = []
+    PinnedEmbed.runGh = async (...args) => { calls.push(args); return { stdout: '{"mediaType":"trusted-root"}\n' } }
+    const file = await PinnedEmbed.fetchTrustedRoot(directory)
+    expect(file).toBe(join(directory, 'trusted_root.jsonl'))
+    expect(await readFile(file, 'utf8')).toBe('{"mediaType":"trusted-root"}\n')
+    expect(calls).toEqual([['gh', ['attestation', 'trusted-root'], { timeout: 60_000, maxBuffer: 16 * 1024 * 1024 }]])
+    PinnedEmbed.runGh = async () => ({ stdout: '  \n' })
+    await expect(PinnedEmbed.fetchTrustedRoot(directory)).rejects.toThrow(/empty Sigstore trusted root/)
+    for (const [failure, message] of [[Object.assign(new Error('missing'), { code: 'ENOENT' }), /gh is missing/], [Object.assign(new Error('exit 1'), { code: 1 }), /gh error \(1\)/]]) {
+      PinnedEmbed.runGh = async () => { throw failure }
+      await expect(PinnedEmbed.fetchTrustedRoot(directory)).rejects.toThrow(message)
+    }
+  } finally {
+    PinnedEmbed.runGh = originalRunGh
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 // Model the external CLI's bounded lookup and certificate-policy selection,
