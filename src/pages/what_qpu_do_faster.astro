@@ -139,7 +139,7 @@ const base = import.meta.env.BASE_URL
 <figure>
   <img
     src={`${base}images/what_qpu_do_faster/qpu_reversible_matrix.svg`}
-    alt="行列の可逆性。元の状態に行列 A を掛けて新しい状態になったあと、別の行列 A' を掛けると元の状態に戻る。"
+    alt="行列の可逆性。元の状態に行列 A を掛けて新しい状態になったあと、行列 A' を掛けると元の状態に戻る。"
   />
 </figure>
 
@@ -169,7 +169,7 @@ const base = import.meta.env.BASE_URL
   ></orbit-prompt>
   <orbit-prompt
     question="各成分の絶対値の二乗の和を保つ正方行列の掛け算は、いつも何ができる?"
-    answer="別の行列を掛けて元のベクトルに戻せる"
+    answer="元に戻す行列を掛けて元のベクトルに戻せる"
   ></orbit-prompt>
   <orbit-prompt
     cloze="量子コンピュータがベクトルへ掛けることのできる行列を{ユニタリ}行列と呼ぶ"
