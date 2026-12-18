@@ -5,6 +5,7 @@ const port = Number(process.env.QNI_TEST_PORT ?? 4322)
 export default defineConfig({
   testDir: './tests',
   testIgnore: '**/pinned-embed-mobile.spec.ts',
+  fullyParallel: true,
   workers: 1,
   timeout: 60_000,
   use: {

@@ -1,5 +1,20 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import palettes from './fixtures/original-palettes.json' with { type: 'json' }
+
+const distDir = join(process.cwd(), 'dist')
+const decodeHtml = (value: string) => value.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+
+function readPalettes(slug: string): unknown[] {
+  const htmlPath = slug === 'index' ? join(distDir, 'index.html') : join(distDir, slug, 'index.html')
+  const html = readFileSync(htmlPath, 'utf8')
+  return [...html.matchAll(/<qni-webgpu-circuit\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)].map(([, attrs]) => {
+    const match = attrs.match(/\bpalette="([^"]*)"/)
+    return JSON.parse(decodeHtml(match![1]))
+  })
+}
+
 const tags = ['h-gate','x-gate','y-gate','z-gate','s-gate','s-dagger-gate','t-gate','t-dagger-gate','phase-gate','rnot-gate','rx-gate','ry-gate','rz-gate','qft-gate','qft-dagger-gate','write-gate','measurement-gate','control-gate','swap-gate']
 for (const dpr of [1,2]) for (const width of [1440,390]) {
   test.describe(`${width}px DPR${dpr}`, () => {
@@ -33,12 +48,12 @@ for (const dpr of [1,2]) for (const width of [1440,390]) {
     })
   })
 }
-for (const [slug, expected] of Object.entries(palettes)) {
-  test(`${slug} original palette per embed`, async ({ page }) => {
-    await page.goto(`/qni-tutorial-webgpu/${slug === 'index' ? '' : slug + '/'}`)
-    expect(await page.locator('qni-webgpu-circuit').evaluateAll(es => es.map(e => JSON.parse(e.getAttribute('palette')!)))).toEqual(expected)
-  })
-}
+
+test('all pages preserve original palette per embed', () => {
+  for (const [slug, expected] of Object.entries(palettes)) {
+    expect(readPalettes(slug), slug).toEqual(expected)
+  }
+})
 
 test('replaced illustrations no longer cite old images, retained images keep references', async ({ page }) => {
   for (const slug of ['h_gate','x_gate']) {
