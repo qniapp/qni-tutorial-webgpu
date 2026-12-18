@@ -7,8 +7,9 @@ export default defineConfig({
   testIgnore: '**/pinned-embed-mobile.spec.ts',
   fullyParallel: true,
   workers: 1,
-  // Per-test durations in CI logs keep shard balancing measurable.
-  reporter: 'list',
+  // CI keeps per-test durations: readable in the log, and as JSON for
+  // scripts/update-playwright-durations.mjs to rebalance shards.
+  reporter: process.env.CI ? [['list'], ['json', { outputFile: 'test-results/report.json' }]] : 'list',
   timeout: 60_000,
   use: {
     baseURL: `http://127.0.0.1:${port}`,

@@ -18,7 +18,7 @@ const chunkSize = Math.ceil(circuitPages.length / chunkCount)
 for (const width of [390, 1440]) {
   for (let chunk = 0; chunk < chunkCount; chunk++) {
     const slugs = circuitPages.slice(chunk * chunkSize, (chunk + 1) * chunkSize)
-    test(`circuit pages use the real runner preferred height at ${width}px (chunk ${chunk + 1}/${chunkCount})`, { tag: '@heavy' }, async ({ page }) => {
+    test(`circuit pages use the real runner preferred height at ${width}px (chunk ${chunk + 1}/${chunkCount})`, async ({ page }) => {
       test.setTimeout(300_000)
       await page.goto('/qni-tutorial-webgpu/')
       const adapter = await page.evaluate(async () => {
