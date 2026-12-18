@@ -7,7 +7,7 @@ for (const width of [1280, 390]) {
     await page.goto('/qni-tutorial-webgpu/quantum_circuit/')
     const prompts = page.locator('orbit-prompt')
     await expect(prompts).toHaveCount(6)
-    await expect(prompts.nth(0)).toHaveAttribute('question', 'このページで紹介する低水準言語では、何を積み重ねてプログラム全体を記述する?')
+    await expect(prompts.nth(0)).toHaveAttribute('question', '低水準言語では、何を積み重ねてプログラム全体を記述する?')
     await expect(prompts.nth(0)).toHaveAttribute('answer', 'ビットレベルでの演算')
     await expect(prompts.nth(3)).toHaveAttribute('question', '量子回路で、ワイヤ上の H などの箱は量子ビットに対して何を行う?')
     await expect(prompts.nth(3)).toHaveAttribute('answer', '演算')
