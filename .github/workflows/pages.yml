@@ -106,6 +106,7 @@ jobs:
           retention-days: 7
 
   mobile-acceptance:
+    needs: build
     runs-on: ubuntu-latest
     env:
       QNI_EMBED_PREBUILT: '1'
@@ -131,6 +132,11 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - name: Install tutorial dependencies
         run: pnpm install --frozen-lockfile
+      - name: Download built site
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
       # Exercise the same attested release in an isolated acceptance build.
       - name: Install mobile acceptance Chromium
         run: pnpm exec playwright install --with-deps chromium
@@ -169,14 +175,15 @@ jobs:
           version: 9.15.9
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Restore built WebGPU assets
-        uses: actions/cache/restore@v5
+      - name: Download built site
+        uses: actions/download-artifact@v4
         with:
-          path: |
-            public/qni-webgpu
-            public/app
-          key: webgpu-assets-${{ runner.os }}-${{ runner.arch }}-${{ steps.webgpu.outputs.ref }}-${{ hashFiles('scripts/fetch-qni-webgpu.sh') }}
-          fail-on-cache-miss: true
+          name: site-dist
+          path: dist
+      - name: Populate public/qni-webgpu from built site
+        run: |
+          mkdir -p public
+          cp -r dist/qni-webgpu public/qni-webgpu
       - name: Test introduction migration build
         run: pnpm run test:migration
       - name: Upload migration test results
