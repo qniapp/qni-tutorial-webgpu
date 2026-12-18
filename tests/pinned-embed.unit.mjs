@@ -34,7 +34,10 @@ class FixtureRelease {
       outputDir: join(root, 'output'),
       baseUrl: `http://127.0.0.1:${server.address().port}`,
       verifyAttestation: async (filename, sha) => {
-        fixture.attestations.push({ filename: filename.split(/[\\/]/).at(-1), bytes: await readFile(filename), sha })
+        // Record at invocation so concurrent verification still exposes call order.
+        const entry = { filename: filename.split(/[\\/]/).at(-1), sha }
+        fixture.attestations.push(entry)
+        entry.bytes = await readFile(filename)
       },
     }
     fixture.close = async () => {

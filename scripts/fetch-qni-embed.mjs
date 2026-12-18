@@ -108,28 +108,39 @@ export class PinnedEmbed {
     const backup = `${stage}-previous`
     let hadPrevious = false
     try {
-      const attest = async name => {
+      const verify = async name => {
         try {
           await verifyAttestation(join(stage, name), sha)
         } catch (error) {
           const detail = error.code === 'ENOENT' ? 'gh is missing; install GitHub CLI' : (error.code ? `gh error (${error.code})` : 'verifier rejected artifact')
           throw new Error(`Pinned embed: attestation verification failed for ${name}: ${detail}`, { cause: error })
         }
-        log(`pinned embed: attestation verified ${name}`)
+      }
+      // Settle every task before reporting, so no download or verifier outlives
+      // the staging directory, then report in list order like a serial loop.
+      const settleInOrder = async (items, task, onSuccess = () => {}) => {
+        const results = await Promise.allSettled(items.map(task))
+        results.forEach((result, index) => {
+          if (result.status === 'rejected') throw result.reason
+          onSuccess(items[index])
+        })
       }
       await writeFile(join(stage, 'manifest.json'), bytes)
-      await attest('manifest.json')
+      // The manifest is the trust root for every other digest: verify it alone first.
+      await verify('manifest.json')
+      log('pinned embed: attestation verified manifest.json')
       const manifest = JSON.parse(bytes.toString('utf8'))
       this.validateManifest(manifest, sha)
       await writeFile(join(stage, 'manifest.json.sha256'), checksum)
-      await attest('manifest.json.sha256')
-      for (const file of manifest.files) {
+      await settleInOrder(manifest.files, async file => {
         const data = await this.download(`${release}${file.name}`)
         if (data.length !== file.size) throw new Error(`Pinned embed: size mismatch for ${file.name}`)
         if (this.digest(data) !== file.sha256) throw new Error(`Pinned embed: sha256 mismatch for ${file.name}`)
         await writeFile(join(stage, file.name), data)
-        await attest(file.name)
-      }
+      })
+      // Independent network-bound checks: run concurrently, invoked in manifest order.
+      await settleInOrder(['manifest.json.sha256', ...manifest.files.map(file => file.name)], verify,
+        name => log(`pinned embed: attestation verified ${name}`))
       await mkdir(dirname(target), { recursive: true })
       try {
         await rename(target, backup)

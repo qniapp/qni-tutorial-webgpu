@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 const indexHtml = readFileSync(join(process.cwd(), 'dist/index.html'), 'utf8')
 const navHtml = indexHtml.match(/<nav class="toc toc-static"[\s\S]*?<\/nav>/)?.[0] ?? ''
 const allSlugs = [...navHtml.matchAll(/<a\b[^>]*\bdata-slug="([^"]*)"/g)].map(m => m[1])
-const chunkCount = 4
+const chunkCount = 8
 const chunkSize = Math.ceil(allSlugs.length / chunkCount)
 
 for (let chunk = 0; chunk < chunkCount; chunk++) {

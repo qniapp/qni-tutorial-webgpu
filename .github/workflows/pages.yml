@@ -89,15 +89,18 @@ jobs:
       - name: Build pinned WebGPU embed and standalone app
         if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         run: bash scripts/fetch-qni-webgpu.sh "$GITHUB_WORKSPACE/.qni-webgpu-source"
-      - name: Build Astro and upload Pages artifact
-        uses: withastro/action@v6
+      # pnpm and Node are already set up above; build directly instead of
+      # letting a composite action install them a second time.
+      - name: Typecheck and build Astro
         # gh is preinstalled; public release verification needs no write permission.
         # Pass its token only to builds that fetch the pinned release.
         env:
           GH_TOKEN: ${{ env.QNI_EMBED_PREBUILT == '1' && github.token || '' }}
+        run: pnpm run typecheck && pnpm run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          node-version: 24
-          build-cmd: pnpm run typecheck && pnpm run build
+          path: dist
       - name: Upload built site for Playwright
         uses: actions/upload-artifact@v4
         with:
