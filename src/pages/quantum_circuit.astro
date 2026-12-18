@@ -16,14 +16,15 @@ const base = import.meta.env.BASE_URL
   量子コンピュータの世界にも Q# などの専用言語はありますが、Python や Java のようにビット単位の操作を意識せずに書ける高水準言語はまだ主流ではありません。
   このため、量子プログラミングでは、アセンブラ命令に近い低水準な表現である量子回路を使うのが基本です。
   低水準言語では、ビットレベルでの演算を積み重ねることでプログラム全体を記述します。
-  このため高水準言語よりも冗長であり、またビット単位での操作を熟知している必要があります。
+  その結果、高水準言語よりも冗長になり、ビット単位での操作も熟知している必要があります。
 </p>
 
 <p>
-  初心者にとってひとつラッキーな点は、量子コンピュータの低水準言語は取っ付きやすい見た目であることです。
-  というのも、量子コンピュータの歴史の最初期に、量子コンピュータの提唱者の一人であるファインマンが量子プログラムを図式として表現する記法を発明したからです。<Sidenote id="quantum-circuit-source">
+  初心者にとって 1 つラッキーな点は、量子コンピュータの低水準言語は取っ付きやすい見た目であることです。
+  というのも、量子コンピュータの歴史の最初期に、量子コンピュータの提唱者の一人であるファインマンが量子プログラムを図式として表現する記法を発明したからです<Sidenote id="quantum-circuit-source">
   <img
     src={`${base}images/quantum-circuit/feynman_full_adder.png`}
+    alt="ファインマンの 1986 年論文に描かれた全加算器の量子回路図。水平な線の上に制御記号や演算記号が並んでいる。"
     class="mb-2 border border-neutral-300"
   />
   ファインマンの論文「Quantum mechanical computers」(1986 年)
@@ -32,7 +33,7 @@ const base = import.meta.env.BASE_URL
   <a href="https://link.springer.com/article/10.1007/BF01886518" class="italic"
     >Quantum mechanical computers</a
   >
-  (1986)</Sidenote> この記法は、従来の <code>MOV</code> や
+  (1986)</Sidenote>。この記法は、従来の <code>MOV</code> や
   <code>ADD</code> といった文字だけの無骨なアセンブラ命令と比べると、
   グラフィカルで構造を把握しやすく、また楽譜のような美しささえあります。
 </p>
@@ -43,18 +44,22 @@ const base = import.meta.env.BASE_URL
     >Quantum Circuit Design for Training Perceptron Models</a
   >
   より引用</Sidenote>
-  <img src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.jpeg`} class="h-auto w-full" />
+  <img
+    src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.jpeg`}
+    alt="水平方向に伸びる複数のワイヤの上に QPU 命令が左から右へ並んだ量子回路の例。"
+    class="h-auto w-full"
+  />
 </figure>
 
 <p>
-  このように量子プログラムを図式として表したものを量子回路と呼びます。
-  量子回路は水平方向に伸びる何本かの線 (ワイヤ) と、ワイヤ上に置かれた QPU 命令から構成されます。
+  このように量子プログラムを図式として表したものを<strong>量子回路</strong>と呼びます。
+  量子回路は水平方向に伸びる何本かの線 (<strong>ワイヤ</strong>) と、ワイヤ上に置かれた QPU 命令から構成されます。
   それぞれのワイヤは、量子ビット 1 つに対応します。つまり、8 量子ビットを使用する量子回路は 8
   本のワイヤを持ちます。 量子回路は楽譜と同じく、一番左の列から右に向かって実行されます。
   ワイヤ上に置かれた QPU 命令が各量子ビットに対して演算を行います。
 </p>
 
-<h2>クイズ</h2>
+<h3>クイズ</h3>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
@@ -74,6 +79,8 @@ const base = import.meta.env.BASE_URL
   <orbit-prompt question="量子回路はどの方向に実行される?" answer="左から右 (楽譜と同じ)">
   </orbit-prompt>
 </orbit-reviewarea>
+
+<h2>代表的な基本 QPU 命令</h2>
 
 <p>
   現在では、量子プログラムを書くための基本的な命令と、それぞれを表す記号 (アイコン) が広く共通して決まっています。
@@ -95,22 +102,22 @@ const base = import.meta.env.BASE_URL
         <td>
           <x-gate></x-gate>
         </td>
-        <td class="align-middle">NOT または X</td>
-        <td class="align-middle">1 量子ビットの 0 と 1 を反転する</td>
+        <td>NOT または X</td>
+        <td>1 量子ビットの 0 と 1 を反転する</td>
       </tr>
       <tr>
         <td>
           <h-gate></h-gate>
         </td>
-        <td class="align-middle">H または Hadamard (アダマール)</td>
-        <td class="align-middle">シンプルな重ね合わせの作成</td>
+        <td>H または Hadamard (アダマール)</td>
+        <td>シンプルな重ね合わせを作る</td>
       </tr>
       <tr>
         <td>
           <phase-gate></phase-gate>
         </td>
-        <td class="align-middle">Phase Shift (位相シフト)</td>
-        <td class="align-middle">相対位相を回転</td>
+        <td>Phase Shift (位相シフト)</td>
+        <td>相対位相を回転する</td>
       </tr>
       <tr>
         <td>
@@ -119,15 +126,15 @@ const base = import.meta.env.BASE_URL
             <write-gate data-value="1"></write-gate>
           </div>
         </td>
-        <td class="align-middle">WRITE</td>
-        <td class="align-middle">指定した値で量子ビットを初期化する</td>
+        <td>WRITE</td>
+        <td>指定した値で量子ビットを初期化する</td>
       </tr>
       <tr>
         <td>
           <measurement-gate></measurement-gate>
         </td>
-        <td class="align-middle">MEASUREMENT (測定)</td>
-        <td class="align-middle">量子ビットを測定し 0 または 1 を返す</td>
+        <td>MEASUREMENT (測定)</td>
+        <td>量子ビットを測定し 0 または 1 を返す</td>
       </tr>
       <tr>
         <td>
@@ -163,7 +170,7 @@ const base = import.meta.env.BASE_URL
           </circuit-step>
         </td>
         <td>CCNOT または Toffoli (トフォリ)</td>
-        <td>条件2個付き NOT</td>
+        <td>条件 2 個付き NOT</td>
       </tr>
       <tr>
         <td>
@@ -177,7 +184,7 @@ const base = import.meta.env.BASE_URL
           </circuit-step>
         </td>
         <td>CPHASE</td>
-        <td>条件付きの Phase Shift</td>
+        <td>条件付き Phase Shift</td>
       </tr>
       <tr>
         <td>
@@ -205,7 +212,7 @@ const base = import.meta.env.BASE_URL
           </circuit-step>
         </td>
         <td>SWAP</td>
-        <td>2 つの量子ビットを交換</td>
+        <td>2 つの量子ビットを交換する</td>
       </tr>
       <tr>
         <td>
@@ -242,10 +249,9 @@ const base = import.meta.env.BASE_URL
   :global(main .gate-reference) { margin-block: 20px; }
   :global(main .gate-reference table) { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
   :global(main .gate-reference th) { text-align: left; padding: 0 8px 8px; font-weight: 600; border-bottom: 1px solid #DAD8CE; }
-  :global(main .gate-reference td) { padding: 8px; vertical-align: baseline; border-bottom: 1px solid #DAD8CE; }
+  :global(main .gate-reference td) { padding: 8px; vertical-align: middle; border-bottom: 1px solid #DAD8CE; }
   :global(main .gate-reference th:first-child), :global(main .gate-reference td:first-child) { padding-left: 0; }
   :global(main .gate-reference th:last-child), :global(main .gate-reference td:last-child) { padding-right: 0; }
-  :global(main .gate-reference td.align-middle) { vertical-align: middle; }
   :global(main .gate-reference td > h-gate), :global(main .gate-reference td > x-gate), :global(main .gate-reference td > phase-gate), :global(main .gate-reference td > measurement-gate), :global(main .gate-reference write-gate) { font-size: 32px; margin: 0; }
   :global(main .gate-reference .flex) { display: flex; gap: 8px; }
   @media (min-width:768px) { :global(main .gate-reference) { width: var(--prose-width); margin-right: auto; } }
