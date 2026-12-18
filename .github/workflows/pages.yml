@@ -89,15 +89,18 @@ jobs:
       - name: Build pinned WebGPU embed and standalone app
         if: steps.webgpu-assets-cache.outputs.cache-hit != 'true'
         run: bash scripts/fetch-qni-webgpu.sh "$GITHUB_WORKSPACE/.qni-webgpu-source"
-      - name: Build Astro and upload Pages artifact
-        uses: withastro/action@v6
+      # pnpm and Node are already set up above; build directly instead of
+      # letting a composite action install them a second time.
+      - name: Typecheck and build Astro
         # gh is preinstalled; public release verification needs no write permission.
         # Pass its token only to builds that fetch the pinned release.
         env:
           GH_TOKEN: ${{ env.QNI_EMBED_PREBUILT == '1' && github.token || '' }}
+        run: pnpm run typecheck && pnpm run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          node-version: 24
-          build-cmd: pnpm run typecheck && pnpm run build
+          path: dist
       - name: Upload built site for Playwright
         uses: actions/upload-artifact@v4
         with:
@@ -210,10 +213,14 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
+    # Playwright's --shard splits by test count, so slow files would cluster
+    # in one shard. plan-shards.mjs balances by measured duration instead.
+    # 18 test jobs plus mobile-acceptance and migration-test fit the
+    # 20 concurrent-job limit.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -226,8 +233,18 @@ jobs:
         with:
           name: site-dist
           path: dist
-      - name: Run Playwright (shard ${{ matrix.shard }}/16)
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/16
+      - name: Plan duration-balanced shard ${{ matrix.shard }}/18
+        run: node scripts/plan-shards.mjs --total 18 --index ${{ matrix.shard }} --out "$RUNNER_TEMP/shard-tests.txt"
+      - name: Run Playwright (shard ${{ matrix.shard }}/18)
+        run: pnpm exec playwright test --test-list "$RUNNER_TEMP/shard-tests.txt"
+      - name: Upload test durations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-durations-${{ matrix.shard }}
+          path: test-results/report.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Upload Playwright results
         if: failure()
         uses: actions/upload-artifact@v4

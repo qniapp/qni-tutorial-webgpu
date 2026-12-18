@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,14 +25,34 @@ export class PinnedEmbed {
 
   static runGh = promisify(execFile)
 
-  static async verifyAttestation(filename, sha) {
+  static async verifyAttestation(filename, sha, trustedRoot) {
     await this.runGh('gh', [
       'attestation', 'verify', filename, '-R', 'qniapp/qni-webgpu',
       '--signer-workflow', 'qniapp/qni-webgpu/.github/workflows/embed-release.yml',
       '--source-ref', 'refs/heads/master', '--source-digest', sha,
       // Unchanged bytes can have many build attestations; keep lookup finite.
       '--limit', '1000',
+      // A pre-fetched Sigstore trusted root lets verifications run in parallel:
+      // without it every gh process initializes the shared TUF cache, and
+      // concurrent initializations race ("public good verifier is not available").
+      ...(trustedRoot ? ['--custom-trusted-root', trustedRoot] : []),
     ], { timeout: 60_000 })
+  }
+
+  // Fetch the Sigstore trusted root once through gh's TUF client (covering the
+  // public-good and GitHub instances) and return the path of the written file.
+  static async fetchTrustedRoot(directory) {
+    let stdout
+    try {
+      ({ stdout } = await this.runGh('gh', ['attestation', 'trusted-root'], { timeout: 60_000, maxBuffer: 16 * 1024 * 1024 }))
+    } catch (error) {
+      const detail = error.code === 'ENOENT' ? 'gh is missing; install GitHub CLI' : (error.code ? `gh error (${error.code})` : error.message)
+      throw new Error(`Pinned embed: could not fetch the Sigstore trusted root: ${detail}`, { cause: error })
+    }
+    if (!stdout?.trim()) throw new Error('Pinned embed: gh returned an empty Sigstore trusted root')
+    const file = join(directory, 'trusted_root.jsonl')
+    await writeFile(file, stdout)
+    return file
   }
 
   static async download(url) {
@@ -85,7 +106,7 @@ export class PinnedEmbed {
     }
   }
 
-  static async fetch({ refFile = 'qni-embed.ref', outputDir, log = console.log, verifyAttestation = this.verifyAttestation.bind(this), baseUrl = process.env.QNI_EMBED_RELEASE_BASE_URL ?? 'https://github.com/qniapp/qni-webgpu/releases/download' } = {}) {
+  static async fetch({ refFile = 'qni-embed.ref', outputDir, log = console.log, verifyAttestation = this.verifyAttestation.bind(this), fetchTrustedRoot = this.fetchTrustedRoot.bind(this), baseUrl = process.env.QNI_EMBED_RELEASE_BASE_URL ?? 'https://github.com/qniapp/qni-webgpu/releases/download' } = {}) {
     const sha = (await readFile(refFile, 'utf8')).trim()
     if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Pinned embed: invalid qni-embed.ref (expected full 40-character SHA)')
     const release = `${baseUrl.replace(/\/+$/, '')}/embed-${sha}/`
@@ -106,30 +127,44 @@ export class PinnedEmbed {
     await mkdir(stageRoot, { recursive: true })
     const stage = await mkdtemp(join(stageRoot, '.embed-stage-'))
     const backup = `${stage}-previous`
+    // Keep the trusted root outside the stage, which is published as a whole.
+    const trustDirectory = await mkdtemp(join(tmpdir(), 'qni-embed-trust-'))
     let hadPrevious = false
     try {
-      const attest = async name => {
+      const trustedRoot = await fetchTrustedRoot(trustDirectory)
+      const verify = async name => {
         try {
-          await verifyAttestation(join(stage, name), sha)
+          await verifyAttestation(join(stage, name), sha, trustedRoot)
         } catch (error) {
           const detail = error.code === 'ENOENT' ? 'gh is missing; install GitHub CLI' : (error.code ? `gh error (${error.code})` : 'verifier rejected artifact')
           throw new Error(`Pinned embed: attestation verification failed for ${name}: ${detail}`, { cause: error })
         }
-        log(`pinned embed: attestation verified ${name}`)
+      }
+      // Settle every task before reporting, so no download or verifier outlives
+      // the staging directory, then report in list order like a serial loop.
+      const settleInOrder = async (items, task, onSuccess = () => {}) => {
+        const results = await Promise.allSettled(items.map(task))
+        results.forEach((result, index) => {
+          if (result.status === 'rejected') throw result.reason
+          onSuccess(items[index])
+        })
       }
       await writeFile(join(stage, 'manifest.json'), bytes)
-      await attest('manifest.json')
+      // The manifest is the trust root for every other digest: verify it alone first.
+      await verify('manifest.json')
+      log('pinned embed: attestation verified manifest.json')
       const manifest = JSON.parse(bytes.toString('utf8'))
       this.validateManifest(manifest, sha)
       await writeFile(join(stage, 'manifest.json.sha256'), checksum)
-      await attest('manifest.json.sha256')
-      for (const file of manifest.files) {
+      await settleInOrder(manifest.files, async file => {
         const data = await this.download(`${release}${file.name}`)
         if (data.length !== file.size) throw new Error(`Pinned embed: size mismatch for ${file.name}`)
         if (this.digest(data) !== file.sha256) throw new Error(`Pinned embed: sha256 mismatch for ${file.name}`)
         await writeFile(join(stage, file.name), data)
-        await attest(file.name)
-      }
+      })
+      // Independent network-bound checks: run concurrently, invoked in manifest order.
+      await settleInOrder(['manifest.json.sha256', ...manifest.files.map(file => file.name)], verify,
+        name => log(`pinned embed: attestation verified ${name}`))
       await mkdir(dirname(target), { recursive: true })
       try {
         await rename(target, backup)
@@ -148,6 +183,7 @@ export class PinnedEmbed {
       return target
     } finally {
       await rm(stage, { recursive: true, force: true })
+      await rm(trustDirectory, { recursive: true, force: true })
     }
   }
 }
