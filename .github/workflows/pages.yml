@@ -134,15 +134,17 @@ jobs:
         with:
           name: site-dist
           path: dist
-      - name: Install gh CLI
+      - name: Install latest gh CLI
         env:
-          GH_VERSION: 2.67.0
+          GH_TOKEN: ${{ github.token }}
         run: |
-          archive="gh_${GH_VERSION}_linux_amd64.tar.gz"
-          curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/${archive}" -o "/tmp/${archive}"
+          tag=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" https://api.github.com/repos/cli/cli/releases/latest | node -e 'const d = JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.tag_name)')
+          ver="${tag#v}"
+          archive="gh_${ver}_linux_amd64.tar.gz"
+          curl -fsSL "https://github.com/cli/cli/releases/download/${tag}/${archive}" -o "/tmp/${archive}"
           tar -xzf "/tmp/${archive}" -C /tmp
           mkdir -p "$HOME/.local/bin"
-          mv "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" "$HOME/.local/bin/gh"
+          mv "/tmp/gh_${ver}_linux_amd64/bin/gh" "$HOME/.local/bin/gh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Exercise the same attested release in an isolated acceptance build.
       - name: Run isolated pinned embed mobile acceptance
