@@ -644,7 +644,7 @@ function genCircuitMatrixBridge(t) {
 // 14. probability_data_encoding (p_bit Fig 3)
 function genProbabilityDataEncoding(t) {
   // Binary 0.11001001011... ≈ 0.7865 -> x on line from (332, 92) to (432, 192) is 332 + 78.6 = 410.6, y = 192 - 21.4 = 170.6
-  return wrapSvg(324, 248, `
+  return wrapSvg(294, 218, `
   <!-- Step labels -->
   <text x="108" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step1)}</text>
   <text x="234" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step2)}</text>
@@ -703,10 +703,9 @@ function genProbabilityDataEncoding(t) {
   <text x="401" y="117" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="10" font-weight="700">${esc(t.binaryValue)}</text>
   <line x1="404.6" y1="124" x2="404.6" y2="162" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
 
-  <!-- Caveat & Title -->
-  <text x="250" y="240" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11">${esc(t.caveat)}</text>
-  <line x1="40" y1="274" x2="460" y2="274" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+  <!-- Title -->
+  <line x1="40" y1="244" x2="460" y2="244" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="272" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
 }
 
 // 15. p_bit_line_01 (quiz answer attachment)

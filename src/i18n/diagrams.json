@@ -123,7 +123,6 @@
       "xAxis": "0 の確率",
       "binaryLabel": "0 の確率 (2 進)",
       "binaryValue": "0.11001001011…",
-      "caveat": "※理論上の思考実験（測定で取り出せるのは 0 か 1 だけ）",
       "title": "巨大な 0/1 の列を確率の小数点以下に並べる思考実験"
     },
     "p_bit_line_01": {
@@ -259,7 +258,6 @@
       "xAxis": "P(0)",
       "binaryLabel": "P(0) in binary",
       "binaryValue": "0.11001001011…",
-      "caveat": "*Thought experiment only (measurement returns just one 0 or 1)",
       "title": "Thought experiment: encoding a huge bit string into a probability"
     },
     "p_bit_line_01": {
@@ -395,7 +393,6 @@
       "xAxis": "0 的概率",
       "binaryLabel": "0 的概率（二进制）",
       "binaryValue": "0.11001001011…",
-      "caveat": "※仅为理论思想实验（测量时只能得到 0 或 1）",
       "title": "思想实验：将海量 0/1 序列编入概率的小数部分"
     },
     "p_bit_line_01": {

@@ -18,20 +18,11 @@ const t = probabilisticBitLabStrings[locale]
   data-empty={t.lastOutcomeEmpty}
 >
   <figure aria-label={t.figureLabel}>
-    <div class="section-block">
-      <div class="section-head">
-        <span class="section-title">{t.stateHeading}</span>
+    <div class="state-block">
+      <div class="prob-header">
+        <span class="prob-pill prob-pill-0">{t.prob0Label} <strong data-part="p0">{initial}%</strong></span>
         <button type="button" class="flip-btn" data-part="flip">{t.flipButton}</button>
-      </div>
-
-      <div class="prob-summary">
-        <span class="prob-pill prob-pill-0">{t.prob0Label}: <strong data-part="p0">{initial}%</strong></span>
-        <span class="prob-pill prob-pill-1">{t.prob1Label}: <strong data-part="p1">{100 - initial}%</strong></span>
-      </div>
-
-      <div class="split-bar" aria-hidden="true">
-        <div class="split-0" data-part="split-0" style={`width: ${initial}%`}></div>
-        <div class="split-1" data-part="split-1" style={`width: ${100 - initial}%`}></div>
+        <span class="prob-pill prob-pill-1">{t.prob1Label} <strong data-part="p1">{100 - initial}%</strong></span>
       </div>
 
       <div class="range-wrap">
@@ -49,7 +40,7 @@ const t = probabilisticBitLabStrings[locale]
       </div>
     </div>
 
-    <div class="section-block measure-block">
+    <div class="measure-block">
       <div class="measure-actions">
         <button type="button" class="btn-primary" data-measure="1">{t.measure1Button}</button>
         <button type="button" class="btn-secondary" data-measure="10">{t.measure10Button}</button>
@@ -61,8 +52,7 @@ const t = probabilisticBitLabStrings[locale]
         </div>
       </div>
 
-      <div class="stats-head">
-        <span class="section-title">{t.statsHeading}</span>
+      <div class="stats-meta">
         <span class="total-trials" data-part="trials">{t.totalTrialsTemplate.replace('{n}', '0')}</span>
       </div>
 
@@ -105,8 +95,6 @@ class ProbabilisticBitLab extends HTMLElement {
 
     const p0El = q('p0')
     const p1El = q('p1')
-    const split0 = q('split-0')
-    const split1 = q('split-1')
     const slider = q<HTMLInputElement>('slider')
     const sliderFill = q('slider-fill')
     const flipBtn = q<HTMLButtonElement>('flip')
@@ -134,8 +122,6 @@ class ProbabilisticBitLab extends HTMLElement {
       const p1 = 100 - p0
       p0El.textContent = `${p0}%`
       p1El.textContent = `${p1}%`
-      split0.style.width = `${p0}%`
-      split1.style.width = `${p1}%`
       slider.value = String(p0)
       sliderFill.style.width = `${p0}%`
       marker0.style.left = `${p0}%`
@@ -242,70 +228,45 @@ if (!customElements.get('probabilistic-bit-lab')) {
   figure {
     margin: 0;
     border-block: 1px solid var(--line);
-    padding: 20px 0 18px;
+    padding: 18px 0 16px;
   }
-  .section-block + .section-block {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-  }
-  .section-head, .stats-head {
+  .prob-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 10px;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 4px;
   }
-  .section-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-  }
+  .prob-pill { white-space: nowrap; }
+  .prob-pill-0 strong { color: var(--blue); }
+  .prob-pill-1 strong { color: var(--teal); }
   .flip-btn {
-    padding: 5px 12px;
+    padding: 4px 10px;
     border: 1px solid var(--blue);
     border-radius: 6px;
     background: #EBF3F9;
     color: var(--blue);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
   .flip-btn:hover { background: #DDE7EC; }
   .flip-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-  .prob-summary {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 13.5px;
-    margin-bottom: 8px;
-    font-variant-numeric: tabular-nums;
-  }
-  .prob-pill-0 strong { color: var(--blue); }
-  .prob-pill-1 strong { color: var(--teal); }
-  .split-bar {
-    display: flex;
-    height: 10px;
-    border-radius: 5px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    margin-bottom: 10px;
-  }
-  .split-0 { background: var(--blue-mid); transition: width 120ms ease; }
-  .split-1 { background: var(--teal); transition: width 120ms ease; }
-
   .range-wrap { position: relative; }
   .track {
     position: absolute;
     inset-inline: calc(var(--thumb-size) / 2);
-    height: 3px;
-    top: 18.5px;
-    background: var(--line);
-    border-radius: 3px;
+    height: 6px;
+    top: 17px;
+    background: var(--teal);
+    border-radius: 4px;
+    overflow: hidden;
     pointer-events: none;
   }
-  .fill { height: 100%; background: var(--blue-mid); border-radius: 3px; }
+  .fill { height: 100%; background: var(--blue-mid); }
   input[type="range"] {
     display: block;
     position: relative;
@@ -318,36 +279,42 @@ if (!customElements.get('probabilistic-bit-lab')) {
     cursor: ew-resize;
   }
   input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
-  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
-  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+  input[type="range"]::-moz-range-track { height: 6px; background: transparent; }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: var(--thumb-size);
     height: var(--thumb-size);
-    border: 2px solid var(--blue);
+    border: 2px solid var(--ink);
     border-radius: 50%;
     background: var(--paper);
-    margin-top: calc((3px - var(--thumb-size)) / 2);
+    margin-top: calc((6px - var(--thumb-size)) / 2);
   }
   input[type="range"]::-moz-range-thumb {
     width: var(--thumb-size);
     height: var(--thumb-size);
-    border: 2px solid var(--blue);
+    border: 2px solid var(--ink);
     border-radius: 50%;
     background: var(--paper);
   }
   input[type="range"]:focus-visible { outline: none; }
-  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--teal); outline-offset: 3px; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
 
+  .measure-block {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
   .measure-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
   .btn-primary, .btn-secondary, .btn-ghost {
-    padding: 7px 13px;
+    padding: 6px 12px;
     border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
@@ -381,21 +348,21 @@ if (!customElements.get('probabilistic-bit-lab')) {
     margin-left: auto;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .last-label { font-size: 12px; color: var(--muted); }
   .outcome-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 32px;
+    min-width: 30px;
+    height: 30px;
     padding: 0 8px;
     border-radius: 6px;
     border: 1px solid var(--line);
     background: var(--bg-2);
     font-family: ui-monospace, Menlo, monospace;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--muted);
   }
@@ -410,8 +377,13 @@ if (!customElements.get('probabilistic-bit-lab')) {
     color: var(--teal);
   }
 
+  .stats-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
   .total-trials {
-    font-size: 12.5px;
+    font-size: 12px;
     font-family: ui-monospace, Menlo, monospace;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
@@ -438,7 +410,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
   .bit-1 { background: #E1EEEA; color: var(--teal); }
   .stat-track {
     position: relative;
-    height: 18px;
+    height: 16px;
     border-radius: 4px;
     background: var(--bg-2);
     border: 1px solid var(--line);
@@ -468,7 +440,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
   }
 
   figcaption {
-    margin-top: 14px;
+    margin-top: 12px;
     font-size: 13px;
     line-height: 1.6;
     color: var(--muted);
@@ -479,6 +451,6 @@ if (!customElements.get('probabilistic-bit-lab')) {
     .stat-row { grid-template-columns: 24px minmax(0, 1fr) 98px; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .split-0, .split-1, .stat-fill { transition: none; }
+    .stat-fill { transition: none; }
   }
 </style>

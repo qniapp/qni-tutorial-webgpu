@@ -1,4 +1,4 @@
-<svg width="500" height="324" viewBox="0 0 500 324" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="500" height="294" viewBox="0 0 500 294" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
       <rect width="1" height="1" fill="#DAD8CE" />
@@ -13,8 +13,8 @@
       <path d="M1 1L7 4L1 7Z" fill="#878580" />
     </marker>
   </defs>
-  <rect width="500" height="324" fill="#FFFCF0" />
-  <rect x="40" y="16" width="420" height="248" fill="url(#dot-grid)" />
+  <rect width="500" height="294" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="218" fill="url(#dot-grid)" />
 
   <!-- Step labels -->
   <text x="108" y="42" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="600">巨大なデータ</text>
@@ -74,8 +74,7 @@
   <text x="401" y="117" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700">0.11001001011…</text>
   <line x1="404.6" y1="124" x2="404.6" y2="162" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
 
-  <!-- Caveat & Title -->
-  <text x="250" y="240" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11">※理論上の思考実験（測定で取り出せるのは 0 か 1 だけ）</text>
-  <line x1="40" y1="274" x2="460" y2="274" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">巨大な 0/1 の列を確率の小数点以下に並べる思考実験</text>
+  <!-- Title -->
+  <line x1="40" y1="244" x2="460" y2="244" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="272" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">巨大な 0/1 の列を確率の小数点以下に並べる思考実験</text>
 </svg>

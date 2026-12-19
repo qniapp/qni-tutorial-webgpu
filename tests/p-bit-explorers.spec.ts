@@ -6,17 +6,17 @@ for (const width of [1280, 390, 320]) {
     await page.route('https://js.withorbit.com/**', route => route.abort())
     await page.goto('/qni-tutorial-webgpu/p_bit/', { waitUntil: 'load' })
 
-    // Figure 1: coin probability explorer
+    // Figure 1: coin probability explorer (slider updates both values)
     const coin = page.locator('probability-line-explorer[data-mode="coin"]')
     await expect(coin).toHaveCount(1)
     await expect(coin.locator('[data-part="val-x"]')).toHaveText('50%')
     await expect(coin.locator('[data-part="val-y"]')).toHaveText('50%')
-    await coin.locator('[data-preset="60.8"]').click()
-    await expect(coin.locator('[data-part="val-x"]')).toHaveText('60.8%')
-    await expect(coin.locator('[data-part="val-y"]')).toHaveText('39.2%')
-    await expect(coin.locator('figcaption')).toContainText('合計 100%')
+    await coin.locator('[data-part="slider"]').fill('70')
+    await expect(coin.locator('[data-part="val-x"]')).toHaveText('70%')
+    await expect(coin.locator('[data-part="val-y"]')).toHaveText('30%')
+    await expect(coin.locator('figcaption')).toContainText('100%')
 
-    // New interactive lab: measurement & NOT flip
+    // Measurement & NOT flip lab
     const lab = page.locator('probabilistic-bit-lab')
     await expect(lab).toHaveCount(1)
     await expect(lab.locator('[data-part="p0"]')).toHaveText('60%')
@@ -35,9 +35,9 @@ for (const width of [1280, 390, 320]) {
     // Figure 2: classical vs probabilistic bit explorer
     const comp = page.locator('probability-line-explorer[data-mode="comparison"]')
     await expect(comp).toHaveCount(1)
-    await expect(comp.locator('[data-part="badge"]')).toHaveAttribute('data-kind', 'probabilistic')
-    await comp.locator('[data-preset="100"]').click()
-    await expect(comp.locator('[data-part="badge"]')).toHaveAttribute('data-kind', 'classical')
+    await expect(comp.locator('[data-part="val-x"]')).toHaveText('60%')
+    await expect(comp.locator('[data-part="val-y"]')).toHaveText('40%')
+    await comp.locator('[data-part="slider"]').fill('100')
     await expect(comp.locator('[data-part="val-x"]')).toHaveText('100%')
     await expect(comp.locator('[data-part="val-y"]')).toHaveText('0%')
 
