@@ -13,11 +13,11 @@ const base = import.meta.env.BASE_URL
 <h2>量子コンピュータの位置付け</h2>
 
 <p>
-  量子コンピュータには、過大な期待も集まっています。最近の報道では、「超高速な量子コンピュータが、近い将来、従来のコンピュータをすべて置き換える」といった論調をよく見かけます。
+  量子コンピュータには過大な期待も集まっています。最近の報道では「超高速な量子コンピュータが、近い将来、従来のコンピュータをすべて置き換える」といった論調をよく見かけます。
 </p>
 
 <p>
-  これは、大きな誤解です。<a href={base}>はじめに</a
+  これは大きな誤解です。<a href={base}>はじめに</a
   >で述べたように、量子コンピュータは量子探索 (グローバー探索) や量子因数分解といった特定のタスクで威力を発揮するもので、従来のコンピュータでは現実的な時間では解けなかった種類の問題を扱うことが期待される、<strong>特定タスク向けのアクセラレータ</strong>の一種です。
 </p>
 
@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  日常の作業や、大量のデータを扱う処理は量子コンピュータには向きません。たとえば Web 閲覧、文書作成、表計算などは、今の CPU で十分速く動くため、わざわざ高価な量子コンピュータを使う必要はありません。また、動画編集やデータベースの集計のようにデータ量が多い処理を量子コンピュータで行おうとすると、データの読み込みや結果の取り出しに時間がかかり、計算の速さが打ち消されてしまいます<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  日常の作業や、大量のデータを扱う処理は量子コンピュータには向きません。たとえば Web 閲覧、文書作成、表計算などは今の CPU で十分速く動くため、わざわざ高価な量子コンピュータを使う必要はありません。また、動画編集やデータベースの集計のようにデータ量が多い処理を量子コンピュータで行おうとすると、データの読み込みや結果の取り出しに時間がかかり、計算の速さが打ち消されてしまいます<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
   <a
     href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
     class="italic"
@@ -76,15 +76,15 @@ const base = import.meta.env.BASE_URL
 </table>
 
 <p>
-  特定のタスク向けの設計を<strong>ドメイン指向アーキテクチャ</strong>と呼びます。代表例は <strong>GPU</strong> (Graphics Processing Unit: 画像処理ユニット) です。GPU はもともと画像処理向けの装置ですが、たくさんのコアで並列に計算できるので、ニューラルネットワークの計算にも向いています。今では、機械学習に特化した GPU もあります。
+  特定のタスク向けの設計を<strong>ドメイン指向アーキテクチャ</strong>と呼びます。代表例は <strong>GPU</strong> (Graphics Processing Unit: 画像処理ユニット) です。GPU はもともと画像処理向けの装置ですが、たくさんのコアで並列に計算できるので、ニューラルネットワークの計算にも向いています。今では機械学習に特化した GPU もあります。
 </p>
 
 <p>
-  量子コンピュータも、GPU と同じように <strong>CPU を助ける装置</strong>と考えると分かりやすいでしょう。つまり、量子コンピュータも特定の計算に特化した<strong>ドメイン指向アーキテクチャ</strong>の一種です。CPU が処理全体を進め、量子コンピュータには得意な計算だけを任せます。
+  量子コンピュータも GPU と同じように <strong>CPU を助ける装置</strong>と考えると分かりやすいでしょう。つまり、量子コンピュータも特定の計算に特化した<strong>ドメイン指向アーキテクチャ</strong>の一種です。CPU が処理全体を進め、量子コンピュータには得意な計算だけを任せます。
 </p>
 
 <p>
-  そんな GPU からの類推として、量子コンピュータの中で計算を担うコアの部分を <strong>QPU</strong> (Quantum Processing Unit: 量子処理ユニット) と呼びます。制御装置や従来のコンピュータなども含めた「量子コンピュータ全体」とは区別して使います。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは GPU プログラミングの特徴を挙げてみましょう:
+  そんな GPU からの類推として、量子コンピュータの中で計算を担うコアの部分を <strong>QPU</strong> (Quantum Processing Unit: 量子処理ユニット) と呼びます。制御装置や従来のコンピュータなども含めた「量子コンピュータ全体」とは区別して使います。実際のところ、GPU と QPU にはどれだけ類似点があるでしょうか。まずは GPU プログラミングの特徴を挙げてみましょう。
 </p>
 
 <figure>
@@ -108,7 +108,7 @@ const base = import.meta.env.BASE_URL
     </p>
   </li>
   <li>
-    <p><strong>GPU プログラミングには、専用の開発環境を使うことが多い。</strong></p>
+    <p><strong>GPU プログラミングには専用の開発環境を使うことが多い。</strong></p>
     <p>
       GPU と CPU はハードウェア構成が異なるため、GPU 向けの特別な言語やコンパイラ、ライブラリなどの開発環境とランタイム環境を使うことが多くあります。NVIDIA の GPU 向けの CUDA や、C や Fortran で使える OpenACC などがその代表です。
     </p>
@@ -125,7 +125,7 @@ const base = import.meta.env.BASE_URL
 </figure>
 
 <p>
-  GPU の歩みは、QPU の未来を考える手がかりになります。1999 年、NVIDIA の GeForce 256 が「GPU」という言葉を広めました<Sidenote id="gpu-history" numbered>NVIDIA の公式ブログでは、<a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/">1999 年の GeForce 256</a> と、<a href="https://blogs.nvidia.com/blog/whats-the-difference-between-a-cpu-and-a-gpu/">2007 年に初めて公開された CUDA</a> が紹介されています。CUDA については <a href="https://developer.nvidia.com/cuda-zone">CUDA Zone</a> も参照。</Sidenote>。当初、GPU を汎用計算に利用するには特別な手法が必要で、扱える人は限られていました。その後、2007 年に公開された CUDA などの開発環境が成熟し、今ではふつうの開発者もライブラリを通じて GPU を使えます。QPU も、開発環境が整えば、いずれ当たり前に使える技術になるかもしれません。それならいつかは自分にもできそう、そう思えてきませんか?
+  GPU の歩みは QPU の未来を考える手がかりになります。1999 年、NVIDIA の GeForce 256 が「GPU」という言葉を広めました<Sidenote id="gpu-history" numbered>NVIDIA の公式ブログでは、<a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/">1999 年の GeForce 256</a> と、<a href="https://blogs.nvidia.com/blog/whats-the-difference-between-a-cpu-and-a-gpu/">2007 年に初めて公開された CUDA</a> が紹介されています。CUDA については <a href="https://developer.nvidia.com/cuda-zone">CUDA Zone</a> も参照。</Sidenote>。当初、GPU を汎用計算に利用するには特別な手法が必要で、扱える人は限られていました。その後、2007 年に公開された CUDA などの開発環境が成熟し、今ではふつうの開発者もライブラリを通じて GPU を使えます。QPU も開発環境が整えば、いずれ当たり前に使える技術になるかもしれません。それならいつかは自分にもできそう、そう思えてきませんか?
 </p>
 
 <h2>クイズ</h2>
