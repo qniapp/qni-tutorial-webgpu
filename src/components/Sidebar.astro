@@ -1,28 +1,33 @@
 ---
-import { toc } from '../data/toc'
 import { href, isAvailable } from '../data/navigation'
+import { defaultLocale, getBaseSlugFromPathname, getLocaleFromPathname, type Locale } from '../i18n/locales'
+import { getToc } from '../i18n/toc'
+import { uiStrings } from '../i18n/ui'
 
 interface Props {
   /** Distinguishes the desktop sidebar from the mobile drawer copy. */
   variant: 'static' | 'drawer'
+  locale?: Locale
 }
-const { variant } = Astro.props
 const base = import.meta.env.BASE_URL
-const currentSlug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
+const { variant, locale = getLocaleFromPathname(Astro.url.pathname, base) } = Astro.props
+const currentSlug = getBaseSlugFromPathname(Astro.url.pathname, base)
+const chapters = getToc(locale)
+const t = uiStrings[locale]
 ---
-<nav class={`toc toc-${variant}`} aria-label="目次">
-  {toc.map(chapter => (
+<nav class={`toc toc-${variant}`} aria-label={t.tocLabel}>
+  {chapters.map(chapter => (
     <details open={chapter.pages.some(page => page.slug === currentSlug)}>
       <summary>{chapter.title}</summary>
       <ul>
         {chapter.pages.map(page => {
           const label = page.label ?? page.title
-          if (!isAvailable(page.slug)) {
+          if (!isAvailable(page.slug, locale)) {
             return (
               <li>
                 <span class="toc-item toc-unported" data-original-title={page.title} data-slug={page.slug}>
                   <span class="toc-label">{label}</span>
-                  <span class="toc-badge">未移植</span>
+                  <span class="toc-badge">{t.unportedBadge}</span>
                 </span>
               </li>
             )
@@ -30,7 +35,7 @@ const currentSlug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
           const isCurrent = page.slug === currentSlug
           return (
             <li>
-              <a class="toc-item" href={href(page.slug)} aria-current={isCurrent ? 'page' : undefined} data-original-title={page.title} data-slug={page.slug}>
+              <a class="toc-item" href={href(page.slug, locale)} aria-current={isCurrent ? 'page' : undefined} data-original-title={page.title} data-slug={page.slug}>
                 <span class="toc-label">{label}</span>
               </a>
             </li>
@@ -39,6 +44,13 @@ const currentSlug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
       </ul>
     </details>
   ))}
+  {locale !== defaultLocale && (
+    <div class="toc-upcoming">
+      <p class="toc-upcoming-heading">{t.upcomingHeading}</p>
+      <p class="toc-upcoming-body">{t.upcomingBody}</p>
+      <a class="toc-upcoming-link" href="https://github.com/qniapp/qni-tutorial-webgpu">{t.upcomingLinkText}</a>
+    </div>
+  )}
 </nav>
 <style>
   /* Original navigation.html: blue bold chapter headings, pl-4 pr-2 py-2 text-sm
@@ -78,4 +90,12 @@ const currentSlug = Astro.url.pathname.slice(base.length).replace(/\/$/, '')
     flex: none; padding: 0 6px; border: 1px solid var(--border); border-radius: 9999px;
     color: var(--muted); font-size: 11px; line-height: 16px; font-weight: 500;
   }
+  .toc-upcoming {
+    margin-top: 24px; padding: 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg-2); font-size: 13px; line-height: 20px;
+  }
+  .toc-upcoming-heading { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--text); }
+  .toc-upcoming-body { margin: 0 0 8px; font-size: 12px; line-height: 18px; color: var(--muted); }
+  .toc-upcoming-link { font-size: 12px; line-height: 18px; font-weight: 600; color: var(--link); text-decoration: none; }
+  .toc-upcoming-link:hover { text-decoration: underline; }
 </style>
