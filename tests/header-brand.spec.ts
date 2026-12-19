@@ -27,7 +27,8 @@ for (const width of [1280, 390, 320]) {
       await expect(link).toHaveCSS('outline-color', 'rgb(32, 94, 166)')
     }
     await home.focus()
-    await page.keyboard.press('Tab')
+    const langLinks = await header.locator('.lang-switcher a').count()
+    for (let i = 0; i <= langLinks; i++) await page.keyboard.press('Tab')
     await expect(github).toBeFocused()
     await github.hover()
     await expect(github).toHaveCSS('color', 'rgb(32, 94, 166)')
