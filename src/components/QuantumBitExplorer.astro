@@ -1,11 +1,36 @@
-<quantum-bit-explorer data-original-image>
-<figure aria-label="電子スピンで表す量子のビット">
-<svg viewBox="0 0 500 276" role="img" aria-label="電子スピンの向きと、0 と 1 の割合。下のスライダーで向きを変えられます。">
+---
+import { quantumBitStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = defaultLocale } = Astro.props
+const t = quantumBitStrings[locale]
+const initialText = t.valueTemplate
+  .replace('{direction}', t.dirSideways)
+  .replace('{state}', t.superposition)
+  .replace('{zero}', '50.0')
+  .replace('{one}', '50.0')
+---
+<quantum-bit-explorer
+  data-original-image
+  data-up-zero={t.upZero}
+  data-down-one={t.downOne}
+  data-superposition={t.superposition}
+  data-dir-up={t.dirUp}
+  data-dir-down={t.dirDown}
+  data-dir-sideways={t.dirSideways}
+  data-dir-diagonal={t.dirDiagonal}
+  data-value-template={t.valueTemplate}
+>
+<figure aria-label={t.figureLabel}>
+<svg viewBox="0 0 500 276" role="img" aria-label={t.svgLabel}>
 <defs>
 <pattern id="quantum-dots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#B7B5AC" opacity=".46"/></pattern>
 </defs>
 <rect x="20" y="14" width="460" height="246" fill="url(#quantum-dots)"/>
-<text x="62" y="49">電子スピン</text>
+<text x="62" y="49">{t.electronSpin}</text>
 <path d="M170 68V218" stroke="#4385BE" stroke-opacity=".4" stroke-dasharray="3 4"/>
 <circle cx="170" cy="140" r="67" fill="#92BFDB" fill-opacity=".16" stroke="#4385BE" stroke-width="1.2"/>
 <ellipse cx="170" cy="140" rx="67" ry="18" fill="none" stroke="#4385BE" stroke-opacity=".5" stroke-dasharray="3 4"/>
@@ -18,7 +43,7 @@
 <circle cx="170" cy="140" r="5" fill="#FFFCF0" stroke="#4385BE" stroke-width="1.2"/>
 <path d="M260 140H295 M290 136L295 140L290 144" fill="none" stroke="#6F6E69"/>
 <g aria-hidden="true">
-<text x="325" y="65">0 と 1 の割合</text>
+<text x="325" y="65">{t.ratioHeading}</text>
 <text x="325" y="105" class="bit zero">0</text>
 <text x="445" y="105" text-anchor="end" class="percent zero"><tspan data-zero>50.0</tspan><tspan font-size="12"> %</tspan></text>
 <rect x="325" y="117" width="120" height="5" rx="2.5" fill="#DAD8CE"/>
@@ -27,18 +52,18 @@
 <text x="445" y="160" text-anchor="end" class="percent one"><tspan data-one>50.0</tspan><tspan font-size="12"> %</tspan></text>
 <rect x="325" y="172" width="120" height="5" rx="2.5" fill="#DAD8CE"/>
 <rect data-one-bar x="325" y="172" width="60" height="5" rx="2.5" fill="#24837B"/>
-<text data-state x="385" y="219" text-anchor="middle" class="state">重ね合わせ</text>
+<text data-state x="385" y="219" text-anchor="middle" class="state">{t.superposition}</text>
 </g>
 </svg>
 <div class="controls">
-<div class="control-heading"><label for="spin-direction">スピンの向き</label></div>
-<div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="spin-direction" type="range" min="0" max="180" step="0.1" value="90" disabled aria-describedby="spin-help" aria-valuetext="横向き、重ね合わせ。0 の割合 50.0%、1 の割合 50.0%"></div>
-<div class="scale" aria-hidden="true"><span>上向き · 0</span><span class="middle">横向き</span><span>下向き · 1</span></div>
+<div class="control-heading"><label for="spin-direction">{t.spinDirection}</label></div>
+<div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="spin-direction" type="range" min="0" max="180" step="0.1" value="90" disabled aria-describedby="spin-help" aria-valuetext={initialText}></div>
+<div class="scale" aria-hidden="true"><span>{t.upZero}</span><span class="middle">{t.sideways}</span><span>{t.downOne}</span></div>
 </div>
-<span id="spin-help" class="sr-only">左右の矢印キーで向きを変えられます。上向きなら 0、下向きなら 1、その間は 0 と 1 の重ね合わせ。割合は、測ったときにそれぞれの値が出る確率を表します。</span>
+<span id="spin-help" class="sr-only">{t.help}</span>
 <output data-announcement class="sr-only" aria-live="polite" aria-atomic="true"></output>
 </figure>
-<noscript><p>スピンの向きを変えるには JavaScript を有効にしてください。</p></noscript>
+<noscript><p>{t.noscript}</p></noscript>
 </quantum-bit-explorer>
 
 <script>
@@ -56,8 +81,16 @@ class QuantumBitExplorer extends HTMLElement {
       const zero = 1 - one;
       const onePercent = (one * 100).toFixed(1);
       const zeroPercent = (100 - Number(onePercent)).toFixed(1);
-      const state = angle === 0 ? '上向き · 0' : angle === 180 ? '下向き · 1' : '重ね合わせ';
-      const direction = angle === 0 ? '上向き' : angle === 180 ? '下向き' : angle === 90 ? '横向き' : '斜め';
+      const upZero = this.dataset.upZero || '上向き · 0';
+      const downOne = this.dataset.downOne || '下向き · 1';
+      const superposition = this.dataset.superposition || '重ね合わせ';
+      const dirUp = this.dataset.dirUp || '上向き';
+      const dirDown = this.dataset.dirDown || '下向き';
+      const dirSideways = this.dataset.dirSideways || '横向き';
+      const dirDiagonal = this.dataset.dirDiagonal || '斜め';
+      const valueTemplate = this.dataset.valueTemplate || '{direction}、{state}。0 の割合 {zero}%、1 の割合 {one}%';
+      const state = angle === 0 ? upZero : angle === 180 ? downOne : superposition;
+      const direction = angle === 0 ? dirUp : angle === 180 ? dirDown : angle === 90 ? dirSideways : dirDiagonal;
       $('[data-spin]').setAttribute('transform', `rotate(${angle} 170 140)`);
       $('[data-zero]').textContent = zeroPercent;
       $('[data-one]').textContent = onePercent;
@@ -65,7 +98,11 @@ class QuantumBitExplorer extends HTMLElement {
       $('[data-one-bar]').setAttribute('width', String(one * 120));
       $('[data-state]').textContent = state;
       this.style.setProperty('--amount', `${angle / 180 * 100}%`);
-      input.setAttribute('aria-valuetext', `${direction}、${state}。0 の割合 ${zeroPercent}%、1 の割合 ${onePercent}%`);
+      input.setAttribute('aria-valuetext', valueTemplate
+        .replace('{direction}', direction)
+        .replace('{state}', state)
+        .replace('{zero}', zeroPercent)
+        .replace('{one}', onePercent));
     };
     const announce = () => { $('[data-announcement]').textContent = input.getAttribute('aria-valuetext'); };
     input.disabled = false;

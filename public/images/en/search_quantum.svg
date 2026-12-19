@@ -1,0 +1,46 @@
+<svg width="500" height="334" viewBox="0 0 500 334" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="334" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="294" fill="url(#dot-grid)" />
+
+  <text x="60" y="50" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16" font-weight="500">Target card</text>
+  <rect x="208" y="24" width="26" height="36" rx="3" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
+  <polygon points="221.0,34.0 223.1,39.2 228.6,39.5 224.3,43.1 225.7,48.5 221.0,45.5 216.3,48.5 217.7,43.1 213.4,39.5 218.9,39.2" fill="none" stroke="#100F0F" stroke-width="1.2" stroke-linejoin="round" />
+
+  <rect x="128" y="144" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="123" y="147" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="118" y="150" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="113" y="153" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="108" y="156" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="103" y="159" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="96" y="114" width="52" height="72" rx="4" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
+  <polygon points="122.0,126.0 125.1,133.7 133.4,134.3 127.0,139.6 129.1,147.7 122.0,143.3 114.9,147.7 117.0,139.6 110.6,134.3 118.9,133.7" fill="none" stroke="#100F0F" stroke-width="1.2" stroke-linejoin="round" />
+  <line x1="87" y1="142" x2="87" y2="117" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+  <line x1="157" y1="142" x2="157" y2="117" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+  <rect x="94" y="166" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="88" y="170" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="82" y="174" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="76" y="178" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="70" y="182" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="64" y="186" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M80 222A8 8 0 0 1 96 222Z M88 222V229A2 2 0 0 1 85 229" stroke="#100F0F" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+
+  <text x="174" y="136" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14.5" font-weight="500">Surfaces in ~1,000 checks</text>
+  <line x1="184" y1="220" x2="198" y2="220" stroke="#205EA6" stroke-width="1.2" />
+  <text x="205" y="225" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15" font-weight="500">1,000,000 cards</text>
+
+  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="17" font-weight="700">Quantum Search</text>
+</svg>

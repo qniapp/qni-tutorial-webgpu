@@ -1,0 +1,43 @@
+<svg width="500" height="414" viewBox="0 0 500 414" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="414" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="320" fill="url(#dot-grid)" />
+
+  <text x="250" y="54" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">Multiply by matrix A</text>
+  <path d="M116 98V72H384V96" stroke="#205EA6" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="66" y="98" width="100" height="152" rx="8" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.5" />
+  <text x="116" y="126" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="700">Original state</text>
+  <path d="M103 144H96V210H103 M129 144H136V210H129" stroke="#878580" stroke-width="1.8" />
+  <rect x="105" y="148" width="22" height="27" rx="3" fill="#E1EAEF" />
+  <text x="116" y="167" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="700">1</text>
+  <text x="116" y="200" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="16">0</text>
+  <text x="116" y="236" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12.5" font-weight="700">Restored</text>
+
+  <rect x="334" y="98" width="100" height="152" rx="8" fill="#FFFCF0" stroke="#24837B" stroke-width="1.5" />
+  <text x="384" y="126" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="700">New state</text>
+  <path d="M361 144H354V210H361 M407 144H414V210H407" stroke="#878580" stroke-width="1.8" />
+  <rect x="363" y="148" width="42" height="27" rx="3" fill="#E1EEEA" />
+  <text x="384" y="167" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="15.5" font-weight="700">0.6</text>
+  <rect x="363" y="179" width="42" height="27" rx="3" fill="#E1EEEA" />
+  <text x="384" y="198" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="15.5" font-weight="700">0.8</text>
+
+  <path d="M384 250V282H116V252" stroke="#24837B" stroke-width="1.6" marker-end="url(#arrow-teal)" />
+  <text x="250" y="309" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">Multiply by matrix A'</text>
+
+  <line x1="40" y1="354" x2="460" y2="354" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="386" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15" font-weight="700">Reversibility: multiplying by A' restores the original</text>
+</svg>
