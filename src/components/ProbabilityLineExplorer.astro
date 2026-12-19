@@ -1,0 +1,409 @@
+---
+import { probabilityLineStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  mode?: 'coin' | 'comparison'
+  locale?: Locale
+  initial?: number
+}
+
+const { mode = 'coin', locale = defaultLocale, initial = 50 } = Astro.props
+const t = probabilityLineStrings[locale]
+const isComp = mode === 'comparison'
+const xLabel = isComp ? t.compXLabel : t.coinXLabel
+const yLabel = isComp ? t.compYLabel : t.coinYLabel
+const xShort = isComp ? t.compXShort : t.coinXShort
+const yShort = isComp ? t.compYShort : t.coinYShort
+const caption = isComp ? t.compCaption : t.coinCaption
+const figureLabel = isComp ? t.compFigureLabel : t.coinFigureLabel
+const svgLabel = isComp ? t.compSvgLabel : t.coinSvgLabel
+const sliderAria = isComp ? t.sliderAriaComp : t.sliderAriaCoin
+const patternId = `pbit-grid-${mode}-${locale}`
+---
+
+<probability-line-explorer
+  data-original-image
+  data-mode={mode}
+  data-initial={String(initial)}
+  data-x-short={xShort}
+  data-y-short={yShort}
+  data-value-template={t.valueTemplate}
+>
+  <figure aria-label={figureLabel}>
+    <div class="explorer-body">
+      <div class="plot-pane">
+        <svg
+          viewBox="0 0 280 250"
+          role="img"
+          aria-label={svgLabel}
+          data-part="svg"
+        >
+          <defs>
+            <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="1" height="1" fill="#DAD8CE" />
+            </pattern>
+          </defs>
+          <rect x="48" y="34" width="200" height="180" fill={`url(#${patternId})`} />
+
+          <!-- Subtle 50% guide lines -->
+          <line x1="148" y1="34" x2="148" y2="214" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="48" y1="124" x2="248" y2="124" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Axes -->
+          <path d="M48 214 H260 M48 214 V22" fill="none" stroke="#6F6E69" stroke-width="1.3" />
+          <path d="M255 210.5 L262 214 L255 217.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M44.5 27 L48 20 L51.5 27" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Ticks -->
+          <text x="41" y="38" text-anchor="end" class="tick">100%</text>
+          <text x="41" y="128" text-anchor="end" class="tick">50%</text>
+          <text x="41" y="218" text-anchor="end" class="tick">0%</text>
+          <text x="148" y="229" text-anchor="middle" class="tick">50%</text>
+          <text x="248" y="229" text-anchor="middle" class="tick">100%</text>
+
+          <!-- Axis labels -->
+          <text x="48" y="13" text-anchor="start" class="axis-label">{yLabel}</text>
+          <text x="262" y="246" text-anchor="end" class="axis-label">{xLabel}</text>
+
+          <!-- Probability line segment: (0%, 100%)=(48,34) to (100%, 0%)=(248,214) -->
+          <line x1="48" y1="34" x2="248" y2="214" stroke="#4385BE" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Dynamic projection lines -->
+          <line data-part="proj-x" x1="148" y1="124" x2="148" y2="214" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line data-part="proj-y" x1="48" y1="124" x2="148" y2="124" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+
+          {isComp && (
+            <g class="classical-endpoints">
+              <circle cx="48" cy="34" r="5.5" fill="#AF3029" stroke="#FFFCF0" stroke-width="1.5" />
+              <circle cx="248" cy="214" r="5.5" fill="#AF3029" stroke="#FFFCF0" stroke-width="1.5" />
+              <text x="59" y="38" class="endpoint-label">1</text>
+              <text x="248" y="202" text-anchor="middle" class="endpoint-label">0</text>
+            </g>
+          )}
+
+          <!-- Interactive handle -->
+          <g data-part="handle" class="handle" transform="translate(148, 124)">
+            <circle r="15" fill="transparent" />
+            <circle r="10.5" fill="rgba(36, 131, 123, 0.16)" class="halo" />
+            <circle r="6.5" fill="#24837B" stroke="#FFFCF0" stroke-width="2" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="readout-pane">
+        {isComp && (
+          <div class="legend">
+            <span class="legend-item"><span class="dot-classical" aria-hidden="true"></span>{t.compLegendClassical}</span>
+            <span class="legend-item"><span class="line-prob" aria-hidden="true"></span>{t.compLegendProbabilistic}</span>
+          </div>
+        )}
+
+        <div class="metric">
+          <div class="metric-head">
+            <span class="metric-label">{xShort}</span>
+            <span class="metric-value" data-part="val-x">50%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-x" data-part="bar-x" style="width: 50%"></div></div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-head">
+            <span class="metric-label">{yShort}</span>
+            <span class="metric-value" data-part="val-y">50%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-y" data-part="bar-y" style="width: 50%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="range-wrap">
+        <div class="track"><div class="fill" data-part="slider-fill"></div></div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={String(initial)}
+          disabled
+          aria-label={sliderAria}
+          data-part="slider"
+        />
+      </div>
+    </div>
+
+    <figcaption>{caption}</figcaption>
+  </figure>
+  <noscript><p>{t.noscript}</p></noscript>
+</probability-line-explorer>
+
+<script>
+class ProbabilityLineExplorer extends HTMLElement {
+  private cleanup: (() => void) | null = null
+
+  connectedCallback() {
+    if (this.cleanup) return
+    const q = <T extends Element = HTMLElement>(part: string) =>
+      this.querySelector<T>(`[data-part="${part}"]`)!
+    const svg = q<SVGSVGElement>('svg')
+    const handle = q<SVGGElement>('handle')
+    const projX = q<SVGLineElement>('proj-x')
+    const projY = q<SVGLineElement>('proj-y')
+    const valX = q('val-x')
+    const valY = q('val-y')
+    const barX = q('bar-x')
+    const barY = q('bar-y')
+    const slider = q<HTMLInputElement>('slider')
+    const sliderFill = q('slider-fill')
+
+    const xShort = this.dataset.xShort || '0'
+    const yShort = this.dataset.yShort || '1'
+    const valueTemplate = this.dataset.valueTemplate || '{xLabel} {x}%、{yLabel} {y}%'
+
+    let pct = Number(this.dataset.initial ?? '50')
+
+    const fmt = (v: number) => `${Math.round(v)}%`
+
+    const render = () => {
+      pct = Math.max(0, Math.min(100, Math.round(pct)))
+      const yPct = 100 - pct
+      const ratio = pct / 100
+      const px = 48 + 200 * ratio
+      const py = 214 - 180 * (1 - ratio)
+
+      handle.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`)
+      projX.setAttribute('x1', px.toFixed(2))
+      projX.setAttribute('y1', py.toFixed(2))
+      projX.setAttribute('x2', px.toFixed(2))
+      projY.setAttribute('y1', py.toFixed(2))
+      projY.setAttribute('x2', px.toFixed(2))
+      projY.setAttribute('y2', py.toFixed(2))
+
+      const xText = fmt(pct)
+      const yText = fmt(yPct)
+      valX.textContent = xText
+      valY.textContent = yText
+      barX.style.width = `${pct}%`
+      barY.style.width = `${yPct}%`
+
+      slider.value = String(pct)
+      sliderFill.style.width = `${pct}%`
+      slider.setAttribute(
+        'aria-valuetext',
+        valueTemplate
+          .replace('{xLabel}', xShort)
+          .replace('{x}', String(pct))
+          .replace('{yLabel}', yShort)
+          .replace('{y}', String(yPct)),
+      )
+    }
+
+    const setFromPointer = (e: PointerEvent) => {
+      const pt = svg.createSVGPoint()
+      pt.x = e.clientX
+      pt.y = e.clientY
+      const pos = pt.matrixTransform(svg.getScreenCTM()!.inverse())
+      const dx = 200, dy = 180
+      const t = ((pos.x - 48) * dx + (pos.y - 34) * dy) / (dx * dx + dy * dy)
+      pct = Math.max(0, Math.min(100, t * 100))
+      render()
+    }
+
+    const onDown = (e: PointerEvent) => {
+      svg.setPointerCapture(e.pointerId)
+      setFromPointer(e)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (svg.hasPointerCapture(e.pointerId)) setFromPointer(e)
+    }
+    const onInput = () => {
+      pct = Number(slider.value)
+      render()
+    }
+
+    slider.disabled = false
+    svg.addEventListener('pointerdown', onDown)
+    svg.addEventListener('pointermove', onMove)
+    slider.addEventListener('input', onInput)
+
+    render()
+
+    this.cleanup = () => {
+      svg.removeEventListener('pointerdown', onDown)
+      svg.removeEventListener('pointermove', onMove)
+      slider.removeEventListener('input', onInput)
+    }
+  }
+
+  disconnectedCallback() {
+    this.cleanup?.()
+    this.cleanup = null
+  }
+}
+
+if (!customElements.get('probability-line-explorer')) {
+  customElements.define('probability-line-explorer', ProbabilityLineExplorer)
+}
+</script>
+
+<style>
+  probability-line-explorer {
+    display: block;
+    width: var(--prose-width, 100%);
+    margin: 28px 0 32px;
+    --paper: #FFFCF0;
+    --bg-2: #F2F0E5;
+    --ink: #100F0F;
+    --muted: #6F6E69;
+    --blue: #205EA6;
+    --blue-mid: #4385BE;
+    --teal: #24837B;
+    --red: #AF3029;
+    --line: #DAD8CE;
+    --thumb-size: 22px;
+    color: var(--ink);
+  }
+  probability-line-explorer, probability-line-explorer * { box-sizing: border-box; }
+  figure {
+    margin: 0;
+    border-block: 1px solid var(--line);
+    padding: 20px 0 18px;
+  }
+  .explorer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+  .plot-pane svg {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    margin-inline: auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .plot-pane svg:active { cursor: grabbing; }
+  .tick { fill: var(--muted); font: 10.5px ui-monospace, Menlo, monospace; }
+  .axis-label { fill: var(--muted); font: 600 11px system-ui, sans-serif; }
+  .endpoint-label { fill: var(--red); font: 700 11.5px ui-monospace, Menlo, monospace; }
+  .handle { cursor: grab; }
+  .handle:hover .halo { fill: rgba(36, 131, 123, 0.28); }
+
+  .readout-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-2);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot-classical {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); flex: none;
+  }
+  .line-prob {
+    width: 14px; height: 3px; border-radius: 2px;
+    background: var(--blue-mid); flex: none;
+  }
+  .metric { display: flex; flex-direction: column; gap: 5px; }
+  .metric-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .metric-label { font-weight: 600; color: var(--ink); }
+  .metric-value {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; transition: width 60ms linear; }
+  .bar-x { background: var(--blue-mid); }
+  .bar-y { background: var(--teal); }
+
+  .controls { margin-top: 10px; }
+  .range-wrap { position: relative; }
+  .track {
+    position: absolute;
+    inset-inline: calc(var(--thumb-size) / 2);
+    height: 3px;
+    top: 18.5px;
+    background: var(--line);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .fill { height: 100%; background: var(--blue-mid); border-radius: 3px; }
+  input[type="range"] {
+    display: block;
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    background: var(--paper);
+    margin-top: calc((3px - var(--thumb-size)) / 2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  input[type="range"]:focus-visible { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .explorer-body { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill { transition: none; }
+  }
+</style>

@@ -58,6 +58,48 @@ export interface MatrixMultiplicationStrings {
   pendingLabel: string
 }
 
+export interface ProbabilityLineStrings {
+  coinFigureLabel: string
+  coinSvgLabel: string
+  coinXLabel: string
+  coinYLabel: string
+  coinXShort: string
+  coinYShort: string
+  coinCaption: string
+  compFigureLabel: string
+  compSvgLabel: string
+  compXLabel: string
+  compYLabel: string
+  compXShort: string
+  compYShort: string
+  compCaption: string
+  compLegendClassical: string
+  compLegendProbabilistic: string
+  sliderAriaCoin: string
+  sliderAriaComp: string
+  valueTemplate: string
+  noscript: string
+}
+
+export interface ProbabilisticBitLabStrings {
+  figureLabel: string
+  prob0Label: string
+  prob1Label: string
+  sliderAria: string
+  flipButton: string
+  measure1Button: string
+  measure10Button: string
+  measure100Button: string
+  resetButton: string
+  lastOutcomeLabel: string
+  lastOutcomeEmpty: string
+  totalTrialsTemplate: string
+  countTemplate: string
+  theoryMarkerLabel: string
+  caption: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -253,5 +295,131 @@ export const matrixMultiplicationStrings: Record<Locale, MatrixMultiplicationStr
     qpuDoneDescription: '一步完成全部计算：结果为 0.28 和 0.96。',
     rowResultTemplate: '第 {row} 行结果：{result}',
     pendingLabel: '尚未计算',
+  },
+}
+
+export const probabilityLineStrings: Record<Locale, ProbabilityLineStrings> = {
+  ja: {
+    coinFigureLabel: 'コインの表と裏が出る確率のグラフ',
+    coinSvgLabel: '表と裏の確率を表す線分グラフ。点または下のスライダーで確率を変えられます。',
+    coinXLabel: '表の出る確率',
+    coinYLabel: '裏の出る確率',
+    coinXShort: '表',
+    coinYShort: '裏',
+    coinCaption: 'コインの表と裏が出る確率の組（合計は常に 100%）。',
+    compFigureLabel: '古典ビットと確率的ビットが取りうる状態の比較グラフ',
+    compSvgLabel: '古典ビットの 2 点と確率的ビットの線分を比較するグラフ。点または下のスライダーで状態を変えられます。',
+    compXLabel: '0 の出る確率',
+    compYLabel: '1 の出る確率',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: '古典ビット（赤い 2 点）と確率的ビット（青い線分）が取りうる状態の比較。',
+    compLegendClassical: '古典ビット',
+    compLegendProbabilistic: '確率的ビット',
+    sliderAriaCoin: '表の出る確率 (%)',
+    sliderAriaComp: '0 の出る確率 (%)',
+    valueTemplate: '{xLabel} {x}%、{yLabel} {y}%',
+    noscript: 'グラフを操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    coinFigureLabel: 'Probability line graph for a coin toss',
+    coinSvgLabel: 'Line segment showing probabilities of heads and tails. Drag the point or use the slider below.',
+    coinXLabel: 'Probability of Heads',
+    coinYLabel: 'Probability of Tails',
+    coinXShort: 'Heads',
+    coinYShort: 'Tails',
+    coinCaption: 'Pairs of heads and tails probabilities (always summing to 100%).',
+    compFigureLabel: 'Comparison of states for a classical bit and a probabilistic bit',
+    compSvgLabel: 'Graph comparing the two states of a classical bit with the line segment of a probabilistic bit.',
+    compXLabel: 'Probability of 0',
+    compYLabel: 'Probability of 1',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: 'Possible states of a classical bit (two red endpoints) vs. a probabilistic bit (the blue line segment).',
+    compLegendClassical: 'Classical bit',
+    compLegendProbabilistic: 'Probabilistic bit',
+    sliderAriaCoin: 'Probability of heads (%)',
+    sliderAriaComp: 'Probability of 0 (%)',
+    valueTemplate: '{xLabel} {x}%, {yLabel} {y}%',
+    noscript: 'Enable JavaScript to interact with this graph.',
+  },
+  'zh-cn': {
+    coinFigureLabel: '硬币正面与反面概率折线图',
+    coinSvgLabel: '表示正面与反面概率的线段图。拖动圆点或下方滑块即可改变概率。',
+    coinXLabel: '出现正面的概率',
+    coinYLabel: '出现反面的概率',
+    coinXShort: '正面',
+    coinYShort: '反面',
+    coinCaption: '硬币正面与反面概率的组合（总和恒为 100%）。',
+    compFigureLabel: '经典比特与概率比特可能状态对比图',
+    compSvgLabel: '对比经典比特的两个端点与概率比特整条线段的图示。',
+    compXLabel: '出现 0 的概率',
+    compYLabel: '出现 1 的概率',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: '经典比特（两个红色端点）与概率比特（蓝色线段）可取状态的对比。',
+    compLegendClassical: '经典比特',
+    compLegendProbabilistic: '概率比特',
+    sliderAriaCoin: '出现正面的概率 (%)',
+    sliderAriaComp: '出现 0 的概率 (%)',
+    valueTemplate: '{xLabel} {x}%，{yLabel} {y}%',
+    noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrings> = {
+  ja: {
+    figureLabel: '確率的ビットの測定と反転シミュレータ',
+    prob0Label: '0 の確率',
+    prob1Label: '1 の確率',
+    sliderAria: '0 が出る確率を設定 (%)',
+    flipButton: '反転 (NOT)',
+    measure1Button: '1 回測定',
+    measure10Button: '10 回',
+    measure100Button: '100 回',
+    resetButton: 'リセット',
+    lastOutcomeLabel: '結果',
+    lastOutcomeEmpty: '—',
+    totalTrialsTemplate: '合計 {n} 回',
+    countTemplate: '{count} 回 ({pct}%)',
+    theoryMarkerLabel: '設定した確率',
+    caption: '測定すると 0 か 1 が 1 つだけ得られます。回数を増やすと設定した確率に近づきます。',
+    noscript: '測定シミュレータを操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    figureLabel: 'Probabilistic bit measurement and NOT flip simulator',
+    prob0Label: 'P(0)',
+    prob1Label: 'P(1)',
+    sliderAria: 'Set probability of 0 (%)',
+    flipButton: 'Flip (NOT)',
+    measure1Button: 'Measure ×1',
+    measure10Button: '×10',
+    measure100Button: '×100',
+    resetButton: 'Reset',
+    lastOutcomeLabel: 'Result',
+    lastOutcomeEmpty: '—',
+    totalTrialsTemplate: '{n} trials',
+    countTemplate: '{count} ({pct}%)',
+    theoryMarkerLabel: 'Configured probability',
+    caption: 'Each measurement yields a single 0 or 1; repeated trials converge toward the set probabilities.',
+    noscript: 'Enable JavaScript to use the measurement simulator.',
+  },
+  'zh-cn': {
+    figureLabel: '概率比特测量与翻转模拟器',
+    prob0Label: '0 的概率',
+    prob1Label: '1 的概率',
+    sliderAria: '设定出现 0 的概率 (%)',
+    flipButton: '翻转 (NOT)',
+    measure1Button: '测量 1 次',
+    measure10Button: '10 次',
+    measure100Button: '100 次',
+    resetButton: '重置',
+    lastOutcomeLabel: '结果',
+    lastOutcomeEmpty: '—',
+    totalTrialsTemplate: '共 {n} 次',
+    countTemplate: '{count} 次 ({pct}%)',
+    theoryMarkerLabel: '设定概率',
+    caption: '每次测量只得到一个 0 或 1；随着测量次数增加，比例会逼近设定的概率。',
+    noscript: '请启用 JavaScript 以使用测量模拟器。',
   },
 }

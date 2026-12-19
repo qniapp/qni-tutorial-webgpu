@@ -641,6 +641,94 @@ function genCircuitMatrixBridge(t) {
   <text x="250" y="320" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.title)}</text>`)
 }
 
+// 14. probability_data_encoding (p_bit Fig 3)
+function genProbabilityDataEncoding(t) {
+  // Binary 0.11001001011... ≈ 0.7865 -> x on line from (332, 92) to (432, 192) is 332 + 78.6 = 410.6, y = 192 - 21.4 = 170.6
+  return wrapSvg(294, 218, `
+  <!-- Step labels -->
+  <text x="108" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step1)}</text>
+  <text x="234" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step2)}</text>
+  <text x="382" y="42" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="11.5" font-weight="700">${esc(t.step3)}</text>
+
+  <!-- Step 1: 3 minimal data cards -->
+  <rect x="44" y="60" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  <circle cx="62" cy="79" r="8.5" fill="#EBF3F9" stroke="#205EA6" stroke-width="1.1" />
+  <ellipse cx="62" cy="79" rx="4.2" ry="8.5" stroke="#205EA6" stroke-width="0.9" />
+  <line x1="53.5" y1="79" x2="70.5" y2="79" stroke="#205EA6" stroke-width="0.9" />
+  <text x="76" y="83" fill="#100F0F" font-family="${SANS}" font-size="10" font-weight="500">${esc(t.wiki)}</text>
+
+  <rect x="44" y="108" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  <rect x="52" y="119" width="20" height="15" rx="3.5" fill="#F6E5E4" stroke="#AF3029" stroke-width="1.1" />
+  <polygon points="60,123 60,130 66,126.5" fill="#AF3029" />
+  <text x="76" y="131" fill="#100F0F" font-family="${SANS}" font-size="10" font-weight="500">${esc(t.youtube)}</text>
+
+  <rect x="44" y="156" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  ${cardIcon('cat', 62, 176)}
+  <text x="76" y="179" fill="#100F0F" font-family="${SANS}" font-size="10" font-weight="500">${esc(t.cats)}</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="172" y1="127" x2="186" y2="127" stroke="#878580" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+
+  <!-- Step 2: Binary stream box -->
+  <rect x="192" y="64" width="88" height="126" rx="6" fill="#F2F0E5" stroke="#DAD8CE" stroke-width="1.3" />
+  <rect x="198" y="72" width="76" height="18" rx="3" fill="#DDE7EC" />
+  <text x="236" y="85" text-anchor="middle" fill="#205EA6" font-family="${MONO}" font-size="10.5" font-weight="700">11001001011</text>
+  <text x="236" y="106" text-anchor="middle" fill="#6F6E69" font-family="${MONO}" font-size="10.5">01001001110</text>
+  <text x="236" y="126" text-anchor="middle" fill="#6F6E69" font-family="${MONO}" font-size="10.5">11011101001</text>
+  <text x="236" y="146" text-anchor="middle" fill="#6F6E69" font-family="${MONO}" font-size="10.5">01001111011</text>
+  <text x="236" y="166" text-anchor="middle" fill="#6F6E69" font-family="${MONO}" font-size="10.5">10100100110</text>
+  <text x="236" y="182" text-anchor="middle" fill="#878580" font-family="${MONO}" font-size="10">…</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="284" y1="127" x2="302" y2="127" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+
+  <!-- Step 3: Probability line graph -->
+  <line x1="326" y1="192" x2="444" y2="192" stroke="#6F6E69" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+  <line x1="326" y1="192" x2="326" y2="78" stroke="#6F6E69" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+  <text x="326" y="70" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="10">${esc(t.yAxis)}</text>
+  <text x="444" y="218" text-anchor="end" fill="#6F6E69" font-family="${SANS}" font-size="10">${esc(t.xAxis)}</text>
+  <text x="321" y="96" text-anchor="end" fill="#6F6E69" font-family="${MONO}" font-size="9">1</text>
+  <text x="321" y="203" text-anchor="end" fill="#6F6E69" font-family="${MONO}" font-size="9">0</text>
+  <text x="426" y="203" text-anchor="middle" fill="#6F6E69" font-family="${MONO}" font-size="9">1</text>
+
+  <!-- Line segment from (326, 92) to (426, 192) -->
+  <line x1="326" y1="92" x2="426" y2="192" stroke="#4385BE" stroke-width="2.4" />
+  <!-- Point at p0 = 0.7865 -> (404.6, 170.6) -->
+  <line x1="404.6" y1="170.6" x2="404.6" y2="192" stroke="#24837B" stroke-width="1" stroke-dasharray="2.5 2" />
+  <circle cx="404.6" cy="170.6" r="5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.5" />
+
+  <!-- Callout pointing to (404.6, 170.6) -->
+  <rect x="348" y="88" width="106" height="36" rx="5" fill="#EBF3F9" stroke="#4385BE" stroke-width="1.1" />
+  <text x="401" y="102" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="9.5" font-weight="600">${esc(t.binaryLabel)}</text>
+  <text x="401" y="117" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="10" font-weight="700">${esc(t.binaryValue)}</text>
+  <line x1="404.6" y1="124" x2="404.6" y2="162" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+
+  <!-- Title -->
+  <line x1="40" y1="244" x2="460" y2="244" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="272" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+}
+
+// 15. p_bit_line_01 (quiz answer attachment)
+function genPBitLine01(t) {
+  return wrapSvg(320, 244, `
+  <line x1="120" y1="226" x2="394" y2="226" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#arrow-muted)" />
+  <line x1="120" y1="226" x2="120" y2="42" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#arrow-muted)" />
+  <text x="120" y="32" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="12" font-weight="500">${esc(t.yAxis)}</text>
+  <text x="394" y="246" text-anchor="end" fill="#6F6E69" font-family="${SANS}" font-size="12" font-weight="500">${esc(t.xAxis)}</text>
+
+  <line x1="120" y1="66" x2="360" y2="226" stroke="#205EA6" stroke-width="3" />
+  <circle cx="120" cy="66" r="5" fill="#AF3029" />
+  <circle cx="360" cy="226" r="5" fill="#AF3029" />
+  <circle cx="240" cy="146" r="5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.5" />
+
+  <text x="132" y="69" fill="#AF3029" font-family="${MONO}" font-size="12" font-weight="600">${esc(t.end1)}</text>
+  <text x="360" y="214" text-anchor="middle" fill="#AF3029" font-family="${MONO}" font-size="12" font-weight="600">${esc(t.end0)}</text>
+  <text x="252" y="142" fill="#24837B" font-family="${MONO}" font-size="12" font-weight="600">${esc(t.mid)}</text>
+
+  <line x1="40" y1="270" x2="460" y2="270" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="298" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+}
+
 const specs = [
   ['search_linear', 'search_linear.svg', genSearchLinear],
   ['search_quantum', 'search_quantum.svg', genSearchQuantum],
@@ -655,6 +743,8 @@ const specs = [
   ['qpu_measurement_prob', 'what_qpu_do_faster/qpu_measurement_prob.svg', genMeasurementProb],
   ['qpu_measurement_outcome', 'what_qpu_do_faster/qpu_measurement_outcome.svg', genMeasurementOutcome],
   ['circuit_matrix_bridge', 'quantum-circuit/circuit_matrix_bridge.svg', genCircuitMatrixBridge],
+  ['probability_data_encoding', 'p-bit/probability_data_encoding.svg', genProbabilityDataEncoding],
+  ['p_bit_line_01', 'p-bit/p_bit_line_01.svg', genPBitLine01],
 ]
 
 let count = 0
