@@ -1,7 +1,7 @@
 export type Locale = 'ja' | 'en' | 'zh-cn'
 
 export const locales: readonly Locale[] = ['ja', 'en', 'zh-cn'] as const
-export const defaultLocale: Locale = 'ja'
+export const defaultLocale = 'ja' as const
 
 export interface LocaleMeta {
   label: string

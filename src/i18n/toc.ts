@@ -34,7 +34,7 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
  * and pages whose localized Astro files exist.
  */
 export function getToc(locale: Locale): TocChapter[] {
-  if (locale === defaultLocale) return toc
+  if (locale === 'ja') return toc
   return localizedChapters[locale]
     .map(chapter => ({
       ...chapter,
