@@ -1,6 +1,7 @@
 import { isPorted } from './toc'
+import { defaultLocale, isLocalePageAvailable, localeHref, type Locale } from '../i18n/locales'
 
-const migration = import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION
+const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 const base = import.meta.env.BASE_URL
 // These additions have no page in the legacy tutorial navigation.
 const newOnly = new Set([
@@ -8,5 +9,10 @@ const newOnly = new Set([
   'matrix_adjoint', 'unitary_observable', 'tensor_product_state', 'entangled_state',
 ])
 
-export const isAvailable = (slug: string): boolean => migration ? !newOnly.has(slug) : isPorted(slug)
-export const href = (slug: string): string => slug === '' ? base : `${base}${slug}${migration ? '.html' : '/'}`
+export const isAvailable = (slug: string, locale: Locale = defaultLocale): boolean => {
+  if (locale !== defaultLocale) return isLocalePageAvailable(locale, slug)
+  return migration ? !newOnly.has(slug) : isPorted(slug)
+}
+
+export const href = (slug: string, locale: Locale = defaultLocale): string =>
+  localeHref(locale, slug, base, migration)
