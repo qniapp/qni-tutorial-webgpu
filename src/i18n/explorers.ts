@@ -87,13 +87,9 @@ export interface ProbabilisticBitLabStrings {
   prob1Label: string
   sliderAria: string
   flipButton: string
-  measure1Button: string
-  measure10Button: string
-  measure100Button: string
-  resetButton: string
-  lastOutcomeLabel: string
-  lastOutcomeEmpty: string
-  totalTrialsTemplate: string
+  trialsLabel: string
+  trialsSliderAria: string
+  trialsValueTemplate: string
   countTemplate: string
   theoryMarkerLabel: string
   caption: string
@@ -374,16 +370,12 @@ export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrin
     prob1Label: '1 の確率',
     sliderAria: '0 が出る確率を設定 (%)',
     flipButton: '反転 (NOT)',
-    measure1Button: '1 回測定',
-    measure10Button: '10 回',
-    measure100Button: '100 回',
-    resetButton: 'リセット',
-    lastOutcomeLabel: '結果',
-    lastOutcomeEmpty: '—',
-    totalTrialsTemplate: '合計 {n} 回',
+    trialsLabel: '測定回数',
+    trialsSliderAria: '測定回数 (1 回〜1,000 回)',
+    trialsValueTemplate: '{n} 回',
     countTemplate: '{count} 回 ({pct}%)',
     theoryMarkerLabel: '設定した確率',
-    caption: '測定すると 0 か 1 が 1 つだけ得られます。回数を増やすと設定した確率に近づきます。',
+    caption: '1 回の測定では 0 か 1 が 1 つだけ得られます。測定回数を増やすと、出た割合が設定した確率（黒い縦線）に近づきます。',
     noscript: '測定シミュレータを操作するには JavaScript を有効にしてください。',
   },
   en: {
@@ -392,16 +384,12 @@ export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrin
     prob1Label: 'P(1)',
     sliderAria: 'Set probability of 0 (%)',
     flipButton: 'Flip (NOT)',
-    measure1Button: 'Measure ×1',
-    measure10Button: '×10',
-    measure100Button: '×100',
-    resetButton: 'Reset',
-    lastOutcomeLabel: 'Result',
-    lastOutcomeEmpty: '—',
-    totalTrialsTemplate: '{n} trials',
+    trialsLabel: 'Measurements',
+    trialsSliderAria: 'Number of measurements (1 to 1,000)',
+    trialsValueTemplate: '{n}',
     countTemplate: '{count} ({pct}%)',
     theoryMarkerLabel: 'Configured probability',
-    caption: 'Each measurement yields a single 0 or 1; repeated trials converge toward the set probabilities.',
+    caption: 'A single measurement yields only one 0 or 1. Increasing the measurement count makes the proportions converge toward the set probabilities (vertical ticks).',
     noscript: 'Enable JavaScript to use the measurement simulator.',
   },
   'zh-cn': {
@@ -410,16 +398,12 @@ export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrin
     prob1Label: '1 的概率',
     sliderAria: '设定出现 0 的概率 (%)',
     flipButton: '翻转 (NOT)',
-    measure1Button: '测量 1 次',
-    measure10Button: '10 次',
-    measure100Button: '100 次',
-    resetButton: '重置',
-    lastOutcomeLabel: '结果',
-    lastOutcomeEmpty: '—',
-    totalTrialsTemplate: '共 {n} 次',
+    trialsLabel: '测量次数',
+    trialsSliderAria: '测量次数（1 次至 1,000 次）',
+    trialsValueTemplate: '{n} 次',
     countTemplate: '{count} 次 ({pct}%)',
     theoryMarkerLabel: '设定概率',
-    caption: '每次测量只得到一个 0 或 1；随着测量次数增加，比例会逼近设定的概率。',
+    caption: '单次测量只得到一个 0 或 1；随着测量次数增加，统计比例会逐渐逼近设定的概率（黑色竖线）。',
     noscript: '请启用 JavaScript 以使用测量模拟器。',
   },
 }

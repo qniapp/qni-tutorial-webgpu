@@ -16,21 +16,19 @@ for (const width of [1280, 390, 320]) {
     await expect(coin.locator('[data-part="val-y"]')).toHaveText('30%')
     await expect(coin.locator('figcaption')).toContainText('100%')
 
-    // Measurement & NOT flip lab
+    // Measurement & NOT flip lab (2-slider UI)
     const lab = page.locator('probabilistic-bit-lab')
     await expect(lab).toHaveCount(1)
     await expect(lab.locator('[data-part="p0"]')).toHaveText('60%')
     await expect(lab.locator('[data-part="p1"]')).toHaveText('40%')
+    await expect(lab.locator('[data-part="trials"]')).toHaveText('1 回')
     await lab.locator('[data-part="flip"]').click()
     await expect(lab.locator('[data-part="p0"]')).toHaveText('40%')
     await expect(lab.locator('[data-part="p1"]')).toHaveText('60%')
-    await lab.locator('[data-measure="1"]').click()
-    await expect(lab.locator('[data-part="trials"]')).toHaveText('合計 1 回')
-    await expect(lab.locator('[data-part="last"]')).toHaveText(/^[01]$/)
-    await lab.locator('[data-measure="100"]').click()
-    await expect(lab.locator('[data-part="trials"]')).toHaveText('合計 101 回')
-    await lab.locator('[data-part="reset"]').click()
-    await expect(lab.locator('[data-part="trials"]')).toHaveText('合計 0 回')
+    await lab.locator('[data-part="trials-slider"]').fill('200')
+    await expect(lab.locator('[data-part="trials"]')).toHaveText('100 回')
+    await lab.locator('[data-part="trials-slider"]').fill('300')
+    await expect(lab.locator('[data-part="trials"]')).toHaveText('1,000 回')
 
     // Figure 2: classical vs probabilistic bit explorer
     const comp = page.locator('probability-line-explorer[data-mode="comparison"]')
