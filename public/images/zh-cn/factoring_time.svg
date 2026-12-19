@@ -1,0 +1,37 @@
+<svg width="500" height="334" viewBox="0 0 500 334" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="334" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="294" fill="url(#dot-grid)" />
+
+  <rect x="330" y="48" width="110" height="190" fill="#DDE7EC" />
+  <line x1="50" y1="238" x2="50" y2="28" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+  <line x1="50" y1="238" x2="452" y2="238" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+
+  <text x="60" y="42" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14.5" font-weight="500">计算时间</text>
+  <text x="60" y="88" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">已知最快的</text>
+  <text x="60" y="108" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">经典算法</text>
+
+  <path d="M50 238C155 236 218 228 256 38" stroke="#205EA6" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <text x="268" y="44" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">实际上无法求解</text>
+
+  <path d="M50 238C210 234 340 220 440 183" stroke="#205EA6" stroke-width="2" />
+  <text x="440" y="168" text-anchor="end" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">量子算法</text>
+
+  <text x="252" y="261" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">数字位数</text>
+  <text x="385" y="261" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">数百位</text>
+
+  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16.5" font-weight="700">因数分解所需的计算时间</text>
+</svg>

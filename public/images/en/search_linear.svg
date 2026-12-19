@@ -1,0 +1,57 @@
+<svg width="500" height="334" viewBox="0 0 500 334" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="334" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="294" fill="url(#dot-grid)" />
+
+  <text x="60" y="50" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16" font-weight="500">Target card</text>
+  <rect x="208" y="24" width="26" height="36" rx="3" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
+  <polygon points="221.0,34.0 223.1,39.2 228.6,39.5 224.3,43.1 225.7,48.5 221.0,45.5 216.3,48.5 217.7,43.1 213.4,39.5 218.9,39.2" fill="none" stroke="#100F0F" stroke-width="1.2" stroke-linejoin="round" />
+
+  <text x="60" y="104" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">Check one by one</text>
+  <line x1="60" y1="118" x2="434" y2="118" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+
+  <rect x="60" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M65 146A8 8 0 0 1 81 146Z M73 146V153A2 2 0 0 1 70 153" stroke="#100F0F" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="92" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M99 144L98 139L103 141H107L112 139L111 144A7 6 0 1 1 99 144Z" stroke="#100F0F" stroke-width="1.1" stroke-linejoin="round" /><circle cx="102.5" cy="146" r="0.9" fill="#100F0F" /><circle cx="107.5" cy="146" r="0.9" fill="#100F0F" />
+  <rect x="124" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M140 139A7 7 0 1 0 142 151A5.2 5.2 0 1 1 140 139Z" stroke="#100F0F" stroke-width="1.15" stroke-linejoin="round" />
+  <rect x="156" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <ellipse cx="169" cy="144" rx="5.5" ry="7" stroke="#100F0F" stroke-width="1.15" /><path d="M169 151C171 154 167 155 169 157" stroke="#100F0F" stroke-width="1.1" stroke-linecap="round" />
+  <rect x="188" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M193 149V146L196 142H205L209 146V149Z" stroke="#100F0F" stroke-width="1.15" stroke-linejoin="round" /><circle cx="196.5" cy="149.5" r="2" fill="#FFFCF0" stroke="#100F0F" stroke-width="1.1" /><circle cx="205.5" cy="149.5" r="2" fill="#FFFCF0" stroke="#100F0F" stroke-width="1.1" />
+  <rect x="220" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <circle cx="233" cy="146" r="2.2" stroke="#100F0F" stroke-width="1.1" /><circle cx="233" cy="141.5" r="2.5" stroke="#100F0F" stroke-width="1.05" /><circle cx="237.3" cy="144.6" r="2.5" stroke="#100F0F" stroke-width="1.05" /><circle cx="235.7" cy="149.6" r="2.5" stroke="#100F0F" stroke-width="1.05" /><circle cx="230.3" cy="149.6" r="2.5" stroke="#100F0F" stroke-width="1.05" /><circle cx="228.7" cy="144.6" r="2.5" stroke="#100F0F" stroke-width="1.05" />
+  <rect x="252" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <path d="M258 146C262 140 269 141 273 146C269 151 262 152 258 146ZM271 146L274 142V150Z" stroke="#100F0F" stroke-width="1.1" stroke-linejoin="round" /><circle cx="261.5" cy="145" r="1" fill="#100F0F" />
+  <circle cx="305" cy="148" r="1.8" fill="#205EA6" />
+  <circle cx="313" cy="148" r="1.8" fill="#205EA6" />
+  <circle cx="321" cy="148" r="1.8" fill="#205EA6" />
+  <rect x="346" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <circle cx="362" cy="143" r="4" stroke="#100F0F" stroke-width="1.15" /><path d="M359 146L353 152M355 150L357 152M353 152L355 154" stroke="#100F0F" stroke-width="1.15" stroke-linecap="round" />
+  <rect x="378" y="128" width="26" height="36" rx="3" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />
+  <rect x="384.5" y="143" width="13" height="10" rx="1" stroke="#100F0F" stroke-width="1.15" /><path d="M384.5 147H397.5M391 143V153M391 143C387 139 385 143 391 143C395 139 397 143 391 143" stroke="#100F0F" stroke-width="1.1" />
+  <rect x="410" y="128" width="26" height="36" rx="3" fill="#DDE7EC" stroke="#205EA6" stroke-width="2" />
+  <polygon points="423.0,138.0 425.1,143.2 430.6,143.5 426.3,147.1 427.7,152.5 423.0,149.5 418.3,152.5 419.7,147.1 415.4,143.5 420.9,143.2" fill="none" stroke="#100F0F" stroke-width="1.2" stroke-linejoin="round" />
+
+  <text x="60" y="188" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">1st</text>
+  <text x="436" y="188" text-anchor="end" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="500">1,000,000th</text>
+
+  <path d="M60 210V217H436V210" stroke="#205EA6" stroke-width="1.1" />
+  <text x="248" y="243" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14.5" font-weight="500">Worst case: check all 1,000,000 cards</text>
+
+  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="17" font-weight="700">Linear Search</text>
+</svg>

@@ -1,35 +1,46 @@
-<capacitor-bit-explorer data-bit="0" data-original-image>
-<figure aria-label="従来のコンピュータのビットの実装例であるコンデンサ">
+---
+import { capacitorBitStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+const { locale = defaultLocale } = Astro.props
+const t = capacitorBitStrings[locale]
+const initialText = t.valueTemplate.replace('{value}', '30').replace('{bit}', '0')
+---
+<capacitor-bit-explorer data-bit="0" data-original-image data-value-template={t.valueTemplate}>
+<figure aria-label={t.figureLabel}>
 <div class="diagram">
-<svg viewBox="0 0 500 276" role="img" aria-label="上下の極板にたまる負と正の電荷。電荷量は下のスライダーで変えられます。">
+<svg viewBox="0 0 500 276" role="img" aria-label={t.svgLabel}>
 <defs>
 <pattern id="capacitor-dots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#B7B5AC" opacity=".46"/></pattern>
 <linearGradient id="capacitor-field" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#92BFDB" stop-opacity=".12"/><stop offset=".5" stop-color="#92BFDB" stop-opacity=".45"/><stop offset="1" stop-color="#92BFDB" stop-opacity=".12"/></linearGradient>
 </defs>
 <rect x="20" y="14" width="460" height="246" fill="url(#capacitor-dots)"/>
-<text x="62" y="49">コンデンサ</text>
+<text x="62" y="49">{t.capacitor}</text>
 <rect x="52" y="61" width="256" height="158" rx="2" fill="none" stroke="#4385BE" stroke-opacity=".5" stroke-dasharray="3 4"/>
 <path class="wire" d="M180 33V106 M180 174V247"/>
 <circle cx="180" cy="30" r="3" fill="#FFFCF0" stroke="#4385BE"/>
 <circle cx="180" cy="250" r="3" fill="#FFFCF0" stroke="#4385BE"/>
-<text x="191" y="34" style="font-size:10px">回路へ</text><text x="191" y="253" style="font-size:10px">回路へ</text>
+<text x="191" y="34" style="font-size:10px">{t.toCircuit}</text><text x="191" y="253" style="font-size:10px">{t.toCircuit}</text>
 <rect data-field x="70" y="118" width="220" height="44" fill="url(#capacitor-field)" opacity=".3"/>
 <g data-field-lines stroke="#4385BE" stroke-width=".7" opacity=".15"></g>
 <path class="plate" d="M70 106H290V118H70Z M70 162H290V174H70Z"/>
 <g data-charges></g>
 <path d="M315 140H350 M345 136L350 140L345 144" fill="none" stroke="#6F6E69" stroke-width="1"/>
 </svg>
-<div class="readout" aria-hidden="true"><span class="readout-label">ビットの値</span><strong class="digit" data-digit>0</strong></div>
+<div class="readout" aria-hidden="true"><span class="readout-label">{t.bitValue}</span><strong class="digit" data-digit>0</strong></div>
 </div>
 <div class="controls">
-<div class="control-heading"><label for="charge-amount">電荷量</label><span class="amount" aria-hidden="true"><span data-amount>30</span><small>%</small></span></div>
-<div class="range-wrap"><div class="track"><div class="fill"></div></div><div class="threshold"></div><input id="charge-amount" type="range" min="0" max="100" step="0.1" value="30" aria-describedby="capacitor-threshold" aria-valuetext="電荷量 30%、ビットの値 0"></div>
-<div class="scale" aria-hidden="true"><span>0%</span><span class="middle">しきい値 50%</span><span>100%</span></div>
+<div class="control-heading"><label for="charge-amount">{t.chargeAmount}</label><span class="amount" aria-hidden="true"><span data-amount>30</span><small>%</small></span></div>
+<div class="range-wrap"><div class="track"><div class="fill"></div></div><div class="threshold"></div><input id="charge-amount" type="range" min="0" max="100" step="0.1" value="30" aria-describedby="capacitor-threshold" aria-valuetext={initialText}></div>
+<div class="scale" aria-hidden="true"><span>0%</span><span class="middle">{t.threshold}</span><span>100%</span></div>
 </div>
-<span class="sr-only" id="capacitor-threshold">しきい値は 50%。電荷量が 50% 未満ならビットの値は 0、50% 以上なら 1 です。</span>
-<output class="sr-only" aria-live="polite" aria-atomic="true" data-announcement>電荷量 30%、ビットの値 0</output>
+<span class="sr-only" id="capacitor-threshold">{t.thresholdHelp}</span>
+<output class="sr-only" aria-live="polite" aria-atomic="true" data-announcement>{initialText}</output>
 </figure>
-<noscript><p>この図を操作するには JavaScript を有効にしてください。50% 未満は 0、50% 以上は 1 と判定します。</p></noscript>
+<noscript><p>{t.noscript}</p></noscript>
 </capacitor-bit-explorer>
 
 <script>
@@ -88,7 +99,8 @@ class CapacitorBitExplorer extends HTMLElement {
       const value = Number(input.value), nextBit = value >= 50 ? 1 : 0;
       this.style.setProperty('--amount',`${value}%`);
       $('[data-amount]').textContent = String(value);
-      const description = `電荷量 ${value}%、ビットの値 ${nextBit}`;
+      const valueTemplate = this.dataset.valueTemplate || '電荷量 {value}%、ビットの値 {bit}';
+      const description = valueTemplate.replace('{value}', String(value)).replace('{bit}', String(nextBit));
       input.setAttribute('aria-valuetext',description);
       $('[data-announcement]').textContent=description;
       $('[data-field]').setAttribute('opacity',String(value/100));

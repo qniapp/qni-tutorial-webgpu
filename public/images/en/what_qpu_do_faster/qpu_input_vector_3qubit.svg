@@ -1,0 +1,54 @@
+<svg width="500" height="392" viewBox="0 0 500 392" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="392" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="304" fill="url(#dot-grid)" />
+
+  <text x="176" y="42" text-anchor="end" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12">0/1 combinations</text>
+  <text x="222" y="42" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">Entries</text>
+
+  <path d="M187 62H180V290H187 M257 62H264V290H257" stroke="#878580" stroke-width="1.8" />
+  <text x="164" y="84" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">000</text>
+  <rect x="189" y="68" width="66" height="23" rx="4" fill="#E1EAEF" />
+  <text x="222" y="84" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="700">0.5</text>
+  <text x="164" y="112" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">001</text>
+  
+  <text x="222" y="112" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="400">0</text>
+  <text x="164" y="140" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">010</text>
+  
+  <text x="222" y="140" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="400">0</text>
+  <text x="164" y="168" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">011</text>
+  <rect x="189" y="152" width="66" height="23" rx="4" fill="#E1EAEF" />
+  <text x="222" y="168" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="700">0.707</text>
+  <text x="164" y="196" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">100</text>
+  
+  <text x="222" y="196" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="400">0</text>
+  <text x="164" y="224" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">101</text>
+  
+  <text x="222" y="224" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="400">0</text>
+  <text x="164" y="252" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">110</text>
+  <rect x="189" y="236" width="66" height="23" rx="4" fill="#E1EAEF" />
+  <text x="222" y="252" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="700">0.5</text>
+  <text x="164" y="280" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5">111</text>
+  
+  <text x="222" y="280" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14.5" font-weight="400">0</text>
+
+  <path d="M294 62H304V290H294" stroke="#4385BE" stroke-width="1.6" />
+  <text x="382" y="164" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">3 qubits</text>
+  <text x="382" y="188" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">2³ = 8 entries</text>
+
+  <line x1="40" y1="334" x2="460" y2="334" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="366" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16" font-weight="700">Input vector for 3 qubits</text>
+</svg>

@@ -1,0 +1,112 @@
+<svg width="500" height="434" viewBox="0 0 500 434" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="434" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="342" fill="url(#dot-grid)" />
+
+  <text x="100" y="78" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">Probability</text>
+  <text x="196" y="46" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">Pick one</text>
+  <text x="196" y="64" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">by probability</text>
+  <line x1="162" y1="76" x2="232" y2="76" stroke="#205EA6" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <path d="M93 120H86V314H93 M143 120H150V314H143" stroke="#878580" stroke-width="1.8" />
+  <text x="76" y="138" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">000</text>
+  
+  <text x="118" y="138" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0%</text>
+  <text x="76" y="162" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">001</text>
+  <rect x="94" y="148" width="48" height="19" rx="3" fill="#E1EEEA" />
+  <text x="118" y="162" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">25%</text>
+  <text x="76" y="186" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">010</text>
+  <rect x="94" y="172" width="48" height="19" rx="3" fill="#E1EEEA" />
+  <text x="118" y="186" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">50%</text>
+  <text x="76" y="210" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">011</text>
+  
+  <text x="118" y="210" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0%</text>
+  <text x="76" y="234" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">100</text>
+  
+  <text x="118" y="234" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0%</text>
+  <text x="76" y="258" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">101</text>
+  
+  <text x="118" y="258" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0%</text>
+  <text x="76" y="282" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">110</text>
+  
+  <text x="118" y="282" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0%</text>
+  <text x="76" y="306" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">111</text>
+  <rect x="94" y="292" width="48" height="19" rx="3" fill="#E1EEEA" />
+  <text x="118" y="306" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">25%</text>
+  <text x="254" y="78" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">25%</text>
+  <text x="254" y="104" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">001</text>
+  <path d="M241 120H234V314H241 M267 120H274V314H267" stroke="#878580" stroke-width="1.8" />
+  
+  <text x="254" y="138" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  <rect x="244" y="148" width="20" height="19" rx="3" fill="#E1EAEF" />
+  <text x="254" y="162" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">1</text>
+  
+  <text x="254" y="186" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="254" y="210" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="254" y="234" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="254" y="258" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="254" y="282" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="254" y="306" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  <text x="344" y="78" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">50%</text>
+  <text x="344" y="104" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">010</text>
+  <path d="M331 120H324V314H331 M357 120H364V314H357" stroke="#878580" stroke-width="1.8" />
+  
+  <text x="344" y="138" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="344" y="162" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  <rect x="334" y="172" width="20" height="19" rx="3" fill="#E1EAEF" />
+  <text x="344" y="186" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">1</text>
+  
+  <text x="344" y="210" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="344" y="234" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="344" y="258" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="344" y="282" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="344" y="306" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  <text x="434" y="78" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">25%</text>
+  <text x="434" y="104" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">111</text>
+  <path d="M421 120H414V314H421 M447 120H454V314H447" stroke="#878580" stroke-width="1.8" />
+  
+  <text x="434" y="138" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="162" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="186" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="210" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="234" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="258" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  
+  <text x="434" y="282" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="400">0</text>
+  <rect x="424" y="292" width="20" height="19" rx="3" fill="#E1EAEF" />
+  <text x="434" y="306" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">1</text>
+  <text x="299" y="216" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11">or</text>
+  <text x="389" y="216" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11">or</text>
+
+  <text x="250" y="340" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12">Only 1 of the 3 candidates is returned</text>
+  <line x1="40" y1="376" x2="460" y2="376" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="408" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15.5" font-weight="700">You only get one outcome according to its probability</text>
+</svg>

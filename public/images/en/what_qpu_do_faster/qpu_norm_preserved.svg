@@ -1,0 +1,60 @@
+<svg width="500" height="404" viewBox="0 0 500 404" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="404" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="300" fill="url(#dot-grid)" />
+
+  <text x="108" y="60" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">Matrix</text>
+  <text x="234" y="60" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">Input vector</text>
+  <text x="380" y="60" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">New vector</text>
+
+  <path d="M71 88H64V176H71 M145 88H152V176H145" stroke="#878580" stroke-width="1.8" />
+  <rect x="72" y="90" width="36" height="42" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="0.8" />
+  <rect x="108" y="90" width="36" height="42" fill="#E1EAEF" stroke="#DAD8CE" stroke-width="0.8" />
+  <rect x="72" y="132" width="36" height="42" fill="#E1EAEF" stroke="#DAD8CE" stroke-width="0.8" />
+  <rect x="108" y="132" width="36" height="42" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="0.8" />
+  <rect x="72" y="90" width="72" height="84" stroke="#205EA6" stroke-width="1.4" />
+  <text x="90" y="116" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14">0</text>
+  <text x="126" y="116" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">1</text>
+  <text x="90" y="158" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">1</text>
+  <text x="126" y="158" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14">0</text>
+
+  <text x="182" y="138" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="17" font-weight="600">×</text>
+
+  <path d="M215 88H208V176H215 M253 88H260V176H253" stroke="#878580" stroke-width="1.8" />
+  <rect x="217" y="92" width="34" height="38" rx="4" fill="#E1EAEF" />
+  <text x="234" y="117" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="17" font-weight="700">1</text>
+  <text x="234" y="160" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="17">0</text>
+
+  <line x1="280" y1="132" x2="324" y2="132" stroke="#205EA6" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+  <path d="M361 88H354V176H361 M399 88H406V176H399" stroke="#878580" stroke-width="1.8" />
+  <text x="380" y="117" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="17">0</text>
+  <rect x="363" y="134" width="34" height="38" rx="4" fill="#E1EEEA" />
+  <text x="380" y="159" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="17" font-weight="700">1</text>
+
+  <rect x="162" y="200" width="132" height="52" rx="6" fill="#E8ECEE" />
+  <text x="228" y="220" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="500">Sum of squared</text>
+  <text x="228" y="240" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="700">magnitudes = 1</text>
+
+  <rect x="310" y="200" width="132" height="52" rx="6" fill="#E1EEEA" />
+  <text x="376" y="220" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="500">Sum of squared</text>
+  <text x="376" y="240" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="700">magnitudes = 1</text>
+  <text x="376" y="274" text-anchor="middle" fill="#24837B" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="700">Unchanged</text>
+
+  <line x1="40" y1="326" x2="460" y2="326" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="356" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15.5" font-weight="700">Multiplying by a matrix keeps</text>
+  <text x="250" y="378" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15.5" font-weight="700">the sum of squared magnitudes equal to 1</text>
+</svg>

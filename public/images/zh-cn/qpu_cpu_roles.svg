@@ -1,0 +1,80 @@
+<svg width="500" height="320" viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="320" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="286" fill="url(#dot-grid)" />
+
+  <g transform="translate(96, 98)">
+    <line x1="-12" y1="-26" x2="-12" y2="-18" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-12" y1="18" x2="-12" y2="26" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-26" y1="-12" x2="-18" y2="-12" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="18" y1="-12" x2="26" y2="-12" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-4" y1="-26" x2="-4" y2="-18" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-4" y1="18" x2="-4" y2="26" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-26" y1="-4" x2="-18" y2="-4" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="18" y1="-4" x2="26" y2="-4" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="4" y1="-26" x2="4" y2="-18" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="4" y1="18" x2="4" y2="26" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-26" y1="4" x2="-18" y2="4" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="18" y1="4" x2="26" y2="4" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="12" y1="-26" x2="12" y2="-18" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="12" y1="18" x2="12" y2="26" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="-26" y1="12" x2="-18" y2="12" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <line x1="18" y1="12" x2="26" y2="12" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
+    <rect x="-18" y="-18" width="36" height="36" rx="2" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
+    <rect x="-9" y="-9" width="18" height="18" rx="1.5" fill="#E1EAEF" stroke="#205EA6" stroke-width="1.3" />
+  </g>
+  <text x="96" y="166" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="600">CPU</text>
+  <text x="96" y="188" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12.5" font-weight="500">控制整体流程</text>
+
+  <g transform="translate(396, 98) scale(1)">
+    <circle cx="0" cy="-6" r="19" fill="#E1EAEF" stroke="#205EA6" stroke-width="1.4" />
+    <ellipse cx="0" cy="-6" rx="19" ry="6" stroke="#205EA6" stroke-width="1" stroke-dasharray="3 2.5" />
+    <circle cx="0" cy="-6" r="2.2" fill="#205EA6" />
+    <line x1="0" y1="-6" x2="12" y2="-23" stroke="#205EA6" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+    <rect x="-24" y="17" width="48" height="8" rx="1.5" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.5" />
+    <line x1="-16" y1="25" x2="-16" y2="30" stroke="#205EA6" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="-8" y1="25" x2="-8" y2="30" stroke="#205EA6" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="0" y1="25" x2="0" y2="30" stroke="#205EA6" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="8" y1="25" x2="8" y2="30" stroke="#205EA6" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="16" y1="25" x2="16" y2="30" stroke="#205EA6" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+  <text x="396" y="166" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="600">QPU</text>
+  <text x="396" y="188" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12.5" font-weight="500">执行量子计算</text>
+
+  <!-- Mini circuit box -->
+  <rect x="172" y="48" width="52" height="28" rx="2" fill="#EBF3F9" stroke="#205EA6" stroke-width="1.3" />
+  <line x1="177" y1="57" x2="219" y2="57" stroke="#205EA6" stroke-width="1.1" />
+  <line x1="177" y1="67" x2="219" y2="67" stroke="#205EA6" stroke-width="1.1" />
+  <rect x="184" y="53" width="8" height="8" rx="1" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.1" />
+  <line x1="206" y1="57" x2="206" y2="71" stroke="#205EA6" stroke-width="1.1" />
+  <circle cx="206" cy="57" r="2" fill="#205EA6" />
+  <circle cx="206" cy="67" r="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.1" />
+  <line x1="202" y1="67" x2="210" y2="67" stroke="#205EA6" stroke-width="1.1" />
+
+  <text x="232" y="67" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="500">量子程序</text>
+  <line x1="156" y1="84" x2="342" y2="84" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+
+  <line x1="344" y1="132" x2="158" y2="132" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+  <text x="250" y="158" text-anchor="middle" font-size="13.5">
+    <tspan fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-weight="600">0110</tspan>
+    <tspan fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-weight="500">  计算结果</tspan>
+  </text>
+
+  <path d="M164 196V205H336V196 M250 205V212" stroke="#92BFDB" stroke-width="1.5" />
+  <text x="250" y="229" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="500">按需重复执行</text>
+
+  <text x="250" y="286" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16.5" font-weight="700">CPU 与 QPU 的分工</text>
+</svg>
