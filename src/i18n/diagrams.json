@@ -111,6 +111,28 @@
       "card4Note": "確率で 1 つ",
       "bottomLabel": "内部で行われる計算（前ページ）",
       "title": "量子回路と行列の掛け算の対応（2 量子ビットの例）"
+    },
+    "probability_data_encoding": {
+      "step1": "巨大なデータ",
+      "wiki": "Wikipedia 全記事",
+      "youtube": "YouTube 全動画",
+      "cats": "世界中の猫画像",
+      "step2": "長い 0 / 1 の列",
+      "step3": "確率の 1 点に対応",
+      "yAxis": "1 の確率",
+      "xAxis": "0 の確率",
+      "binaryLabel": "0 の確率 (2 進)",
+      "binaryValue": "0.11001001011…",
+      "caveat": "※理論上の思考実験（測定で取り出せるのは 0 か 1 だけ）",
+      "title": "巨大な 0/1 の列を確率の小数点以下に並べる思考実験"
+    },
+    "p_bit_line_01": {
+      "yAxis": "1 の出る確率",
+      "xAxis": "0 の出る確率",
+      "end1": "(0%, 100%)",
+      "end0": "(100%, 0%)",
+      "mid": "(50%, 50%)",
+      "title": "確率的ビットが取りうる状態（右下がりの線分）"
     }
   },
   "en": {
@@ -225,6 +247,28 @@
       "card4Note": "1 by probability",
       "bottomLabel": "Underlying math (previous page)",
       "title": "How a quantum circuit maps to matrix multiplication (2 qubits)"
+    },
+    "probability_data_encoding": {
+      "step1": "Massive data",
+      "wiki": "All of Wikipedia",
+      "youtube": "All of YouTube",
+      "cats": "Every cat photo",
+      "step2": "Long 0 / 1 stream",
+      "step3": "One point on the line",
+      "yAxis": "P(1)",
+      "xAxis": "P(0)",
+      "binaryLabel": "P(0) in binary",
+      "binaryValue": "0.11001001011…",
+      "caveat": "*Thought experiment only (measurement returns just one 0 or 1)",
+      "title": "Thought experiment: encoding a huge bit string into a probability"
+    },
+    "p_bit_line_01": {
+      "yAxis": "Probability of 1",
+      "xAxis": "Probability of 0",
+      "end1": "(0%, 100%)",
+      "end0": "(100%, 0%)",
+      "mid": "(50%, 50%)",
+      "title": "Possible states of a probabilistic bit (line segment)"
     }
   },
   "zh-cn": {
@@ -339,6 +383,28 @@
       "card4Note": "按概率得 1 个",
       "bottomLabel": "内部进行的计算（上一页）",
       "title": "量子电路与矩阵乘法的对应关系（2 量子比特示例）"
+    },
+    "probability_data_encoding": {
+      "step1": "海量数据",
+      "wiki": "全部维基百科",
+      "youtube": "全部 YouTube 视频",
+      "cats": "全网猫咪图片",
+      "step2": "超长 0 / 1 序列",
+      "step3": "对应线段上的 1 个点",
+      "yAxis": "1 的概率",
+      "xAxis": "0 的概率",
+      "binaryLabel": "0 的概率（二进制）",
+      "binaryValue": "0.11001001011…",
+      "caveat": "※仅为理论思想实验（测量时只能得到 0 或 1）",
+      "title": "思想实验：将海量 0/1 序列编入概率的小数部分"
+    },
+    "p_bit_line_01": {
+      "yAxis": "出现 1 的概率",
+      "xAxis": "出现 0 的概率",
+      "end1": "(0%, 100%)",
+      "end0": "(100%, 0%)",
+      "mid": "(50%, 50%)",
+      "title": "概率比特可取的状态（向右下倾斜的线段）"
     }
   }
 }

@@ -1,0 +1,35 @@
+<svg width="500" height="320" viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="320" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="244" fill="url(#dot-grid)" />
+
+  <line x1="120" y1="226" x2="394" y2="226" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#arrow-muted)" />
+  <line x1="120" y1="226" x2="120" y2="42" stroke="#6F6E69" stroke-width="1.4" marker-end="url(#arrow-muted)" />
+  <text x="120" y="32" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12" font-weight="500">Probability of 1</text>
+  <text x="394" y="246" text-anchor="end" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="12" font-weight="500">Probability of 0</text>
+
+  <line x1="120" y1="66" x2="360" y2="226" stroke="#205EA6" stroke-width="3" />
+  <circle cx="120" cy="66" r="5" fill="#AF3029" />
+  <circle cx="360" cy="226" r="5" fill="#AF3029" />
+  <circle cx="240" cy="146" r="5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.5" />
+
+  <text x="132" y="69" fill="#AF3029" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">(0%, 100%)</text>
+  <text x="360" y="214" text-anchor="middle" fill="#AF3029" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">(100%, 0%)</text>
+  <text x="252" y="142" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">(50%, 50%)</text>
+
+  <line x1="40" y1="270" x2="460" y2="270" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="298" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">Possible states of a probabilistic bit (line segment)</text>
+</svg>

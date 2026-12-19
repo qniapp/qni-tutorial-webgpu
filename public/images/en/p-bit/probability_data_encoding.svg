@@ -1,0 +1,81 @@
+<svg width="500" height="324" viewBox="0 0 500 324" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="324" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="248" fill="url(#dot-grid)" />
+
+  <!-- Step labels -->
+  <text x="108" y="42" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="600">Massive data</text>
+  <text x="234" y="42" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="600">Long 0 / 1 stream</text>
+  <text x="382" y="42" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11.5" font-weight="700">One point on the line</text>
+
+  <!-- Step 1: 3 minimal data cards -->
+  <rect x="44" y="60" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  <circle cx="62" cy="79" r="8.5" fill="#EBF3F9" stroke="#205EA6" stroke-width="1.1" />
+  <ellipse cx="62" cy="79" rx="4.2" ry="8.5" stroke="#205EA6" stroke-width="0.9" />
+  <line x1="53.5" y1="79" x2="70.5" y2="79" stroke="#205EA6" stroke-width="0.9" />
+  <text x="76" y="83" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="10" font-weight="500">All of Wikipedia</text>
+
+  <rect x="44" y="108" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  <rect x="52" y="119" width="20" height="15" rx="3.5" fill="#F6E5E4" stroke="#AF3029" stroke-width="1.1" />
+  <polygon points="60,123 60,130 66,126.5" fill="#AF3029" />
+  <text x="76" y="131" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="10" font-weight="500">All of YouTube</text>
+
+  <rect x="44" y="156" width="124" height="38" rx="6" fill="#FFFCF0" stroke="#DAD8CE" stroke-width="1.3" />
+  <path d="M56 174L55 169L60 171H64L69 169L68 174A7 6 0 1 1 56 174Z" stroke="#100F0F" stroke-width="1.1" stroke-linejoin="round" /><circle cx="59.5" cy="176" r="0.9" fill="#100F0F" /><circle cx="64.5" cy="176" r="0.9" fill="#100F0F" />
+  <text x="76" y="179" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="10" font-weight="500">Every cat photo</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="172" y1="127" x2="186" y2="127" stroke="#878580" stroke-width="1.5" marker-end="url(#arrow-muted)" />
+
+  <!-- Step 2: Binary stream box -->
+  <rect x="192" y="64" width="88" height="126" rx="6" fill="#F2F0E5" stroke="#DAD8CE" stroke-width="1.3" />
+  <rect x="198" y="72" width="76" height="18" rx="3" fill="#DDE7EC" />
+  <text x="236" y="85" text-anchor="middle" fill="#205EA6" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700">11001001011</text>
+  <text x="236" y="106" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">01001001110</text>
+  <text x="236" y="126" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">11011101001</text>
+  <text x="236" y="146" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">01001111011</text>
+  <text x="236" y="166" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.5">10100100110</text>
+  <text x="236" y="182" text-anchor="middle" fill="#878580" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10">…</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="284" y1="127" x2="302" y2="127" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
+
+  <!-- Step 3: Probability line graph -->
+  <line x1="326" y1="192" x2="444" y2="192" stroke="#6F6E69" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+  <line x1="326" y1="192" x2="326" y2="78" stroke="#6F6E69" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+  <text x="326" y="70" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="10">P(1)</text>
+  <text x="444" y="218" text-anchor="end" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="10">P(0)</text>
+  <text x="321" y="96" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9">1</text>
+  <text x="321" y="203" text-anchor="end" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9">0</text>
+  <text x="426" y="203" text-anchor="middle" fill="#6F6E69" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9">1</text>
+
+  <!-- Line segment from (326, 92) to (426, 192) -->
+  <line x1="326" y1="92" x2="426" y2="192" stroke="#4385BE" stroke-width="2.4" />
+  <!-- Point at p0 = 0.7865 -> (404.6, 170.6) -->
+  <line x1="404.6" y1="170.6" x2="404.6" y2="192" stroke="#24837B" stroke-width="1" stroke-dasharray="2.5 2" />
+  <circle cx="404.6" cy="170.6" r="5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.5" />
+
+  <!-- Callout pointing to (404.6, 170.6) -->
+  <rect x="348" y="88" width="106" height="36" rx="5" fill="#EBF3F9" stroke="#4385BE" stroke-width="1.1" />
+  <text x="401" y="102" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="9.5" font-weight="600">P(0) in binary</text>
+  <text x="401" y="117" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="700">0.11001001011…</text>
+  <line x1="404.6" y1="124" x2="404.6" y2="162" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
+
+  <!-- Caveat & Title -->
+  <text x="250" y="240" text-anchor="middle" fill="#6F6E69" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="11">*Thought experiment only (measurement returns just one 0 or 1)</text>
+  <line x1="40" y1="274" x2="460" y2="274" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">Thought experiment: encoding a huge bit string into a probability</text>
+</svg>

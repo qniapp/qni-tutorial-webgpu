@@ -58,6 +58,56 @@ export interface MatrixMultiplicationStrings {
   pendingLabel: string
 }
 
+export interface ProbabilityLineStrings {
+  coinFigureLabel: string
+  coinSvgLabel: string
+  coinXLabel: string
+  coinYLabel: string
+  coinXShort: string
+  coinYShort: string
+  coinCaption: string
+  coinPresets: Array<{ label: string; value: number }>
+  compFigureLabel: string
+  compSvgLabel: string
+  compXLabel: string
+  compYLabel: string
+  compXShort: string
+  compYShort: string
+  compCaption: string
+  compLegendClassical: string
+  compLegendProbabilistic: string
+  compBadgeClassical0: string
+  compBadgeClassical1: string
+  compBadgeProbabilistic: string
+  compPresets: Array<{ label: string; value: number }>
+  totalLabel: string
+  sliderAriaCoin: string
+  sliderAriaComp: string
+  valueTemplate: string
+  noscript: string
+}
+
+export interface ProbabilisticBitLabStrings {
+  figureLabel: string
+  stateHeading: string
+  prob0Label: string
+  prob1Label: string
+  sliderAria: string
+  flipButton: string
+  measure1Button: string
+  measure10Button: string
+  measure100Button: string
+  resetButton: string
+  lastOutcomeLabel: string
+  lastOutcomeEmpty: string
+  statsHeading: string
+  totalTrialsTemplate: string
+  countTemplate: string
+  theoryMarkerLabel: string
+  caption: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -253,5 +303,182 @@ export const matrixMultiplicationStrings: Record<Locale, MatrixMultiplicationStr
     qpuDoneDescription: '一步完成全部计算：结果为 0.28 和 0.96。',
     rowResultTemplate: '第 {row} 行结果：{result}',
     pendingLabel: '尚未计算',
+  },
+}
+
+export const probabilityLineStrings: Record<Locale, ProbabilityLineStrings> = {
+  ja: {
+    coinFigureLabel: 'コインの表と裏が出る確率のグラフ',
+    coinSvgLabel: '表と裏の確率を表す線分グラフ。点または下のスライダーで確率を変えられます。',
+    coinXLabel: '表の出る確率',
+    coinYLabel: '裏の出る確率',
+    coinXShort: '表',
+    coinYShort: '裏',
+    coinCaption: 'コインの表と裏が出る確率の組。グラフ上の点やスライダーを動かすと、合計 100% を保ったまま線分上を移動します。',
+    coinPresets: [
+      { label: '偏りなし (50 / 50)', value: 50 },
+      { label: '表が出やすい (60.8 / 39.2)', value: 60.8 },
+      { label: '両面が裏 (0 / 100)', value: 0 },
+    ],
+    compFigureLabel: '古典ビットと確率的ビットが取りうる状態の比較グラフ',
+    compSvgLabel: '古典ビットの 2 点と確率的ビットの線分を比較するグラフ。点または下のスライダーで状態を変えられます。',
+    compXLabel: '0 の出る確率',
+    compYLabel: '1 の出る確率',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: '古典ビット（赤い 2 点）と確率的ビット（青い線分）が取りうる状態の比較。',
+    compLegendClassical: '古典ビット（2 点だけ）',
+    compLegendProbabilistic: '確率的ビット（線分上のすべて）',
+    compBadgeClassical0: '確定状態 0（古典ビットと同じ）',
+    compBadgeClassical1: '確定状態 1（古典ビットと同じ）',
+    compBadgeProbabilistic: '確率的な状態（確率的ビット特有）',
+    compPresets: [
+      { label: '確定 0', value: 100 },
+      { label: '60 / 40', value: 60 },
+      { label: '50 / 50', value: 50 },
+      { label: '確定 1', value: 0 },
+    ],
+    totalLabel: '合計',
+    sliderAriaCoin: '表の出る確率 (%)',
+    sliderAriaComp: '0 の出る確率 (%)',
+    valueTemplate: '{xLabel} {x}%、{yLabel} {y}%（合計 100%）',
+    noscript: 'グラフを操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    coinFigureLabel: 'Probability line graph for a coin toss',
+    coinSvgLabel: 'Line segment showing probabilities of heads and tails. Drag the point or use the slider below.',
+    coinXLabel: 'Probability of Heads',
+    coinYLabel: 'Probability of Tails',
+    coinXShort: 'Heads',
+    coinYShort: 'Tails',
+    coinCaption: 'Pairs of heads and tails probabilities. Drag the point or move the slider to slide along the segment while keeping the total at 100%.',
+    coinPresets: [
+      { label: 'Fair (50 / 50)', value: 50 },
+      { label: 'Biased (60.8 / 39.2)', value: 60.8 },
+      { label: 'Double-tails (0 / 100)', value: 0 },
+    ],
+    compFigureLabel: 'Comparison of states for a classical bit and a probabilistic bit',
+    compSvgLabel: 'Graph comparing the two states of a classical bit with the line segment of a probabilistic bit.',
+    compXLabel: 'Probability of 0',
+    compYLabel: 'Probability of 1',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: 'Possible states of a classical bit (two red endpoints) vs. a probabilistic bit (the entire blue line segment).',
+    compLegendClassical: 'Classical bit (2 points)',
+    compLegendProbabilistic: 'Probabilistic bit (entire segment)',
+    compBadgeClassical0: 'Deterministic 0 (same as classical bit)',
+    compBadgeClassical1: 'Deterministic 1 (same as classical bit)',
+    compBadgeProbabilistic: 'Probabilistic state (between endpoints)',
+    compPresets: [
+      { label: 'Certain 0', value: 100 },
+      { label: '60 / 40', value: 60 },
+      { label: '50 / 50', value: 50 },
+      { label: 'Certain 1', value: 0 },
+    ],
+    totalLabel: 'Total',
+    sliderAriaCoin: 'Probability of heads (%)',
+    sliderAriaComp: 'Probability of 0 (%)',
+    valueTemplate: '{xLabel} {x}%, {yLabel} {y}% (total 100%)',
+    noscript: 'Enable JavaScript to interact with this graph.',
+  },
+  'zh-cn': {
+    coinFigureLabel: '硬币正面与反面概率折线图',
+    coinSvgLabel: '表示正面与反面概率的线段图。拖动圆点或下方滑块即可改变概率。',
+    coinXLabel: '出现正面的概率',
+    coinYLabel: '出现反面的概率',
+    coinXShort: '正面',
+    coinYShort: '反面',
+    coinCaption: '硬币正面与反面概率的组合。拖动图上的圆点或滑块，即可在保持总和 100% 的前提下沿线段移动。',
+    coinPresets: [
+      { label: '均匀硬币 (50 / 50)', value: 50 },
+      { label: '偏正面 (60.8 / 39.2)', value: 60.8 },
+      { label: '两面反面 (0 / 100)', value: 0 },
+    ],
+    compFigureLabel: '经典比特与概率比特可能状态对比图',
+    compSvgLabel: '对比经典比特的两个端点与概率比特整条线段的图示。',
+    compXLabel: '出现 0 的概率',
+    compYLabel: '出现 1 的概率',
+    compXShort: '0',
+    compYShort: '1',
+    compCaption: '经典比特（两个红色端点）与概率比特（整条蓝色线段）可取状态的对比。',
+    compLegendClassical: '经典比特（仅 2 个点）',
+    compLegendProbabilistic: '概率比特（整条线段）',
+    compBadgeClassical0: '确定态 0（与经典比特相同）',
+    compBadgeClassical1: '确定态 1（与经典比特相同）',
+    compBadgeProbabilistic: '概率态（概率比特特有）',
+    compPresets: [
+      { label: '确定 0', value: 100 },
+      { label: '60 / 40', value: 60 },
+      { label: '50 / 50', value: 50 },
+      { label: '确定 1', value: 0 },
+    ],
+    totalLabel: '合计',
+    sliderAriaCoin: '出现正面的概率 (%)',
+    sliderAriaComp: '出现 0 的概率 (%)',
+    valueTemplate: '{xLabel} {x}%，{yLabel} {y}%（合计 100%）',
+    noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrings> = {
+  ja: {
+    figureLabel: '確率的ビットの測定と反転シミュレータ',
+    stateHeading: '測定前の状態（設定した確率）',
+    prob0Label: '0 が出る確率',
+    prob1Label: '1 が出る確率',
+    sliderAria: '0 が出る確率を設定 (%)',
+    flipButton: '反転 (NOT)',
+    measure1Button: '1 回測定',
+    measure10Button: '10 回',
+    measure100Button: '100 回',
+    resetButton: 'リセット',
+    lastOutcomeLabel: '直近の測定結果',
+    lastOutcomeEmpty: '—',
+    statsHeading: 'これまでの測定結果',
+    totalTrialsTemplate: '合計 {n} 回',
+    countTemplate: '{count} 回 ({pct}%)',
+    theoryMarkerLabel: '設定した確率',
+    caption: '1 回測定すると 0 か 1 が 1 つだけ得られます。何度も測定すると、出た割合が設定した確率に近づきます。「反転 (NOT)」で測定前に確率を入れ替える操作も試せます。',
+    noscript: '測定シミュレータを操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    figureLabel: 'Probabilistic bit measurement and NOT flip simulator',
+    stateHeading: 'State before measurement (configured probability)',
+    prob0Label: 'Probability of 0',
+    prob1Label: 'Probability of 1',
+    sliderAria: 'Set probability of 0 (%)',
+    flipButton: 'Flip (NOT)',
+    measure1Button: 'Measure ×1',
+    measure10Button: '×10',
+    measure100Button: '×100',
+    resetButton: 'Reset',
+    lastOutcomeLabel: 'Last measurement',
+    lastOutcomeEmpty: '—',
+    statsHeading: 'Measurement history',
+    totalTrialsTemplate: '{n} trials',
+    countTemplate: '{count} ({pct}%)',
+    theoryMarkerLabel: 'Configured probability',
+    caption: 'A single measurement yields only one 0 or 1. Repeating the measurement makes the observed proportions converge toward the configured probability. Try Flip (NOT) to swap the probabilities before measuring.',
+    noscript: 'Enable JavaScript to use the measurement simulator.',
+  },
+  'zh-cn': {
+    figureLabel: '概率比特测量与翻转模拟器',
+    stateHeading: '测量前的状态（设定概率）',
+    prob0Label: '出现 0 的概率',
+    prob1Label: '出现 1 的概率',
+    sliderAria: '设定出现 0 的概率 (%)',
+    flipButton: '翻转 (NOT)',
+    measure1Button: '测量 1 次',
+    measure10Button: '10 次',
+    measure100Button: '100 次',
+    resetButton: '重置',
+    lastOutcomeLabel: '最近一次测量结果',
+    lastOutcomeEmpty: '—',
+    statsHeading: '累计测量统计',
+    totalTrialsTemplate: '共 {n} 次',
+    countTemplate: '{count} 次 ({pct}%)',
+    theoryMarkerLabel: '设定概率',
+    caption: '单次测量只会得到一个 0 或 1；重复测量多次后，统计比例会逐渐逼近设定的概率。点击“翻转 (NOT)”可体验测量前直接互换概率的操作。',
+    noscript: '请启用 JavaScript 以使用测量模拟器。',
   },
 }
