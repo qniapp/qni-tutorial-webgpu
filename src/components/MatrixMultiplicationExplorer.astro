@@ -1,23 +1,43 @@
-<matrix-multiplication-explorer data-original-image>
-<figure aria-label="従来の計算と QPU のステップ数の比較">
+---
+import { matrixMultiplicationStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+const t = matrixMultiplicationStrings[locale]
+---
+
+<matrix-multiplication-explorer
+  data-original-image
+  data-step-value-template={t.stepValueTemplate}
+  data-classic-descriptions={JSON.stringify(t.classicDescriptions)}
+  data-qpu-start={t.qpuStartDescription}
+  data-qpu-done={t.qpuDoneDescription}
+  data-row-result-template={t.rowResultTemplate}
+  data-pending-label={t.pendingLabel}
+>
+<figure aria-label={t.figureLabel}>
 <div class="comparison">
 <section id="matrix-mult-classic" aria-labelledby="matrix-mult-classic-title">
-<h2 id="matrix-mult-classic-title">従来の計算 <small>6 ステップ</small></h2>
-<div class="equation"><div><div class="label">行列</div><div class="bracket matrix" aria-label="行列、1 行目 0.8、マイナス 0.6、2 行目 0.6、0.8"><span class="cell" id="matrix-mult-cm0">0.8</span><span class="cell" id="matrix-mult-cm1">-0.6</span><span class="cell" id="matrix-mult-cm2">0.6</span><span class="cell" id="matrix-mult-cm3">0.8</span></div></div><span class="symbol" aria-hidden="true">×</span><div><div class="label">ベクトル</div><div class="bracket" aria-label="ベクトル、0.8、0.6"><span class="cell" id="matrix-mult-cv0">0.8</span><span class="cell" id="matrix-mult-cv1">0.6</span></div></div><span class="symbol" aria-hidden="true">=</span><div><div class="label">結果</div><div class="bracket" aria-label="結果ベクトル"><span class="cell pending" id="matrix-mult-cr0">?</span><span class="cell pending" id="matrix-mult-cr1">?</span></div></div></div>
-<div class="work" aria-label="行ごとの途中計算">
-<div class="work-row" aria-label="1 行目"><div class="products" id="matrix-mult-products0"><span class="product first pending" id="matrix-mult-p0">?</span><span class="operator">+</span><span class="product second pending" id="matrix-mult-p1">?</span></div></div>
-<div class="work-row" aria-label="2 行目"><div class="products" id="matrix-mult-products1"><span class="product first pending" id="matrix-mult-p2">?</span><span class="operator">+</span><span class="product second pending" id="matrix-mult-p3">?</span></div></div>
+<h2 id="matrix-mult-classic-title">{t.classicTitle} <small>{t.classicSteps}</small></h2>
+<div class="equation"><div><div class="label">{t.matrixLabel}</div><div class="bracket matrix" aria-label={t.matrixAria}><span class="cell" id="matrix-mult-cm0">0.8</span><span class="cell" id="matrix-mult-cm1">-0.6</span><span class="cell" id="matrix-mult-cm2">0.6</span><span class="cell" id="matrix-mult-cm3">0.8</span></div></div><span class="symbol" aria-hidden="true">×</span><div><div class="label">{t.vectorLabel}</div><div class="bracket" aria-label={t.vectorAria}><span class="cell" id="matrix-mult-cv0">0.8</span><span class="cell" id="matrix-mult-cv1">0.6</span></div></div><span class="symbol" aria-hidden="true">=</span><div><div class="label">{t.resultLabel}</div><div class="bracket" aria-label={t.resultAria}><span class="cell pending" id="matrix-mult-cr0">?</span><span class="cell pending" id="matrix-mult-cr1">?</span></div></div></div>
+<div class="work" aria-label={t.workAria}>
+<div class="work-row" aria-label={t.row1Aria}><div class="products" id="matrix-mult-products0"><span class="product first pending" id="matrix-mult-p0">?</span><span class="operator">+</span><span class="product second pending" id="matrix-mult-p1">?</span></div></div>
+<div class="work-row" aria-label={t.row2Aria}><div class="products" id="matrix-mult-products1"><span class="product first pending" id="matrix-mult-p2">?</span><span class="operator">+</span><span class="product second pending" id="matrix-mult-p3">?</span></div></div>
 </div>
-<div class="controls"><div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="matrix-mult-step" type="range" disabled min="0" max="6" step="1" value="0" aria-label="従来の計算のステップ"></div><div class="scale" aria-hidden="true"><div class="ticks" style="--max:6"><span style="--i:0">0</span><span style="--i:1">1</span><span style="--i:2">2</span><span style="--i:3">3</span><span style="--i:4">4</span><span style="--i:5">5</span><span style="--i:6">6</span></div></div></div>
+<div class="controls"><div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="matrix-mult-step" type="range" disabled min="0" max="6" step="1" value="0" aria-label={t.classicSliderAria}></div><div class="scale" aria-hidden="true"><div class="ticks" style="--max:6"><span style="--i:0">0</span><span style="--i:1">1</span><span style="--i:2">2</span><span style="--i:3">3</span><span style="--i:4">4</span><span style="--i:5">5</span><span style="--i:6">6</span></div></div></div>
 </section>
 <section id="matrix-mult-qpu" aria-labelledby="matrix-mult-qpu-title">
-<h2 id="matrix-mult-qpu-title">QPU <small>1 ステップ</small></h2>
-<div class="equation with-result"><div><div class="label">行列</div><div class="bracket matrix" aria-label="行列、1 行目 0.8、マイナス 0.6、2 行目 0.6、0.8"><span class="cell" id="matrix-mult-qm0">0.8</span><span class="cell" id="matrix-mult-qm1">-0.6</span><span class="cell" id="matrix-mult-qm2">0.6</span><span class="cell" id="matrix-mult-qm3">0.8</span></div></div><span class="symbol" aria-hidden="true">×</span><div><div class="label">ベクトル</div><div class="bracket" aria-label="ベクトル、0.8、0.6"><span class="cell" id="matrix-mult-qv0">0.8</span><span class="cell" id="matrix-mult-qv1">0.6</span></div></div><span class="symbol" aria-hidden="true">=</span><div><div class="label">結果</div><div class="bracket" aria-label="結果ベクトル"><span class="cell pending" id="matrix-mult-qr0">?</span><span class="cell pending" id="matrix-mult-qr1">?</span></div></div></div>
-<div class="controls"><div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="matrix-mult-qstep" type="range" disabled min="0" max="1" step="1" value="0" aria-label="QPUのステップ"></div><div class="scale" aria-hidden="true"><div class="ticks" style="--max:1"><span style="--i:0">0</span><span style="--i:1">1</span></div></div></div>
+<h2 id="matrix-mult-qpu-title">{t.qpuTitle} <small>{t.qpuSteps}</small></h2>
+<div class="equation with-result"><div><div class="label">{t.matrixLabel}</div><div class="bracket matrix" aria-label={t.matrixAria}><span class="cell" id="matrix-mult-qm0">0.8</span><span class="cell" id="matrix-mult-qm1">-0.6</span><span class="cell" id="matrix-mult-qm2">0.6</span><span class="cell" id="matrix-mult-qm3">0.8</span></div></div><span class="symbol" aria-hidden="true">×</span><div><div class="label">{t.vectorLabel}</div><div class="bracket" aria-label={t.vectorAria}><span class="cell" id="matrix-mult-qv0">0.8</span><span class="cell" id="matrix-mult-qv1">0.6</span></div></div><span class="symbol" aria-hidden="true">=</span><div><div class="label">{t.resultLabel}</div><div class="bracket" aria-label={t.resultAria}><span class="cell pending" id="matrix-mult-qr0">?</span><span class="cell pending" id="matrix-mult-qr1">?</span></div></div></div>
+<div class="controls"><div class="range-wrap"><div class="track"><div class="fill"></div></div><input id="matrix-mult-qstep" type="range" disabled min="0" max="1" step="1" value="0" aria-label={t.qpuSliderAria}></div><div class="scale" aria-hidden="true"><div class="ticks" style="--max:1"><span style="--i:0">0</span><span style="--i:1">1</span></div></div></div>
 </section></div>
 
 </figure>
-<noscript><p>スライダーで計算をたどるには JavaScript を有効にしてください。</p></noscript>
+<noscript><p>{t.noscript}</p></noscript>
 </matrix-multiplication-explorer>
 
 <script>
@@ -29,18 +49,31 @@ class MatrixMultiplicationExplorer extends HTMLElement {
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => this.querySelector<T>(`#matrix-mult-${id}`)!;
     const step = $<HTMLInputElement>('step');
     const qstep = $<HTMLInputElement>('qstep');
-    const descriptions = [
-      '開始：掛けて、足して、1 行ずつ。',
-      '1 行目：0.8 × 0.8 = 0.64',
-      '1 行目：(-0.6) × 0.6 = -0.36',
-      '1 行目：0.64 + (-0.36) = 0.28',
-      '2 行目：0.6 × 0.8 = 0.48',
-      '2 行目：0.8 × 0.6 = 0.48',
-      '2 行目：0.48 + 0.48 = 0.96',
-    ];
+    const stepValueTemplate = this.dataset.stepValueTemplate || '{value} / {max} ステップ。{description}';
+    const descriptions: string[] = this.dataset.classicDescriptions
+      ? JSON.parse(this.dataset.classicDescriptions)
+      : [
+          '開始：掛けて、足して、1 行ずつ。',
+          '1 行目：0.8 × 0.8 = 0.64',
+          '1 行目：(-0.6) × 0.6 = -0.36',
+          '1 行目：0.64 + (-0.36) = 0.28',
+          '2 行目：0.6 × 0.8 = 0.48',
+          '2 行目：0.8 × 0.6 = 0.48',
+          '2 行目：0.48 + 0.48 = 0.96',
+        ];
+    const qpuStartDescription = this.dataset.qpuStart || '開始：行列とベクトルの全体を、一度に。';
+    const qpuDoneDescription = this.dataset.qpuDone || '全体を一度に計算：結果は 0.28 と 0.96。';
+    const rowResultTemplate = this.dataset.rowResultTemplate || '{row} 行目の結果、{result}';
+    const pendingLabel = this.dataset.pendingLabel || '未計算';
     const progress = (input: HTMLInputElement, description: string) => {
       input.closest<HTMLElement>('.controls')!.style.setProperty('--amount', `${Number(input.value) / Number(input.max) * 100}%`);
-      input.setAttribute('aria-valuetext', `${input.value} / ${input.max} ステップ。${description}`);
+      input.setAttribute(
+        'aria-valuetext',
+        stepValueTemplate
+          .replace('{value}', input.value)
+          .replace('{max}', input.max)
+          .replace('{description}', description),
+      );
     };
     const classic = () => {
       const s = Number(step.value);
@@ -58,19 +91,29 @@ class MatrixMultiplicationExplorer extends HTMLElement {
         const ready = s >= (row ? 6 : 3), el = $('cr' + row);
         el.textContent = ready ? ['0.28','0.96'][row] : '?';
         el.className = 'cell ' + (ready ? 'ready' : 'pending');
-        el.setAttribute('aria-label', `${row + 1} 行目の結果、${ready ? el.textContent : '未計算'}`);
+        el.setAttribute(
+          'aria-label',
+          rowResultTemplate
+            .replace('{row}', String(row + 1))
+            .replace('{result}', ready ? el.textContent : pendingLabel),
+        );
         $('products' + row).classList.toggle('adding', s === (row ? 6 : 3));
       });
     };
     const qpu = () => {
       const done = Number(qstep.value) === 1;
-      progress(qstep, done ? '全体を一度に計算：結果は 0.28 と 0.96。' : '開始：行列とベクトルの全体を、一度に。');
+      progress(qstep, done ? qpuDoneDescription : qpuStartDescription);
       $('qpu').querySelector('.equation')!.classList.toggle('qpu-all', done);
       [0,1].forEach(row => {
         const el = $('qr' + row);
         el.textContent = done ? ['0.28','0.96'][row] : '?';
         el.className = 'cell ' + (done ? 'blue' : 'pending');
-        el.setAttribute('aria-label', `${row + 1} 行目の結果、${done ? el.textContent : '未計算'}`);
+        el.setAttribute(
+          'aria-label',
+          rowResultTemplate
+            .replace('{row}', String(row + 1))
+            .replace('{result}', done ? el.textContent : pendingLabel),
+        );
       });
     };
     step.disabled = false;

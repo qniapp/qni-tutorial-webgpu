@@ -1,0 +1,255 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Quantum Circuits" description="A low-level visual language for quantum programming" section="Introduction" locale="en">
+
+
+<p>
+  A "quantum circuit" is a visual diagram of the matrix multiplications we saw on the previous page. Here we learn how to read quantum circuits and survey the most common basic instructions.
+</p>
+
+<h2>What is a Quantum Circuit?</h2>
+
+<p>
+  Although dedicated languages like Q# exist for quantum computing, high-level languages that let you write programs without thinking about individual bits—like Python or Java—are not yet the norm. As a result, quantum programming primarily uses quantum circuits, a low-level representation closer to assembly instructions. In a low-level language, you build a complete program out of bit-level operations, which makes programs more verbose and requires understanding how bits are manipulated directly.
+</p>
+
+<p>
+  One lucky break for beginners is that the low-level language of quantum computing is surprisingly approachable to look at. Early in the history of quantum computing, Richard Feynman—one of the field's pioneers—invented a diagrammatic notation for quantum programs<Sidenote id="quantum-circuit-source">
+  <img
+    src={`${base}images/quantum-circuit/feynman_full_adder.png`}
+    alt="Full-adder quantum circuit diagram from Feynman's 1986 paper, showing control and operation symbols arranged along horizontal lines."
+    class="mb-2 border border-neutral-300"
+  />
+  Excerpt from Feynman's 1986 paper "Quantum mechanical computers." The notation used here has changed very little since then. Richard
+  P. Feynman,
+  <a href="https://link.springer.com/article/10.1007/BF01886518" class="italic"
+    >Quantum mechanical computers</a
+  >
+  (1986)</Sidenote>. Compared to austere text-only assembly instructions like <code>MOV</code> and <code>ADD</code>, this notation is visual, easy to scan structurally, and almost as elegant as sheet music.
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="quantum-circuit-design">Adapted from Yu Zheng, Sicong Lu, Re-Bing Wu,
+  <a href="https://arxiv.org/abs/1802.05428" class="italic"
+    >Quantum Circuit Design for Training Perceptron Models</a
+  ></Sidenote>
+  <img
+    src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.png`}
+    alt="An example quantum circuit with QPU instructions arranged from left to right along multiple horizontal wires."
+    class="h-auto w-full"
+  />
+</figure>
+
+<p>
+  A diagrammatic representation of a quantum program like this is called a <strong>quantum circuit</strong>. A quantum circuit consists of horizontal lines (<strong>wires</strong>) and QPU instructions placed on those wires. Each wire corresponds to one qubit, so an 8-qubit quantum circuit has 8 wires. Like sheet music, a quantum circuit executes from the leftmost column to the right, with the instructions placed on the wires operating on their qubits.
+</p>
+
+<p>
+  A quantum circuit is simply a diagram of the "multiply a vector by matrices" computation from the previous page. With 100 qubits, the matrices and vectors become astronomically large, so you could never write out their numbers by hand. Instead, a quantum circuit represents the qubit state (the vector) using the wires as a whole<Sidenote id="wire-vector-size" numbered>Each wire is not a single vector component; all the wires together represent one state vector. Two wires correspond to 4 components, three wires to 8 components, and so on.</Sidenote>, and uses the QPU instructions placed on them to specify which matrices (rotations) to apply and in what order. Moving from left to right, the initial state is multiplied step by step by the matrices of the basic instructions, and measurement at the end extracts the result.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/quantum-circuit/circuit_matrix_bridge.svg`}
+    alt="Correspondence between a quantum circuit and matrix multiplication. Initialization, an H instruction, a CNOT instruction, and measurement on two wires correspond step by step to preparing the initial vector, multiplying by matrix 1, multiplying by matrix 2, and measuring to read out the result."
+  />
+</figure>
+
+<h2>Common Basic QPU Instructions</h2>
+
+<p>
+  Today, the basic instructions for writing quantum programs and their standard symbols (icons) are widely shared. The table below lists the most common basic QPU instructions: <code>WRITE</code> to prepare an initial state, operations such as <code>X</code>, <code>H</code>, and <code>CNOT</code> that apply rotations (matrices) to the state vector, and <code>MEASUREMENT</code> to extract a result. You don't need to memorize them right now—later chapters cover each instruction in detail—so just browse the list to get a feel for what's available.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12 gate-reference">
+  <table>
+    <thead>
+      <tr>
+        <th>Symbol</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <x-gate></x-gate>
+        </td>
+        <td>NOT or X</td>
+        <td>Flips 0 and 1 on a single qubit</td>
+      </tr>
+      <tr>
+        <td>
+          <h-gate></h-gate>
+        </td>
+        <td>H or Hadamard</td>
+        <td>Creates a simple superposition</td>
+      </tr>
+      <tr>
+        <td>
+          <phase-gate></phase-gate>
+        </td>
+        <td>Phase Shift</td>
+        <td>Rotates the relative phase</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="flex flex-row gap-2">
+            <write-gate data-value="0"></write-gate>
+            <write-gate data-value="1"></write-gate>
+          </div>
+        </td>
+        <td>WRITE</td>
+        <td>Initializes a qubit to a specified value</td>
+      </tr>
+      <tr>
+        <td>
+          <measurement-gate></measurement-gate>
+        </td>
+        <td>MEASUREMENT</td>
+        <td>Measures a qubit and returns 0 or 1</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <x-gate></x-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CNOT</td>
+        <td>Controlled NOT</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone
+              data-connect-top
+              data-connect-bottom
+              data-input-wire-quantum
+              data-output-wire-quantum
+            >
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <x-gate></x-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CCNOT or Toffoli</td>
+        <td>Doubly controlled NOT</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation !md:py-6 !py-4">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <phase-gate data-angle="π/2"></phase-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <phase-gate data-angle="π/2"></phase-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CPHASE</td>
+        <td>Controlled Phase Shift</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CZ</td>
+        <td>CPHASE (π rotation)</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>SWAP</td>
+        <td>Swaps two qubits</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone
+              data-connect-top
+              data-connect-bottom
+              data-input-wire-quantum
+              data-output-wire-quantum
+            >
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CSWAP</td>
+        <td>Controlled SWAP</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In a low-level language, what do you combine to build a complete program?"
+    answer="Bit-level operations"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="A diagrammatic representation of a quantum program is called a {quantum circuit}"></orbit-prompt>
+  <orbit-prompt cloze="The horizontal lines in a quantum circuit are called {wires}"> </orbit-prompt>
+  <orbit-prompt
+    question="In a quantum circuit, what do boxes like H placed on a wire do to a qubit?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/basic_quantum_circuit.png"
+    answer="Perform an operation"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="Each wire in a quantum circuit corresponds to {one qubit}"> </orbit-prompt>
+  <orbit-prompt question="In which direction does a quantum circuit execute?" answer="From left to right (like sheet music)">
+  </orbit-prompt>
+</orbit-reviewarea>
+
+<script>import "../../components/circuit-display"</script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .italic { font-style: italic; }
+  :global(main .margin-note img) { max-width: 100%; height: auto; margin-bottom: 8px; border: 1px solid #D4D4D4; }
+  :global(main .gate-reference) { margin-block: 20px; }
+  :global(main .gate-reference table) { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  :global(main .gate-reference th) { text-align: left; padding: 0 8px 8px; font-weight: 600; border-bottom: 1px solid #DAD8CE; }
+  :global(main .gate-reference td) { padding: 8px; vertical-align: middle; border-bottom: 1px solid #DAD8CE; }
+  :global(main .gate-reference th:first-child), :global(main .gate-reference td:first-child) { padding-left: 0; }
+  :global(main .gate-reference th:last-child), :global(main .gate-reference td:last-child) { padding-right: 0; }
+  :global(main .gate-reference td > h-gate), :global(main .gate-reference td > x-gate), :global(main .gate-reference td > phase-gate), :global(main .gate-reference td > measurement-gate), :global(main .gate-reference write-gate) { font-size: 32px; margin: 0; }
+  :global(main .gate-reference .flex) { display: flex; gap: 8px; }
+  @media (min-width:768px) { :global(main .gate-reference) { width: var(--prose-width); margin-right: auto; } }
+</style>

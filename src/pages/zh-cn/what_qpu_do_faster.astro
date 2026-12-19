@@ -1,0 +1,227 @@
+---
+import MatrixMultiplicationExplorer from '../../components/MatrixMultiplicationExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="QPU 擅长什么？" description="量子计算机的优势与机制限制" section="简介" locale="zh-cn" hasMath>
+
+
+<p>
+  说到底，QPU 究竟擅长什么计算？同样重要的是，它在原理上又有哪些限制？
+</p>
+
+<h2>先说结论</h2>
+
+<div class="tutorial-note">
+  为了说明 QPU 的工作原理，本节会少量用到“矩阵”“向量”等数学术语。这里只介绍整体概念，即使不熟悉这些术语也完全没关系。
+</div>
+
+<p>
+  量子计算机能够胜过传统计算机的计算是<strong>矩阵乘法</strong>。它可以仅用 1 步，就将一个指数级庞大的矩阵乘以一个同样庞大的向量<Sidenote id="one-step-matrix" numbered>能够 1 步完成的只限于具有特定结构的一部分矩阵。要乘以更复杂的矩阵，就需要把许多这样的单步乘法组合起来。</Sidenote>。我们先用最小的 \(2 \times 2\) 矩阵和长度为 2 的向量，对比一下两者的计算量。
+</p>
+
+<MatrixMultiplicationExplorer locale="zh-cn" />
+
+<p>
+  即使在上面这个 \(2 \times 2\) 的例子里，传统计算也需要 4 次乘法和 2 次加法，共 6 步。对于一般的 \(N \times N\) 矩阵，需要 \(N^2\) 次乘法和 \(N(N - 1)\) 次加法，总计 \(2N^2 - N\) 步。例如 \(8 \times 8\) 矩阵需要 120 步，\(1024 \times 1024\) 矩阵则会膨胀到约 210 万步<Sidenote id="matrix-scaling" numbered>QPU 能 1 步相乘的矩阵中包含大量 0。即便跳过与 0 的乘法，所需的计算次数依然与矩阵的行数 \(N\) 成正比。</Sidenote>。而在 QPU 上，这样庞大的矩阵有时只需 1 步就能完成乘法。
+</p>
+
+<p>
+  那么，矩阵和向量在量子计算机里分别对应什么呢？
+  在 QPU 中，矩阵表示指令，向量表示<strong>量子比特</strong><Sidenote id="qubit" numbered>量子计算机处理信息的最小单位称为量子比特（qubit）。量子比特数越多，能执行的计算规模就越大；目前已存在超过 1,000 个量子比特的真实设备。</Sidenote>的状态。
+  以 3 个量子比特为例，向量会为 000、001、…、111 这每一种 0 和 1 的组合各分配一个数（分量）。一般而言，\(n\) 个量子比特拥有 \(2^n\) 个分量，将它们纵向排列，就表示量子计算机在某一时刻的状态。
+</p>
+
+<p>
+  执行量子程序，就是不断重复这种矩阵与向量的乘法。
+  每将矩阵乘到向量上一次，QPU 就执行一条指令，并将量子比特的状态更新为新状态<Sidenote id="rounded-0707" numbered>{String.raw`本页图示与示例中出现的 \(0.707\)，是 \(\frac{1}{\sqrt{2}}\)（约 \(0.7071\)）四舍五入到小数点后第 3 位的近似值。`}</Sidenote>。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_matrix_and_state.svg`}
+    alt="QPU 指令更新状态（3 量子比特示例）。8×8 矩阵代表 QPU 指令，包含 000 到 111 共 8 个分量的向量代表量子比特状态，两者相乘即可更新状态。"
+  />
+</figure>
+
+<p>
+  在 3D 游戏图形渲染和超级计算机的数值模拟中，这类矩阵运算同样大显身手。竟然只需 1 步就能完成，实在令人惊叹。
+</p>
+
+<p>不过，量子计算机上的矩阵计算存在 3 个“坑”：</p>
+
+<ul class="list-decimal">
+  <li>输入庞大的向量非常困难</li>
+  <li>能够使用的矩阵受到限制</li>
+  <li>无法直接把计算结果取出来</li>
+</ul>
+
+<h2>输入庞大的向量</h2>
+
+<p>
+  要做乘法，理所当然得先把向量数据输入到量子计算机中。以 3 量子比特的量子计算机为例，输入的向量数据如下图所示，由 8 个数纵向排列而成。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_input_vector_3qubit.svg`}
+    alt="3 量子比特的输入向量。对应从 000 到 111 的 2^3 = 8 种 0/1 组合，纵向排列着 8 个分量（0.5, 0, 0, 0.707, 0, 0, 0.5, 0）。"
+  />
+</figure>
+
+<p>
+  问题在于，需要逐一设定的向量分量数量是 \(2^n\)，呈指数级增长。比如对于 100 个量子比特，就需要设定
+</p>
+
+<p class="overflow-auto">{String.raw`$$2^{100} = 1267650600228229401496703205376$$`}</p>
+
+<p>
+  个数——即便动用世界顶尖的超级计算机，也需要约 4 万年才能全部设完<Sidenote id="input-time" numbered>{String.raw`即使按世界顶尖超算的运算速度（每秒约 \(10^{18}\) 次）每秒设定 \(10^{18}\) 个数，设完 \(2^{100} \approx 1.27 \times 10^{30}\) 个数也需要 \(1.27 \times 10^{12}\) 秒，即约 4 万年。实际上内存写入比算术运算更慢，耗时还会更长。`}</Sidenote>。
+</p>
+
+<p>
+  视具体输入而定，我们可以在量子计算机内部构造目标向量：从干净的初始状态出发，通过连续乘以不同矩阵来生成想要的向量。不过，并不是任意向量都能在短时间内构造出来。
+</p>
+
+<h3>测验</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="量子计算机处理信息的最小单位称为{量子比特}"></orbit-prompt>
+  <orbit-prompt
+    question="4 个量子比特的量子计算机，其输入向量的长度是多少？"
+    answer="$2^4 = 16$"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="如果要逐一设定 $n$ 量子比特输入向量的全部分量，需要设定多少次？"
+    answer="$2^n$ 次"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="想把庞大的向量输入量子计算机时，应该怎么做？"
+    answer="在量子计算机内部通过施加矩阵乘法来构造目标向量"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>可用矩阵的限制</h2>
+
+<p>
+  量子计算机所处理的向量必须始终满足一条规则：<strong>各分量绝对值的平方和等于 1</strong><Sidenote id="square-sum" numbered>将向量中每个分量先取绝对值、再平方，然后全部相加，其结果等于 1。</Sidenote>。无论是输入量子计算机的向量，还是矩阵乘以向量后得到的新向量，都必须保持这一性质。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_norm_preserved.svg`}
+    alt="施加 QPU 矩阵乘法后，各分量绝对值的平方和依然为 1。无论输入向量还是相乘后的新向量，这一性质都保持不变。"
+  />
+</figure>
+
+<p>
+  换句话说，矩阵乘法绝不能改变向量各分量绝对值的平方和。对矩阵的这一限制直接源自量子力学。
+</p>
+
+<p>{String.raw`
+  只要矩阵保持各分量绝对值的平方和不变，乘法就总是可以撤销的（矩阵的可逆性）。也就是说，乘完矩阵
+  \(A\) 之后如果又想回到原来的向量，只需再乘以矩阵 \(A^{\prime}\)
+  就能还原`}<Sidenote id="matrix-inverse" numbered>{String.raw`在一般的矩阵乘法中，用来还原的逆矩阵 \(A^{\prime}\) 常常根本不存在。`}</Sidenote>。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_reversible_matrix.svg`}
+    alt="矩阵的可逆性。原始状态乘以矩阵 A 得到新状态后，再乘以矩阵 A' 即可回到原始状态。"
+  />
+</figure>
+
+<p>
+  量子计算机只能使用那些在乘法前后始终保持向量各分量绝对值平方和为 1 的矩阵。数学上称这类矩阵为<strong>酉矩阵（Unitary Matrix）</strong>。
+</p>
+
+<p>
+  要说明这个限制为什么棘手，作者能想到的最好比喻就是魔方。把魔方拆开重新拼好以对齐颜色是犯规的——你能做的只有转动各个面，而这正是魔方的难点所在。量子计算机使用的酉矩阵同样由旋转构成，可以看作是把空间中旋转点与图形的旋转矩阵<Sidenote id="rotation-matrix" numbered>3D 游戏的角色渲染与视角移动中大量使用旋转矩阵。</Sidenote>加以推广后的变换。
+</p>
+
+<h3>测验</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`下面这个向量各分量绝对值的平方和是多少？$$\begin{bmatrix} 0 \\ 1 \\ 2 \end{bmatrix}$$`}
+    answer="$0^2 + 1^2 + 2^2 = 5$"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="输入量子计算机的数据（向量），其各分量绝对值的平方和必须满足什么限制？"
+    answer="必须恒等于 1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在将 QPU 矩阵乘到向量前后，各分量绝对值的平方和会发生什么变化？"
+    answer="前后保持不变"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="保持各分量绝对值平方和不变的矩阵乘法，总是可以做什么？"
+    answer="通过乘以另一个矩阵将其还原为原来的向量"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子计算机能够施加在向量上的矩阵称为{酉}矩阵"
+  ></orbit-prompt>
+  <orbit-prompt cloze="酉矩阵是由{旋转}构成的"></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>取出计算结果</h2>
+
+<p>
+  计算完成后的向量无法直接读取出来。从量子计算机中提取结果的操作称为<strong>测量</strong>，我们唯一能得到的就是测量的结果。
+</p>
+
+<p>
+  假设量子计算机完成乘法后，当前持有下图左侧的向量。此时进行测量，每个分量绝对值的平方就是对应结果出现的概率<Sidenote id="approx-sqrt-half" numbered>{String.raw`这里的 \(0.707\) 是 \(\frac{1}{\sqrt{2}}\)（约 \(0.7071\)）保留三位小数后的值，因此其平方在这里记作 \(50\%\)（\(0.5\)）。`}</Sidenote>。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_measurement_prob.svg`}
+    alt="测量时各分量的平方即为概率。计算后状态的非零分量 0.5、0.707、0.5 平方后分别为 001 占 25%、010 占 50%、111 占 25%，合计 100%。"
+  />
+</figure>
+
+<p>
+  随后，量子计算机会按照这些概率，随机输出一个“仅有 1 个分量为 1”的向量。我们能够取出的，就只有这一个按概率抽中的向量。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/what_qpu_do_faster/qpu_measurement_outcome.svg`}
+    alt="只能按概率取出其中 1 个结果：以 25% 概率输出 001、50% 概率输出 010，或 25% 概率输出 111，且每次只有单个分量为 1。"
+  />
+</figure>
+
+<p>
+  QPU 的矩阵乘法计算的是测量结果概率的“源头”<Sidenote id="amplitude" numbered>量子状态向量各分量绝对值平方和必须为 1 的规则正是源于概率：测量所能得到的所有可能结果，其概率之和必须等于 100%，因此各分量绝对值的平方和必定为 1。</Sidenote>。此外，一旦进行测量，原来的状态就会发生改变——这也是量子力学的规则。
+</p>
+
+<h3>测验</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="从量子计算机中取出结果的操作称为{测量}"></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`对状态 $\begin{bmatrix} 0.5 \\ 0.707 \\ 0 \\ 0.5 \end{bmatrix}$ 进行测量时，得到向量 $\begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}$ 的概率是百分之多少？`}
+    answer="25%"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>小结</h2>
+
+<p>
+  量子计算机能够高速完成庞大矩阵与向量的乘法。但正因为输入向量过于庞大，很多情况下必须在量子计算机内部通过矩阵乘法来构造，而这并非总能在短时间内完成。此外，能够乘到向量上的矩阵也仅限于表示旋转的特殊矩阵（酉矩阵）。最后，乘法的结果不能直接读取，只能通过测量取出一个仅有单个分量为 1 的向量。
+</p>
+
+<p>
+  即便在如此严苛的限制之下，研究者依然设计出了许多行之有效的量子算法。在测量之前，计算过程中的中间向量可以直接送入下一步运算。不过，光靠这一点还拿不到答案——我们必须巧妙地编排运算步骤，使我们关心的信息最终体现在测量结果之中。
+</p>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .italic { font-style: italic; }
+  .list-decimal { list-style-type: decimal; }
+  .overflow-auto { overflow: auto; }
+</style>

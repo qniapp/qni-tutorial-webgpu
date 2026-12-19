@@ -1,0 +1,228 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import QuantumBitExplorer from '../../components/QuantumBitExplorer.astro'
+import CapacitorBitExplorer from '../../components/CapacitorBitExplorer.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Getting Started" description="Learn quantum computer programming hands-on" section="Introduction" locale="en" hasCircuit>
+
+
+<p>
+  Learn quantum computer programming without complex math.<br />
+  Experiment interactively with Qni to see how quantum programs behave, and reinforce what you learn with quizzes.
+</p>
+
+<h2>What is a Quantum Computer?</h2>
+
+<p>
+  The idea of a quantum computer was born in the early 1980s<Sidenote id="preskill" numbered>John Preskill,
+  <a href="https://arxiv.org/abs/2106.10522" class="italic">Quantum computing 40 years later</a>
+  (2021)</Sidenote>. One of its defining moments was physicist Richard Feynman's famous remark: "Nature isn't classical, dammit, and if you want to make a simulation of nature, you'd better make it quantum mechanical."<Sidenote id="feynman" numbered>Richard P. Feynman,
+  <a href="https://doi.org/10.1007/BF02650179" class="italic">Simulating Physics with Computers</a>,
+  International Journal of Theoretical Physics 21, 467–488 (1982), p. 486.</Sidenote>
+</p>
+
+<p>
+  Quantum computers and conventional computers (<strong>classical computers</strong>) build bits in fundamentally different ways. In principle, the simplest bit in a classical computer can be implemented as a capacitor governed by <strong>electromagnetism</strong><Sidenote id="semiconductor" numbered>Modern computers implement bits with semiconductor devices such as transistors. Explaining how semiconductors work actually requires quantum mechanics.</Sidenote>. Depending on the amount of electric charge stored in the capacitor, the bit takes the value 0 or 1.
+</p>
+
+<CapacitorBitExplorer locale="en" />
+
+<p>
+  A quantum computer, by contrast, can use the <strong>quantum state</strong> of an atom, electron, or photon as a bit. A quantum bit is not restricted to being only 0 or only 1. For example, by tilting the direction of an electron's spin, it can enter a <strong>superposition</strong> of 0 and 1 in varying proportions—mostly 0 with a little 1, an equal 50–50 mix, and everything in between.
+</p>
+
+<QuantumBitExplorer locale="en" />
+
+<p>
+  The reason for using quantum states as bits is speed. Feynman's original insight was that by harnessing quantum behavior such as superposition, we might dramatically speed up the massive calculations needed to simulate microscopic nature—quantum systems like atoms and molecules.
+</p>
+
+<p>
+  That idea sparked a search for quantum algorithms that could speed up other computations as well. In the 1990s, two of the most promising and famous quantum algorithms were discovered: quantum search<Sidenote id="grover" numbered>Also known as Grover's algorithm, named after computer scientist Lov Grover. Lov
+  K. Grover,
+  <a href="https://arxiv.org/abs/quant-ph/9605043" class="italic"
+    >A fast quantum mechanical algorithm for database search</a
+  >
+  (1996)</Sidenote> and quantum factoring<Sidenote id="shor" numbered>Also known as Shor's algorithm, named after mathematician Peter Shor. Peter
+  W. Shor,
+  <a href="https://arxiv.org/abs/quant-ph/9508027" class="italic"
+    >Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum
+    Computer</a
+  >
+  (1995)</Sidenote>.
+</p>
+
+<p>
+  With <strong>quantum search</strong>, you can find a target item in a huge list in far fewer steps. Imagine searching for one star emoji card among 1,000,000 cards. If you check them one by one from the front, and the star card happens to be at the very end (the worst case), you must inspect all 1,000,000 cards.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/search_linear.svg`}
+    alt="Linear search. One million emoji cards are lined up in a row and checked one by one from the first card. The target star card is last, so in the worst case all 1,000,000 cards must be checked."
+  />
+</figure>
+
+<p>
+  With the quantum search algorithm, no matter where the target card is hidden, checking whether a candidate is the right card around 1,000 times is enough to find it with high probability. In this way, quantum search efficiently locates a specific item inside a massive list.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/search_quantum.svg`}
+    alt="Quantum search. One million emoji cards are stacked into a single pile, and after about 1,000 checks the star card rises out of the pile."
+  />
+</figure>
+
+<p>
+  The <strong>quantum factoring algorithm</strong> poses a serious threat to security. That is because <strong>public-key cryptography</strong>—the most widely used foundation of internet security—relies on the practical impossibility of solving certain mathematical problems, such as factoring numbers that are hundreds of digits long.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/public_key_crypto.svg`}
+    alt="Factoring a number hundreds of digits long, which public-key cryptography relies on. A 617-digit number (RSA-2048) is split into two unknown factors ? × ?."
+  />
+</figure>
+
+<p>
+  Because the quantum algorithm can perform this task orders of magnitude faster than the best-known classical algorithms, once a sufficiently large fault-tolerant quantum computer<Sidenote id="ftqc" numbered>A quantum computer that detects and corrects errors in real time during computation. Today's hardware has not yet reached this stage.</Sidenote> is built, the public-key cryptography widely used today will be broken.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/factoring_time.svg`}
+    alt="A graph of computation time for factoring. The horizontal axis shows the number of digits and the vertical axis shows computation time. The best-known classical algorithm rises steeply before reaching hundreds of digits and becomes practically infeasible, while the quantum algorithm stays low even at hundreds of digits."
+  />
+</figure>
+
+<h2>Why Does It Seem So Hard?</h2>
+
+<p>
+  Despite these promising algorithms, today's quantum computers cannot yet run long computations reliably. Errors occur during execution on real hardware, and the longer the computation, the more those errors accumulate. As a result, current hardware can only run very small programs reliably.
+</p>
+
+<p>
+  Another barrier is getting started. Even though real quantum hardware is now accessible over the internet, beginner-friendly material is still scarce, and newcomers often get tripped up by the advanced physics and mathematics in specialized textbooks and lecture notes.
+</p>
+
+<p>
+  Programming guides for Python or JavaScript don't contain a single advanced equation. Shouldn't quantum computer programming have practical, accessible guidebooks and tutorials in the same style?
+</p>
+
+<h2>What Makes This Tutorial Different</h2>
+
+<h3>Learn Without Complex Math</h3>
+
+<p>
+  In reality, you don't need to master complex math to learn quantum computer programming. Just like with conventional programming, it is enough to build an intuition for how quantum instructions and algorithms work. Once you understand the core instructions and algorithms, you can gradually pick up the math needed to go further. With that in mind, this tutorial avoids mathematical jargon unless it is truly necessary and introduces quantum programming from a practical perspective.
+</p>
+
+<h3>Experiment Directly in Qni</h3>
+
+<p>
+  You can test what you learn right away in Qni. Throughout this tutorial, we embed our open-source quantum computer simulator Qni (pronounced "cue-nee")<Sidenote id="qni">
+  <img
+    src={`${base}images/introduction/qni_screenshot_grover.png`}
+    alt="Screenshot of the Qni quantum computer simulator running Grover's search algorithm."
+    class="my-2 border border-neutral-300"
+  />
+  Qni is a web-based quantum programming environment, free for anyone to use at <a href="https://qniapp.net/"
+    >https://qniapp.net</a
+  >.</Sidenote>, as in the example below. Try dragging and dropping gates in the simulator below to play with a quantum program yourself.
+</p>
+
+<qni-webgpu-circuit selected-step="2" max-wire-count="2" palette={"[\"H\",\"•\",\"X\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Entanglement\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Experimenting freely in the simulator helps you build an intuitive feel for quantum programming. Results update in real time, making hands-on exploration far faster and more educational than waiting on real hardware. Later, when you study more advanced quantum algorithms or quantum information, Qni also works as a handy quantum calculator.
+</p>
+
+<h3>Retain What You Learn with Quizzes</h3>
+
+<p>
+  Another feature of this tutorial is embedded review quizzes<Sidenote id="index-note-5" numbered>Powered by
+  <a href="https://withorbit.com/">Orbit</a>, a free open-source learning tool by Andy Matuschak. If you use the quiz feature, please review
+  <a href="https://withorbit.com/terms">Orbit's Terms of Service and Privacy Policy</a>.</Sidenote>. Each quiz tests the key ideas of the page in a quick question-and-answer format. Once you answer a question, Orbit schedules reviews along the forgetting curve (hours, days, months, and eventually years later), helping you internalize what you learn with minimal effort. You can read through the tutorial without answering the quizzes, of course, but we encourage you to give them a try.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Which branch of physics governs bits made from the states of atoms, electrons, or photons?"
+    answer="Quantum mechanics"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What are conventional computers called in contrast to quantum computers?"
+    answer="Classical computers"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In the quantum bit diagram, what property of an electron is tilted to represent information?"
+    answer="Spin"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which quantum algorithm efficiently finds a specific item in a huge list?"
+    answer="Quantum search"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which quantum algorithm factors large numbers into products of primes?"
+    answer="Quantum factoring"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Roughly how many checks does quantum search need to find 1 card out of 1,000,000 with high probability?"
+    answer="About 1,000 checks"
+  ></orbit-prompt>
+  <orbit-prompt question="What is another name for the quantum search algorithm?" answer="Grover's algorithm">
+  </orbit-prompt>
+  <orbit-prompt
+    question="What is another name for the quantum factoring algorithm?"
+    answer="Shor's algorithm"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which type of cryptography relies on the difficulty of factoring numbers hundreds of digits long?"
+    answer="Public-key cryptography"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How is the quantum computer simulator *Qni* pronounced?"
+    answer="Cue-nee"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<div class="tutorial-note">
+  <p>Click Show Answer to reveal the answer, then choose Remembered if you recalled it or Forgotten if you didn't. Click Skip to move past a question.</p>
+</div>
+
+<h2>Feedback Is Welcome</h2>
+
+<p>
+  Just like Qni itself, this tutorial is developed openly on GitHub<Sidenote id="qni-github" numbered>Qni GitHub organization: <a href="https://github.com/qniapp/">https://github.com/qniapp/</a></Sidenote>, and we welcome feedback and contributions from readers.
+</p>
+
+<ul>
+  <li>
+    <a href="https://github.com/qniapp/qni/issues?q=is%3Aissue+is%3Aopen+label%3Atutorial"
+      >Ask a question</a>: If anything is unclear, feel free to open an issue on GitHub.
+  </li>
+  <li>
+    <a href="https://github.com/qniapp/qni/labels/tutorial%20typo">Report an issue</a>: Let us know about typos, translation fixes, or layout bugs.
+  </li>
+  <li>
+    <a href="https://github.com/qniapp/qni-tutorial-webgpu/pulls">Contribute</a>: Pull requests for improvements or new translations are very welcome.
+  </li>
+</ul>
+
+<p>
+  We plan to keep updating this tutorial based on reader feedback, staying up to date with new topics while keeping it friendly and approachable for beginners.
+</p>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  :global(.margin-note img) { display:block; max-width:100%; height:auto; }
+  .my-2 { margin-top:8px; margin-bottom:8px; }
+  .border { border:1px solid #D4D4D4; }
+  .italic { font-style:italic; }
+</style>

@@ -1,0 +1,255 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="量子电路" description="量子编程的低级语言" section="简介" locale="zh-cn">
+
+
+<p>
+  把上一页看到的矩阵乘法用图示表达出来，就是“量子电路”。本节将介绍量子电路的读法以及常见的基本指令。
+</p>
+
+<h2>什么是量子电路？</h2>
+
+<p>
+  虽然量子计算领域也有 Q# 等专用语言，但像 Python 或 Java 那样无需关心比特级细节的高级语言目前还不是主流。因此，量子编程通常使用接近汇编指令的低级表达——量子电路。在低级语言中，需要靠堆叠比特级别的运算来写出整个程序；这不仅比高级语言更冗长，也要求开发者熟知比特级的具体操作。
+</p>
+
+<p>
+  对初学者而言，有一件很幸运的事：量子计算的低级语言看起来相当亲切。早在量子计算历史的最初阶段，先驱者之一的费曼就发明了用图示来表达量子程序的记法<Sidenote id="quantum-circuit-source">
+  <img
+    src={`${base}images/quantum-circuit/feynman_full_adder.png`}
+    alt="费曼 1986 年论文中绘制的全加器量子电路图，水平线上排列着控制符号与运算符号。"
+    class="mb-2 border border-neutral-300"
+  />
+  摘自费曼论文《Quantum mechanical computers》（1986 年）。这里使用的记法与今天几乎没有变化。Richard
+  P. Feynman,
+  <a href="https://link.springer.com/article/10.1007/BF01886518" class="italic"
+    >Quantum mechanical computers</a
+  >
+  (1986)</Sidenote>。与传统 <code>MOV</code>、<code>ADD</code> 等纯文字、生硬的汇编指令相比，这种记法直观形象、结构一目了然，甚至带着几分乐谱般的美感。
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="quantum-circuit-design">引自 Yu Zheng, Sicong Lu, Re-Bing Wu,
+  <a href="https://arxiv.org/abs/1802.05428" class="italic"
+    >Quantum Circuit Design for Training Perceptron Models</a
+  ></Sidenote>
+  <img
+    src={`${base}images/quantum-circuit/quantum_circuit_diagram_example.png`}
+    alt="量子电路示例：多条水平延伸的线路上从左到右排列着若干 QPU 指令。"
+    class="h-auto w-full"
+  />
+</figure>
+
+<p>
+  像这样以图示形式表达量子程序的方式称为<strong>量子电路</strong>。量子电路由若干条水平延伸的线（<strong>线路 / Wire</strong>）以及放置在线路上的 QPU 指令构成。每条线路对应 1 个量子比特，因此使用 8 个量子比特的量子电路就有 8 条线路。与乐谱一样，量子电路从最左侧一列开始向右依次执行，放置在线路上的 QPU 指令会对对应的量子比特执行运算。
+</p>
+
+<p>
+  量子电路正是上一页“用矩阵乘以向量”的图形化写法。到了 100 个量子比特的规模，矩阵和向量大得惊人，根本不可能手动把数字写出来编程。因此，量子电路用全部线路作为一个整体来表示量子比特的状态（向量）<Sidenote id="wire-vector-size" numbered>并非一条线路对应向量的一个分量，而是全部线路合在一起表示一个状态向量。例如 2 条线路对应 4 个分量，3 条线路对应 8 个分量。</Sidenote>，并用放置在线路上的 QPU 指令来指定“按什么顺序乘以哪些矩阵（旋转）”。从左向右推进的过程中，初始状态会一步步乘上基本指令对应的矩阵，最后通过测量取出结果。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/quantum-circuit/circuit_matrix_bridge.svg`}
+    alt="量子电路与矩阵乘法的对应关系。两条线路上的初始化、H 指令、CNOT 指令与测量，依次对应准备初始向量、乘以矩阵 1、乘以矩阵 2 以及测量取出结果这四个步骤。"
+  />
+</figure>
+
+<h2>常见的基本 QPU 指令</h2>
+
+<p>
+  如今，编写量子程序的基本指令及其符号（图标）已经形成了广泛共识。下表列出了最常见的基本 QPU 指令，包括准备初始状态的 <code>WRITE</code>、对状态向量施加旋转（矩阵）的 <code>X</code> / <code>H</code> / <code>CNOT</code> 等运算指令，以及提取结果的 <code>MEASUREMENT</code>。现在不必死记硬背，后续章节会逐一详解，先大致浏览一下有哪些指令即可。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12 gate-reference">
+  <table>
+    <thead>
+      <tr>
+        <th>符号</th>
+        <th>名称</th>
+        <th>说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <x-gate></x-gate>
+        </td>
+        <td>NOT 或 X</td>
+        <td>将单个量子比特的 0 和 1 翻转</td>
+      </tr>
+      <tr>
+        <td>
+          <h-gate></h-gate>
+        </td>
+        <td>H 或 Hadamard（哈达玛）</td>
+        <td>创建简单的叠加态</td>
+      </tr>
+      <tr>
+        <td>
+          <phase-gate></phase-gate>
+        </td>
+        <td>Phase Shift（相位旋转）</td>
+        <td>旋转相对相位</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="flex flex-row gap-2">
+            <write-gate data-value="0"></write-gate>
+            <write-gate data-value="1"></write-gate>
+          </div>
+        </td>
+        <td>WRITE</td>
+        <td>将量子比特初始化为指定值</td>
+      </tr>
+      <tr>
+        <td>
+          <measurement-gate></measurement-gate>
+        </td>
+        <td>MEASUREMENT（测量）</td>
+        <td>测量量子比特并返回 0 或 1</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <x-gate></x-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CNOT</td>
+        <td>受控 NOT</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone
+              data-connect-top
+              data-connect-bottom
+              data-input-wire-quantum
+              data-output-wire-quantum
+            >
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <x-gate></x-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CCNOT 或 Toffoli（托佛利）</td>
+        <td>双控 NOT</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation !md:py-6 !py-4">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <phase-gate data-angle="π/2"></phase-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <phase-gate data-angle="π/2"></phase-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CPHASE</td>
+        <td>受控 Phase Shift</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CZ</td>
+        <td>CPHASE（旋转 π）</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>SWAP</td>
+        <td>交换两个量子比特</td>
+      </tr>
+      <tr>
+        <td>
+          <circuit-step class="no-rotation">
+            <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone
+              data-connect-top
+              data-connect-bottom
+              data-input-wire-quantum
+              data-output-wire-quantum
+            >
+              <swap-gate></swap-gate>
+            </circuit-dropzone>
+            <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+              <control-gate></control-gate>
+            </circuit-dropzone>
+          </circuit-step>
+        </td>
+        <td>CSWAP</td>
+        <td>受控 SWAP</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在低级语言中，需要靠堆叠什么来写出整个程序？"
+    answer="比特级别的运算"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="以图示形式表达量子程序的方式称为{量子电路}"></orbit-prompt>
+  <orbit-prompt cloze="量子电路中水平延伸的线称为{线路}"> </orbit-prompt>
+  <orbit-prompt
+    question="在量子电路中，放置在线路上的 H 等方框会对量子比特执行什么？"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/basic_quantum_circuit.png"
+    answer="运算"
+  >
+  </orbit-prompt>
+  <orbit-prompt cloze="量子电路中的 1 条线路对应{1 个量子比特}"> </orbit-prompt>
+  <orbit-prompt question="量子电路是沿什么方向执行的？" answer="从左到右（与乐谱相同）">
+  </orbit-prompt>
+</orbit-reviewarea>
+
+<script>import "../../components/circuit-display"</script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .italic { font-style: italic; }
+  :global(main .margin-note img) { max-width: 100%; height: auto; margin-bottom: 8px; border: 1px solid #D4D4D4; }
+  :global(main .gate-reference) { margin-block: 20px; }
+  :global(main .gate-reference table) { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  :global(main .gate-reference th) { text-align: left; padding: 0 8px 8px; font-weight: 600; border-bottom: 1px solid #DAD8CE; }
+  :global(main .gate-reference td) { padding: 8px; vertical-align: middle; border-bottom: 1px solid #DAD8CE; }
+  :global(main .gate-reference th:first-child), :global(main .gate-reference td:first-child) { padding-left: 0; }
+  :global(main .gate-reference th:last-child), :global(main .gate-reference td:last-child) { padding-right: 0; }
+  :global(main .gate-reference td > h-gate), :global(main .gate-reference td > x-gate), :global(main .gate-reference td > phase-gate), :global(main .gate-reference td > measurement-gate), :global(main .gate-reference write-gate) { font-size: 32px; margin: 0; }
+  :global(main .gate-reference .flex) { display: flex; gap: 8px; }
+  @media (min-width:768px) { :global(main .gate-reference) { width: var(--prose-width); margin-right: auto; } }
+</style>

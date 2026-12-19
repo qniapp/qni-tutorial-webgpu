@@ -1,0 +1,231 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { localeHref } from '../../i18n/routing'
+const base = import.meta.env.BASE_URL
+const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
+---
+<TutorialLayout title="什么是 QPU？" description="量子计算机的正确定位" section="简介" locale="zh-cn">
+
+
+<p>
+  量子计算机并不是用来取代传统计算机的，而是专门分担其擅长计算的加速器。本节将通过与 GPU 的类比，带你认清量子计算机（QPU）的定位。
+</p>
+
+<h2>量子计算机的定位</h2>
+
+<p>
+  围绕量子计算机的期待往往被过度放大。近年来，媒体报道中经常能看到“超高速量子计算机不久将全面取代传统计算机”之类的论调。
+</p>
+
+<p>
+  这是一个很大的误解。正如<a href={localeHref('zh-cn', '', base, migration)}>前言</a>所述，量子计算机是在量子搜索（格罗弗搜索）和量子因数分解等特定任务中发挥威力的设备——更准确地说，它是一种<strong>面向特定任务的加速器</strong>，有望解决传统计算机在现实时间内无法求解的难题。
+</p>
+
+<p>
+  实际上，目前已知适合量子计算机的任务并不算多。<a
+    href="https://quantumalgorithmzoo.org/"
+    >Quantum Algorithm Zoo</a
+  >
+  网站收录了有望快于经典算法的量子算法，总数只有几十个（74 个）<Sidenote id="algorithm-zoo-count" numbered><a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> 截至 2026 年 9 月 10 日更新版共收录 74 个算法。该数字并不代表所有已知量子算法的总数或可应用的问题种类数，且不同算法的加速条件与幅度各不相同。</Sidenote>。
+</p>
+
+<p>
+  日常办公以及需要处理海量数据的任务并不适合量子计算机。比如网页浏览、文档编辑和电子表格，如今的 CPU 已经运行得足够快，完全没必要动用昂贵的量子计算机。此外，如果试图用量子计算机来做视频剪辑或数据库汇总这类数据量庞大的任务，光是在读取数据和取出结果上就会耗费大量时间，把计算本身的加速优势抵消殆尽<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  <a
+    href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
+    class="italic"
+    >Disentangling Hype from Practicality: On Realistically Achieving Quantum Advantage</a
+  >, Communications of the ACM 66(5), 2023。论文指出，由于数据输入输出耗时较长，量子计算机真正实用的是“小数据、大计算”型问题，而在数据读写耗时的问题或小规模问题上，经典计算机反而更快。</Sidenote>。
+</p>
+
+<p>
+  尽管如此，仍有一批量子算法令人期待。例如量子搜索（格罗弗搜索）、量子因数分解以及 <strong>HHL</strong><Sidenote id="hhl" numbered>用于求解线性方程组的量子算法，实现加速需要满足若干前提条件。HHL 取自三位提出者 Harrow、Hassidim、Lloyd 的姓氏首字母。Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
+  <a href="https://arxiv.org/abs/0811.3171" class="italic"
+    >Quantum Algorithm for Linear Systems of Equations</a
+  >
+  (2008)</Sidenote>
+  等算法都在广泛探索应用场景；只要满足条件，就能带来可观的加速，这也正是人们期待量子计算机成为特定任务加速器的原因。
+</p>
+
+<table class="task-comparison" role="table">
+  <caption>不适合与适合量子计算机的任务</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">任务示例</th>
+      <th scope="col" role="columnheader">擅长的设备</th>
+      <th scope="col" role="columnheader">与量子计算机的契合度</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row">
+      <th scope="row" role="rowheader">网页浏览、文档处理、电子表格</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">擅长的设备</span>CPU</td>
+      <td role="cell"><strong>不适合</strong>现有 CPU 已足够快，无需使用昂贵的量子计算机。</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">视频剪辑、数据库汇总</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">擅长的设备</span>传统计算机</td>
+      <td role="cell"><strong>不适合</strong>海量数据的读取与结果取出耗时过长，抵消了计算速度优势。</td>
+    </tr>
+    <tr class="quantum-tasks" role="row">
+      <th scope="row" role="rowheader">量子搜索、量子因数分解、HHL 等</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">擅长的设备</span>量子计算机<span class="condition">满足条件时</span></td>
+      <td role="cell"><strong>有条件地适合</strong>以少量数据进行大规模计算，条件满足时有望显著加速。</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  针对特定任务专门优化的硬件设计称为<strong>特定领域架构（Domain-Specific Architecture）</strong>，最典型的例子就是 <strong>GPU</strong>（Graphics Processing Unit，图形处理器）。GPU 最初专为图像渲染而生，但由于拥有大量核心可并行计算，同样非常适合神经网络运算；如今甚至出现了专门面向机器学习的 GPU。
+</p>
+
+<p>
+  把量子计算机类比为 GPU——一种<strong>协助 CPU 的专用设备</strong>——就很好理解了。换句话说，量子计算机同样属于面向特定计算的<strong>特定领域架构</strong>：由 CPU 负责推进整体流程，只把擅长的那部分计算交给量子计算机。
+</p>
+
+<p>
+  沿用 GPU 的命名方式，量子计算机中负责执行核心量子计算的部分被称为 <strong>QPU</strong>（Quantum Processing Unit，量子处理器），用以区分包含控制设备和传统计算机在内的“整台量子计算机”。GPU 与 QPU 究竟有多相似？先来看看 GPU 编程的几个典型特点：
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/qpu_cpu_roles.svg`}
+    alt="CPU 与 QPU 的分工协作。CPU 推进整体流程，将量子程序发送给 QPU 执行计算，收回计算结果，并按需循环重复。"
+  />
+</figure>
+
+<ul>
+  <li>
+    <p><strong>既有非常适合 GPU 的任务，也有完全不适合的任务。</strong></p>
+    <p>
+      GPU 擅长海量简单运算，例如深度学习中大量的乘加计算；但不适合无法并行化或包含大量复杂条件分支的处理。
+    </p>
+  </li>
+  <li>
+    <p><strong>几乎不会把整个程序全部放在 GPU 上运行。</strong></p>
+    <p>
+      程序的主逻辑通常运行在 CPU 上，由 CPU 将部分任务交给 GPU 执行，再回收结果继续后续处理。
+    </p>
+  </li>
+  <li>
+    <p><strong>GPU 编程往往使用专用的开发环境。</strong></p>
+    <p>
+      由于 GPU 与 CPU 的硬件结构不同，开发者通常会使用专门的语言、编译器、库与运行时环境，典型代表如 NVIDIA 的 CUDA，以及可用于 C 和 Fortran 的 OpenACC。
+    </p>
+  </li>
+</ul>
+
+<p>有趣的是，把上面所有的“GPU”换成“QPU”，这些特点依然几乎完全成立！</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/qpu_gpu_vs_qpu.svg`}
+    alt="GPU 与 QPU 的相似之处。两者都由 CPU 委派适合的部分任务，并使用专用开发环境。GPU 并行执行相同的大量运算，开发工具如 CUDA、OpenACC；QPU 操控量子比特状态，开发时常借助模拟器等工具。"
+  />
+</figure>
+
+<p>
+  GPU 的发展历程为我们展望 QPU 的未来提供了线索。1999 年，NVIDIA 推出的 GeForce 256 让“GPU”一词广为人知<Sidenote id="gpu-history" numbered>NVIDIA 官方博客回顾了 <a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/">1999 年的 GeForce 256</a> 以及 <a href="https://blogs.nvidia.com/blog/whats-the-difference-between-a-cpu-and-a-gpu/">2007 年首次发布的 CUDA</a>。另可参阅 <a href="https://developer.nvidia.com/cuda-zone">CUDA Zone</a>。</Sidenote>。起初，把 GPU 用于通用计算需要非常特殊的技巧，只有少数专家能够驾驭；随着 2007 年 CUDA 等开发环境日趋成熟，如今普通开发者也能通过现成的库轻松调用 GPU。同样地，一旦 QPU 的开发生态成熟，它或许也会成为稀松平常的实用技术。这么一想，是不是觉得自己也能学会掌握它呢？
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="为什么不能说量子计算机将取代所有传统计算机？"
+    answer="因为量子计算机擅长的任务范围有限"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="汇总有望快于经典算法的量子算法的网站叫什么名字？"
+    answer="Quantum Algorithm Zoo"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么网页浏览、文档编辑、电子表格等日常任务没必要使用量子计算机？"
+    answer="现有的 CPU 已经运行得足够快"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 QPU 上处理海量数据任务时，哪个环节的开销会抵消计算加速优势？"
+    answer="数据的读取与结果的取出"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="从与传统计算机的分工来看，量子计算机属于哪一类设备？"
+    answer="面向特定任务的加速器"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="HHL 算法用于求解哪一类方程？"
+    answer="线性方程组"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="作为特定领域架构的典型代表，最初面向图像处理的设备简称是什么？"
+    answer="GPU"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子计算机中负责执行核心计算的部分称为什么？"
+    answer="QPU（Quantum Processing Unit，量子处理器）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .italic { font-style: italic; }
+  .task-comparison {
+    width: var(--prose-width);
+    margin: 32px 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .task-comparison caption {
+    margin-bottom: 12px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .task-comparison th, .task-comparison td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .task-comparison thead th {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .task-comparison thead th:nth-child(1) { width: 29%; }
+  .task-comparison thead th:nth-child(2) { width: 27%; }
+  .task-comparison tbody th { font-weight: 500; }
+  .task-comparison strong { display: block; margin-bottom: 4px; font-weight: 600; }
+  .task-comparison .condition { display: block; color: var(--muted); font-size: 12px; }
+  .task-comparison .quantum-tasks { background: rgba(67, 133, 190, 0.08); }
+  .task-comparison .quantum-tasks strong { color: #4385be; }
+  .task-comparison .mobile-label { display: none; }
+  @media (max-width: 639.98px) {
+    .task-comparison, .task-comparison caption, .task-comparison tbody,
+    .task-comparison tr, .task-comparison th, .task-comparison td { display: block; width: 100%; }
+    .task-comparison thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .task-comparison tbody { border-top: 1px solid var(--border); }
+    .task-comparison tr { padding: 16px; border-bottom: 1px solid var(--border); }
+    .task-comparison th, .task-comparison td { padding: 0; border: 0; }
+    .task-comparison tbody th { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+    .task-comparison td + td { margin-top: 12px; }
+    .task-comparison .mobile-label { display: inline; margin-right: 12px; color: var(--muted); font-size: 12px; }
+    .task-comparison .condition { display: inline; margin-left: 8px; }
+  }
+</style>
