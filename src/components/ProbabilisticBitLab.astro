@@ -13,9 +13,8 @@ const t = probabilisticBitLabStrings[locale]
 
 <probabilistic-bit-lab
   data-initial={String(initial)}
-  data-total-template={t.totalTrialsTemplate}
+  data-trials-template={t.trialsValueTemplate}
   data-count-template={t.countTemplate}
-  data-empty={t.lastOutcomeEmpty}
 >
   <figure aria-label={t.figureLabel}>
     <div class="state-block">
@@ -26,7 +25,7 @@ const t = probabilisticBitLabStrings[locale]
       </div>
 
       <div class="range-wrap">
-        <div class="track"><div class="fill" data-part="slider-fill" style={`width: ${initial}%`}></div></div>
+        <div class="track prob-track"><div class="fill prob-fill" data-part="slider-fill" style={`width: ${initial}%`}></div></div>
         <input
           type="range"
           min="0"
@@ -41,41 +40,53 @@ const t = probabilisticBitLabStrings[locale]
     </div>
 
     <div class="measure-block">
-      <div class="measure-actions">
-        <button type="button" class="btn-primary" data-measure="1">{t.measure1Button}</button>
-        <button type="button" class="btn-secondary" data-measure="10">{t.measure10Button}</button>
-        <button type="button" class="btn-secondary" data-measure="100">{t.measure100Button}</button>
-        <button type="button" class="btn-ghost" data-part="reset">{t.resetButton}</button>
-        <div class="last-outcome" aria-live="polite">
-          <span class="last-label">{t.lastOutcomeLabel}</span>
-          <span class="outcome-chip" data-part="last">{t.lastOutcomeEmpty}</span>
-        </div>
+      <div class="trials-header">
+        <span class="trials-label">{t.trialsLabel}</span>
+        <strong class="trials-value" data-part="trials">{t.trialsValueTemplate.replace('{n}', '1')}</strong>
       </div>
 
-      <div class="stats-meta">
-        <span class="total-trials" data-part="trials">{t.totalTrialsTemplate.replace('{n}', '0')}</span>
+      <div class="range-wrap">
+        <div class="track trials-track"><div class="fill trials-fill" data-part="trials-fill" style="width: 0%"></div></div>
+        <input
+          type="range"
+          min="0"
+          max="300"
+          step="1"
+          value="0"
+          disabled
+          aria-label={t.trialsSliderAria}
+          data-part="trials-slider"
+        />
+      </div>
+      <div class="trials-ticks" aria-hidden="true">
+        <span>1</span>
+        <span>10</span>
+        <span>100</span>
+        <span>1,000</span>
       </div>
 
-      <div class="stat-row">
-        <div class="stat-label-col"><span class="bit-badge bit-0">0</span></div>
-        <div class="stat-bar-col">
-          <div class="stat-track">
-            <div class="stat-fill stat-fill-0" data-part="obs-bar-0" style="width: 0%"></div>
-            <div class="theory-marker" data-part="marker-0" style={`left: ${initial}%`} title={t.theoryMarkerLabel}></div>
+      <div class="stats-list">
+        <div class="stat-row">
+          <div class="stat-label-col"><span class="bit-badge bit-0">0</span></div>
+          <div class="stat-bar-col">
+            <div class="stat-track">
+              <div class="stat-fill stat-fill-0" data-part="obs-bar-0" style="width: 0%"></div>
+              <div class="theory-marker" data-part="marker-0" style={`left: ${initial}%`} title={t.theoryMarkerLabel}></div>
+            </div>
           </div>
+          <div class="stat-num-col" data-part="obs-text-0">{t.countTemplate.replace('{count}', '0').replace('{pct}', '0.0')}</div>
         </div>
-        <div class="stat-num-col" data-part="obs-text-0">{t.countTemplate.replace('{count}', '0').replace('{pct}', '0.0')}</div>
-      </div>
 
-      <div class="stat-row">
-        <div class="stat-label-col"><span class="bit-badge bit-1">1</span></div>
-        <div class="stat-bar-col">
-          <div class="stat-track">
-            <div class="stat-fill stat-fill-1" data-part="obs-bar-1" style="width: 0%"></div>
-            <div class="theory-marker" data-part="marker-1" style={`left: ${100 - initial}%`} title={t.theoryMarkerLabel}></div>
+        <div class="stat-row">
+          <div class="stat-label-col"><span class="bit-badge bit-1">1</span></div>
+          <div class="stat-bar-col">
+            <div class="stat-track">
+              <div class="stat-fill stat-fill-1" data-part="obs-bar-1" style="width: 0%"></div>
+              <div class="theory-marker" data-part="marker-1" style={`left: ${100 - initial}%`} title={t.theoryMarkerLabel}></div>
+            </div>
           </div>
+          <div class="stat-num-col" data-part="obs-text-1">{t.countTemplate.replace('{count}', '0').replace('{pct}', '0.0')}</div>
         </div>
-        <div class="stat-num-col" data-part="obs-text-1">{t.countTemplate.replace('{count}', '0').replace('{pct}', '0.0')}</div>
       </div>
     </div>
 
@@ -85,6 +96,8 @@ const t = probabilisticBitLabStrings[locale]
 </probabilistic-bit-lab>
 
 <script>
+const MAX_TRIALS = 1000
+
 class ProbabilisticBitLab extends HTMLElement {
   private cleanup: (() => void) | null = null
 
@@ -95,105 +108,108 @@ class ProbabilisticBitLab extends HTMLElement {
 
     const p0El = q('p0')
     const p1El = q('p1')
-    const slider = q<HTMLInputElement>('slider')
-    const sliderFill = q('slider-fill')
+    const probSlider = q<HTMLInputElement>('slider')
+    const probFill = q('slider-fill')
     const flipBtn = q<HTMLButtonElement>('flip')
-    const resetBtn = q<HTMLButtonElement>('reset')
-    const lastEl = q('last')
     const trialsEl = q('trials')
+    const trialsSlider = q<HTMLInputElement>('trials-slider')
+    const trialsFill = q('trials-fill')
     const obsBar0 = q('obs-bar-0')
     const obsBar1 = q('obs-bar-1')
     const obsText0 = q('obs-text-0')
     const obsText1 = q('obs-text-1')
     const marker0 = q('marker-0')
     const marker1 = q('marker-1')
-    const measureBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-measure]')]
 
-    const totalTemplate = this.dataset.totalTemplate || '合計 {n} 回'
+    const trialsTemplate = this.dataset.trialsTemplate || '{n} 回'
     const countTemplate = this.dataset.countTemplate || '{count} 回 ({pct}%)'
-    const emptyText = this.dataset.empty || '—'
 
     let p0 = Number(this.dataset.initial ?? '60')
-    let count0 = 0
-    let count1 = 0
-    let last: 0 | 1 | null = null
+    let trialsPos = 0
+    const prefix0 = new Uint16Array(MAX_TRIALS + 1)
 
-    const renderState = () => {
+    const generateSamples = () => {
+      const threshold = p0 / 100
+      let sum = 0
+      prefix0[0] = 0
+      for (let i = 1; i <= MAX_TRIALS; i++) {
+        if (Math.random() < threshold) sum++
+        prefix0[i] = sum
+      }
+    }
+
+    const posToTrials = (pos: number) => {
+      if (pos <= 0) return 1
+      if (pos >= 300) return MAX_TRIALS
+      return Math.max(1, Math.min(MAX_TRIALS, Math.round(Math.pow(10, pos / 100))))
+    }
+
+    const renderProb = () => {
       const p1 = 100 - p0
       p0El.textContent = `${p0}%`
       p1El.textContent = `${p1}%`
-      slider.value = String(p0)
-      sliderFill.style.width = `${p0}%`
+      probSlider.value = String(p0)
+      probFill.style.width = `${p0}%`
       marker0.style.left = `${p0}%`
       marker1.style.left = `${p1}%`
     }
 
     const renderStats = () => {
-      const total = count0 + count1
-      const pct0 = total ? (count0 / total) * 100 : 0
-      const pct1 = total ? (count1 / total) * 100 : 0
-      trialsEl.textContent = totalTemplate.replace('{n}', String(total))
+      const n = posToTrials(trialsPos)
+      const count0 = prefix0[n]
+      const count1 = n - count0
+      const pct0 = (count0 / n) * 100
+      const pct1 = (count1 / n) * 100
+      const nStr = n.toLocaleString('en-US')
+      trialsEl.textContent = trialsTemplate.replace('{n}', nStr)
+      trialsSlider.value = String(trialsPos)
+      trialsSlider.setAttribute('aria-valuetext', trialsTemplate.replace('{n}', nStr))
+      trialsFill.style.width = `${(trialsPos / 300) * 100}%`
       obsBar0.style.width = `${pct0}%`
       obsBar1.style.width = `${pct1}%`
-      obsText0.textContent = countTemplate.replace('{count}', String(count0)).replace('{pct}', pct0.toFixed(1))
-      obsText1.textContent = countTemplate.replace('{count}', String(count1)).replace('{pct}', pct1.toFixed(1))
-      if (last === null) {
-        lastEl.textContent = emptyText
-        delete lastEl.dataset.bit
-      } else {
-        lastEl.textContent = String(last)
-        lastEl.dataset.bit = String(last)
-      }
+      obsText0.textContent = countTemplate
+        .replace('{count}', count0.toLocaleString('en-US'))
+        .replace('{pct}', pct0.toFixed(1))
+      obsText1.textContent = countTemplate
+        .replace('{count}', count1.toLocaleString('en-US'))
+        .replace('{pct}', pct1.toFixed(1))
     }
 
-    const resetStats = () => {
-      count0 = 0
-      count1 = 0
-      last = null
+    const onProbInput = () => {
+      p0 = Number(probSlider.value)
+      generateSamples()
+      renderProb()
       renderStats()
-    }
-
-    const onSlider = () => {
-      p0 = Number(slider.value)
-      renderState()
-      resetStats()
     }
 
     const onFlip = () => {
       p0 = 100 - p0
-      renderState()
-      resetStats()
-    }
-
-    const onMeasure = (e: Event) => {
-      const n = Number((e.currentTarget as HTMLButtonElement).dataset.measure)
-      const threshold = p0 / 100
-      for (let i = 0; i < n; i++) {
-        if (Math.random() < threshold) {
-          count0++
-          last = 0
-        } else {
-          count1++
-          last = 1
-        }
+      for (let i = 1; i <= MAX_TRIALS; i++) {
+        prefix0[i] = i - prefix0[i]
       }
+      renderProb()
       renderStats()
     }
 
-    slider.disabled = false
-    slider.addEventListener('input', onSlider)
-    flipBtn.addEventListener('click', onFlip)
-    resetBtn.addEventListener('click', resetStats)
-    for (const btn of measureBtns) btn.addEventListener('click', onMeasure)
+    const onTrialsInput = () => {
+      trialsPos = Number(trialsSlider.value)
+      renderStats()
+    }
 
-    renderState()
+    probSlider.disabled = false
+    trialsSlider.disabled = false
+    probSlider.addEventListener('input', onProbInput)
+    flipBtn.addEventListener('click', onFlip)
+    trialsSlider.addEventListener('input', onTrialsInput)
+
+    generateSamples()
+    renderProb()
     renderStats()
 
     this.cleanup = () => {
-      slider.removeEventListener('input', onSlider)
+      probSlider.removeEventListener('input', onProbInput)
       flipBtn.removeEventListener('click', onFlip)
-      resetBtn.removeEventListener('click', resetStats)
-      for (const btn of measureBtns) btn.removeEventListener('click', onMeasure)
+      trialsSlider.removeEventListener('input', onTrialsInput)
     }
   }
 
@@ -230,7 +246,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
     border-block: 1px solid var(--line);
     padding: 18px 0 16px;
   }
-  .prob-header {
+  .prob-header, .trials-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -259,14 +275,23 @@ if (!customElements.get('probabilistic-bit-lab')) {
   .track {
     position: absolute;
     inset-inline: calc(var(--thumb-size) / 2);
-    height: 6px;
-    top: 17px;
-    background: var(--teal);
     border-radius: 4px;
     overflow: hidden;
     pointer-events: none;
   }
-  .fill { height: 100%; background: var(--blue-mid); }
+  .prob-track {
+    height: 6px;
+    top: 17px;
+    background: var(--teal);
+  }
+  .prob-fill { height: 100%; background: var(--blue-mid); }
+  .trials-track {
+    height: 3px;
+    top: 18.5px;
+    background: var(--line);
+  }
+  .trials-fill { height: 100%; background: var(--ink); }
+
   input[type="range"] {
     display: block;
     position: relative;
@@ -306,95 +331,31 @@ if (!customElements.get('probabilistic-bit-lab')) {
     padding-top: 14px;
     border-top: 1px solid var(--line);
   }
-  .measure-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .btn-primary, .btn-secondary, .btn-ghost {
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-primary {
-    border: 1px solid var(--blue);
-    background: var(--blue);
-    color: var(--paper);
-  }
-  .btn-primary:hover { background: #1A4D8A; }
-  .btn-secondary {
-    border: 1px solid var(--line);
-    background: var(--paper);
+  .trials-label { font-weight: 600; color: var(--ink); }
+  .trials-value {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
-  .btn-secondary:hover { background: var(--bg-2); border-color: var(--blue-mid); }
-  .btn-ghost {
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    font-weight: 500;
-  }
-  .btn-ghost:hover { color: var(--ink); background: var(--bg-2); }
-  .btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-ghost:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-  }
-
-  .last-outcome {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .last-label { font-size: 12px; color: var(--muted); }
-  .outcome-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 30px;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    font-family: ui-monospace, Menlo, monospace;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-  .outcome-chip[data-bit="0"] {
-    background: #EBF3F9;
-    border-color: var(--blue);
-    color: var(--blue);
-  }
-  .outcome-chip[data-bit="1"] {
-    background: #E1EEEA;
-    border-color: var(--teal);
-    color: var(--teal);
-  }
-
-  .stats-meta {
+  .trials-ticks {
     display: flex;
-    justify-content: flex-end;
-    margin-bottom: 6px;
-  }
-  .total-trials {
-    font-size: 12px;
+    justify-content: space-between;
+    padding-inline: 2px;
+    margin-top: -6px;
+    margin-bottom: 12px;
     font-family: ui-monospace, Menlo, monospace;
-    font-variant-numeric: tabular-nums;
+    font-size: 11px;
     color: var(--muted);
   }
+
+  .stats-list { display: flex; flex-direction: column; gap: 8px; }
   .stat-row {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 112px;
+    grid-template-columns: 28px minmax(0, 1fr) 124px;
     gap: 10px;
     align-items: center;
   }
-  .stat-row + .stat-row { margin-top: 8px; }
   .bit-badge {
     display: inline-flex;
     align-items: center;
@@ -418,7 +379,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
   .stat-fill {
     height: 100%;
     border-radius: 3px;
-    transition: width 120ms ease;
+    transition: width 60ms linear;
   }
   .stat-fill-0 { background: var(--blue-mid); }
   .stat-fill-1 { background: var(--teal); }
@@ -437,6 +398,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
     font-size: 12.5px;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
+    white-space: nowrap;
   }
 
   figcaption {
@@ -447,8 +409,7 @@ if (!customElements.get('probabilistic-bit-lab')) {
   }
 
   @media (max-width: 480px) {
-    .last-outcome { margin-left: 0; width: 100%; justify-content: flex-end; }
-    .stat-row { grid-template-columns: 24px minmax(0, 1fr) 98px; gap: 8px; }
+    .stat-row { grid-template-columns: 24px minmax(0, 1fr) 110px; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .stat-fill { transition: none; }
