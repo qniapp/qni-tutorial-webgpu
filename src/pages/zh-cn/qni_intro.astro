@@ -1,0 +1,181 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Qni 入门" description="量子计算机模拟器 Qni 的使用方法" section="简介" locale="zh-cn" hasCircuit>
+
+
+<p>
+  本节介绍可在浏览器中直接运行量子电路的模拟器 Qni。一起了解为何使用模拟器、界面组成以及基本操作方法。
+</p>
+
+<h2>为什么使用模拟器？</h2>
+
+<p>
+  本教程使用量子计算机模拟器 Qni。为什么不用真机而用模拟器呢？虽然如今已经可以通过云端访问多台真实的量子计算机，但出于以下原因，它们并不太适合初学者练习：
+</p>
+
+<ul>
+  <li>
+    <strong>需要排队等待</strong> ——
+    真机上众多用户的程序要排队依次执行，繁忙时往往需要等待数分钟甚至更久才能拿到结果。
+  </li>
+  <li>
+    <strong>存在噪声干扰</strong> ——
+    真机受噪声影响，测量结果的概率分布会偏离理想电路的分布。这与理想电路本身每次测量的随机性是两码事。
+  </li>
+  <li>
+    <strong>需要费用</strong> ——
+    许多真机需要付费，免费额度也往往限制使用时长，不利于学习阶段的自由实验与反复试错。
+  </li>
+</ul>
+
+<p>
+  要掌握基础知识，小型量子电路就绰绰有余。本教程中的 Qni 最多可在浏览器内模拟 16 个量子比特，虽不及真机规模，但正好用来逐一观察量子计算机的奇妙行为。从小电路出发，你也能逐渐体会到大规模量子计算机为何如此强大。
+</p>
+
+<p>
+  另一方面，Qni 具备非常适合初学者学习的优势：它专属于你且完全免费，不必像真机那样受限，可以尽情使用；执行结果即时返回，非常适合初学者反复试错；更重要的是，它表现为没有噪声和计算错误的理想量子计算机，能让你清晰地观察到教科书级的概率与状态。
+</p>
+
+<p>
+  Qni 适合初学者的另一个重要原因是支持图形化编程。大多数主流平台要求使用 Python 等语言配合专用量子计算库编写代码，对刚起步的学习者来说门槛不低。而在 Qni 中，通过 GUI（图形界面）就能直接编辑和运行量子电路，大幅降低了入门难度。
+</p>
+
+<h2>Qni 的用户界面</h2>
+<p>接下来我们会频繁使用 Qni，先花一点时间熟悉它的界面布局吧。</p>
+
+<p>
+  教程各处都像下面这样嵌入了 Qni，方便你随时动手验证刚学到的概念。
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"H\",\"X\",\"Y\",\"Z\"]"} circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+
+<h3>指令面板</h3>
+<p>
+  这里排列着可以放置到量子电路上的 QPU 指令。只需用鼠标从面板拖放到量子电路中，即可编写量子程序。现在不必记住每条指令的作用，先试着在上面的嵌入式 Qni 里拖放操作一下吧（下方是指令面板的示例）。各条 QPU 指令的具体作用将在后续章节详细介绍。
+</p>
+
+<div class="instruction-palette">
+  <palette-dropzone>
+    <h-gate></h-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <x-gate></x-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <y-gate></y-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <z-gate></z-gate>
+  </palette-dropzone>
+</div>
+
+<h3>量子电路编辑器</h3>
+<p>
+  用于查看和编辑量子电路的区域。如下文所述，它还支持单步查看和断点等调试功能（下方是单独展示编辑器区域的示例）。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} show-state-panel="false" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h3>状态向量显示</h3>
+<p>
+  以一排圆形图标来展示上一页介绍的整体量子比特状态向量。现在只需先观察在上方嵌入式 Qni 中编辑电路时，这里的图形会随之变化（下方为显示示例）。关于读法与用法，将在后续的<em>状态向量显示</em>章节中详细说明。
+</p>
+
+<div class="state-vector-example">
+  <div class="flex flex-col">
+    <div class="circle-row">
+      <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 +
+      0.07322i" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<h2>实时编程开发</h2>
+<p>
+  Qni 最大的亮点在于实时响应。只需拖动 QPU 指令到任意位置，量子比特的状态就会实时刷新，让你迅速确认每条指令的作用与修改效果。
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="qni-live-programming">实时展示量子比特的状态变化</Sidenote>
+  <img
+    src={`${base}images/qni-intro/qni_live_programming.gif`}
+    alt="从指令面板将指令拖动到量子电路中移动时，下方的状态向量显示实时变化的演示。"
+    class="h-auto w-full border border-neutral-300"
+  />
+</figure>
+
+<p>
+  调试同样非常轻松。想查看程序运行到中途的状态时，只需把鼠标指针悬停在量子电路的某一步上，就能看到执行到该步骤时的状态向量。从左到右依次移动鼠标，就能像单步执行一样追踪整个过程。
+</p>
+
+<p>
+  此外，点击量子电路中某一步的空白位置，可以在该处设置断点（深蓝色竖线）。想对比程序中两个不同位置的状态向量变化时，只需在基准位置设好断点，再将鼠标悬停到另一步即可。
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="qni-breakpoint">使用断点调试量子电路</Sidenote>
+  <img
+    src={`${base}images/qni-intro/qni_step_execution.gif`}
+    alt="将鼠标悬停在各步骤查看中间状态，并点击设置深蓝色断点的演示。"
+    class="h-auto w-full border border-neutral-300"
+  />
+</figure>
+
+<h2>动手学，边做边懂</h2>
+
+<p>
+  本教程把可交互的 Qni 直接融入阅读体验中，旨在为你提供学习量子计算基础的最短路径。无需在 Python、编辑器等工具间来回切换，仅凭浏览器就能完成完整的量子编程体验，从而快速循环“阅读讲解 → 亲自实验 → 理解结果”的学习闭环。依作者的经验，这种“边做边学”的方式即使面对量子计算机编程这样的高阶主题，也能让你乐在其中、持续精进而不轻易放弃。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="就计算误差而言，Qni 的行为相当于怎样的量子计算机？"
+    answer="没有噪声和计算错误的理想量子计算机"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 中移动 QPU 指令时，量子比特的状态会在何时更新？"
+    answer="实时更新"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 中，应从哪个工具选择要放入量子电路的 QPU 指令？"
+    answer="指令面板"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="从 Qni 的指令面板将指令放到量子电路上需要什么操作？"
+    answer="拖放（拖拽并放下）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni 中用于直观查看量子比特状态的工具叫什么？"
+    answer="状态向量显示"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 中想查看程序执行到中途的状态向量，需要在量子电路上做什么？"
+    answer="将鼠标指针悬停在想要查看的步骤上"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 中设置断点需要在量子电路上做什么？"
+    answer="点击想要设置断点的步骤中的空白位置"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="请填补本教程“边做边学”循环中的空缺：“阅读讲解 → □ → 理解结果”"
+    answer="亲自实验"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script>import "../../components/circuit-display"</script>
+</TutorialLayout>
+<style>
+  .instruction-palette { display: flex; width: fit-content; gap: 8px; border: 2px solid #E5E5E5; border-bottom-width: 4px; border-radius: 12px; background: white; padding: 20px 16px; margin-block: 20px; }
+  .instruction-palette :global(palette-dropzone) { display: inline-block; width: 32px; height: 32px; }
+  .instruction-palette :global(h-gate), .instruction-palette :global(x-gate), .instruction-palette :global(y-gate), .instruction-palette :global(z-gate) { font-size: 32px; margin: 0; }
+  .state-vector-example { overflow: auto; margin-block: 20px; }
+  .circle-row { display: flex; align-items: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  @media (min-width:768px) { .state-vector-example { width: var(--prose-width); margin-right: auto; } }
+</style>

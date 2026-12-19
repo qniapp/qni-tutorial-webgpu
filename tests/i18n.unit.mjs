@@ -10,7 +10,7 @@ import {
 } from '../src/i18n/routing.ts'
 import { readFileSync } from 'node:fs'
 import { uiStrings } from '../src/i18n/ui.ts'
-import { capacitorBitStrings, quantumBitStrings } from '../src/i18n/explorers.ts'
+import { capacitorBitStrings, matrixMultiplicationStrings, quantumBitStrings } from '../src/i18n/explorers.ts'
 
 test('locales and metadata cover ja, en, zh-cn', () => {
   assert.deepEqual([...locales], ['ja', 'en', 'zh-cn'])
@@ -77,12 +77,14 @@ test('localeHref formats normal and migration URLs cleanly', () => {
 test('explorer strings and intro diagram dictionary cover all locales with matching keys', () => {
   const jaCapKeys = Object.keys(capacitorBitStrings.ja).sort()
   const jaQubKeys = Object.keys(quantumBitStrings.ja).sort()
+  const jaMatKeys = Object.keys(matrixMultiplicationStrings.ja).sort()
   const diagrams = JSON.parse(readFileSync('src/i18n/diagrams.json', 'utf8'))
   const jaDiagNames = Object.keys(diagrams.ja).sort()
   assert.equal(jaDiagNames.length, 13)
   for (const locale of locales) {
     assert.deepEqual(Object.keys(capacitorBitStrings[locale]).sort(), jaCapKeys)
     assert.deepEqual(Object.keys(quantumBitStrings[locale]).sort(), jaQubKeys)
+    assert.deepEqual(Object.keys(matrixMultiplicationStrings[locale]).sort(), jaMatKeys)
     assert.deepEqual(Object.keys(diagrams[locale]).sort(), jaDiagNames)
     for (const name of jaDiagNames) {
       assert.deepEqual(Object.keys(diagrams[locale][name]).sort(), Object.keys(diagrams.ja[name]).sort())

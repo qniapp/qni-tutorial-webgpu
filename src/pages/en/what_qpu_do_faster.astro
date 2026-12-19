@@ -1,0 +1,227 @@
+---
+import MatrixMultiplicationExplorer from '../../components/MatrixMultiplicationExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="What Are QPUs Good At?" description="Strengths and built-in limits of quantum computers" section="Introduction" locale="en" hasMath>
+
+
+<p>
+  So what is a QPU actually good at? And just as importantly, what are its built-in limitations?
+</p>
+
+<h2>The Short Answer</h2>
+
+<div class="tutorial-note">
+  To explain how a QPU works, this section briefly uses mathematical terms like "matrix" and "vector." We only need the big picture, so don't worry if these terms are unfamiliar.
+</div>
+
+<p>
+  The calculation where a quantum computer can beat a classical computer is <strong>matrix multiplication</strong>. It can multiply an exponentially gigantic matrix by an equally gigantic vector in a single step<Sidenote id="one-step-matrix" numbered>Only certain matrices with a specific structure can be applied in 1 step. Applying a more complex matrix requires combining many such single-step multiplications.</Sidenote>. Let's start with the smallest example—a \(2 \times 2\) matrix and a vector of length 2—to compare the work required.
+</p>
+
+<MatrixMultiplicationExplorer locale="en" />
+
+<p>
+  Even in the \(2 \times 2\) example above, classical computation takes 4 multiplications and 2 additions—6 steps in total. For a general \(N \times N\) matrix, it takes \(N^2\) multiplications and \(N(N - 1)\) additions, or \(2N^2 - N\) steps altogether. That balloons to 120 steps for an \(8 \times 8\) matrix and about 2.1 million steps for a \(1024 \times 1024\) matrix<Sidenote id="matrix-scaling" numbered>The matrices a QPU can apply in 1 step contain many zeros. Even if you skip multiplying by zero, the number of operations still grows proportionally to the number of rows \(N\).</Sidenote>. A QPU, on the other hand, can sometimes apply such a huge matrix in just 1 step.
+</p>
+
+<p>
+  What do these matrices and vectors correspond to inside a quantum computer?
+  In a QPU, a matrix represents an instruction, and a vector represents the state of its <strong>qubits</strong><Sidenote id="qubit" numbered>The smallest unit of information in a quantum computer is called a qubit (quantum bit). More qubits allow larger computations; real hardware with over 1,000 qubits already exists.</Sidenote>.
+  For 3 qubits, the vector holds one number (component) for each combination of 0s and 1s: 000, 001, …, 111. In general, \(n\) qubits have \(2^n\) components stacked vertically to describe the quantum computer's state at a given moment.
+</p>
+
+<p>
+  Running a quantum program means repeating these matrix-vector multiplications.
+  Each time a matrix multiplies the vector, the QPU executes one instruction and updates the state of the qubits<Sidenote id="rounded-0707" numbered>{String.raw`The value \(0.707\) in the figures and examples on this page is \(\frac{1}{\sqrt{2}}\) (approximately \(0.7071\)) rounded to three decimal places.`}</Sidenote>.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_matrix_and_state.svg`}
+    alt="Updating a state with a QPU instruction (3-qubit example). An 8×8 matrix represents a QPU instruction and an 8-component vector (000 through 111) represents the qubit state; multiplying them produces the updated state."
+  />
+</figure>
+
+<p>
+  Matrix calculations like this power 3D game graphics and supercomputer simulations. Being able to perform one in a single step is remarkable.
+</p>
+
+<p>However, matrix computation on a quantum computer comes with three major catches:</p>
+
+<ul class="list-decimal">
+  <li>Entering a huge vector is hard</li>
+  <li>Only restricted kinds of matrices are allowed</li>
+  <li>You cannot simply read out the result directly</li>
+</ul>
+
+<h2>Entering a Huge Vector</h2>
+
+<p>
+  Naturally, the vector you want to multiply must first be loaded into the quantum computer. For a 3-qubit quantum computer, the input vector consists of 8 numbers stacked together as shown below.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_input_vector_3qubit.svg`}
+    alt="A 3-qubit input vector. Eight components (0.5, 0, 0, 0.707, 0, 0, 0.5, 0) are stacked vertically for the 2^3 = 8 bit combinations from 000 to 111."
+  />
+</figure>
+
+<p>
+  The problem is that the number of values you have to set grows exponentially as \(2^n\). For 100 qubits, that means
+</p>
+
+<p class="overflow-auto">{String.raw`$$2^{100} = 1267650600228229401496703205376$$`}</p>
+
+<p>
+  numbers—even the world's fastest supercomputers would need about 40,000 years just to set them all<Sidenote id="input-time" numbered>{String.raw`Even if a top supercomputer could set \(10^{18}\) numbers per second (matching its roughly \(10^{18}\) operations per second), setting \(2^{100} \approx 1.27 \times 10^{30}\) numbers would take \(1.27 \times 10^{12}\) seconds—about 40,000 years. Memory writes are slower than arithmetic, so in reality it would take even longer.`}</Sidenote>.
+</p>
+
+<p>
+  Depending on the input, you can build the vector inside the quantum computer instead: start from a clean initial state and apply a sequence of matrices to construct the desired vector. Still, not every vector can be constructed quickly.
+</p>
+
+<h3>Quiz</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="The smallest unit of information handled by a quantum computer is called a {qubit}"></orbit-prompt>
+  <orbit-prompt
+    question="What is the size of an input vector for a 4-qubit quantum computer?"
+    answer="$2^4 = 16$"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many assignments are needed to set every component of an $n$-qubit input vector one by one?"
+    answer="$2^n$"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you prepare a huge input vector inside a quantum computer?"
+    answer="Build the target vector inside the quantum computer by applying matrices to an initial state"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>Limits on Allowed Matrices</h2>
+
+<p>
+  Every vector handled by a quantum computer must always satisfy one rule: <strong>the sum of the squared absolute values of its components equals 1</strong><Sidenote id="square-sum" numbered>Take the absolute value of each vector component, square each one, and add them all up—the total must be 1.</Sidenote>. Both the input vector and every new vector produced by multiplying a matrix must preserve this property.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_norm_preserved.svg`}
+    alt="Multiplying by a QPU matrix keeps the sum of squared absolute values equal to 1 for both the input vector and the resulting vector."
+  />
+</figure>
+
+<p>
+  Put another way, matrix multiplication is not allowed to change the sum of squared absolute values of the vector's components. This restriction comes directly from quantum mechanics.
+</p>
+
+<p>{String.raw`
+  Any matrix that preserves this sum can always be undone (matrix reversibility). That is, if you apply a matrix
+  \(A\) and later want the original vector back, you can multiply by another matrix \(A^{\prime}\)
+  to restore it`}<Sidenote id="matrix-inverse" numbered>{String.raw`In general matrix multiplication, an inverse matrix \(A^{\prime}\) often does not exist.`}</Sidenote>.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_reversible_matrix.svg`}
+    alt="Matrix reversibility. Multiplying the original state by matrix A produces a new state, and multiplying by matrix A' returns it to the original state."
+  />
+</figure>
+
+<p>
+  The matrices a quantum computer can apply are limited to those that preserve the sum of squared absolute values. In mathematics, these are called <strong>unitary matrices</strong>.
+</p>
+
+<p>
+  The best analogy the author can think of for why this constraint is challenging is a Rubik's Cube. Taking the cube apart and reassembling it to match the colors is against the rules—all you are allowed to do is rotate its faces, and that is what makes the puzzle tricky. Unitary matrices are likewise built out of rotations, generalizing the rotation matrices<Sidenote id="rotation-matrix" numbered>Rotation matrices are used everywhere in 3D games to orient characters and move cameras.</Sidenote> that rotate points and shapes in space.
+</p>
+
+<h3>Quiz</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`What is the sum of the squared absolute values of the components of this vector? $$\begin{bmatrix} 0 \\ 1 \\ 2 \end{bmatrix}$$`}
+    answer="$0^2 + 1^2 + 2^2 = 5$"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What rule must the sum of squared absolute values of an input vector to a quantum computer obey?"
+    answer="It must always equal 1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does the sum of squared absolute values change before and after multiplying by a QPU matrix?"
+    answer="It stays unchanged"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What can you always do with a matrix multiplication that preserves the sum of squared absolute values?"
+    answer="Undo it by multiplying by another matrix to restore the original vector"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Matrices that a quantum computer can apply to a vector are called {unitary} matrices"
+  ></orbit-prompt>
+  <orbit-prompt cloze="Unitary matrices are built out of {rotations}"></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>Reading Out the Result</h2>
+
+<p>
+  You cannot directly read out the vector after a calculation. Extracting a result from a quantum computer is called <strong>measurement</strong>, and the outcome of a measurement is all we ever get.
+</p>
+
+<p>
+  Suppose a quantum computer holds the vector on the left side of the diagram below after multiplying matrices. When you measure it, the square of the absolute value of each component gives the probability of obtaining that outcome<Sidenote id="approx-sqrt-half" numbered>{String.raw`Here \(0.707\) is \(\frac{1}{\sqrt{2}}\) (about \(0.7071\)) rounded to three decimal places, so its square is shown as \(50\%\) (\(0.5\)).`}</Sidenote>.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_measurement_prob.svg`}
+    alt="Squaring each component gives its measurement probability. The nonzero components 0.5, 0.707, and 0.5 square to 25% for 001, 50% for 010, and 25% for 111, totaling 100%."
+  />
+</figure>
+
+<p>
+  The quantum computer then outputs a single vector—one with a single component equal to 1—chosen at random according to those probabilities. All we can retrieve is that single probabilistically chosen vector.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/what_qpu_do_faster/qpu_measurement_outcome.svg`}
+    alt="Only one outcome is retrieved according to the probabilities: a single vector with 1 in either 001 (25%), 010 (50%), or 111 (25%)."
+  />
+</figure>
+
+<p>
+  A QPU's multiplications compute the "ingredients" of the measurement probabilities<Sidenote id="amplitude" numbered>The rule that the squared absolute values of a quantum state vector must sum to 1 comes directly from probability: the probabilities of all possible measurement outcomes must add up to 100%.</Sidenote>. Moreover, measuring the qubits changes their original state. That, too, is a rule of quantum mechanics.
+</p>
+
+<h3>Quiz</h3>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="The operation of extracting a result from a quantum computer is called {measurement}"></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`If you measure the state $\begin{bmatrix} 0.5 \\ 0.707 \\ 0 \\ 0.5 \end{bmatrix}$, what is the percentage probability of getting the vector $\begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}$?`}
+    answer="25%"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<h2>Summary</h2>
+
+<p>
+  Quantum computers can multiply gigantic matrices and vectors rapidly. However, because the input vector is huge, it usually has to be constructed inside the quantum computer by applying matrices, and even that is not always fast. In addition, only special rotation-like (unitary) matrices are allowed. Finally, you cannot read out the resulting vector directly—you can only obtain a single vector with one component equal to 1 through measurement.
+</p>
+
+<p>
+  Even under such strict constraints, researchers have invented clever quantum algorithms that work remarkably well. Before measurement, intermediate vectors can be fed directly into the next operation. That alone does not hand you the answer, though: you have to choreograph the operations so that the information you care about shows up in the measurement outcome.
+</p>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .italic { font-style: italic; }
+  .list-decimal { list-style-type: decimal; }
+  .overflow-auto { overflow: auto; }
+</style>

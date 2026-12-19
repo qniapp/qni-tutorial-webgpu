@@ -32,6 +32,32 @@ export interface QuantumBitStrings {
   noscript: string
 }
 
+export interface MatrixMultiplicationStrings {
+  figureLabel: string
+  classicTitle: string
+  classicSteps: string
+  qpuTitle: string
+  qpuSteps: string
+  matrixLabel: string
+  matrixAria: string
+  vectorLabel: string
+  vectorAria: string
+  resultLabel: string
+  resultAria: string
+  workAria: string
+  row1Aria: string
+  row2Aria: string
+  classicSliderAria: string
+  qpuSliderAria: string
+  noscript: string
+  stepValueTemplate: string
+  classicDescriptions: [string, string, string, string, string, string, string]
+  qpuStartDescription: string
+  qpuDoneDescription: string
+  rowResultTemplate: string
+  pendingLabel: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -125,5 +151,107 @@ export const quantumBitStrings: Record<Locale, QuantumBitStrings> = {
     valueTemplate: '{direction}，{state}。0 的比例 {zero}%，1 的比例 {one}%',
     help: '可用左右方向键改变方向。向上为 0，向下为 1，中间为 0 与 1 的叠加态。比例表示测量时得到各个值的概率。',
     noscript: '请启用 JavaScript 以改变自旋方向。',
+  },
+}
+
+export const matrixMultiplicationStrings: Record<Locale, MatrixMultiplicationStrings> = {
+  ja: {
+    figureLabel: '従来の計算と QPU のステップ数の比較',
+    classicTitle: '従来の計算',
+    classicSteps: '6 ステップ',
+    qpuTitle: 'QPU',
+    qpuSteps: '1 ステップ',
+    matrixLabel: '行列',
+    matrixAria: '行列、1 行目 0.8、マイナス 0.6、2 行目 0.6、0.8',
+    vectorLabel: 'ベクトル',
+    vectorAria: 'ベクトル、0.8、0.6',
+    resultLabel: '結果',
+    resultAria: '結果ベクトル',
+    workAria: '行ごとの途中計算',
+    row1Aria: '1 行目',
+    row2Aria: '2 行目',
+    classicSliderAria: '従来の計算のステップ',
+    qpuSliderAria: 'QPUのステップ',
+    noscript: 'スライダーで計算をたどるには JavaScript を有効にしてください。',
+    stepValueTemplate: '{value} / {max} ステップ。{description}',
+    classicDescriptions: [
+      '開始：掛けて、足して、1 行ずつ。',
+      '1 行目：0.8 × 0.8 = 0.64',
+      '1 行目：(-0.6) × 0.6 = -0.36',
+      '1 行目：0.64 + (-0.36) = 0.28',
+      '2 行目：0.6 × 0.8 = 0.48',
+      '2 行目：0.8 × 0.6 = 0.48',
+      '2 行目：0.48 + 0.48 = 0.96',
+    ],
+    qpuStartDescription: '開始：行列とベクトルの全体を、一度に。',
+    qpuDoneDescription: '全体を一度に計算：結果は 0.28 と 0.96。',
+    rowResultTemplate: '{row} 行目の結果、{result}',
+    pendingLabel: '未計算',
+  },
+  en: {
+    figureLabel: 'Comparison of step counts between classical computation and a QPU',
+    classicTitle: 'Classical',
+    classicSteps: '6 steps',
+    qpuTitle: 'QPU',
+    qpuSteps: '1 step',
+    matrixLabel: 'Matrix',
+    matrixAria: 'Matrix, row 1: 0.8, -0.6; row 2: 0.6, 0.8',
+    vectorLabel: 'Vector',
+    vectorAria: 'Vector, 0.8, 0.6',
+    resultLabel: 'Result',
+    resultAria: 'Result vector',
+    workAria: 'Intermediate calculation per row',
+    row1Aria: 'Row 1',
+    row2Aria: 'Row 2',
+    classicSliderAria: 'Classical computation step',
+    qpuSliderAria: 'QPU step',
+    noscript: 'Enable JavaScript to step through the calculation with the sliders.',
+    stepValueTemplate: 'Step {value} of {max}. {description}',
+    classicDescriptions: [
+      'Start: multiply and add, one row at a time.',
+      'Row 1: 0.8 × 0.8 = 0.64',
+      'Row 1: (-0.6) × 0.6 = -0.36',
+      'Row 1: 0.64 + (-0.36) = 0.28',
+      'Row 2: 0.6 × 0.8 = 0.48',
+      'Row 2: 0.8 × 0.6 = 0.48',
+      'Row 2: 0.48 + 0.48 = 0.96',
+    ],
+    qpuStartDescription: 'Start: apply the matrix to the whole vector at once.',
+    qpuDoneDescription: 'Computed all at once: result is 0.28 and 0.96.',
+    rowResultTemplate: 'Row {row} result: {result}',
+    pendingLabel: 'not yet computed',
+  },
+  'zh-cn': {
+    figureLabel: '传统计算与 QPU 步骤数对比',
+    classicTitle: '传统计算',
+    classicSteps: '6 步',
+    qpuTitle: 'QPU',
+    qpuSteps: '1 步',
+    matrixLabel: '矩阵',
+    matrixAria: '矩阵，第 1 行 0.8、-0.6，第 2 行 0.6、0.8',
+    vectorLabel: '向量',
+    vectorAria: '向量，0.8、0.6',
+    resultLabel: '结果',
+    resultAria: '结果向量',
+    workAria: '各行中间计算',
+    row1Aria: '第 1 行',
+    row2Aria: '第 2 行',
+    classicSliderAria: '传统计算步骤',
+    qpuSliderAria: 'QPU 步骤',
+    noscript: '请启用 JavaScript 以使用滑块逐步查看计算过程。',
+    stepValueTemplate: '第 {value} / {max} 步。{description}',
+    classicDescriptions: [
+      '开始：逐行相乘并相加。',
+      '第 1 行：0.8 × 0.8 = 0.64',
+      '第 1 行：(-0.6) × 0.6 = -0.36',
+      '第 1 行：0.64 + (-0.36) = 0.28',
+      '第 2 行：0.6 × 0.8 = 0.48',
+      '第 2 行：0.8 × 0.6 = 0.48',
+      '第 2 行：0.48 + 0.48 = 0.96',
+    ],
+    qpuStartDescription: '开始：一次性对整个矩阵与向量完成运算。',
+    qpuDoneDescription: '一步完成全部计算：结果为 0.28 和 0.96。',
+    rowResultTemplate: '第 {row} 行结果：{result}',
+    pendingLabel: '尚未计算',
   },
 }

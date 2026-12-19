@@ -1,0 +1,229 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { localeHref } from '../../i18n/routing'
+const base = import.meta.env.BASE_URL
+const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
+---
+<TutorialLayout title="What is a QPU?" description="Where quantum computers fit alongside classical hardware" section="Introduction" locale="en">
+
+
+<p>
+  A quantum computer does not replace conventional computers; it is an accelerator that handles the specific calculations it excels at. Here we explore the role of a quantum processing unit (QPU) by comparing it with a GPU.
+</p>
+
+<h2>The Role of a Quantum Computer</h2>
+
+<p>
+  Quantum computers often attract inflated expectations. Recent media coverage frequently suggests that ultra-fast quantum computers will soon replace all conventional computers.
+</p>
+
+<p>
+  That is a major misconception. As we saw in <a href={localeHref('en', '', base, migration)}>Getting Started</a>, quantum computers shine on specific tasks such as quantum search (Grover's search) and quantum factoring. They are best understood as a kind of <strong>task-specific accelerator</strong> expected to tackle problems that classical computers cannot solve in a realistic amount of time.
+</p>
+
+<p>
+  In fact, not many tasks are known where quantum computers outperform classical ones. Quantum algorithms expected to run faster than classical algorithms are cataloged on the <a
+    href="https://quantumalgorithmzoo.org/"
+    >Quantum Algorithm Zoo</a
+  >, which lists only a few dozen (74)<Sidenote id="algorithm-zoo-count" numbered>The September 10, 2026 update of the <a href="https://quantumalgorithmzoo.org/">Quantum Algorithm Zoo</a> lists 74 algorithms. This count does not represent every known quantum algorithm or every problem type they can address, and the conditions and degree of speedup vary by algorithm.</Sidenote>.
+</p>
+
+<p>
+  Everyday tasks and data-heavy workloads are poorly suited to quantum computers. Web browsing, word processing, and spreadsheets already run plenty fast on today's CPUs, so there is no reason to use an expensive quantum computer for them. Likewise, if you try to run data-intensive jobs like video editing or database aggregation on a quantum computer, the time spent loading data and reading out results wipes out any computational speedup<Sidenote id="qpu-weak-tasks" numbered>Torsten Hoefler, Thomas Häner, Matthias Troyer,
+  <a
+    href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage/"
+    class="italic"
+    >Disentangling Hype from Practicality: On Realistically Achieving Quantum Advantage</a
+  >, Communications of the ACM 66(5), 2023. Because data input and output are expensive, quantum computers are practical for "small data, big compute" problems rather than data-heavy workloads, and classical computers remain faster for I/O-bound or small problems.</Sidenote>.
+</p>
+
+<p>
+  Even so, several quantum algorithms are genuinely promising. Algorithms such as quantum search (Grover's search), quantum factoring, and <strong>HHL</strong><Sidenote id="hhl" numbered>A quantum algorithm for solving systems of linear equations, subject to several preconditions for speedup. HHL is named after its authors Harrow, Hassidim, and Lloyd. Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
+  <a href="https://arxiv.org/abs/0811.3171" class="italic"
+    >Quantum Algorithm for Linear Systems of Equations</a
+  >
+  (2008)</Sidenote> are being researched for broad applications, and when the right conditions hold they promise meaningful speedups. That is why quantum computers are anticipated as specialized accelerators.
+</p>
+
+<table class="task-comparison" role="table">
+  <caption>Tasks Unsuited vs. Suited to Quantum Computers</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Example tasks</th>
+      <th scope="col" role="columnheader">Best hardware</th>
+      <th scope="col" role="columnheader">Fit with quantum computers</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row">
+      <th scope="row" role="rowheader">Web browsing, word processing, spreadsheets</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">Best hardware</span>CPU</td>
+      <td role="cell"><strong>Poor fit</strong>Today's CPUs already run these fast enough, so there is no need for an expensive quantum computer.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">Video editing, database aggregation</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">Best hardware</span>Classical computers</td>
+      <td role="cell"><strong>Poor fit</strong>Loading large amounts of data and reading out results takes too long, canceling out any speedup.</td>
+    </tr>
+    <tr class="quantum-tasks" role="row">
+      <th scope="row" role="rowheader">Quantum search, quantum factoring, HHL, etc.</th>
+      <td role="cell"><span class="mobile-label" aria-hidden="true">Best hardware</span>Quantum computer<span class="condition">When conditions hold</span></td>
+      <td role="cell"><strong>Conditional fit</strong>Small data with heavy computation—when the right conditions hold, significant speedup is expected.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Hardware designed around a specific class of tasks is called a <strong>domain-specific architecture</strong>. The classic example is the <strong>GPU</strong> (Graphics Processing Unit). Originally built for graphics rendering, GPUs excel at running massive parallel calculations across many cores, making them ideal for neural networks as well. Today, there are even GPUs tailored specifically for machine learning.
+</p>
+
+<p>
+  It helps to think of a quantum computer in the same way as a GPU: a <strong>co-processor that assists the CPU</strong>. In other words, a quantum computer is another kind of <strong>domain-specific architecture</strong> tailored to particular computations. The CPU orchestrates the overall program and delegates only the right calculations to the quantum computer.
+</p>
+
+<p>
+  By analogy with the GPU, the core component of a quantum computer that performs the quantum calculation is called a <strong>QPU</strong> (Quantum Processing Unit), distinguishing it from the full quantum computer system that also includes control electronics and classical computers. Just how similar are GPUs and QPUs? Let's list the key characteristics of GPU programming first.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/qpu_cpu_roles.svg`}
+    alt="Division of labor between CPU and QPU. The CPU runs the main program, sends a quantum program to the QPU to execute, receives the calculation results, and repeats as needed."
+  />
+</figure>
+
+<ul>
+  <li>
+    <p><strong>Some tasks suit a GPU well, while others do not suit it at all.</strong></p>
+    <p>
+      GPUs excel at large volumes of simple arithmetic, such as the massive multiplications and additions in deep learning. They are poorly suited to tasks that cannot be parallelized or involve complex branching.
+    </p>
+  </li>
+  <li>
+    <p><strong>An entire program almost never runs exclusively on a GPU.</strong></p>
+    <p>
+      The main program normally runs on the CPU, offloading selected tasks to the GPU and collecting the results as execution proceeds.
+    </p>
+  </li>
+  <li>
+    <p><strong>GPU programming typically uses dedicated development tools.</strong></p>
+    <p>
+      Because a GPU's hardware architecture differs from a CPU's, developers rely on specialized languages, compilers, libraries, and runtimes—such as NVIDIA's CUDA or OpenACC for C and Fortran.
+    </p>
+  </li>
+</ul>
+
+<p>Remarkably, almost every one of those statements still holds if you replace "GPU" with "QPU"!</p>
+
+<figure>
+  <img
+    src={`${base}images/en/qpu_gpu_vs_qpu.svg`}
+    alt="Similarities between GPUs and QPUs. Both receive suitable sub-tasks from a CPU and use dedicated development environments. GPUs run the same operation in parallel across many cores using tools like CUDA or OpenACC; QPUs manipulate qubit states using simulators and specialized frameworks."
+  />
+</figure>
+
+<p>
+  The history of GPUs offers a clue to the future of QPUs. In 1999, NVIDIA's GeForce 256 popularized the term "GPU"<Sidenote id="gpu-history" numbered>NVIDIA's official blog highlights the <a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/">1999 GeForce 256</a> and the <a href="https://blogs.nvidia.com/blog/whats-the-difference-between-a-cpu-and-a-gpu/">2007 launch of CUDA</a>. See also <a href="https://developer.nvidia.com/cuda-zone">CUDA Zone</a>.</Sidenote>. Early on, using GPUs for general-purpose computing required niche techniques that only specialists knew. Once toolchains like CUDA (introduced in 2007) matured, everyday developers could tap into GPUs through standard libraries. As QPU tooling matures, quantum computing too may become a routine tool. Doesn't that make it feel like something you can learn to use yourself?
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why won't quantum computers simply replace all conventional computers?"
+    answer="Because quantum computers are only good at a limited set of tasks"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the name of the website that catalogs quantum algorithms expected to beat classical algorithms?"
+    answer="Quantum Algorithm Zoo"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why is there no need to use a quantum computer for everyday tasks like web browsing, word processing, or spreadsheets?"
+    answer="Today's CPUs already run them fast enough"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When running data-heavy workloads on a QPU, which stage cancels out the speedup?"
+    answer="Loading the data and reading out the results"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In terms of its role alongside classical computers, what kind of device is a quantum computer?"
+    answer="A task-specific accelerator"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What kind of equations does the HHL algorithm solve?"
+    answer="Systems of linear equations"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the abbreviation for the classic example of a domain-specific architecture originally built for graphics?"
+    answer="GPU"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the core computing component inside a quantum computer called?"
+    answer="QPU (Quantum Processing Unit)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .italic { font-style: italic; }
+  .task-comparison {
+    width: var(--prose-width);
+    margin: 32px 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .task-comparison caption {
+    margin-bottom: 12px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .task-comparison th, .task-comparison td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .task-comparison thead th {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .task-comparison thead th:nth-child(1) { width: 29%; }
+  .task-comparison thead th:nth-child(2) { width: 27%; }
+  .task-comparison tbody th { font-weight: 500; }
+  .task-comparison strong { display: block; margin-bottom: 4px; font-weight: 600; }
+  .task-comparison .condition { display: block; color: var(--muted); font-size: 12px; }
+  .task-comparison .quantum-tasks { background: rgba(67, 133, 190, 0.08); }
+  .task-comparison .quantum-tasks strong { color: #4385be; }
+  .task-comparison .mobile-label { display: none; }
+  @media (max-width: 639.98px) {
+    .task-comparison, .task-comparison caption, .task-comparison tbody,
+    .task-comparison tr, .task-comparison th, .task-comparison td { display: block; width: 100%; }
+    .task-comparison thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .task-comparison tbody { border-top: 1px solid var(--border); }
+    .task-comparison tr { padding: 16px; border-bottom: 1px solid var(--border); }
+    .task-comparison th, .task-comparison td { padding: 0; border: 0; }
+    .task-comparison tbody th { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+    .task-comparison td + td { margin-top: 12px; }
+    .task-comparison .mobile-label { display: inline; margin-right: 12px; color: var(--muted); font-size: 12px; }
+    .task-comparison .condition { display: inline; margin-left: 8px; }
+  }
+</style>

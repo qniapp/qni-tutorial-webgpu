@@ -1,0 +1,181 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Getting Started with Qni" description="How to use the Qni quantum computer simulator" section="Introduction" locale="en" hasCircuit>
+
+
+<p>
+  Meet Qni, the browser-based simulator for running the quantum circuits you saw on the previous page. Let's look at why we use a simulator, how the interface is laid out, and the basic controls.
+</p>
+
+<h2>Why Use a Simulator?</h2>
+
+<p>
+  This tutorial uses the Qni quantum computer simulator. Why a simulator instead of real hardware? Although several real quantum computers are available in the cloud today, they are not ideal for beginners for three reasons:
+</p>
+
+<ul>
+  <li>
+    <strong>Queue wait times</strong> —
+    On real hardware, programs from many users wait in a queue, so depending on traffic it can take several minutes or more just to get a result.
+  </li>
+  <li>
+    <strong>Hardware noise</strong> —
+    Noise on real devices shifts measurement probability distributions away from the ideal circuit. This is a separate issue from the inherent probabilistic randomness of quantum measurement.
+  </li>
+  <li>
+    <strong>Cost</strong> —
+    Many real devices are paid or impose tight limits on free usage, making casual trial-and-error experimentation hard.
+  </li>
+</ul>
+
+<p>
+  Small quantum circuits are more than enough to learn the fundamentals. Qni simulates up to 16 qubits in your browser—fewer than real hardware, but plenty for seeing each surprising quantum behavior up close. From small circuits, you will also begin to see why large quantum computers are so powerful.
+</p>
+
+<p>
+  Qni offers clear advantages for learners. It is dedicated to you and free to use, so you can experiment as much as you like. Results come back immediately, making it ideal for trial and error. Best of all, Qni behaves like an ideal quantum computer with zero noise or computation errors, so you can observe textbook probabilities and states cleanly.
+</p>
+
+<p>
+  Another reason Qni is great for beginners is visual programming. Most quantum platforms require writing code in Python along with specialized quantum libraries—a steep first hurdle if you are just starting out. Qni's graphical user interface (GUI) lets you edit and run quantum circuits directly, dramatically lowering the barrier to entry.
+</p>
+
+<h2>The Qni User Interface</h2>
+<p>We will use Qni frequently throughout the tutorial, so take a moment to get familiar with its layout.</p>
+
+<p>
+  Interactive Qni widgets like the one below are embedded throughout the tutorial, letting you test ideas on the spot.
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"H\",\"X\",\"Y\",\"Z\"]"} circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+
+<h3>Instruction Palette</h3>
+<p>
+  This toolbar holds the QPU instructions you can place on a quantum circuit. Drag and drop instructions from the palette onto the circuit to build a quantum program. You don't need to know what each instruction does yet—just try placing them in the embedded Qni above (below is a static preview of the palette). Later chapters explain each instruction in detail.
+</p>
+
+<div class="instruction-palette">
+  <palette-dropzone>
+    <h-gate></h-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <x-gate></x-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <y-gate></y-gate>
+  </palette-dropzone>
+  <palette-dropzone>
+    <z-gate></z-gate>
+  </palette-dropzone>
+</div>
+
+<h3>Quantum Circuit Editor</h3>
+<p>
+  This is where you view and edit your quantum circuit. As we will see below, it also supports debugging features like step-by-step inspection and breakpoints (below is a preview of the editor area by itself).
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} show-state-panel="false" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h3>State Vector Display</h3>
+<p>
+  This panel visualizes the full qubit state vector from the previous page as a row of circles. For now, just notice how editing the circuit in the embedded Qni above updates the circles (below is an example). The upcoming <em>State Vector Display</em> section will explain how to read and use these circles in detail.
+</p>
+
+<div class="state-vector-example">
+  <div class="flex flex-col">
+    <div class="circle-row">
+      <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 +
+      0.07322i" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<h2>Live Programming</h2>
+<p>
+  Qni's standout feature is real-time feedback. Simply drag a QPU instruction anywhere on the circuit and the qubit state updates immediately, letting you see the effect of every edit right away.
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="qni-live-programming">Qubit states update in real time as you edit</Sidenote>
+  <img
+    src={`${base}images/qni-intro/qni_live_programming.gif`}
+    alt="Dragging an instruction from the palette onto the quantum circuit updates the state vector display below in real time."
+    class="h-auto w-full border border-neutral-300"
+  />
+</figure>
+
+<p>
+  Debugging is just as easy. To inspect an intermediate state, hover your mouse pointer over any step in the circuit to see the state vector up to that point. Moving from left to right lets you trace the program step by step.
+</p>
+
+<p>
+  You can also click an empty spot in a step column to set a breakpoint (a dark blue line). To compare how the state vector changes between two points in your program, set a breakpoint at your reference step and hover over another step.
+</p>
+
+<figure class="not-prose">
+  <Sidenote id="qni-breakpoint">Debugging a quantum circuit with breakpoints</Sidenote>
+  <img
+    src={`${base}images/qni-intro/qni_step_execution.gif`}
+    alt="Hovering over each step to inspect intermediate states and clicking to set a dark blue breakpoint line."
+    class="h-auto w-full border border-neutral-300"
+  />
+</figure>
+
+<h2>Learn by Doing</h2>
+
+<p>
+  By embedding interactive Qni circuits directly into the reading experience, this tutorial aims to give you the shortest path to understanding quantum computing fundamentals. Everything happens inside your browser—no switching back and forth between Python, editors, and external tools—so you can rapidly repeat the learning loop: "read an explanation → experiment yourself → understand the result." In the author's experience, this hands-on approach makes even an advanced topic like quantum programming fun and sustainable to learn.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="With respect to computation errors, what kind of quantum computer does Qni behave like?"
+    answer="An ideal quantum computer with no noise or computation errors"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When you move a QPU instruction in Qni, when does the qubit state update?"
+    answer="In real time"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="From which tool in Qni do you pick QPU instructions to place on a circuit?"
+    answer="The instruction palette"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What action places an instruction from Qni's instruction palette onto the quantum circuit?"
+    answer="Drag and drop"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the name of the Qni panel that visually shows the qubit state?"
+    answer="State Vector Display"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you inspect an intermediate state vector in Qni?"
+    answer="Hover the mouse pointer over the step you want to inspect"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you set a breakpoint in Qni?"
+    answer="Click an empty position in the step column where you want the breakpoint"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Fill in the blank in this tutorial's learn-by-doing loop: 'read an explanation → ___ → understand the result'"
+    answer="Experiment yourself"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script>import "../../components/circuit-display"</script>
+</TutorialLayout>
+<style>
+  .instruction-palette { display: flex; width: fit-content; gap: 8px; border: 2px solid #E5E5E5; border-bottom-width: 4px; border-radius: 12px; background: white; padding: 20px 16px; margin-block: 20px; }
+  .instruction-palette :global(palette-dropzone) { display: inline-block; width: 32px; height: 32px; }
+  .instruction-palette :global(h-gate), .instruction-palette :global(x-gate), .instruction-palette :global(y-gate), .instruction-palette :global(z-gate) { font-size: 32px; margin: 0; }
+  .state-vector-example { overflow: auto; margin-block: 20px; }
+  .circle-row { display: flex; align-items: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  @media (min-width:768px) { .state-vector-example { width: var(--prose-width); margin-right: auto; } }
+</style>

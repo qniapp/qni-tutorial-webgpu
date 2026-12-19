@@ -1,0 +1,228 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import QuantumBitExplorer from '../../components/QuantumBitExplorer.astro'
+import CapacitorBitExplorer from '../../components/CapacitorBitExplorer.astro'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="前言" description="动手实践学习量子计算机编程" section="简介" locale="zh-cn" hasCircuit>
+
+
+<p>
+  无需复杂的数学，一起学习量子计算机编程。<br />
+  在 Qni 中边实验边观察运行效果，再通过测验巩固所学内容。
+</p>
+
+<h2>什么是量子计算机？</h2>
+
+<p>
+  量子计算机的构想诞生于 1980 年代初<Sidenote id="preskill" numbered>John Preskill,
+  <a href="https://arxiv.org/abs/2106.10522" class="italic">Quantum computing 40 years later</a>
+  (2021)</Sidenote>。其重要契机之一，是著名物理学家理查德·费曼（Richard Feynman）那句广为人知的名言：“自然界不是经典的，该死的。如果你想［用计算机］模拟自然界，最好把它做成量子力学的。”<Sidenote id="feynman" numbered>Richard P. Feynman,
+  <a href="https://doi.org/10.1007/BF02650179" class="italic">Simulating Physics with Computers</a>,
+  International Journal of Theoretical Physics 21, 467–488 (1982), p. 486。［ ］内为便于理解而补充的语境说明。</Sidenote>
+</p>
+
+<p>
+  量子计算机与传统计算机（<strong>经典计算机</strong>）构造比特的方式截然不同。传统计算机中最简单的比特，在原理上可以用<strong>基于电磁学</strong>的电容器来实现<Sidenote id="semiconductor" numbered>现代计算机使用晶体管等半导体器件来实现比特，而解释半导体的工作原理其实需要用到量子力学。</Sidenote>。根据电容器中储存的电荷量，比特的值被判定为 0 或 1。
+</p>
+
+<CapacitorBitExplorer locale="zh-cn" />
+
+<p>
+  相比之下，量子计算机可以利用原子、电子或光子的<strong>量子态</strong>来充当比特。量子的比特并不局限于非 0 即 1。例如，通过改变电子自旋的方向，它可以处于 0 多 1 少、各占一半等不同比例混合而成的“<strong>叠加态</strong>”。
+</p>
+
+<QuantumBitExplorer locale="zh-cn" />
+
+<p>
+  使用量子态作为比特的目的在于加速计算。费曼最初的构想正是：借助叠加态等奇妙的量子现象，或许可以大幅加速模拟微观“自然”（如原子、分子等量子系统）所需的庞大计算。
+</p>
+
+<p>
+  这一构想激发了人们寻找各种量子算法的热潮，以期加速更多传统计算任务。1990 年代，最具代表性、也最受期待的两大算法相继问世：量子搜索<Sidenote id="grover" numbered>以提出者、计算机科学家洛夫·格罗弗（Lov Grover）的名字命名，也称格罗弗算法。Lov
+  K. Grover,
+  <a href="https://arxiv.org/abs/quant-ph/9605043" class="italic"
+    >A fast quantum mechanical algorithm for database search</a
+  >
+  (1996)</Sidenote>与量子因数分解<Sidenote id="shor" numbered>以提出者、数学家彼得·肖尔（Peter Shor）的名字命名，也称肖尔算法。Peter
+  W. Shor,
+  <a href="https://arxiv.org/abs/quant-ph/9508027" class="italic"
+    >Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum
+    Computer</a
+  >
+  (1995)</Sidenote>。
+</p>
+
+<p>
+  使用<strong>量子搜索</strong>，只需极少的步骤就能在海量列表中找到目标项。假设要从 100 万张卡片中找出那张印有星星表情的卡片：如果从头一张张翻看，目标卡片恰好在最后（最坏情况）时，就必须把 100 万张全部看完。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/search_linear.svg`}
+    alt="线性搜索。100 万张印有表情符号的卡片排成一列，从第 1 张起逐张检查。目标星星卡片在最后的 100 万张，最坏情况下需要检查全部 100 万张。"
+  />
+</figure>
+
+<p>
+  而使用量子搜索算法，无论目标卡片藏在哪里，只需重复约 1,000 次“是否正确”的判定，就能以很高概率找到它。就这样，量子搜索算法能够高效地在庞大列表中定位特定条目。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/search_quantum.svg`}
+    alt="量子搜索。将 100 万张表情卡片叠成一叠，经过约 1,000 次判定后，星星卡片会从牌堆中浮现出来。"
+  />
+</figure>
+
+<p>
+  <strong>量子因数分解算法</strong>则对信息安全构成了严重威胁。原因在于互联网安全最常用的基石——<strong>公钥密码</strong>——依赖于某些数学问题在现实中几乎无法求解（例如分解长达数百位的大整数）。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/public_key_crypto.svg`}
+    alt="公钥密码所依赖的数百位大数因数分解。将 617 位数字（RSA-2048）拆分为两个未知因数 ? × ?。"
+  />
+</figure>
+
+<p>
+  由于量子算法完成这一任务的速度比目前已知最快的经典算法快上几个数量级，一旦足够规模的容错量子计算机<Sidenote id="ftqc" numbered>能够在计算过程中实时检测并纠正错误的量子计算机。目前的真实硬件尚未达到这一阶段。</Sidenote>得以实现，如今广泛使用的公钥密码就会被攻破。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/factoring_time.svg`}
+    alt="因数分解计算时间曲线图。横轴为数字位数，纵轴为计算时间。已知最快的经典算法曲线在到达数百位之前便急剧攀升、实际上无法求解；量子算法曲线即便在数百位时依然保持在低位。"
+  />
+</figure>
+
+<h2>为什么大家觉得它很难？</h2>
+
+<p>
+  尽管已有不少前景看好的算法，但如今的量子计算机还无法稳定运行较长的计算。真实硬件在运算过程中会产生错误，计算越长，错误累积得越多。因此，目前的真机只能稳定运行非常小规模的程序。
+</p>
+
+<p>
+  入门门槛高也是一大难题。即便如今已经可以通过互联网轻松访问量子真机，面向初学者的资料依然稀缺；专业教材与课程讲义中大量高深的物理与数学内容，往往会让初学者望而却步。
+</p>
+
+<p>
+  Python 或 JavaScript 等编程语言的入门书里，往往连一个高深公式都没有。那么，量子计算机编程是不是也该有更多这样平易近人的实用指南与教程呢？
+</p>
+
+<h2>本教程的特色</h2>
+
+<h3>无需复杂数学即可入门</h3>
+
+<p>
+  事实上，学习量子计算机编程并不需要先掌握复杂的数学。与学习传统编程一样，先直观感受量子指令和算法是如何运作的就足够了。掌握基本指令与算法后，再根据需要逐步补充更深入的数学知识即可。基于这一理念，本教程尽量避免非必要的数学术语，从实用角度带你入门量子计算机编程。
+</p>
+
+<h3>在 Qni 中随时动手实验</h3>
+
+<p>
+  学到的内容可以立刻在 Qni 中验证。本教程在各处都嵌入了我们开发的开源量子计算机模拟器 Qni（读作“Q-ni”）<Sidenote id="qni">
+  <img
+    src={`${base}images/introduction/qni_screenshot_grover.png`}
+    alt="量子计算机模拟器 Qni 运行格罗弗搜索算法的界面截图。"
+    class="my-2 border border-neutral-300"
+  />
+  Qni 是一款基于 Web 的量子编程环境，任何人都可以在 <a href="https://qniapp.net/"
+    >https://qniapp.net</a
+  > 免费使用。</Sidenote>，就像下面这样。试着用拖放操作随意摆弄下方的量子程序吧。
+</p>
+
+<qni-webgpu-circuit selected-step="2" max-wire-count="2" palette={"[\"H\",\"•\",\"X\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{量子纠缠\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  在模拟器上反复实验，可以帮助你培养对量子编程的直觉。操作结果实时可见，相比等待真机排队，学习效率更高、教学效果也更好。将来当你进一步研习更高级的量子算法或量子信息学时，Qni 还能充当趁手的量子计算器。
+</p>
+
+<h3>通过测验巩固记忆</h3>
+
+<p>
+  本教程的另一大特色是在文中嵌入了复习测验<Sidenote id="index-note-5" numbered>测验功能由 Andy Matuschak 开发的开源免费学习工具
+  <a href="https://withorbit.com/">Orbit</a> 提供支持。使用测验功能前，请查阅
+  <a href="https://withorbit.com/terms">Orbit 的服务条款与隐私政策</a>。</Sidenote>。每节测验都以一问一答的形式考察核心要点。答过的题目会按照遗忘曲线在恰当的时机（数小时、数天、数月，甚至数年后！）再次出现供你复习，让你用较少的精力真正内化所学知识。当然，你也可以跳过测验直接阅读教程，但我们非常建议你试一试。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="使用原子、电子或光子的状态作为比特时，所依据的是哪一门物理学原理？"
+    answer="量子力学"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="与量子计算机相对，传统计算机通常被称为什么？"
+    answer="经典计算机"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在量子比特的示意图中，通过改变电子的什么方向来表示信息？"
+    answer="自旋"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="哪种量子算法能高效地从庞大列表中找到特定条目？"
+    answer="量子搜索"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="哪种量子算法能将大整数分解为质数的乘积？"
+    answer="量子因数分解"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="使用量子搜索从 100 万张卡片中以高概率找出 1 张目标卡片，大约需要重复多少次判定？"
+    answer="约 1,000 次"
+  ></orbit-prompt>
+  <orbit-prompt question="量子搜索算法的别名是什么？" answer="格罗弗算法（Grover's algorithm）">
+  </orbit-prompt>
+  <orbit-prompt
+    question="量子因数分解算法的别名是什么？"
+    answer="肖尔算法（Shor's algorithm）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="文中介绍的、依赖数百位大数因数分解难度的加密方式叫什么？"
+    answer="公钥密码"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子计算机模拟器 *Qni* 怎么读？"
+    answer="Q-ni（cue-nee）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<div class="tutorial-note">
+  <p>点击 Show Answer 查看答案；如果记住了就选 Remembered，忘记了就选 Forgotten；点击 Skip 可跳过本题。</p>
+</div>
+
+<h2>欢迎反馈</h2>
+
+<p>
+  与 Qni 本身一样，本教程也在 GitHub 上开源开发<Sidenote id="qni-github" numbered>GitHub 上的 Qni 项目主页：<a href="https://github.com/qniapp/">https://github.com/qniapp/</a></Sidenote>，非常欢迎读者的反馈与参与。
+</p>
+
+<ul>
+  <li>
+    <a href="https://github.com/qniapp/qni/issues?q=is%3Aissue+is%3Aopen+label%3Atutorial"
+      >提出问题</a>：阅读中有任何疑问，欢迎随时到 GitHub 提 Issue。
+  </li>
+  <li>
+    <a href="https://github.com/qniapp/qni/labels/tutorial%20typo">报告错误</a>：如发现错别字、翻译问题或排版异常，请告诉我们。
+  </li>
+  <li>
+    <a href="https://github.com/qniapp/qni-tutorial-webgpu/pulls">参与贡献</a>：欢迎提交 Pull Request 改进内容或贡献新章节翻译。
+  </li>
+</ul>
+
+<p>
+  我们将根据读者反馈持续更新本教程，在紧跟前沿主题的同时，不断丰富对初学者友好的内容。
+</p>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  :global(.margin-note img) { display:block; max-width:100%; height:auto; }
+  .my-2 { margin-top:8px; margin-bottom:8px; }
+  .border { border:1px solid #D4D4D4; }
+  .italic { font-style:italic; }
+</style>
