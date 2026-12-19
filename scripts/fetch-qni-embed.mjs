@@ -162,9 +162,12 @@ export class PinnedEmbed {
         if (this.digest(data) !== file.sha256) throw new Error(`Pinned embed: sha256 mismatch for ${file.name}`)
         await writeFile(join(stage, file.name), data)
       })
-      // Independent network-bound checks: run concurrently, invoked in manifest order.
-      await settleInOrder(['manifest.json.sha256', ...manifest.files.map(file => file.name)], verify,
-        name => log(`pinned embed: attestation verified ${name}`))
+      // Verify the checksum file attestation as well; every payload asset's
+      // integrity is already anchored to the attested manifest.json digests
+      // above (avoiding GitHub's 1000-record lookup cap on unchanged assets
+      // such as h.svg across many releases).
+      await verify('manifest.json.sha256')
+      log('pinned embed: attestation verified manifest.json.sha256')
       await mkdir(dirname(target), { recursive: true })
       try {
         await rename(target, backup)

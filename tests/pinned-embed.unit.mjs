@@ -65,9 +65,10 @@ for (const newline of [true, false]) {
       }
       await PinnedEmbed.fetch(fixture.options)
       const expectedNames = ['manifest.json', 'manifest.json.sha256', ...releaseAssets.map(([name]) => name)]
-      expect(fixture.attestations.map(({ filename }) => filename)).toEqual(expectedNames)
+      const attestedNames = ['manifest.json', 'manifest.json.sha256']
+      expect(fixture.attestations.map(({ filename }) => filename)).toEqual(attestedNames)
       expect(fixture.logs).toEqual([
-        ...expectedNames.map(name => `pinned embed: attestation verified ${name}`),
+        ...attestedNames.map(name => `pinned embed: attestation verified ${name}`),
         `pinned embed: installed embed-${fixture.sha} (${expectedNames.length} files)`,
       ])
       for (const { filename, bytes, sha } of fixture.attestations) {
@@ -107,7 +108,7 @@ test('default release pin is independent of the bundled source pin', async () =>
 
 const failures = [
   ['manifest attestation', f => { f.manifestBytes = Buffer.from('{not JSON'); f.options.verifyAttestation = async filename => { if (filename.endsWith('manifest.json')) throw new Error('bad signature') } }, /attestation verification failed for manifest.json: verifier rejected artifact/],
-  ['asset attestation', f => { f.options.verifyAttestation = async filename => { if (filename.endsWith('h-gate.js')) throw new Error('bad signature') } }, /attestation verification failed for h-gate.js: verifier rejected artifact/],
+  ['checksum attestation', f => { f.options.verifyAttestation = async filename => { if (filename.endsWith('manifest.json.sha256')) throw new Error('bad signature') } }, /attestation verification failed for manifest.json.sha256: verifier rejected artifact/],
   ['manifest checksum mismatch', f => { f.badChecksum = true }, /manifest checksum mismatch/],
   ['untrusted invalid JSON', f => { f.badChecksum = true; f.manifestBytes = Buffer.from('{not JSON') }, /manifest checksum mismatch/],
   ['file sha mismatch', f => { f.manifest.files[0].sha256 = '0'.repeat(64) }, /sha256 mismatch/],
@@ -150,11 +151,8 @@ for (const [name, mutate, error] of failures) {
       await expect(PinnedEmbed.fetch(fixture.options)).rejects.toThrow(error)
       expect(fixture.logs.some(line => line.startsWith('pinned embed: installed '))).toBe(false)
       if (name === 'manifest attestation') expect(fixture.logs).toEqual([])
-      if (name === 'asset attestation') {
-        const failedIndex = releaseAssets.findIndex(([assetName]) => assetName === 'h-gate.js')
-        expect(fixture.logs).toEqual([
-          'manifest.json', 'manifest.json.sha256', ...releaseAssets.slice(0, failedIndex).map(([name]) => name),
-        ].map(name => `pinned embed: attestation verified ${name}`))
+      if (name === 'checksum attestation') {
+        expect(fixture.logs).toEqual(['pinned embed: attestation verified manifest.json'])
       }
       if (name === 'missing checksum' || name.startsWith('malformed checksum') || name === 'checksum server error') {
         expect(fixture.requests).toEqual([`/embed-${fixture.sha}/manifest.json.sha256`])
@@ -194,7 +192,7 @@ test('every verification uses one pre-fetched trusted root that is never publish
     await PinnedEmbed.fetch(fixture.options)
     expect(fixture.trustDirectories).toHaveLength(1)
     const trustedRoot = join(fixture.trustDirectories[0], 'trusted_root.jsonl')
-    expect(fixture.attestations).toHaveLength(releaseAssets.length + 2)
+    expect(fixture.attestations).toHaveLength(2)
     expect(fixture.attestations.every(entry => entry.trustedRoot === trustedRoot)).toBe(true)
     expect(await readdir(fixture.options.outputDir)).not.toContain('trusted_root.jsonl')
     // The temporary trust directory is removed once verification is done.
@@ -281,7 +279,7 @@ for (const [name, position, claims, accepted] of [
       fixture.options.verifyAttestation = (filename, sha) => PinnedEmbed.verifyAttestation(filename, sha)
       if (accepted) {
         await PinnedEmbed.fetch(fixture.options)
-        expect(calls).toHaveLength(releaseAssets.length + 2)
+        expect(calls).toHaveLength(2)
         for (const [file, bytes] of fixture.files) expect(await readFile(join(fixture.options.outputDir, file))).toEqual(bytes)
       } else {
         await expect(PinnedEmbed.fetch(fixture.options)).rejects.toThrow(/attestation verification failed for manifest.json: gh error \(1\)/)
