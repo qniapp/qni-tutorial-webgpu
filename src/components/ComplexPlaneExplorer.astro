@@ -1,81 +1,316 @@
+---
+import { complexPlaneStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+const t = complexPlaneStrings[locale]
+const markerId = `complex-plane-arrow-${locale}`
+---
+
 <figure data-complex-plane data-original-image>
-  <svg viewBox="0 0 360 350" aria-label="複素平面。横が実部、縦が虚部です。角度と長さのスライダーで振幅と確率を調べます。">
-    <defs>
-      <marker id="amplitude-plane-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#4385BE" /></marker>
-    </defs>
-    {Array.from({length:9}, (_, i) => {
-      const p = 60 + i * 30
-      return <g class="grid"><path d={`M${p} 50 V290 M60 ${p-10} H300`} /></g>
-    })}
-    <circle cx="180" cy="170" r="120" fill="none" stroke="#DAD8CE" stroke-width="2" />
-    <path d="M30 170 H330 M180 315 V25" class="axis" />
-    <g class="ticks"><text x="300" y="190">1</text><text x="48" y="190">−1</text><text x="188" y="54">1</text><text x="188" y="296">−1</text><text x="165" y="188">0</text></g>
-    <text x="276" y="215">実部 a</text><text x="192" y="25">虚部 b</text>
-    <path data-legs d="M180 170 H216 V122" fill="none" stroke="#24837B" stroke-width="2" />
-    <path data-right-angle d="M208 170 V162 H216" fill="none" stroke="#24837B" stroke-width="1.5" />
-    <line data-arrow x1="180" y1="170" x2="216" y2="122" stroke="#4385BE" stroke-width="3" marker-end="url(#amplitude-plane-arrow)" />
-    <text data-a x="198" y="194" text-anchor="middle">a</text>
-    <text data-b x="228" y="146">b</text>
-    <text data-length x="186" y="130" text-anchor="end">|a+bi|</text>
-    <text x="180" y="338" text-anchor="middle">外側の円は長さ 1（確率 100%）</text>
-  </svg>
-  <label>角度：<span data-angle-label>53.13°</span>
-    <input data-angle type="range" min="0" max="360" step="0.01" value="53.13" aria-valuetext="角度 53.13 度" />
-  </label>
-  <label>長さ |a+bi|：<span data-radius-label>0.50</span>
-    <input data-radius type="range" min="0" max="1" step="0.01" value="0.5" aria-valuetext="長さ 0.50" />
-  </label>
-  <output aria-live="polite" aria-atomic="true">a = 0.30、b = 0.40<br />a²+b² = 0.2500<br />|a+bi| = √(a²+b²) = 0.500<br />確率 |a+bi|² = 25%</output>
-  <figcaption>長さを変えずに角度だけ変えると、確率はどうなるでしょうか? 「角度」スライダーを動かし、矢印の向きと確率を確認しましょう。長さは「長さ |a+bi|」スライダーで 0 から 1 まで変えられます。</figcaption>
+  <div class="card">
+    <div class="pane plot-pane">
+      <svg viewBox="0 0 360 344" role="img" aria-label={t.svgLabel}>
+        <defs>
+          <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#205EA6" />
+          </marker>
+        </defs>
+        {Array.from({ length: 9 }, (_, i) => {
+          const p = 60 + i * 30
+          return <g class="grid"><path d={`M${p} 50 V290 M60 ${p - 10} H300`} /></g>
+        })}
+        <circle cx="180" cy="170" r="120" fill="none" stroke="#DAD8CE" stroke-width="1.8" stroke-dasharray="4 3" />
+        <path d="M30 170 H330 M180 310 V24" class="axis" />
+        <g class="ticks">
+          <text x="304" y="188">1</text>
+          <text x="44" y="188">−1</text>
+          <text x="188" y="54">1</text>
+          <text x="188" y="294">−1</text>
+          <text x="166" y="187">0</text>
+        </g>
+        <text x="328" y="210" text-anchor="end" class="axis-name">{t.realAxis}</text>
+        <text x="190" y="24" class="axis-name">{t.imagAxis}</text>
+        <path data-legs d="M180 170 H216 V122" fill="none" stroke="#24837B" stroke-width="2" />
+        <path data-right-angle d="M208 170 V162 H216" fill="none" stroke="#24837B" stroke-width="1.5" />
+        <line data-arrow x1="180" y1="170" x2="216" y2="122" stroke="#205EA6" stroke-width="2.6" marker-end={`url(#${markerId})`} />
+        <text data-a x="198" y="192" text-anchor="middle" class="tri-label">a</text>
+        <text data-b x="228" y="146" class="tri-label">b</text>
+        <text data-length x="186" y="134" text-anchor="end" class="hyp-label">|a+bi|</text>
+        <text x="180" y="334" text-anchor="middle" class="unit-note">{t.unitHint}</text>
+      </svg>
+
+      <dl class="readout" aria-live="polite" aria-atomic="true">
+        <div class="stat">
+          <dt>a, b</dt>
+          <dd data-ab>0.30, 0.40</dd>
+        </div>
+        <div class="stat">
+          <dt>|a+bi|</dt>
+          <dd data-len>0.500</dd>
+        </div>
+        <div class="stat stat-accent">
+          <dt>{t.probLabel}</dt>
+          <dd data-prob>25%</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="pane controls">
+      <label class="slider-row">
+        <span class="slider-head">
+          <span class="slider-name">{t.angleLabel}</span>
+          <strong class="slider-val" data-angle-label>53°</strong>
+        </span>
+        <span class="range-wrap">
+          <span class="track"><span class="fill fill-blue" data-angle-fill style="width: 14.7%"></span></span>
+          <input data-angle type="range" min="0" max="360" step="1" value="53" aria-valuetext="偏角 53 度" />
+        </span>
+      </label>
+
+      <label class="slider-row">
+        <span class="slider-head">
+          <span class="slider-name">{t.radiusLabel}</span>
+          <strong class="slider-val slider-val-teal" data-radius-label>0.50</strong>
+        </span>
+        <span class="range-wrap">
+          <span class="track"><span class="fill fill-teal" data-radius-fill style="width: 50%"></span></span>
+          <input data-radius type="range" min="0" max="1" step="0.01" value="0.5" aria-valuetext="長さ 0.50" />
+        </span>
+      </label>
+    </div>
+  </div>
 </figure>
+
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-complex-plane]')) {
-    const angleInput = root.querySelector<HTMLInputElement>('[data-angle]')!
-    const radiusInput = root.querySelector<HTMLInputElement>('[data-radius]')!
+    const angleInput = root.querySelector<HTMLInputElement>('[data-angle]')
+    const radiusInput = root.querySelector<HTMLInputElement>('[data-radius]')
+    if (!angleInput || !radiusInput) continue
     const part = (name: string) => root.querySelector<SVGElement>(`[data-${name}]`)!
-    const fmt = (v: number, digits = 2) => (Math.abs(v) < 0.000001 ? 0 : v).toFixed(digits)
+    const fmt = (v: number, digits = 2) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(digits)
+
     function paint() {
-      const angle = Number(angleInput.value)
-      const radius = Number(radiusInput.value)
-      const radians = angle * Math.PI / 180
-      const a = radius * Math.cos(radians), b = radius * Math.sin(radians)
-      root.querySelector('[data-angle-label]')!.textContent = `${angle}°`
+      const angle = Number(angleInput!.value)
+      const radius = Number(radiusInput!.value)
+      const radians = (angle * Math.PI) / 180
+      const a = radius * Math.cos(radians)
+      const b = radius * Math.sin(radians)
+      const isZero = radius < 0.001
+
+      root.querySelector('[data-angle-label]')!.textContent = isZero ? '—' : `${angle}°`
       root.querySelector('[data-radius-label]')!.textContent = fmt(radius)
-      angleInput.setAttribute('aria-valuetext', `角度 ${angle} 度`)
-      radiusInput.setAttribute('aria-valuetext', `長さ ${fmt(radius)}`)
-      const x = 180 + 120*a, y = 170 - 120*b
-      const sx = Math.sign(a), sy = Math.sign(b)
-      part('legs').setAttribute('d', `M180 170 H${x} V${y}`)
-      part('right-angle').setAttribute('d', `M${x-sx*8} 170 V${170-sy*8} H${x}`)
-      part('right-angle').style.display = Math.abs(a) > 0.07 && Math.abs(b) > 0.07 ? '' : 'none'
-      part('arrow').setAttribute('x2', String(x)); part('arrow').setAttribute('y2', String(y))
-      part('a').setAttribute('x', String((180+x)/2)); part('a').setAttribute('y', String(170+(b>=0?24:-14)))
-      part('b').setAttribute('x', String(x+(a>=0?14:-14))); part('b').setAttribute('y', String((170+y)/2))
-      part('b').setAttribute('text-anchor', a>=0?'start':'end')
-      // Place the hypotenuse label on the side away from the triangle.
-      const length = Math.hypot(a,b), nx = length ? -b/length : 0, ny = length ? -a/length : -1
-      part('length').setAttribute('x', String(180+60*a+20*nx)); part('length').setAttribute('y', String(170-60*b+20*ny))
-      part('length').setAttribute('text-anchor', a>=0?'end':'start')
-      const probability = a*a+b*b
-      const text = [`a = ${fmt(a)}、b = ${fmt(b)}`, `a²+b² = ${fmt(probability,4)}`, `|a+bi| = √(a²+b²) = ${fmt(length,3)}`, `確率 |a+bi|² = ${Number((100*probability).toFixed(2))}%`]
-      root.querySelector('output')!.textContent = text.join('\n')
+      angleInput!.setAttribute('aria-valuetext', isZero ? '偏角 未定義' : `偏角 ${angle} 度`)
+      radiusInput!.setAttribute('aria-valuetext', `長さ ${fmt(radius)}`)
+      const aFill = root.querySelector<HTMLElement>('[data-angle-fill]')
+      if (aFill) aFill.style.width = `${(angle / 360) * 100}%`
+      const rFill = root.querySelector<HTMLElement>('[data-radius-fill]')
+      if (rFill) rFill.style.width = `${radius * 100}%`
+
+      const x = 180 + 120 * a
+      const y = 170 - 120 * b
+      const sx = Math.sign(a)
+      const sy = Math.sign(b)
+
+      part('legs').setAttribute('d', `M180 170 H${x.toFixed(2)} V${y.toFixed(2)}`)
+      part('right-angle').setAttribute('d', `M${(x - sx * 8).toFixed(2)} 170 V${(170 - sy * 8).toFixed(2)} H${x.toFixed(2)}`)
+      part('right-angle').style.display = Math.abs(a) > 0.08 && Math.abs(b) > 0.08 ? '' : 'none'
+
+      part('arrow').setAttribute('x2', x.toFixed(2))
+      part('arrow').setAttribute('y2', y.toFixed(2))
+      part('arrow').style.display = isZero ? 'none' : ''
+
+      const aEl = part('a')
+      const bEl = part('b')
+      const lenEl = part('length')
+      const showA = Math.abs(a) > 0.08
+      const showB = Math.abs(b) > 0.08
+      const showLen = radius > 0.08
+
+      aEl.style.display = showA ? '' : 'none'
+      bEl.style.display = showB ? '' : 'none'
+      lenEl.style.display = showLen ? '' : 'none'
+
+      if (showA) {
+        aEl.setAttribute('x', ((180 + x) / 2).toFixed(2))
+        aEl.setAttribute('y', String(170 + (b >= 0 ? 20 : -10)))
+      }
+      if (showB) {
+        const bRight = a >= -0.001
+        bEl.setAttribute('x', (x + (bRight ? 12 : -12)).toFixed(2))
+        bEl.setAttribute('y', ((170 + y) / 2 + 4).toFixed(2))
+        bEl.setAttribute('text-anchor', bRight ? 'start' : 'end')
+      }
+      if (showLen) {
+        if (!showA) {
+          // Pure imaginary (90° or 270°): keep |a+bi| cleanly on the opposite side of b
+          lenEl.setAttribute('x', String(180 - 14))
+          lenEl.setAttribute('y', ((170 + y) / 2 + 4).toFixed(2))
+          lenEl.setAttribute('text-anchor', 'end')
+        } else if (!showB) {
+          // Pure real (0° or 180°): place |a+bi| above the axis
+          lenEl.setAttribute('x', ((180 + x) / 2).toFixed(2))
+          lenEl.setAttribute('y', '156')
+          lenEl.setAttribute('text-anchor', 'middle')
+        } else {
+          const length = Math.hypot(a, b)
+          const nx = -b / length
+          const ny = -a / length
+          lenEl.setAttribute('x', (180 + 60 * a + 18 * nx).toFixed(2))
+          lenEl.setAttribute('y', (170 - 60 * b + 18 * ny).toFixed(2))
+          lenEl.setAttribute('text-anchor', a >= 0 ? 'end' : 'start')
+        }
+      }
+
+      const probability = a * a + b * b
+      root.querySelector('[data-ab]')!.textContent = `${fmt(a)}, ${fmt(b)}`
+      root.querySelector('[data-len]')!.textContent = fmt(radius, 3)
+      root.querySelector('[data-prob]')!.textContent = `${Number((100 * probability).toFixed(2))}%`
     }
+
     angleInput.addEventListener('input', paint)
     radiusInput.addEventListener('input', paint)
     paint()
   }
 </script>
+
 <style>
-  figure { width:100%; max-width:500px; margin:24px auto; margin-inline:0 auto; color:#100F0F; }
-  svg { width:100%; height:auto; display:block; }
-  text { font:14px system-ui,sans-serif; fill:#6F6E69; }
-  .grid { fill:none; stroke:#E6E4D9; stroke-width:1; }
-  .axis { fill:none; stroke:#6F6E69; stroke-width:1.5; }
-  label { display:block; }
-  input[type="range"] { display:block; box-sizing:border-box; width:100%; min-height:44px; margin:0; accent-color:#24837B; writing-mode:horizontal-tb; }
-  input[type="range"], input[type="range"]:focus, input[type="range"]:focus-visible { outline:none; border:none; box-shadow:none; }
-  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px #24837B; }
-  input[type="range"]:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px #24837B; }
-  output { display:block; white-space:pre-line; margin:16px 0; padding:12px; border-radius:6px; background:#F2F0E5; font-variant-numeric:tabular-nums; line-height:1.7; }
-  figcaption { font-size:14px; color:#6F6E69; line-height:1.6; }
+  figure[data-complex-plane] {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    margin-inline: 0 auto;
+    color: #100F0F;
+  }
+
+  .card {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pane {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .grid { fill: none; stroke: #ECEAE0; stroke-width: 1; }
+  .axis { fill: none; stroke: #6F6E69; stroke-width: 1.4; }
+  .ticks text { font: 12px ui-monospace, Menlo, monospace; fill: #6F6E69; }
+  .axis-name { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #575653; }
+  .tri-label { font: 600 13px ui-monospace, Menlo, monospace; fill: #24837B; }
+  .hyp-label { font: 700 13px ui-monospace, Menlo, monospace; fill: #205EA6; }
+  .unit-note { font: 11.5px system-ui, -apple-system, sans-serif; fill: #6F6E69; }
+
+  .readout {
+    margin: 10px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 7px 6px;
+    border-radius: 8px;
+    background: #F2F0E5;
+    border: 1px solid #E6E4D9;
+    text-align: center;
+  }
+
+  .stat-accent {
+    background: #E9F4F2;
+    border-color: #B7DDD8;
+  }
+
+  .stat dt { font-size: 11px; font-weight: 600; color: #6F6E69; }
+  .stat-accent dt { color: #24837B; }
+  .stat dd {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #100F0F;
+    font-family: ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-accent dd { color: #24837B; }
+
+  .controls { display: grid; gap: 6px; }
+  .slider-row { display: block; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .slider-name { font-size: 12.5px; font-weight: 600; color: #403E3C; }
+  .slider-val { font-size: 13px; font-weight: 700; color: #205EA6; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .slider-val-teal { color: #24837B; }
+
+  .range-wrap { position: relative; display: block; height: 40px; }
+  .track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: #E6E4D9;
+    overflow: hidden;
+  }
+  .fill { display: block; height: 100%; }
+  .fill-blue { background: #205EA6; }
+  .fill-teal { background: #24837B; }
+
+  input[type='range'] {
+    position: relative;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #205EA6;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+  input[data-radius]::-webkit-slider-thumb { border-color: #24837B; }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #205EA6;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+  input[data-radius]::-moz-range-thumb { border-color: #24837B; }
+  input[type='range']:focus-visible { outline: 2px solid #24837B; outline-offset: 2px; border-radius: 6px; }
+
+  @media (max-width: 400px) {
+    .readout { gap: 6px; }
+    .stat dd { font-size: 12px; }
+  }
 </style>

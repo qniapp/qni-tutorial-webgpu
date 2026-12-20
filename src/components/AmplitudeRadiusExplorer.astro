@@ -1,52 +1,81 @@
+---
+import { amplitudeRadiusStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+const t = amplitudeRadiusStrings[locale]
+---
+
 <amplitude-radius-explorer data-original-image>
-  <div class="circles">
-    <svg viewBox="0 0 160 180" role="img" aria-label="|0⟩ の振幅と確率">
-      <title>|0⟩ の円表記</title>
-      <desc>外側の円の半径は 60 です。塗りつぶした円の半径は振幅、面積は確率に比例します。</desc>
-      <circle class="surface" cx="80" cy="80" r="60" />
-      <circle class="disc" data-zero-disc cx="80" cy="80" r={60 * Math.sqrt(0.75)} />
-      <circle class="rim" cx="80" cy="80" r="60" />
-      <text x="80" y="166" text-anchor="middle">|0⟩</text>
-    </svg>
-    <svg viewBox="0 0 160 180" role="img" aria-label="|1⟩ の半径は下のスライダーで変更できます。">
-      <title>|1⟩ の円表記</title>
-      <desc>半径 60 が振幅 1 に対応します。半径は下のスライダーで変更できます。</desc>
-      <circle class="surface" cx="80" cy="80" r="60" />
-      <circle class="disc" data-one-disc cx="80" cy="80" r="30" />
-      <circle class="rim" cx="80" cy="80" r="60" />
-      <path class="radius" data-radius d="M80 80 H110" />
-      <text x="80" y="166" text-anchor="middle">|1⟩</text>
-    </svg>
-  </div>
-  <p class="hint">半径を変えると、確率はどうなるでしょうか? 予想してから「半径（振幅の大きさ）r」のスライダーを動かし、円の面積と確率の変化を確認しましょう。</p>
-  <label>半径（振幅の大きさ）r：|1⟩
-    <input data-radius-input type="range" min="0" max="1" step="0.01" value="0.5" aria-valuetext="r = 0.50、確率 25%" />
-  </label>
-  <output aria-live="polite" aria-atomic="true">
-    <span>|1⟩：半径 r = <b data-r>0.50</b>、確率 r² = <b data-one-prob>25%</b></span>
-    <span>|0⟩：√(1 − r²) = <b data-zero>0.866</b>、確率 <b data-zero-prob>75%</b></span>
-  </output>
-  <div class="comparison">
-    <div>
-      <p>基準 r = 1</p>
-      <svg viewBox="0 0 160 24" role="img" aria-label="基準の面積 100%">
-        <rect class="surface" width="160" height="24" />
-        <rect class="disc" width="160" height="24" />
-        <rect class="rim" x="0.5" y="0.5" width="159" height="23" />
-      </svg>
-      <span>面積 100%</span>
+  <div class="card">
+    <div class="pane circles">
+      <div class="circle-col">
+        <svg viewBox="0 0 160 176" role="img" aria-label="|0⟩ の振幅と確率">
+          <circle class="surface" cx="80" cy="76" r="58" />
+          <circle class="disc" data-zero-disc cx="80" cy="76" r={58 * Math.sqrt(0.75)} />
+          <circle class="outline" cx="80" cy="76" r="58" />
+          <text x="80" y="160" text-anchor="middle" class="ket">|0⟩</text>
+        </svg>
+        <p class="stat">
+          <span>r = <strong data-zero>0.866</strong></span>
+          <span class="prob">{t.probLabel} <strong data-zero-prob>75%</strong></span>
+        </p>
+      </div>
+
+      <div class="circle-col">
+        <svg viewBox="0 0 160 176" role="img" aria-label="|1⟩ の振幅と確率">
+          <circle class="surface" cx="80" cy="76" r="58" />
+          <circle class="disc" data-one-disc cx="80" cy="76" r="29" />
+          <circle class="outline" cx="80" cy="76" r="58" />
+          <line class="radius" data-radius x1="80" y1="76" x2="109" y2="76" />
+          <circle class="center-dot" cx="80" cy="76" r="2.2" />
+          <text data-r-tag x="94.5" y="69" text-anchor="middle" class="r-tag">r</text>
+          <text x="80" y="160" text-anchor="middle" class="ket">|1⟩</text>
+        </svg>
+        <p class="stat">
+          <span>r = <strong data-r>0.50</strong></span>
+          <span class="prob">{t.probLabel} <strong data-one-prob>25%</strong></span>
+        </p>
+      </div>
     </div>
-    <div>
-      <p>現在の r</p>
-      <svg data-area-chart viewBox="0 0 160 24" role="img" aria-label="現在の面積 25%">
-        <rect class="surface" width="160" height="24" />
-        <rect class="disc" data-area width="40" height="24" />
-        <rect class="rim" x="0.5" y="0.5" width="159" height="23" />
-      </svg>
-      <span>面積 <span data-area-label>25%</span></span>
+
+    <div class="pane comparison">
+      <div class="bar-row">
+        <div class="bar-head"><span>{t.refAreaLabel}</span><strong>100%</strong></div>
+        <div class="bar-track"><div class="bar-fill bar-ref" style="width: 100%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>{t.curAreaLabel}</span><strong data-area-label>25%</strong></div>
+        <div class="bar-track"><div class="bar-fill" data-area style="width: 25%"></div></div>
+      </div>
+    </div>
+
+    <div class="pane controls">
+      <label class="slider-row">
+        <span class="slider-head">
+          <span class="slider-name">{t.sliderLabel}</span>
+          <strong class="slider-val" data-slider-val>0.50</strong>
+        </span>
+        <span class="range-wrap">
+          <span class="track"><span class="fill" data-fill style="width: 50%"></span></span>
+          <input
+            data-radius-input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.5"
+            aria-label={t.sliderAria}
+            aria-valuetext="r = 0.50、確率 25%"
+          />
+        </span>
+      </label>
     </div>
   </div>
-  <p class="hint">半径を半分にすると、面積（確率）は 1/4 になります。</p>
 </amplitude-radius-explorer>
 
 <script>
@@ -54,22 +83,32 @@
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = 'true'
-      const input = this.querySelector<HTMLInputElement>('[data-radius-input]')!
+      const input = this.querySelector<HTMLInputElement>('[data-radius-input]')
+      if (!input) return
       const setText = (selector: string, text: string) => {
-        this.querySelector(selector)!.textContent = text
+        const el = this.querySelector(selector)
+        if (el) el.textContent = text
       }
       const update = () => {
         const r = Number(input.value)
         const p = r * r
-        const zero = Math.sqrt(1 - p)
+        const zero = Math.sqrt(Math.max(0, 1 - p))
         const percent = (v: number) => `${Number((100 * v).toFixed(2))}%`
         input.setAttribute('aria-valuetext', `r = ${r.toFixed(2)}、確率 ${percent(p)}`)
-        this.querySelector('[data-one-disc]')!.setAttribute('r', String(60 * r))
-        this.querySelector('[data-zero-disc]')!.setAttribute('r', String(60 * zero))
-        this.querySelector('[data-radius]')!.setAttribute('d', `M80 80 H${80 + 60 * r}`)
-        this.querySelector('[data-area]')!.setAttribute('width', String(160 * p))
-        this.querySelector('[data-area-chart]')!.setAttribute('aria-label', `現在の面積 ${percent(p)}`)
+        this.querySelector('[data-one-disc]')?.setAttribute('r', (58 * r).toFixed(2))
+        this.querySelector('[data-zero-disc]')?.setAttribute('r', (58 * zero).toFixed(2))
+        this.querySelector('[data-radius]')?.setAttribute('x2', (80 + 58 * r).toFixed(2))
+        const rTag = this.querySelector<SVGTextElement>('[data-r-tag]')
+        if (rTag) {
+          rTag.setAttribute('x', (80 + 29 * r).toFixed(2))
+          rTag.style.display = r >= 0.16 ? '' : 'none'
+        }
+        const area = this.querySelector<HTMLElement>('[data-area]')
+        if (area) area.style.width = `${(100 * p).toFixed(2)}%`
+        const fill = this.querySelector<HTMLElement>('[data-fill]')
+        if (fill) fill.style.width = `${(100 * r).toFixed(2)}%`
         setText('[data-r]', r.toFixed(2))
+        setText('[data-slider-val]', r.toFixed(2))
         setText('[data-one-prob]', percent(p))
         setText('[data-zero]', zero.toFixed(3))
         setText('[data-zero-prob]', percent(1 - p))
@@ -85,22 +124,163 @@
 </script>
 
 <style>
-  amplitude-radius-explorer { display: block; box-sizing: border-box; width: 100%; max-width: 540px; margin: 1.5rem auto; margin-inline: 0 auto; padding: 1rem; color: #100F0F; background: #FFFCF0; border: 1px solid #4385BE; border-radius: 8px; font: inherit; }
-  .circles, .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  svg { display: block; width: 100%; height: auto; }
-  .circles svg { max-width: 200px; margin: auto; }
+  amplitude-radius-explorer {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    margin-inline: 0 auto;
+    color: #100F0F;
+  }
+
+  .card {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pane {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+  }
+
+  .circles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .circle-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 160px;
+    height: auto;
+  }
+
   .surface { fill: #FFFCF0; }
-  .disc { fill: #92BFDB; }
-  .rim { fill: none; stroke: #4385BE; }
-  .radius { fill: none; stroke: #100F0F; stroke-width: 2; }
-  text { fill: #100F0F; font: inherit; }
-  label, output, output > span { display: block; }
-  input { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; accent-color: #24837B; writing-mode: horizontal-tb; }
-  output { margin: 0.5rem 0 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .hint { color: #6F6E69; font-size: 0.9em; }
-  .comparison p { margin: 0 0 0.4rem; }
-  .comparison span { font-size: 0.9em; }
-  input[type="range"], input[type="range"]:focus, input[type="range"]:focus-visible { outline: none; border: none; box-shadow: none; }
-  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #24837B; }
-  input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #24837B; }
+  .disc { fill: #92BFDB; stroke: #4385BE; stroke-width: 1; }
+  .outline { fill: none; stroke: #6F6E69; stroke-width: 2; }
+  .radius { stroke: #24837B; stroke-width: 2; stroke-dasharray: 4 3; }
+  .center-dot { fill: #24837B; }
+  .r-tag { fill: #24837B; font-size: 13px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+  .ket { fill: #100F0F; font-size: 15px; font-weight: 600; font-family: ui-monospace, Menlo, monospace; }
+
+  .stat {
+    margin: 4px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    font-size: 12.5px;
+    color: #575653;
+    font-family: ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat strong { color: #100F0F; }
+  .stat .prob strong { color: #24837B; }
+
+  .comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #575653;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-head strong {
+    color: #100F0F;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+
+  .bar-track {
+    height: 10px;
+    border-radius: 5px;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: #24837B;
+  }
+
+  .bar-ref {
+    background: #92BFDB;
+  }
+
+  .slider-row { display: block; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .slider-name { font-size: 12.5px; font-weight: 600; color: #403E3C; }
+  .slider-val { font-size: 13px; font-weight: 700; color: #24837B; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  .range-wrap { position: relative; display: block; height: 44px; }
+  .track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: #E6E4D9;
+    overflow: hidden;
+  }
+  .fill { display: block; height: 100%; background: #24837B; }
+
+  input[type='range'] {
+    position: relative;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #24837B;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #24837B;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+  input[type='range']:focus-visible { outline: 2px solid #24837B; outline-offset: 2px; border-radius: 6px; }
+
+  @media (max-width: 400px) {
+    .comparison { grid-template-columns: 1fr; gap: 8px; }
+  }
 </style>

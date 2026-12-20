@@ -153,6 +153,31 @@ export interface ComplexArgumentStrings {
   noscript: string
 }
 
+export interface AmplitudeRadiusStrings {
+  figureLabel: string
+  sliderLabel: string
+  sliderAria: string
+  refAreaLabel: string
+  curAreaLabel: string
+  probLabel: string
+}
+
+export interface ComplexPlaneStrings {
+  svgLabel: string
+  realAxis: string
+  imagAxis: string
+  unitHint: string
+  angleLabel: string
+  radiusLabel: string
+  probLabel: string
+}
+
+export interface RyExplorerStrings {
+  figureLabel: string
+  sliderLabel: string
+  probLabel: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -633,5 +658,80 @@ export const complexArgumentStrings: Record<Locale, ComplexArgumentStrings> = {
     sliderAria: '辐角（-180° 到 180°）',
     caption: '复平面以向右（正实轴）为 0°，Qni 圆圈表示以正上方（12 点方向）为 0°，两者均按逆时针方向旋转相同角度。',
     noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const amplitudeRadiusStrings: Record<Locale, AmplitudeRadiusStrings> = {
+  ja: {
+    figureLabel: '振幅の半径と面積（確率）の関係',
+    sliderLabel: '半径 r（|1⟩ の振幅の大きさ）',
+    sliderAria: '|1⟩ の半径 r (0〜1)',
+    refAreaLabel: '基準 r = 1',
+    curAreaLabel: '現在の r',
+    probLabel: '確率',
+  },
+  en: {
+    figureLabel: 'Amplitude radius and area (probability)',
+    sliderLabel: 'Radius r (|1⟩ amplitude magnitude)',
+    sliderAria: 'Radius r of |1⟩ (0 to 1)',
+    refAreaLabel: 'Reference r = 1',
+    curAreaLabel: 'Current r',
+    probLabel: 'Prob',
+  },
+  'zh-cn': {
+    figureLabel: '振幅半径与面积（概率）的关系',
+    sliderLabel: '半径 r（|1⟩ 的振幅大小）',
+    sliderAria: '|1⟩ 的半径 r（0 到 1）',
+    refAreaLabel: '基准 r = 1',
+    curAreaLabel: '当前 r',
+    probLabel: '概率',
+  },
+}
+
+export const complexPlaneStrings: Record<Locale, ComplexPlaneStrings> = {
+  ja: {
+    svgLabel: '複素平面。横が実部 a、縦が虚部 b。偏角と長さのスライダーで振幅と確率を調べます。',
+    realAxis: '実部 a',
+    imagAxis: '虚部 b',
+    unitHint: '外側の円は長さ 1（確率 100%）',
+    angleLabel: '偏角',
+    radiusLabel: '長さ |a+bi|',
+    probLabel: '確率 |a+bi|²',
+  },
+  en: {
+    svgLabel: 'Complex plane with real axis a and imaginary axis b. Adjust argument and length sliders.',
+    realAxis: 'Real a',
+    imagAxis: 'Imag b',
+    unitHint: 'Outer circle: length 1 (100% probability)',
+    angleLabel: 'Argument',
+    radiusLabel: 'Length |a+bi|',
+    probLabel: 'Prob |a+bi|²',
+  },
+  'zh-cn': {
+    svgLabel: '复平面，横轴为实部 a，纵轴为虚部 b。拖动辐角和长度滑块观察振幅与概率。',
+    realAxis: '实部 a',
+    imagAxis: '虚部 b',
+    unitHint: '外圆长度为 1（概率 100%）',
+    angleLabel: '辐角',
+    radiusLabel: '长度 |a+bi|',
+    probLabel: '概率 |a+bi|²',
+  },
+}
+
+export const ryExplorerStrings: Record<Locale, RyExplorerStrings> = {
+  ja: {
+    figureLabel: 'Ry ゲートの回転角 θ と確率の変化',
+    sliderLabel: '回転角 θ（0〜π）',
+    probLabel: '確率',
+  },
+  en: {
+    figureLabel: 'Ry rotation angle θ and measurement probabilities',
+    sliderLabel: 'Rotation angle θ (0 to π)',
+    probLabel: 'Prob',
+  },
+  'zh-cn': {
+    figureLabel: 'Ry 门旋转角 θ 与测量概率变化',
+    sliderLabel: '旋转角 θ（0 到 π）',
+    probLabel: '概率',
   },
 }
