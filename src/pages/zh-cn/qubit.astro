@@ -1,0 +1,158 @@
+---
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import QubitStateExplorer from '../../components/QubitStateExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="量子比特" description="量子比特与概率比特的主要区别" section="量子比特" locale="zh-cn" hasMath hasCircuit>
+
+
+<p>
+  量子比特把概率比特中的概率扩展为了“振幅”。
+  下面我们看看这一变化如何让状态空间从线段拓展到圆，再进一步拓展到球面（布洛赫球）。
+</p>
+
+<h2>振幅与概率</h2>
+
+<p>量子比特与概率比特十分相似，但在状态的表示方式上有两大核心区别：</p>
+
+<ol class="list-decimal">
+  <li>
+    用<strong>振幅</strong>（amplitude）代替概率来表示状态。概率只能取 0 到 1 之间的非负值，而振幅可以取负值，甚至复数。
+  </li>
+  <li>
+    测量得到各个结果的概率等于振幅大小（绝对值）的平方<Sidenote id="amplitude-prob" numbered>回想一下<a href={href('what_qpu_do_faster', 'zh-cn')}>QPU 擅长什么？</a>中，我们将向量各分量绝对值平方来计算概率的做法。</Sidenote>。也就是说：“振幅大小的平方 = 概率”。
+  </li>
+</ol>
+
+<p>
+  在 Qni 的圆圈表示中，内部蓝色圆的<strong>半径</strong>代表振幅大小（绝对值）。
+  因为圆的面积等于“半径的平方 × π”，所以蓝色圆的面积正比于概率。
+  例如上一节表格第 4 行（<Ket label="0" /> 为 80%、<Ket label="1" /> 为 20%）中，两个振幅的大小分别约为 0.894（\(\sqrt{0.8}\)）和 0.447（\(\sqrt{0.2}\)）。
+</p>
+
+<div class="my-5 flex justify-center space-x-2">
+  <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-hide-phase data-show-popup-amplitude data-show-popup-probability></qubit-circle>
+  <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-hide-phase data-show-popup-amplitude data-show-popup-probability></qubit-circle>
+</div>
+
+<h2>回顾概率比特</h2>
+
+<p>
+  首先回顾一下<a href={href('p_bit', 'zh-cn')}>概率比特</a>能取的状态（这里用 0〜1 的小数表示 0%〜100%）。
+  设状态 <Ket label="0" /> 的概率为 \(p_0\)、状态 <Ket label="1" /> 的概率为 \(p_1\)，两者都在 0 与 1 之间，且之和恒等于 1：
+</p>
+
+<p class="overflow-auto">$$p_0 + p_1 = 1\qquad (0 \leq p_0 \leq 1,\ 0 \leq p_1 \leq 1)$$</p>
+
+<p>因此，概率比特所有可能的状态都落在下面这条 45 度线段上。</p>
+
+<QubitStateExplorer mode="probability" initial={50} locale="zh-cn" />
+
+<h2>实数振幅与单位圆</h2>
+
+<p>
+  接下来把具有振幅的量子比特状态画成图形，先从实数范围内的振幅看起。
+  设状态 <Ket label="0" /> 的振幅为 \(a_0\)、状态 <Ket label="1" /> 的振幅为 \(a_1\)，在实数范围内有 \(a_0^2 = p_0,\ a_1^2 = p_1\)。
+  将其代入前面的概率等式，就得到：
+</p>
+
+<p class="overflow-x-auto"><fit-content>{String.raw`
+$$\begin{aligned}
+  p_0 + p_1 &= 1 \\
+  \Longrightarrow\ a_0^2 + a_1^2 &= 1 \qquad (-1 \leq a_0 \leq 1,\ -1 \leq a_1 \leq 1)
+\end{aligned}$$
+`}</fit-content></p>
+
+<p>
+  这个图形是半径为 1 的圆（单位圆）。由实数振幅表示的量子比特状态对应这个圆上的一个点。
+</p>
+
+<QubitStateExplorer mode="amplitude" initial={45} locale="zh-cn" />
+
+<p>
+  与概率比特的一大区别在于振幅可以取负值。
+  例如 \(a_0 = +0.71,\ a_1 = +0.71\) 与 \(a_0 = +0.71,\ a_1 = -0.71\)，虽然测得 0 和 1 的概率都是各 50%，但它们是不同的量子态（不过单次测量取出的仍然只是 0 或 1 这 1 比特）。
+</p>
+
+<h2>复数振幅与布洛赫球</h2>
+
+<p>
+  实际上，量子比特的振幅一般取<strong>复数</strong>（此时概率之和为 1 的条件用绝对值的平方写作 \(|a_0|^2 + |a_1|^2 = 1\)）。
+  复数的具体计算留到后续章节，从几何上看，单量子比特的所有纯态构成一个半径为 1 的球面<Sidenote id="bloch-sphere" numbered>归一化复振幅 \((a_0, a_1)\) 本来有 3 个实自由度，但由于全体共有的相位（全局相位）不影响测量结果而可消去，最终可用二维球面表示。原本在单位圆上相距 90° 的 \(|0\rangle\) 和 \(|1\rangle\) 在球面上变为相距 180° 的北极点与南极点。该球以瑞士物理学家<a href="https://zh.wikipedia.org/wiki/%E8%B4%B9%E5%88%A9%E5%85%8B%E6%96%AF%C2%B7%E5%B8%83%E6%B4%9B%E8%B5%AB">费利克斯·布洛赫</a>命名。</Sidenote>，称为<strong>布洛赫球</strong>（Bloch sphere）。
+</p>
+
+<figure>
+  <BlochIllustration caption="布洛赫球（拖动或按方向键可旋转视角；绿色箭头指向状态 |0⟩）。" />
+</figure>
+
+<p>
+  通俗地说，单量子比特的状态就像地球表面上的任意一点：
+  状态 <Ket label="0" /> 对应<strong>北极点</strong>，状态 <Ket label="1" /> 对应<strong>南极点</strong>。
+</p>
+
+<p>
+  正如上一章学到的，QPU 的基本操作是将酉矩阵乘到状态向量上<Sidenote id="qubit-note-3" numbered>请参阅<a href={href('what_qpu_do_faster', 'zh-cn')}>QPU 擅长什么？</a></Sidenote>。
+  对于单量子比特，酉矩阵操作在布洛赫球上表现为<strong>旋转</strong>。
+  比如旋转南极点 <Ket label="1" /> 的状态，就能将其移动到北极点 <Ket label="0" /> 或赤道上的任意位置。
+</p>
+
+<h2>用布洛赫球做实验</h2>
+
+<p>
+  Qni 模拟器内置了用于把单量子比特状态可视化为球面上一点的 <code>Bloch</code> 指令。
+  下方电路在状态 <Ket label="0" /> 之后依次排列了 4 条旋转指令（<code>X</code> 绕 x 轴旋转 180°，<code>Rx(π/2)</code>、<code>Rz(π/2)</code>、<code>Ry(π/2)</code> 分别绕各轴旋转 90°）。
+</p>
+
+<p>
+  请将面板中的 <code>Bloch</code> 拖放到导线上的各条指令之间，观察箭头在每一步的走向，并确认最后回到了北极点 <Ket label="0" />。
+  留意 <code>Rz(π/2)</code> 不会改变 0 和 1 的概率（纬度），只沿水平方向（经度）旋转。这个水平方向的角度正是下一节要学习的<strong>相位</strong>。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"Bloch\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"X\"],[\"Rx(π/2)\"],[\"Rz(π/2)\"],[\"Ry(π/2)\"]]}"}></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="概率比特用概率表示状态，而量子比特用{振幅}表示状态"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="测量得到各结果的概率等于振幅大小的{平方}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当振幅为 -0.5 时，测得对应结果的概率是多少？"
+    answer="25% (0.25)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 的圆圈表示中，内部蓝色圆的半径代表什么？"
+    answer="振幅的大小（绝对值）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`当振幅为实数时，满足 $a_0^2 + a_1^2 = 1$ 的状态在图上构成什么图形？`}
+    answer="半径为 1 的圆（单位圆）"
+  ></orbit-prompt>
+  <orbit-prompt cloze="量子比特的振幅一般取{复数}值"></orbit-prompt>
+  <orbit-prompt
+    cloze="将单量子比特的所有纯态表示为半径为 1 的球面上一点的几何图形称为{布洛赫球}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在布洛赫球上，状态 $|0\rangle$ 和 $|1\rangle$ 分别对应哪里？`}
+    answer={String.raw`$|0\rangle$ 对应北极点，$|1\rangle$ 对应南极点`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .my-5 { margin-block: 20px; }
+  .flex { display: flex; }
+  .justify-center { justify-content: center; }
+  .space-x-2 { gap: 8px; }
+  .flex :global(qubit-circle) { margin-right: 0; flex: none; }
+  .overflow-auto, .overflow-x-auto { overflow: auto; }
+  .list-decimal { list-style-type: decimal; }
+  @media (min-width: 640px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
+</style>

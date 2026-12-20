@@ -91,7 +91,8 @@ export class QubitCircle extends HTMLElement {
     needle!.setAttribute('x2', String(center - Math.sin(phase) * inner)); needle!.setAttribute('y2', String(center - Math.cos(phase) * inner)); needle!.setAttribute('stroke-width', String(stroke))
     needle!.style.display = magnitude === 0 || this.flag('data-hide-phase') ? 'none' : ''
     outline!.setAttribute('r', String(radius)); outline!.setAttribute('stroke-width', String(stroke)); outline!.setAttribute('stroke', magnitude === 0 ? '#DAD8CE' : '#6F6E69')
-    this.setAttribute('aria-label', this.valid ? `${this.ketLabel()}、振幅 ${this.amplitudeText()}、確率 ${signed(this.probability(), 4)}%、位相 ${this.phaseText()}` : '振幅が不正です')
+    const labels = circleLabels()
+    this.setAttribute('aria-label', this.valid ? `${this.ketLabel()}${labels.sep}${labels.amplitude} ${this.amplitudeText()}${labels.sep}${labels.probability} ${signed(this.probability(), 4)}%${labels.sep}${labels.phase} ${this.phaseText()}` : labels.invalid)
     if (active === this) showTooltip(this)
   }
   private amplitudeText() { return `${signed(this.real, 5)} ${signed(this.imag, 5)}i` }
@@ -103,16 +104,28 @@ export class QubitCircle extends HTMLElement {
     return `|${(Number.isSafeInteger(ket) && ket >= 0 ? ket : 0).toString(2).padStart(Math.max(1, Math.min(32, Number.isFinite(count) ? Math.floor(count) : 1)), '0')}⟩`
   }
   tooltipText() {
-    if (!this.valid) return '振幅が不正です'
+    const labels = circleLabels()
+    if (!this.valid) return labels.invalid
     const flags = ['amplitude', 'probability', 'phase']
     const explicit = flags.some(name => this.hasAttribute(`data-show-popup-${name}`))
     const rows: string[] = []
     if (this.flag('data-show-popup-header')) rows.push(`${this.ketLabel()} (${this.getAttribute('data-ket') ?? '0'})`)
-    if (!explicit || this.flag('data-show-popup-amplitude')) rows.push(`振幅: ${this.amplitudeText()}`)
-    if (!explicit || this.flag('data-show-popup-probability')) rows.push(`確率: ${signed(this.probability(), 4)}%`)
-    if (!explicit || this.flag('data-show-popup-phase')) rows.push(`位相: ${this.phaseText()}`)
+    if (!explicit || this.flag('data-show-popup-amplitude')) rows.push(`${labels.amplitude}: ${this.amplitudeText()}`)
+    if (!explicit || this.flag('data-show-popup-probability')) rows.push(`${labels.probability}: ${signed(this.probability(), 4)}%`)
+    if (!explicit || this.flag('data-show-popup-phase')) rows.push(`${labels.phase}: ${this.phaseText()}`)
     return rows.join('\n')
   }
+}
+
+function circleLabels() {
+  const lang = (document.documentElement.lang || '').toLowerCase()
+  if (lang.startsWith('en')) {
+    return { sep: ', ', amplitude: 'Amplitude', probability: 'Probability', phase: 'Phase', invalid: 'Invalid amplitude' }
+  }
+  if (lang.startsWith('zh')) {
+    return { sep: '，', amplitude: '振幅', probability: '概率', phase: '相位', invalid: '无效振幅' }
+  }
+  return { sep: '、', amplitude: '振幅', probability: '確率', phase: '位相', invalid: '振幅が不正です' }
 }
 
 if (!customElements.get('qubit-circle')) {

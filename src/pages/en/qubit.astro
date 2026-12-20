@@ -1,0 +1,158 @@
+---
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import QubitStateExplorer from '../../components/QubitStateExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Qubits" description="Key differences between qubits and probabilistic bits" section="Qubits" locale="en" hasMath hasCircuit>
+
+
+<p>
+  A qubit extends a probabilistic bit by replacing probabilities with <em>amplitudes</em>.
+  Let's see how this single change expands the state space from a line segment to a circle, and finally to a sphere (the Bloch sphere).
+</p>
+
+<h2>Amplitudes and Probabilities</h2>
+
+<p>A qubit closely resembles a probabilistic bit, with two key differences in how its state is represented:</p>
+
+<ol class="list-decimal">
+  <li>
+    Instead of probabilities, a qubit's state is described by <strong>amplitudes</strong>. While probabilities are limited to nonnegative numbers (0 to 1), amplitudes can be negative or even complex numbers.
+  </li>
+  <li>
+    The probability of obtaining each measurement outcome equals the square of the amplitude's magnitude (absolute value)<Sidenote id="amplitude-prob" numbered>Recall from <a href={href('what_qpu_do_faster', 'en')}>What Are QPUs Good At?</a> that probabilities are computed by squaring the magnitude of each vector component.</Sidenote>. In short: "amplitude magnitude squared = probability."
+  </li>
+</ol>
+
+<p>
+  In Qni's circle notation, the <strong>radius</strong> of the inner blue circle represents the amplitude's magnitude (absolute value).
+  Because a circle's area is {String.raw`\(\pi \times \text{radius}^2\)`}, the blue area is directly proportional to probability.
+  For example, in row 4 of the previous section's table (<Ket label="0" /> 80%, <Ket label="1" /> 20%), the amplitude magnitudes are about 0.894 (\(\sqrt{0.8}\)) and 0.447 (\(\sqrt{0.2}\)).
+</p>
+
+<div class="my-5 flex justify-center space-x-2">
+  <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-hide-phase data-show-popup-amplitude data-show-popup-probability></qubit-circle>
+  <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-hide-phase data-show-popup-amplitude data-show-popup-probability></qubit-circle>
+</div>
+
+<h2>Recap: Probabilistic Bits</h2>
+
+<p>
+  First, let's review the possible states of a <a href={href('p_bit', 'en')}>probabilistic bit</a> (writing 0%–100% as decimals from 0 to 1).
+  Let \(p_0\) be the probability of <Ket label="0" /> and \(p_1\) be the probability of <Ket label="1" />. Each lies between 0 and 1, and they always sum to 1:
+</p>
+
+<p class="overflow-auto">$$p_0 + p_1 = 1\qquad (0 \leq p_0 \leq 1,\ 0 \leq p_1 \leq 1)$$</p>
+
+<p>Therefore, all possible states of a probabilistic bit lie on the 45-degree line segment below.</p>
+
+<QubitStateExplorer mode="probability" initial={50} locale="en" />
+
+<h2>Real Amplitudes and the Unit Circle</h2>
+
+<p>
+  Next, let's graph the states of a qubit, starting with real-valued amplitudes.
+  Let \(a_0\) and \(a_1\) be the amplitudes of <Ket label="0" /> and <Ket label="1" />. For real amplitudes, \(a_0^2 = p_0\) and \(a_1^2 = p_1\).
+  Substituting these into the probability equation gives:
+</p>
+
+<p class="overflow-x-auto"><fit-content>{String.raw`
+$$\begin{aligned}
+  p_0 + p_1 &= 1 \\
+  \Longrightarrow\ a_0^2 + a_1^2 &= 1 \qquad (-1 \leq a_0 \leq 1,\ -1 \leq a_1 \leq 1)
+\end{aligned}$$
+`}</fit-content></p>
+
+<p>
+  This equation defines a circle of radius 1 (the unit circle). Every qubit state with real amplitudes corresponds to a point on this circle.
+</p>
+
+<QubitStateExplorer mode="amplitude" initial={45} locale="en" />
+
+<p>
+  The crucial difference from a probabilistic bit is that amplitudes can be negative.
+  For instance, \(a_0 = +0.71,\ a_1 = +0.71\) and \(a_0 = +0.71,\ a_1 = -0.71\) both give 50% probabilities for 0 and 1, yet they are distinct quantum states (even though a single measurement still yields only one bit, 0 or 1).
+</p>
+
+<h2>Complex Amplitudes and the Bloch Sphere</h2>
+
+<p>
+  In general, a qubit's amplitudes are <strong>complex numbers</strong> (the normalization condition then uses squared magnitudes: \(|a_0|^2 + |a_1|^2 = 1\)).
+  We will cover complex arithmetic in detail in a later chapter, but geometrically the pure states of a single qubit form the surface of a unit sphere<Sidenote id="bloch-sphere" numbered>A pair of normalized complex amplitudes \((a_0, a_1)\) has 3 real degrees of freedom, but a common phase shared by the whole state (global phase) has no observable effect and can be factored out, leaving a 2-dimensional sphere. States \(|0\rangle\) and \(|1\rangle\), which were 90° apart on the unit circle, sit 180° apart at the north and south poles. Named after Swiss physicist <a href="https://en.wikipedia.org/wiki/Felix_Bloch">Felix Bloch</a>.</Sidenote>. This sphere is called the <strong>Bloch sphere</strong>.
+</p>
+
+<figure>
+  <BlochIllustration caption="The Bloch sphere (drag or use arrow keys to rotate the view; the green arrow points to state |0⟩)." />
+</figure>
+
+<p>
+  Intuitively, any pure state of a single qubit corresponds to a point on Earth's surface:
+  state <Ket label="0" /> sits at the <strong>north pole</strong>, and state <Ket label="1" /> sits at the <strong>south pole</strong>.
+</p>
+
+<p>
+  As we learned in the previous chapter, basic QPU operations multiply the state vector by unitary matrices<Sidenote id="qubit-note-3" numbered>See <a href={href('what_qpu_do_faster', 'en')}>What Are QPUs Good At?</a></Sidenote>.
+  For a single qubit, every unitary operation appears as a <strong>rotation</strong> on the Bloch sphere.
+  By rotating the sphere, you can move a state from the south pole <Ket label="1" /> to the north pole <Ket label="0" /> or to any point along the equator.
+</p>
+
+<h2>Experiment with the Bloch Sphere</h2>
+
+<p>
+  The Qni simulator includes a <code>Bloch</code> display instruction that visualizes a single qubit's state on the Bloch sphere.
+  In the circuit below, state <Ket label="0" /> is followed by four rotation gates (<code>X</code> rotates 180° around the x-axis, while <code>Rx(π/2)</code>, <code>Rz(π/2)</code>, and <code>Ry(π/2)</code> rotate 90° around their respective axes).
+</p>
+
+<p>
+  Drag and drop <code>Bloch</code> from the palette between gates on the wire to watch where the arrow moves at each step—and verify that it returns to the north pole <Ket label="0" /> at the end.
+  Notice that <code>Rz(π/2)</code> rotates horizontally (changing longitude) without altering the 0/1 probabilities (latitude). That horizontal angle is the <strong>phase</strong>, which we will study in the next section.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"Bloch\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"X\"],[\"Rx(π/2)\"],[\"Rz(π/2)\"],[\"Ry(π/2)\"]]}"}></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="Whereas a probabilistic bit represents its state with probabilities, a qubit represents its state with {amplitudes}"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The probability of each measurement outcome is the {square} of the amplitude's magnitude"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If an amplitude is -0.5, what is the probability of obtaining that outcome?"
+    answer="25% (0.25)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In Qni's circle notation, what does the radius of the inner blue circle represent?"
+    answer="Amplitude magnitude (absolute value)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`For real amplitudes, what geometric shape do states satisfying $a_0^2 + a_1^2 = 1$ form?`}
+    answer="A circle of radius 1 (the unit circle)"
+  ></orbit-prompt>
+  <orbit-prompt cloze="In general, a qubit's amplitudes are {complex numbers}"></orbit-prompt>
+  <orbit-prompt
+    cloze="The unit sphere representing all pure states of a single qubit is called the {Bloch sphere}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Where do states $|0\rangle$ and $|1\rangle$ sit on the Bloch sphere?`}
+    answer={String.raw`$|0\rangle$ is at the north pole, and $|1\rangle$ is at the south pole`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .my-5 { margin-block: 20px; }
+  .flex { display: flex; }
+  .justify-center { justify-content: center; }
+  .space-x-2 { gap: 8px; }
+  .flex :global(qubit-circle) { margin-right: 0; flex: none; }
+  .overflow-auto, .overflow-x-auto { overflow: auto; }
+  .list-decimal { list-style-type: decimal; }
+  @media (min-width: 640px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
+</style>

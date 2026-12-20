@@ -1,0 +1,200 @@
+---
+import ComplexArgumentExplorer from '../../components/ComplexArgumentExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="状态向量表示" description="量子比特振幅、概率与相位的圆圈表示" section="量子比特" locale="zh-cn" hasMath>
+
+<p>
+  现在把前面看到的面积（概率）、半径（振幅大小）和表针（相位）整合在一起。
+  Qni 用一排圆圈来展示状态的方法称为<strong>状态向量表示</strong>（<strong>圆圈表示</strong>）。
+</p>
+
+<h2>状态向量与振幅</h2>
+
+<p>
+  按测量基底（<Ket label="0" /> 和 <Ket label="1" />）依次排列各振幅所得的列表称为<strong>状态向量</strong>。
+  Qni 将状态向量的每个分量可视化为一排圆圈（圆圈表示）。
+</p>
+
+<p>
+  状态向量的每个分量都是称为<strong>振幅</strong>的复数。
+  一个复数值同时包含两项信息：决定测量结果出现可能性的<strong>概率</strong>（大小），以及通过干涉间接改变概率的<strong>相位</strong>（角度）<Sidenote id="circle_notation-note-1" numbered>详见“<a href={href('phase', 'zh-cn')}>相位</a>”一节。</Sidenote>。
+</p>
+
+<h2>振幅的大小（圆的半径与面积）</h2>
+
+<p>
+  振幅 \(\alpha\) 的大小（绝对值 \(|\alpha|\)）的平方 \(|\alpha|^2\) 就是测得该状态的概率<Sidenote id="q-bit-1" numbered>详见“<a href={href('qubit', 'zh-cn')}>量子比特</a>”一节。复数 \(a + bi\) 的具体计算将在后续数学章节介绍。</Sidenote>。
+  在 Qni 的圆圈表示中，以外圈为 100%，内部蓝色圆的<strong>半径</strong>表示振幅大小，<strong>面积</strong>表示概率（因为面积为 {String.raw`\(\pi \times \text{半径}^2\)`}，正好正比于半径的平方即概率）。
+</p>
+
+<p>
+  将鼠标悬停在每个圆上（手机端点击圆），即可查看振幅、概率与相位。
+  当振幅为 \(0\) 时相位未定义，因此不会画出表针，弹窗中的相位也显示为“—”。
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>圆圈表示</th>
+        <th>振幅大小</th>
+        <th>概率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">1.00, 0.00</td>
+        <td class="num-cell">100%, 0%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.00, 1.00</td>
+        <td class="num-cell">0%, 100%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.71, 0.71</td>
+        <td class="num-cell">50%, 50%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.89, 0.45</td>
+        <td class="num-cell">80%, 20%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>振幅的辐角（表针方向）</h2>
+
+<p>
+  将振幅 \(a + bi\) 画在横轴为实部 \(a\)、纵轴为虚部 \(b\) 的<strong>复平面</strong>上，从正实轴逆时针量出的角度称为<strong>辐角</strong>（argument）。
+  这个辐角对应圆圈表示中表针的方向（相位）。
+</p>
+
+<p>
+  这里有一点需要注意：
+  标准复平面以<strong>正右方（3 点钟）为 \(0^\circ\)</strong>，而 Qni 的圆圈表示把正实轴朝上，以<strong>正上方（12 点钟）为 \(0^\circ\)</strong>（两者均以逆时针为正）。
+  拖动下方滑块，观察复平面箭头与 Qni 表针保持 90° 偏移同步旋转的样子。
+</p>
+
+<ComplexArgumentExplorer initialDeg={45} locale="zh-cn" />
+
+<p>
+  下表汇总了 <Ket label="1" /> 在几个典型辐角下的表针方向与 Qni 弹窗显示（\(-180^\circ\)〜\(+180^\circ\)）。
+  由于角度每 \(2\pi\)（\(360^\circ\)）转一圈，\(3\pi/2\)（\(270^\circ\)）在弹窗中会显示为 \(-90^\circ\)。
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>辐角</th>
+        <th>Qni 显示</th>
+        <th>圆圈表示（<Ket label="1" /> 的辐角）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num-cell">\(\pi/4\)</td>
+        <td class="num-cell">+45°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(\pi/2\)</td>
+        <td class="num-cell">+90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(\pi\)</td>
+        <td class="num-cell">+180°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(3\pi/2\)</td>
+        <td class="num-cell">-90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>小结</h2>
+
+<p>
+  在 Qni 的状态向量表示（圆圈表示）中，<strong>振幅大小由蓝色圆的半径表示</strong>（<strong>面积表示概率</strong>），<strong>相位由表针方向表示</strong>（12 点钟为 \(0^\circ\)、逆时针为正）。
+  下一章<em>QPU 指令（一）</em>将介绍操纵量子比特的具体量子门与指令。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="把量子比特各状态的振幅排成一列称为{状态向量}，Qni 用一排圆圈（{圆圈表示}）来呈现它"></orbit-prompt>
+  <orbit-prompt cloze="振幅用{复数}表示，在单个数值中同时包含{概率}与{相位}两项信息"></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 的圆圈表示中，内部蓝色圆的半径和面积分别代表什么？"
+    answer="半径代表振幅大小（绝对值），面积代表概率"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 的圆圈表示中，相位表针以哪个方向为 0°，向哪边旋转为正？"
+    answer="正上方（12 点钟）为 0°，逆时针旋转为正"
+  ></orbit-prompt>
+  <orbit-prompt cloze="振幅 $a + bi$ 的相位由它在复平面上的{辐角}决定"></orbit-prompt>
+  <orbit-prompt
+    question="振幅 $a + bi$ 的辐角在图上如何表示？"
+    answer="在复平面上从正实轴（横轴）逆时针到点 (a, b) 的夹角"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/circle-notation/argument_of_complex.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当辐角为 $3\pi/2$（$270^\circ$）时，Qni 弹窗中的相位显示为多少度，表针指向哪个方向？"
+    answer="-90°，表针指向正右方（3 点钟）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .table-wrap { margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; color: #575653; font-weight: 600; }
+  td { padding: 10px 8px; border-bottom: 1px solid #DAD8CE; vertical-align: middle; }
+  th:first-child, td:first-child { padding-left: 0; }
+  .circles-cell { display: flex; align-items: center; gap: 16px; padding-right: 14px; }
+  .circles-cell :global(qubit-circle) { margin-right: 0; flex: none; }
+  .num-cell { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 400px) {
+    th, td { padding: 8px 4px; font-size: 13px; }
+    .circles-cell { gap: 10px; padding-right: 14px; }
+    .num-cell { white-space: normal; }
+  }
+  @media (min-width: 640px) { .table-wrap { width: var(--prose-width); margin-right: auto; } }
+</style>

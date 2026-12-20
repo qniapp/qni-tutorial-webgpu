@@ -1,0 +1,152 @@
+---
+import ProbabilityLineExplorer from '../../components/ProbabilityLineExplorer.astro'
+import ProbabilisticBitLab from '../../components/ProbabilisticBitLab.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="概率比特" description="具有概率状态的比特与测量机制" section="量子比特" locale="zh-cn">
+
+
+<p>
+  对量子计算机进行测量时，结果会按照概率出现<Sidenote id="what-qpu-do-faster" numbered>请参阅<a href={href('what_qpu_do_faster', 'zh-cn')}>QPU 擅长什么？</a></Sidenote>。
+  在进入量子比特之前，先来熟悉一种只由概率驱动的比特。
+</p>
+
+<h2>经典比特</h2>
+
+<p>
+  我们日常使用的计算机中的比特（也称<strong>经典比特</strong><Sidenote id="classical-bit" numbered>类比量子力学与经典力学的对应关系，当我们将量子计算机的比特称为量子比特时，便将传统计算机的比特称为经典比特。</Sidenote>）只能取 0 或 1 中确定的某一个值。
+  从经典比特中读出的值只有 0 或 1，在计算过程中的状态也始终明确为 0 或 1。
+</p>
+
+<h2>概率</h2>
+
+<p>
+  概率是用数值衡量某件事发生可能性大小的概念，例如“元旦下雪的概率为 10%”或“台风登陆的概率为 80%”。
+  必然发生的事件概率为 100%，绝对不会发生的事件概率为 0%。
+</p>
+
+<p>
+  举个身边的例子：抛硬币（假设硬币必然正面朝上或反面朝上）。
+  把硬币抛起后不看结果、用手盖住，手心里的硬币就有“正面”和“反面”两种可能。
+  如果是质地均匀的硬币，正面和反面的概率各为 50%。
+  除此之外，理论上还可以有无数种变化，例如容易出正面的硬币（正面 60.8%、反面 39.2%），或者两面都是反面的作弊硬币（正面 0%、反面 100%）。
+</p>
+
+<p>
+  由于正面和反面的概率之和必然等于 100%<Sidenote id="probability-100" numbered>在概率论中，互斥且穷尽所有可能性的事件，其概率之和恒为 100%。</Sidenote>，所有可能的概率组合都可以表示为下图线段上的点。
+  横轴表示正面朝上的概率（0〜100%），纵轴表示反面朝上的概率（0〜100%）。
+  任何硬币的概率分布都对应这条线段上的某一个点。
+</p>
+
+<ProbabilityLineExplorer mode="coin" initial={50} locale="zh-cn" />
+
+<h2>概率比特</h2>
+
+<p>
+  本教程把通过为 0 和 1 分别赋予概率来表示状态的模型称为<strong>概率比特</strong>。
+  计算过程中的概率比特，可以想象成硬币盖在手心里、尚未揭开看正反面的状态。
+  将硬币正面对应值 0、反面对应值 1，概率比特就可以处于诸如“60% 的概率为 0、40% 的概率为 1”的概率状态（概率分布）。
+</p>
+
+<p>
+  计算结束后取出结果的操作称为<strong>测量</strong>。
+  一旦测量，概率便坍缩为 100% 或 0%，最终只得到 0 或 1 中的一个确定值。
+  也就是说，测量后的状态与经典比特无法区分。
+  此外，仅凭单次测量结果无法确定原来的概率，要知道原本的概率分布，必须反复准备相同的状态并进行多次测量，统计各自出现的比例。
+</p>
+
+<p>
+  那么，可以对这种概率比特进行计算吗？
+  概率比特的核心思路，就是在用数值保留不确定性的前提下推进计算。
+  例如，对“0 占 60%、1 占 40%”的概率比特执行交换 0 和 1 的<strong>翻转（NOT）</strong>操作，无需测量即可将状态变为“0 占 40%、1 占 60%”。
+  在下方模拟器中试试翻转操作，并观察将测量次数从 1 次增加到 1,000 次时的统计变化。
+</p>
+
+<ProbabilisticBitLab initial={60} locale="zh-cn" />
+
+<h2>概率比特能够表示的状态</h2>
+
+<p>
+  将前面图中的“正面”改读为 0、“反面”改读为 1，来对比经典比特与概率比特所能取的状态。
+  经典比特始终只能处于确定的 0 或 1 状态，因此在图上只对应线段的两个端点：(100%, 0%) 和 (0%, 100%)。
+</p>
+
+<ProbabilityLineExplorer mode="comparison" initial={60} locale="zh-cn" />
+
+<p>
+  相比之下，概率比特可以取线段上的任意一点——理论上拥有无穷多个状态。
+  线段两端恰好对应经典比特，中间绵延不断的无数个点则是概率比特特有的状态。
+</p>
+
+<p>
+  为了感受状态能被划分得多细，不妨做一个数学上的思想实验。
+  因为概率是实数，理论上可以用二进制小数把 0 的概率指定到任意精度，例如 <code>0.11001001011…</code>。
+  在纯数学层面，甚至可以把维基百科的全部词条、YouTube 的全部视频以及互联网上所有猫咪图片的二进制数据，都编进小数点后的 0 和 1 序列里。
+</p>
+
+<figure>
+  <img
+    src={`${base}images/zh-cn/p-bit/probability_data_encoding.svg`}
+    alt="将海量 0/1 序列编入概率小数位的思想实验：将维基百科全词条、YouTube 全视频、全网猫咪图片转为二进制小数 0.11001001011… 对应线段上的一点，但测量时仍只能取出 0 或 1。"
+  />
+</figure>
+
+<p>
+  ……不过，在现实设备中绝不可能把如此庞大的数据塞进 1 个比特里随意操控。
+  物理控制精度与噪声都有极限，而且测量一次只能读出 0 或 1 这 1 比特的信息。
+  同时，拥有无穷多个连续状态在经典随机计算中也同样成立，单凭这一点并不能让量子计算机更快。
+  量子计算机真正强大的关键（振幅与“干涉”），我们将在接下来的几节里循序渐进地学习。
+</p>
+
+<p>
+  概率比特是理解量子比特的基础。
+  量子比特在测量时同样会按概率得到 0 或 1，但测量前的状态不是直接用概率、而是用“振幅”来描述的，由此衍生出<strong>叠加态</strong>与干涉等量子特有的性质。
+  下一节我们先借助 Qni 的圆圈表示来直观认识这种状态。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="类比量子力学与经典力学的对应关系，传统计算机的比特称为{经典比特}">
+  </orbit-prompt>
+  <orbit-prompt
+    question="1 个经典比特可以拥有几种状态？"
+    answer="2 种（0 和 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="像“60% 的概率为 0、40% 的概率为 1”这样具有概率状态的比特称为{概率比特}"
+  >
+  </orbit-prompt>
+  <orbit-prompt
+    question="在概率比特中，当测得 0 的概率为 70% 时，测得 1 的概率是多少？"
+    answer="30%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 个概率比特在理论上可以拥有多少种状态？"
+    answer="无穷多种"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 1 个概率比特进行 1 次测量，可以得到什么值？"
+    answer="0 或 1"
+  >
+  </orbit-prompt>
+  <orbit-prompt
+    question="仅凭 1 次测量结果，能否确定概率比特原来的概率？"
+    answer="不能（只能得到一个 0 或 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 0 占 60%、1 占 40% 的概率比特执行翻转（NOT）操作后，概率会如何变化？"
+    answer="变为 0 占 40%、1 占 60%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="以 0 的概率为横轴、1 的概率为纵轴绘制概率比特的所有状态，会得到什么图形？"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/p-bit/p_bit_line_01.svg"
+    answer="连接 (100%, 0%) 与 (0%, 100%) 的一条斜向线段"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

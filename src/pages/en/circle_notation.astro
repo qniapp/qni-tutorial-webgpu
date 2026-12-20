@@ -1,0 +1,200 @@
+---
+import ComplexArgumentExplorer from '../../components/ComplexArgumentExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="State Vector Notation" description="Circle notation for qubit amplitudes, probabilities, and phases" section="Qubits" locale="en" hasMath>
+
+<p>
+  Let's bring together area (probability), radius (amplitude magnitude), and the needle (phase) into one unified view.
+  Qni's way of displaying a state as a row of circles is called <strong>state vector notation</strong> (or <strong>circle notation</strong>).
+</p>
+
+<h2>State Vectors and Amplitudes</h2>
+
+<p>
+  A list of amplitudes ordered by measurement basis (<Ket label="0" /> and <Ket label="1" />) is called a <strong>state vector</strong>.
+  Qni visualizes each component of the state vector as a circle in a row (circle notation).
+</p>
+
+<p>
+  Each entry of the state vector is a complex number called an <strong>amplitude</strong>.
+  A single complex number packs two pieces of information: <strong>probability</strong> (from its magnitude) and <strong>phase</strong> (from its angle), which indirectly alters probabilities through interference<Sidenote id="circle_notation-note-1" numbered>See <a href={href('phase', 'en')}>Phase</a> for details.</Sidenote>.
+</p>
+
+<h2>Amplitude Magnitude (Circle Radius and Area)</h2>
+
+<p>
+  Squaring the magnitude (absolute value \(|\alpha|\)) of an amplitude \(\alpha\) gives \(|\alpha|^2\), the probability of measuring that outcome<Sidenote id="q-bit-1" numbered>See <a href={href('qubit', 'en')}>Qubits</a> for details. Concrete complex-number calculations for \(a + bi\) are covered later in the math chapter.</Sidenote>.
+  In Qni's circle notation, taking the outer circle as 100%, the inner blue circle's <strong>radius</strong> represents the amplitude magnitude and its <strong>area</strong> represents probability (since area is \(\pi r^2\), it is proportional to the squared radius).
+</p>
+
+<p>
+  Hover over any circle (or tap it on mobile) to inspect its amplitude, probability, and phase.
+  When the amplitude is \(0\), phase is undefined, so no needle is drawn and the popup shows "—" for phase.
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Circle Notation</th>
+        <th>Amplitude Magnitude</th>
+        <th>Probability</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">1.00, 0.00</td>
+        <td class="num-cell">100%, 0%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.00, 1.00</td>
+        <td class="num-cell">0%, 100%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.71, 0.71</td>
+        <td class="num-cell">50%, 50%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.89, 0.45</td>
+        <td class="num-cell">80%, 20%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Amplitude Argument (Needle Direction)</h2>
+
+<p>
+  When an amplitude \(a + bi\) is plotted on the <strong>complex plane</strong> with the real part \(a\) on the horizontal axis and the imaginary part \(b\) on the vertical axis, the angle measured counterclockwise from the positive real axis is its <strong>argument</strong>.
+  This argument determines the needle's direction (phase) in circle notation.
+</p>
+
+<p>
+  There is one small convention to watch for:
+  on a standard complex plane, <strong>right (3 o'clock) is \(0^\circ\)</strong>, whereas Qni's circle notation rotates the positive real axis upward so <strong>straight up (12 o'clock) is \(0^\circ\)</strong> (counterclockwise is positive in both).
+  Move the slider below to watch the complex-plane arrow and Qni's needle rotate together with this fixed 90° offset.
+</p>
+
+<ComplexArgumentExplorer initialDeg={45} locale="en" />
+
+<p>
+  The table below summarizes the needle direction and Qni popup readout (\(-180^\circ\) to \(+180^\circ\)) for common arguments of <Ket label="1" />.
+  Because angles wrap around every \(2\pi\) (\(360^\circ\)), \(3\pi/2\) (\(270^\circ\)) appears in the popup as \(-90^\circ\).
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Argument</th>
+        <th>Qni Display</th>
+        <th>Circle Notation (<Ket label="1" /> Argument)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num-cell">\(\pi/4\)</td>
+        <td class="num-cell">+45°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(\pi/2\)</td>
+        <td class="num-cell">+90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(\pi\)</td>
+        <td class="num-cell">+180°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+      <tr>
+        <td class="num-cell">\(3\pi/2\)</td>
+        <td class="num-cell">-90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Summary</h2>
+
+<p>
+  In Qni's state vector notation (circle notation), <strong>amplitude magnitude is the blue circle's radius</strong> (<strong>area is probability</strong>), and <strong>phase is the clock-hand needle's direction</strong> (12 o'clock is \(0^\circ\), counterclockwise is positive).
+  In the next chapter, <em>QPU Instructions Part 1</em>, we will explore concrete gates and instructions that manipulate qubits.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="The list of amplitudes for each qubit state is called a {state vector}, which Qni draws as a row of circles ({circle notation})"></orbit-prompt>
+  <orbit-prompt cloze="An amplitude is a {complex number} that encodes both {probability} and {phase} in a single value"></orbit-prompt>
+  <orbit-prompt
+    question="In Qni's circle notation, what do the radius and area of the inner blue circle represent?"
+    answer="Radius represents amplitude magnitude (absolute value); area represents probability"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In Qni's circle notation, which direction is 0° for the phase needle, and which way is positive?"
+    answer="Straight up (12 o'clock) is 0°, and counterclockwise is positive"
+  ></orbit-prompt>
+  <orbit-prompt cloze="The phase of an amplitude $a + bi$ is its {argument} on the complex plane"></orbit-prompt>
+  <orbit-prompt
+    question="How is the argument of an amplitude $a + bi$ depicted on the complex plane?"
+    answer="The counterclockwise angle from the positive real (horizontal) axis to the point (a, b)"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/circle-notation/argument_of_complex.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When the argument is $3\pi/2$ ($270^\circ$), what angle does Qni's popup show, and which way does the needle point?"
+    answer="-90°, with the needle pointing right (3 o'clock)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .table-wrap { margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; color: #575653; font-weight: 600; }
+  td { padding: 10px 8px; border-bottom: 1px solid #DAD8CE; vertical-align: middle; }
+  th:first-child, td:first-child { padding-left: 0; }
+  .circles-cell { display: flex; align-items: center; gap: 16px; padding-right: 14px; }
+  .circles-cell :global(qubit-circle) { margin-right: 0; flex: none; }
+  .num-cell { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 400px) {
+    th, td { padding: 8px 4px; font-size: 13px; }
+    .circles-cell { gap: 10px; padding-right: 14px; }
+    .num-cell { white-space: normal; }
+  }
+  @media (min-width: 640px) { .table-wrap { width: var(--prose-width); margin-right: auto; } }
+</style>

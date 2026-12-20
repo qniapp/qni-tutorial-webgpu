@@ -1,0 +1,168 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import SuperpositionCircleExplorer from '../../components/SuperpositionCircleExplorer.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="Superposition" description="Visualizing superposition states with circle notation" section="Qubits" locale="en" hasMath>
+
+
+<p>
+  In Qni, a qubit's superposition state is drawn as two circles.
+  Here we learn how to read the probabilities and ket notation, and in the next section we will see what sets qubits apart from probabilistic bits.
+</p>
+
+<h2>Viewing Superposition with Circle Notation</h2>
+
+<p>
+  When a single qubit is in a superposition of 0 and 1, Qni displays two circles side by side like this:
+</p>
+
+<div class="my-5 flex flex-row items-center justify-center">
+  <div class="flex flex-row space-x-2">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+  </div>
+</div>
+
+<p>
+  The left circle corresponds to measuring 0, and the right circle corresponds to measuring 1.
+  Taking the outer circle as 100%, the <strong>area of the inner blue circle</strong> represents each outcome's probability.
+  In the example above, each inner circle covers half the area, so measurement yields 0 or 1 with 50% probability each.
+  Hover over a circle (or tap it on mobile) to inspect its exact probability.
+</p>
+
+<h2>Dirac Kets</h2>
+
+<p>
+  The labels <Ket label="0" /> and <Ket label="1" /> beneath the circles are standard notation in quantum mechanics and quantum computing called <strong>Dirac kets</strong> (or simply <strong>kets</strong>).
+  They denote "the state that definitely yields 0 when measured" and "the state that definitely yields 1 when measured," respectively.
+  We will study them formally as vectors in a later chapter, but for now you can treat them as labels distinguishing the definite 0 and 1 states.
+</p>
+
+<h2>Different Probability Combinations</h2>
+
+<p>
+  The probabilities of <Ket label="0" /> and <Ket label="1" /> can take any values from 0% to 100% as long as they add up to 100%.
+  Drag the slider below to watch the areas of the two inner circles change together (at 50%, the area is half, so the radius looks larger than half).
+</p>
+
+<SuperpositionCircleExplorer initial={50} locale="en" />
+
+<p>Here are several representative combinations:</p>
+
+<div class="my-5">
+  <table>
+    <thead>
+      <tr>
+        <th>State (Probabilities)</th>
+        <th>Circle Notation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 100%, <Ket label="1" /> 0%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="1.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 0%, <Ket label="1" /> 100%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="1.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 50%, <Ket label="1" /> 50%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 80%, <Ket label="1" /> 20%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Rows 1 and 2 represent definite states that always yield 0 or 1 when measured, just like a classical bit.
+  We simply call the 100% <Ket label="0" /> state "state <Ket label="0" />" and the 100% <Ket label="1" /> state "state <Ket label="1" />."
+</p>
+
+<h2>Measuring a Superposition State</h2>
+
+<p>
+  States like rows 3 and 4, which assign nonzero probability to both <Ket label="0" /> and <Ket label="1" />, are <strong>superposition states</strong>.
+  When you measure a qubit in superposition, the prior probability distribution is lost and the qubit settles into either state <Ket label="0" /> (row 1) or state <Ket label="1" /> (row 2) according to the outcome.
+</p>
+
+<p>
+  So far we have only looked at probabilities, so this may look identical to the probabilistic bit from the previous section.
+  With qubits, however, two distinct superposition states can share the exact same 0 and 1 probabilities.
+  What distinguishes them are the inner circle's <em>radius</em> (amplitude magnitude) and <em>phase</em>. Starting in the next section, we will explore these uniquely quantum properties in detail.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="In Qni's circle notation, taking the outer circle as 100%, the {area} of the inner circle represents the probability of measuring 0 or 1">
+  </orbit-prompt>
+  <orbit-prompt cloze={String.raw`Symbols such as $|0\rangle$ and $|1\rangle$ are called Dirac {kets}`}>
+  </orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What do the probabilities of $|0\rangle$ and $|1\rangle$ always add up to?`}
+    answer="100%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`How is state $|0\rangle$ shown in Qni's circle notation?`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/superposition/superposition_100_0.svg"
+    answer={String.raw`The left circle ($|0\rangle$) is completely filled (100%) and the right circle ($|1\rangle$) is empty`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`How is state $|1\rangle$ shown in Qni's circle notation?`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/superposition/superposition_0_100.svg"
+    answer={String.raw`The left circle ($|0\rangle$) is empty and the right circle ($|1\rangle$) is completely filled (100%)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens when you measure this state?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/superposition/superposition_50_50.svg"
+    answer={String.raw`It becomes $|0\rangle$ or $|1\rangle$ with 50% probability each`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens when you measure a qubit in a superposition state?"
+    answer={String.raw`The prior probability distribution is lost and the qubit settles into either $|0\rangle$ or $|1\rangle$`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .my-5 { margin-block: 20px; }
+  .flex { display: flex; }
+  .flex-row { flex-direction: row; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .space-x-2 { gap: 8px; }
+  .flex :global(qubit-circle) { margin-right: 0; flex: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; }
+  td { padding: 8px; border-bottom: 1px solid #DAD8CE; }
+  th:first-child, td:first-child { padding-left: 0; }
+  td.align-middle { vertical-align: middle; }
+  @media (min-width:640px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
+</style>
