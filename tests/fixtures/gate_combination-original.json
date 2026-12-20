@@ -3,7 +3,10 @@
   "slug": "gate_combination",
   "description": "基本ゲートを組み合わせて別のゲートを作る方法と回路の変形",
   "sidenotes": [],
-  "images": [],
+  "images": [
+    "images/gate-combination/bob_and_eve_qstation.jpg",
+    "images/gate-combination/bob_sqrt_x_discovery.jpg"
+  ],
   "orbitPrompts": 6,
   "orbit": [
     {

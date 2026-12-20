@@ -5,6 +5,7 @@ import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
 import { href } from '../../data/navigation'
 
 const s = Math.SQRT1_2
+const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="Combining Gates" description="Building new gates from basic ones and rewriting equivalent circuits" section="QPU Operations 1" locale="en" hasMath hasCircuit>
 
@@ -20,6 +21,15 @@ const s = Math.SQRT1_2
   His classmate Eve loves bragging about her brand-new QStation 7 quantum computer, while Bob only has an outdated QStation 5 mini.
   Even so, Bob always manages to build quantum circuits just as capable as Eve's using only the basic gates on hand.
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_and_eve_qstation.jpg`}
+    alt="Illustration of Bob happily tinkering with his retro QStation 5 mini while his classmate Eve smugly shows off her sleek new QStation 7"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <p>
   For example, Bob's QStation 5 mini does not have a <code>PHASE(π)</code> (<a href={href('phase_gate', 'en')}>Z gate</a>).
@@ -228,6 +238,15 @@ const s = Math.SQRT1_2
   Combining gates also lets us invent brand-new operations.
   As another example, combining <code>H</code> and <code>PHASE(π/2)</code> (<a href={href('phase_gate', 'en')}>S gate</a>)—both available on many quantum computers—creates the <strong>square-root-of-X gate</strong> (<code>√X</code>, labeled <code>X^½</code> in Qni's palette).
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_sqrt_x_discovery.jpg`}
+    alt="Illustration of Bob having a eureka moment at his desk next to his QStation 5 mini, discovering that H - P(π/2) - H equals the √X gate"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <div class="qc-figure eq-figure">
   <div class="eq-row">
@@ -533,6 +552,19 @@ const s = Math.SQRT1_2
 </TutorialLayout>
 
 <style>
+  .story-figure {
+    margin: 20px 0;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .story-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #DAD8CE;
+  }
+
   .qc-figure {
     display: flex;
     flex-direction: column;

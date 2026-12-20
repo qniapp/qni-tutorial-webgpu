@@ -5,6 +5,7 @@ import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
 import { href } from '../../data/navigation'
 
 const s = Math.SQRT1_2
+const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="组合门" description="用基本门组合构造新量子门与电路等价变形" section="QPU 指令（一）" locale="zh-cn" hasMath hasCircuit>
 
@@ -20,6 +21,15 @@ const s = Math.SQRT1_2
   同校的伊芙总爱炫耀她弄到的最新量子计算机 QStation 7，而鲍勃只有一台老旧的 QStation 5 mini。
   即便如此，鲍勃总能仅凭手头的基本门搭出毫不逊色于伊芙的量子电路。
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_and_eve_qstation.jpg`}
+    alt="鲍勃开心地改造老旧的 QStation 5 mini，而同学伊芙得意地炫耀最新款 QStation 7 的插画"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <p>
   比如鲍勃的 QStation 5 mini 没有 <code>PHASE(π)</code>（<a href={href('phase_gate', 'zh-cn')}>Z 门</a>）。
@@ -228,6 +238,15 @@ const s = Math.SQRT1_2
   组合门的思路还能用来创造全新的门。
   再举一个例子：把许多量子计算机都内置的 <code>H</code> 门和 <code>PHASE(π/2)</code>（<a href={href('phase_gate', 'zh-cn')}>S 门</a>）组合起来，就能得到<strong>平方根 X 门</strong>（<code>√X</code>，在 Qni 工具栏中写作 <code>X^½</code>）。
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_sqrt_x_discovery.jpg`}
+    alt="鲍勃在 QStation 5 mini 前灵光一现，发现 H - P(π/2) - H 等于平方根 X 门（√X）的插画"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <div class="qc-figure eq-figure">
   <div class="eq-row">
@@ -533,6 +552,19 @@ const s = Math.SQRT1_2
 </TutorialLayout>
 
 <style>
+  .story-figure {
+    margin: 20px 0;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .story-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #DAD8CE;
+  }
+
   .qc-figure {
     display: flex;
     flex-direction: column;
