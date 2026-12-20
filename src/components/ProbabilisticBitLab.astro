@@ -89,8 +89,6 @@ const t = probabilisticBitLabStrings[locale]
         </div>
       </div>
     </div>
-
-    <figcaption>{t.caption}</figcaption>
   </figure>
   <noscript><p>{t.noscript}</p></noscript>
 </probabilistic-bit-lab>
@@ -399,13 +397,6 @@ if (!customElements.get('probabilistic-bit-lab')) {
     font-variant-numeric: tabular-nums;
     color: var(--ink);
     white-space: nowrap;
-  }
-
-  figcaption {
-    margin-top: 12px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--muted);
   }
 
   @media (max-width: 480px) {

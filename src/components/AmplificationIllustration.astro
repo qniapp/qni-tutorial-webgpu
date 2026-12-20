@@ -58,8 +58,6 @@ const otherAmp = String(Math.sqrt((1 - 0.98 ** 2) / 15))
       ))}
     </div>
   </div>
-
-  <p class="amp-caption">{t.caption}</p>
 </div>
 
 <script>
@@ -89,10 +87,7 @@ const otherAmp = String(Math.sqrt((1 - 0.98 ** 2) / 15))
 
 <style>
   .amp-card {
-    padding: 16px;
-    border: 1px solid #E6E4D9;
-    border-radius: 12px;
-    background: #F2F0E5;
+    margin: 20px 0;
   }
 
   .amp-stage {
@@ -143,18 +138,7 @@ const otherAmp = String(Math.sqrt((1 - 0.98 ** 2) / 15))
     outline-offset: 3px;
   }
 
-  .amp-caption {
-    margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #575653;
-  }
-
   @media (max-width: 400px) {
-    .amp-card {
-      padding: 12px;
-    }
-
     .states {
       grid-template-columns: repeat(4, 32px);
       gap: 8px;

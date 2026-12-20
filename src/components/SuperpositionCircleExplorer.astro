@@ -48,8 +48,6 @@ const initR1 = (R * Math.sqrt((100 - initial) / 100)).toFixed(2)
         data-part="slider"
       />
     </div>
-
-    <figcaption>{t.caption}</figcaption>
   </figure>
   <noscript><p>{t.noscript}</p></noscript>
 </superposition-circle-explorer>
@@ -196,11 +194,4 @@ if (!customElements.get('superposition-circle-explorer')) {
   input[type="range"]:focus-visible { outline: none; }
   input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
   input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
-
-  figcaption {
-    margin-top: 8px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--muted);
-  }
 </style>

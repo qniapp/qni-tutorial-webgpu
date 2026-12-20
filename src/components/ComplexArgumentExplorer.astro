@@ -109,7 +109,6 @@ const patternId = `arg-grid-${locale}`
     <noscript>
       <p class="noscript-note">{t.noscript}</p>
     </noscript>
-    <figcaption>{t.caption}</figcaption>
   </figure>
 </complex-argument-explorer>
 
@@ -280,10 +279,6 @@ const patternId = `arg-grid-${locale}`
 
   figure {
     margin: 0;
-    padding: 16px;
-    border: 1px solid #E6E4D9;
-    border-radius: 12px;
-    background: #F2F0E5;
   }
 
   .explorer-body {
@@ -462,13 +457,6 @@ const patternId = `arg-grid-${locale}`
     border-radius: 6px;
   }
 
-  figcaption {
-    margin-top: 10px;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #575653;
-  }
-
   .noscript-note {
     margin: 10px 0 0;
     font-size: 12.5px;
@@ -476,10 +464,6 @@ const patternId = `arg-grid-${locale}`
   }
 
   @media (max-width: 560px) {
-    figure {
-      padding: 12px;
-    }
-
     .explorer-body {
       grid-template-columns: 1fr;
     }
