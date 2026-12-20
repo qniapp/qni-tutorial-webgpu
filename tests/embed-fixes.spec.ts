@@ -89,22 +89,22 @@ for (const { width, dpr } of [{ width: 1440, dpr: 1 }, { width: 390, dpr: 2 }]) 
       expect(difference(colors[0], colors[1]), 'toolbar remains distinct from the canvas background').toBeGreaterThan(8)
 
       const box = (await canvas.boundingBox())!
-      // Remove H through the native UI, leaving |0> then Y, whose final state is i|1>.
+      // Remove H through the native UI, leaving |0> then Z, whose final state is |0>.
       await page.mouse.move(box.x + 144, box.y + 138)
       await page.mouse.down()
       await page.mouse.move(box.x + 144, box.y + 15, { steps: 20 })
       await page.mouse.up()
       await page.mouse.move(box.x + box.width - 10, box.y + box.height - 10)
-      await expect.poll(read).toEqual({ cols: [['|0>'], ['Y']], step: 1, vector: [0, 0, 0, 1] })
+      await expect.poll(read).toEqual({ cols: [['|0>'], ['Z']], step: 1, vector: [1, 0, 0, 0] })
 
       await page.mouse.click(box.x + 28, box.y + 22) // Undo
       await expect.poll(async () => {
         const state = await read()
         return { ...state, vector: state.vector.map(n => Math.round(n * 1e6) / 1e6) }
-      }).toEqual({ cols: [['|0>'], ['H'], ['Y']], step: 2, vector: [0, -0.707107, 0, 0.707107] })
+      }).toEqual({ cols: [['|0>'], ['H'], ['Z']], step: 2, vector: [0.707107, 0, -0.707107, 0] })
 
       await page.mouse.click(box.x + 68, box.y + 22) // Redo
-      await expect.poll(read).toEqual({ cols: [['|0>'], ['Y']], step: 1, vector: [0, 0, 0, 1] })
+      await expect.poll(read).toEqual({ cols: [['|0>'], ['Z']], step: 1, vector: [1, 0, 0, 0] })
     })
   })
 }
