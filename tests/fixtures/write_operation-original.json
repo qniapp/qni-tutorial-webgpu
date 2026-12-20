@@ -1,68 +1,92 @@
 {
   "title": "WRITE 命令",
   "slug": "write_operation",
-  "description": "量子ビットの初期化とリセット",
+  "description": "量子ビットを |0⟩ または |1⟩ に強制的にリセットする命令",
   "sidenotes": [],
   "images": [],
-  "orbitPrompts": 4,
+  "orbitPrompts": 5,
   "orbit": [
     {
-      "question": "量子ビットの状態を強制的に初期化する量子ゲートの名前は?",
-      "answer": "WRITE ゲート"
+      "cloze": "量子ビットの状態を強制的に |0⟩ または |1⟩ にリセットする QPU 命令を {WRITE 命令} と呼ぶ"
     },
     {
-      "question": "WRITE ゲートの作用は?",
-      "answer": "量子ビットの状態を強制的に |0⟩ や |1⟩ に初期化する"
+      "question": "量子回路の計算開始時に WRITE 命令で初期化を行うのはなぜか?",
+      "answer": "既知の状態（|0⟩ や |1⟩）から始めないと、その後の計算結果が定まらないため"
     },
     {
-      "cloze": "WRITE ゲートが量子ビットを強制的に初期化する際、量子ビットの{振幅の大きさ}と{位相}の情報を破壊する"
+      "question": "重ね合わせ状態にある量子ビットに WRITE 0 を適用すると、どの状態になる?",
+      "answer": "元の振幅の大きさや位相にかかわらず、強制的に |0⟩ にリセットされる"
     },
     {
-      "question": "WRITE ゲートが逆演算を持たないのはなぜか?",
-      "answer": "WRITE ゲートは振幅の大きさと位相の情報を破壊するので、逆演算で元に戻すための情報が失われるため"
+      "question": "WRITE 命令は可逆な量子ゲートか、非可逆な QPU 命令か?",
+      "answer": "非可逆な QPU 命令（逆演算を持たない）"
+    },
+    {
+      "question": "WRITE 命令が逆演算を持たないのはなぜか?",
+      "answer": "異なるどの入力状態でも同じ出力（|0⟩ または |1⟩）になり（多対一）、出力から元の状態を特定できないため"
     }
   ],
   "circuits": [],
   "amplitudes": [
     {
-      "amplitude": "-0.38268",
+      "amplitude": "-0.3826834323650898",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
-      "amplitude": "0.7855 - 0.48636i",
+      "amplitude": "0.8001031451912656 - 0.4619397662556433i",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "1",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
-      "amplitude": "0.28483 - 0.34391i",
+      "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
-      "amplitude": "-0.82603 + 0.34391i",
+      "amplitude": "0.35355339059327384 + 0.6123724356957946i",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
+    },
+    {
+      "amplitude": "1",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.35355339059327384 - 0.3535533905932738i",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "-0.6123724356957945 + 0.6123724356957946i",
+      "ket": "1",
+      "size": "base"
     },
     {
       "amplitude": "0",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "1",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     }
   ]
 }

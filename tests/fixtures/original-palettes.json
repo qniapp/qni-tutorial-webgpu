@@ -54,7 +54,11 @@
   ],
   "write_operation": [
     [],
-    []
+    [
+      "|0>",
+      "H",
+      "X"
+    ]
   ],
   "measurement_operation": [
     []
