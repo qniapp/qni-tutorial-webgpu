@@ -41,8 +41,8 @@ import { href } from '../data/navigation'
     <thead>
       <tr>
         <th>円表示</th>
-        <th>振幅の大きさ（<Ket label="0" />, <Ket label="1" />）</th>
-        <th>確率（<Ket label="0" />, <Ket label="1" />）</th>
+        <th>振幅の大きさ</th>
+        <th>確率</th>
       </tr>
     </thead>
     <tbody>
@@ -183,13 +183,18 @@ import { href } from '../data/navigation'
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .table-wrap { margin: 20px 0; overflow-x: auto; }
+  .table-wrap { margin: 20px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
-  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; color: #575653; font-weight: 600; white-space: nowrap; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; color: #575653; font-weight: 600; }
   td { padding: 10px 8px; border-bottom: 1px solid #DAD8CE; vertical-align: middle; }
   th:first-child, td:first-child { padding-left: 0; }
   .circles-cell { display: flex; align-items: center; gap: 16px; }
   .circles-cell :global(qubit-circle) { margin-right: 0; flex: none; }
   .num-cell { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 400px) {
+    th, td { padding: 8px 4px; font-size: 13px; }
+    .circles-cell { gap: 10px; }
+    .num-cell { white-space: normal; }
+  }
   @media (min-width: 640px) { .table-wrap { width: var(--prose-width); margin-right: auto; } }
 </style>
