@@ -120,6 +120,24 @@ export interface QubitStateStrings {
   noscript: string
 }
 
+export interface RelativePhaseStrings {
+  figureLabel: string
+  globalLabel: string
+  globalSliderAria: string
+  relativeLabel: string
+  relativeSliderAria: string
+  diffLabel: string
+  caption: string
+  noscript: string
+}
+
+export interface AmplificationDiagramStrings {
+  beforeLabel: string
+  afterLabel: string
+  caption: string
+  circleAriaTemplate: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -501,5 +519,59 @@ export const qubitStateStrings: Record<Locale, QubitStateStrings> = {
     ampValueTemplate: 'a0 = {a0}（概率 {p0}），a1 = {a1}（概率 {p1}）',
     probPrefix: '概率',
     noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const relativePhaseStrings: Record<Locale, RelativePhaseStrings> = {
+  ja: {
+    figureLabel: '全体位相と相対位相の体験図',
+    globalLabel: '全体位相',
+    globalSliderAria: '全体位相 (-180°〜180°)',
+    relativeLabel: '相対位相',
+    relativeSliderAria: '相対位相 (-180°〜180°)',
+    diffLabel: '位相差',
+    caption: '全体位相を動かすと 2 本の針が一緒に回り、位相差は変わりません。相対位相を動かすと |1⟩ の針だけが回ります。',
+    noscript: '位相を操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    figureLabel: 'Global and relative phase explorer',
+    globalLabel: 'Global phase',
+    globalSliderAria: 'Global phase (-180° to 180°)',
+    relativeLabel: 'Relative phase',
+    relativeSliderAria: 'Relative phase (-180° to 180°)',
+    diffLabel: 'Difference',
+    caption: 'Moving global phase rotates both needles together without changing their difference; moving relative phase rotates only |1⟩.',
+    noscript: 'Enable JavaScript to interact with this explorer.',
+  },
+  'zh-cn': {
+    figureLabel: '全局相位与相对相位浏览器',
+    globalLabel: '全局相位',
+    globalSliderAria: '全局相位（-180° 到 180°）',
+    relativeLabel: '相对相位',
+    relativeSliderAria: '相对相位（-180° 到 180°）',
+    diffLabel: '相位差',
+    caption: '拖动全局相位时两根指针同步旋转，相位差保持不变；拖动相对相位时只有 |1⟩ 的指针旋转。',
+    noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const amplificationDiagramStrings: Record<Locale, AmplificationDiagramStrings> = {
+  ja: {
+    beforeLabel: '180° 反転でマーク（各 6.25%）',
+    afterLabel: '振幅増幅を 3 回繰り返した後（約 96%）',
+    caption: '任意の円をクリックすると、マークする位置を切り替えられます。',
+    circleAriaTemplate: '状態 {i} をマークする',
+  },
+  en: {
+    beforeLabel: 'Marked with a 180° phase flip (6.25% each)',
+    afterLabel: 'After 3 amplification iterations (~96%)',
+    caption: 'Click any circle to switch which item is marked.',
+    circleAriaTemplate: 'Mark state {i}',
+  },
+  'zh-cn': {
+    beforeLabel: '相位反转 180° 标记后（各 6.25%）',
+    afterLabel: '振幅放大 3 次后（约 96%）',
+    caption: '点击任意圆圈即可切换被标记的位置。',
+    circleAriaTemplate: '标记状态 {i}',
   },
 }

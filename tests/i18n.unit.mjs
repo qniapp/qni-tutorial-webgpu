@@ -11,12 +11,14 @@ import {
 import { readFileSync } from 'node:fs'
 import { uiStrings } from '../src/i18n/ui.ts'
 import {
+  amplificationDiagramStrings,
   capacitorBitStrings,
   matrixMultiplicationStrings,
   probabilisticBitLabStrings,
   probabilityLineStrings,
   quantumBitStrings,
   qubitStateStrings,
+  relativePhaseStrings,
   superpositionCircleStrings,
 } from '../src/i18n/explorers.ts'
 
@@ -90,9 +92,11 @@ test('explorer strings and intro diagram dictionary cover all locales with match
   const jaProbLabKeys = Object.keys(probabilisticBitLabStrings.ja).sort()
   const jaSupCircleKeys = Object.keys(superpositionCircleStrings.ja).sort()
   const jaQubitStateKeys = Object.keys(qubitStateStrings.ja).sort()
+  const jaRelPhaseKeys = Object.keys(relativePhaseStrings.ja).sort()
+  const jaAmpDiagKeys = Object.keys(amplificationDiagramStrings.ja).sort()
   const diagrams = JSON.parse(readFileSync('src/i18n/diagrams.json', 'utf8'))
   const jaDiagNames = Object.keys(diagrams.ja).sort()
-  assert.equal(jaDiagNames.length, 18)
+  assert.equal(jaDiagNames.length, 20)
   for (const locale of locales) {
     assert.deepEqual(Object.keys(capacitorBitStrings[locale]).sort(), jaCapKeys)
     assert.deepEqual(Object.keys(quantumBitStrings[locale]).sort(), jaQubKeys)
@@ -101,6 +105,8 @@ test('explorer strings and intro diagram dictionary cover all locales with match
     assert.deepEqual(Object.keys(probabilisticBitLabStrings[locale]).sort(), jaProbLabKeys)
     assert.deepEqual(Object.keys(superpositionCircleStrings[locale]).sort(), jaSupCircleKeys)
     assert.deepEqual(Object.keys(qubitStateStrings[locale]).sort(), jaQubitStateKeys)
+    assert.deepEqual(Object.keys(relativePhaseStrings[locale]).sort(), jaRelPhaseKeys)
+    assert.deepEqual(Object.keys(amplificationDiagramStrings[locale]).sort(), jaAmpDiagKeys)
     assert.deepEqual(Object.keys(diagrams[locale]).sort(), jaDiagNames)
     for (const name of jaDiagNames) {
       assert.deepEqual(Object.keys(diagrams[locale][name]).sort(), Object.keys(diagrams.ja[name]).sort())

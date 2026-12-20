@@ -1,15 +1,25 @@
 ---
 import AmplificationIllustration from '../components/AmplificationIllustration.astro'
 import CircleFigure from '../components/CircleFigure.astro'
+import RelativePhaseExplorer from '../components/RelativePhaseExplorer.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="位相" description="量子ビットの持つ角度パラメータ" section="量子ビット" hasMath hasCircuit>
 
+<p>
+  前の節で見たブロッホ球の経度にあたる角度を<strong>位相</strong>（phase）と呼びます。
+  隠していた円の針を見ると、確率だけでは見えない働きが見えてきます。
+</p>
 
-<p>Qni で円の中にある時計の針のようなものは、量子ビットが持つ位相という角度データを表します。</p>
+<h2>位相とは</h2>
+
+<p>
+  Qni の円表示で円の中に描かれる時計の針のような線が、それぞれの状態が持つ位相です。
+  円にカーソルを合わせる（スマホではタップする）と、振幅・確率・位相の数値を確認できます。
+</p>
 
 <CircleFigure>
   <div class="flex justify-center space-x-2">
@@ -18,24 +28,29 @@ const base = import.meta.env.BASE_URL
 </CircleFigure>
 
 <p>
-  位相は量子ビットが持つある種の回転を表します。 位相は反時計まわりの方向に回転し、-2π (-360°) から
-  2π (360°) までの値を取ることができます。
+  Qni の円表示では真上（12 時の向き）を \(0^\circ\) とし、反時計回りを正の向きとして回転します。
+  角度は \(2\pi\)（\(360^\circ\)）回ると元の向きに戻る周期的な量で、Qni のポップアップでは \(-180^\circ \sim +180^\circ\) の範囲で表示されます。
+</p>
+
+<h2>全体位相と相対位相</h2>
+
+<p>
+  量子コンピュータによる計算で意味を持つのは、<Ket label="0" /> の位相と <Ket label="1" /> の位相差である<strong>相対位相</strong>だけです。
+  すべての振幅に同じ角度を足す変化を<strong>全体位相</strong>と呼び、全体位相を変えても測定結果の観点では同じ状態を表します。
 </p>
 
 <p>
-  量子コンピュータによる計算では、<Ket label="0" /> の位相と <Ket label="1" /> の位相差 (相対位相)
-  のみが意味を持ちます。 つまり、<Ket label="0" /> の位相を基準とした <Ket label="1" />
-  の回転角度のみを考えます。 たとえば、以下の 2 つの状態では位相の差はどちらも π/2
-  なので、見た目は違いますが同じ状態を表しています。
+  たとえば次の 2 つの状態は、右が左の全体に \(+45^\circ\) の全体位相を足したものです。
+  <Ket label="0" /> を基準とした <Ket label="1" /> の位相差（相対位相）はどちらも \(-\pi/2\)（\(-90^\circ\)）なので、見た目は違っても物理的には同じ状態です。
 </p>
 
 <CircleFigure>
-  <div class="flex flex-row items-center space-x-4">
+  <div class="phase-eq">
     <div class="flex flex-row space-x-2">
       <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
     </div>
 
-    <span>=</span>
+    <span class="eq-sign">=</span>
 
     <div class="flex flex-row space-x-2">
       <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5 - 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
@@ -44,87 +59,98 @@ const base = import.meta.env.BASE_URL
 </CircleFigure>
 
 <p>
-  確率と位相は、量子ビットが持つまったく独立した 2 つのプロパティです。
-  言い換えれば量子ビットは、確率という 0 〜 1 の大きさを表すプロパティと、位相という -2π 〜
-  2πの角度を表すプロパティを持ち、それぞれ独立して調整できます。
+  下のスライダーで全体位相と相対位相を動かして、針の回り方と位相差の違いを確かめてみましょう。
+</p>
+
+<RelativePhaseExplorer />
+
+<h2>確率と位相の関係</h2>
+
+<p>
+  重ね合わせ状態では、測定結果の確率（\(0 \sim 1\)）と相対位相は独立したパラメータとして調整できます。
+  ただし確率が \(0\%\)（振幅が \(0\)）の状態では針の長さが \(0\) になるため、位相は定義されません。
 </p>
 
 <p>
-  量子ビットを測定すると、確率と位相はどちらも破壊され、量子ビットは <Ket label="0" /> または <Ket label="1" />
-  の状態になります。 このとき確率は <Ket label="0" /> または <Ket label="1" />
-  が出てくる可能性に直接影響する一方で、位相は直接的には影響しません。
+  量子ビットを <Ket label="0" /> か <Ket label="1" /> かで測定すると、測定前の確率配分と位相の情報は失われ、状態は <Ket label="0" /> または <Ket label="1" /> のどちらかに確定します。
+  そのまま 0 か 1 かを測定するとき、確率は結果の出やすさに直接影響する一方、位相は直接的には影響しません。
   では、位相はいったい何に使えるのでしょうか?
 </p>
 
+<h2>位相の使いみち</h2>
+
 <p>
-  ひとつは、データのエンコードです。
-  <a href={`${base}p_bit/`}>確率的ビット</a
-  >の説明では、データをバイナリに変換して確率に埋め込むテクニックを紹介しました。
-  同様に、データをうまく -2π 〜 2 π の間の数値に変換することで、位相に埋め込むことができます。
-  もちろん、量子ビットを測定すると位相は破壊されるので、埋め込んだデータをそのまま取り出すことはできませんが、測定しなければそのデータを計算に使えます。
+  ひとつはデータのエンコードです。
+  <a href={href('p_bit')}>確率的ビット</a>の節で紹介した「データを確率に埋め込む」思考実験と同じように、数値を角度へ変換して位相に埋め込むこともできます。
+  現実の装置には制御精度の限界があり、測定で位相をそのまま取り出すこともできませんが、測定せずに干渉などの計算へ活かせます。
 </p>
 
 <p>
-  位相のもうひとつの用途は、確率の間接的な操作です。 後に紹介する量子探索アルゴリズム<Sidenote id="grover" numbered>グローバーのアルゴリズム。アルゴリズムの特長は「<a href={base}>はじめに</a
-  >」の電話帳の例を参照。</Sidenote>では、探索するリスト内の大量のアイテムのうち、見つけ出したい目的のアイテムにマークをつけ、このアイテムが測定で浮かび上がるように確率を上昇させます。
-  このマークをつけるという操作は、目的のアイテムだけ位相を 180
-  度逆向きにするという方法で実現します。
+  もうひとつは確率の間接的な操作です。
+  後に紹介する量子探索アルゴリズム<Sidenote id="grover" numbered>グローバーのアルゴリズム。アルゴリズムの特長は「<a href={href('')}>はじめに</a>」の 100 万枚のカードの例を参照。</Sidenote>では、見つけたいアイテムだけ位相を \(180^\circ\) 反転してマークをつけます。
+  マークした直後は全アイテムの確率が同じままですが、その後に振幅の干渉（折り返し操作）を繰り返すことで、マークしたアイテムの確率だけが浮かび上がります。
 </p>
 
 <figure>
   <AmplificationIllustration />
 </figure>
 
-<h2>クイズ</h2>
-
-<orbit-reviewarea color="brown">
-  <orbit-prompt
-    question="時計の針のような線は何を表す?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition_phase.png"
-    answer="位相"
-  ></orbit-prompt>
-  <orbit-prompt
-    question="量子ビットを測定すると、その確率と位相はどうなる?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition_phase.png"
-    answer="破壊される"
-    answer-attachments="https://qniapp.github.io/qni/images/superposition-0-100.png"
-  ></orbit-prompt>
-  <orbit-prompt cloze="位相の主な用途は{データのエンコード}と{確率の間接的な操作}である">
-  </orbit-prompt>
-</orbit-reviewarea>
-
 <h2>確率と位相を QPU 命令で操作してみよう</h2>
 
 <p>
-  いくつかの QPU 命令で、量子ビットの確率と位相を変更できます。 回路に QPU
-  命令をドラッグアンドドロップすることで、<Ket label="0" /> と <Ket label="1" />
-  の確率や位相が変化するのを見てみましょう。
-  それぞれの命令が何をしているかは、まだ気にしなくてかまいません。
-</p>
-
-<p>
-  ここで確認しておきたいのは、QPU
-  命令が確率や位相を変化させ、命令の種類によってその変化が異なるという点です。
-  命令によっては確率がまったく変化しないかわりに、位相だけを回転させるものもあります。
-  またはその逆や、両方を変化させるものもあります。
+  パレットの QPU 命令を回路へドラッグ＆ドロップして、<Ket label="0" /> と <Ket label="1" /> の確率と位相がどう変わるか観察しましょう。
+  まずは <code>H</code> を置いて 50%/50% の重ね合わせ状態を作り、続けて <code>Z</code> や <code>P(π/2)</code> を置くと、確率は変えずに位相だけが回転する様子が見えます。
+  <code>X</code> や <code>Ry(π/2)</code>、<code>X^½</code> を置いたときの変化とも見比べてみてください。
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\",\"Y\",\"Z\",\"P(π/2)\",\"X^½\",\"Rx(π/2)\",\"Ry(π/2)\",\"Rz(π/2)\"]"} circuit={'{"cols":[["|0>"]]}'}></qni-webgpu-circuit>
 
+<p>
+  次の節では、確率（円の面積）と位相（針の向き）をひと目で読み取る「円表示」のルールを整理します。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Qni の円表示で、時計の針のような線は何を表す?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_needle.svg"
+    answer="位相"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="位相はどの向きを正として回転し、何度回すと元の向きに戻る?"
+    answer="反時計回りが正で、360°（2π）回すと元の向きに戻る"
+  ></orbit-prompt>
+  <orbit-prompt cloze="量子計算で意味を持つのは |0⟩ と |1⟩ の位相差である{相対位相}であり、全体に共通して足される{全体位相}を変えても測定結果は変わらない">
+  </orbit-prompt>
+  <orbit-prompt
+    question="|0⟩ と |1⟩ の針を両方同じ角度だけ回すと、相対位相はどうなる?"
+    answer="変わらない"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子ビットを 0 か 1 かで測定すると、測定前の確率配分と位相はどうなる?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_needle.svg"
+    answer="測定前の確率配分と位相の情報は失われ、|0⟩ または |1⟩ のどちらかに確定する"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_measured_0_100.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="そのまま 0 か 1 かを測定するとき、位相はどちらが出るかの確率に直接影響する?"
+    answer="直接は影響しない"
+  ></orbit-prompt>
+  <orbit-prompt cloze="位相の主な使いみちは{データのエンコード}と{確率の間接的な操作}である">
+  </orbit-prompt>
+</orbit-reviewarea>
+
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .flex { display:flex; } .flex-row { flex-direction:row; }
+  .items-center { align-items:center; } .justify-center { justify-content:center; }
+  .space-x-2 { gap:8px; }
+  .phase-eq { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:16px; }
+  .eq-sign { font-weight:600; color:#575653; }
+  .flex :global(qubit-circle), .phase-eq :global(qubit-circle) { margin-right:0; flex:none; }
+  @media (max-width: 360px) {
+    .phase-eq { flex-direction:column; gap:8px; }
+  }
 </style>

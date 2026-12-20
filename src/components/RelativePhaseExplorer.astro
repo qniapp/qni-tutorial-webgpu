@@ -1,0 +1,468 @@
+---
+import { relativePhaseStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+  initialGlobal?: number
+  initialRelative?: number
+}
+
+const { locale = defaultLocale, initialGlobal = 0, initialRelative = -90 } = Astro.props
+const t = relativePhaseStrings[locale]
+const S = Math.SQRT1_2
+const amp = (deg: number) => {
+  const rad = (deg * Math.PI) / 180
+  const r = S * Math.cos(rad)
+  const i = S * Math.sin(rad)
+  const rs = Math.abs(r) < 1e-12 ? 0 : r
+  const is = Math.abs(i) < 1e-12 ? 0 : i
+  return `${rs.toFixed(6)} ${is >= 0 ? '+' : '-'} ${Math.abs(is).toFixed(6)}i`
+}
+const normDeg = (d: number) => {
+  let x = ((d + 180) % 360 + 360) % 360 - 180
+  if (x <= -180) x += 360
+  return Math.round(x)
+}
+const fmtDeg = (d: number) => {
+  const n = normDeg(d)
+  return n > 0 ? `+${n}°` : `${n}°`
+}
+const phi0 = normDeg(initialGlobal)
+const phi1 = normDeg(initialGlobal + initialRelative)
+---
+
+<relative-phase-explorer
+  data-original-image
+  data-initial-global={String(initialGlobal)}
+  data-initial-relative={String(initialRelative)}
+>
+  <figure aria-label={t.figureLabel}>
+    <div class="stage">
+      <div class="circles">
+        <qubit-circle
+          data-part="c0"
+          data-amplitude={amp(phi0)}
+          data-ket="0"
+          data-size="xl"
+          data-show-popup-amplitude
+          data-show-popup-probability
+          data-show-popup-phase
+        ></qubit-circle>
+        <qubit-circle
+          data-part="c1"
+          data-amplitude={amp(phi1)}
+          data-ket="1"
+          data-size="xl"
+          data-show-popup-amplitude
+          data-show-popup-probability
+          data-show-popup-phase
+        ></qubit-circle>
+      </div>
+
+      <dl class="readout">
+        <div class="stat">
+          <dt>|0⟩</dt>
+          <dd data-part="a0">{fmtDeg(phi0)}</dd>
+        </div>
+        <div class="stat">
+          <dt>|1⟩</dt>
+          <dd data-part="a1">{fmtDeg(phi1)}</dd>
+        </div>
+        <div class="stat stat-diff">
+          <dt>{t.diffLabel}</dt>
+          <dd data-part="diff">{fmtDeg(initialRelative)}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="controls">
+      <label class="slider-row">
+        <span class="slider-head">
+          <span class="slider-name">{t.globalLabel}</span>
+          <strong class="slider-val" data-part="global-val">{fmtDeg(initialGlobal)}</strong>
+        </span>
+        <span class="range-wrap">
+          <span class="track"><span class="fill fill-global" data-part="global-fill"></span></span>
+          <input
+            type="range"
+            min="-180"
+            max="180"
+            step="5"
+            value={String(initialGlobal)}
+            disabled
+            aria-label={t.globalSliderAria}
+            data-part="global-slider"
+          />
+        </span>
+      </label>
+
+      <label class="slider-row">
+        <span class="slider-head">
+          <span class="slider-name">{t.relativeLabel}</span>
+          <strong class="slider-val slider-val-rel" data-part="rel-val">{fmtDeg(initialRelative)}</strong>
+        </span>
+        <span class="range-wrap">
+          <span class="track"><span class="fill fill-rel" data-part="rel-fill"></span></span>
+          <input
+            type="range"
+            min="-180"
+            max="180"
+            step="5"
+            value={String(initialRelative)}
+            disabled
+            aria-label={t.relativeSliderAria}
+            data-part="rel-slider"
+          />
+        </span>
+      </label>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">{t.noscript}</p>
+    </noscript>
+    <figcaption>{t.caption}</figcaption>
+  </figure>
+</relative-phase-explorer>
+
+<script>
+  import './qubit-circle'
+
+  const SQRT1_2 = Math.SQRT1_2
+
+  function normDeg(deg: number): number {
+    let x = (((deg + 180) % 360) + 360) % 360 - 180
+    if (x <= -180) x += 360
+    return Math.round(x)
+  }
+
+  function fmtDeg(deg: number): string {
+    const n = normDeg(deg)
+    return n > 0 ? `+${n}°` : `${n}°`
+  }
+
+  function formatAmplitude(deg: number): string {
+    const rad = (deg * Math.PI) / 180
+    const r = SQRT1_2 * Math.cos(rad)
+    const i = SQRT1_2 * Math.sin(rad)
+    const rs = Math.abs(r) < 1e-12 ? 0 : r
+    const is = Math.abs(i) < 1e-12 ? 0 : i
+    return `${rs.toFixed(6)} ${is >= 0 ? '+' : '-'} ${Math.abs(is).toFixed(6)}i`
+  }
+
+  class RelativePhaseExplorer extends HTMLElement {
+    private ready = false
+    private globalDeg = 0
+    private relativeDeg = -90
+
+    connectedCallback() {
+      if (this.ready) return
+      this.ready = true
+
+      this.globalDeg = Number(this.dataset.initialGlobal ?? '0')
+      this.relativeDeg = Number(this.dataset.initialRelative ?? '-90')
+
+      const c0 = this.querySelector<HTMLElement>('[data-part="c0"]')
+      const c1 = this.querySelector<HTMLElement>('[data-part="c1"]')
+      const a0El = this.querySelector<HTMLElement>('[data-part="a0"]')
+      const a1El = this.querySelector<HTMLElement>('[data-part="a1"]')
+      const diffEl = this.querySelector<HTMLElement>('[data-part="diff"]')
+      const globalSlider = this.querySelector<HTMLInputElement>('[data-part="global-slider"]')
+      const relSlider = this.querySelector<HTMLInputElement>('[data-part="rel-slider"]')
+      const globalVal = this.querySelector<HTMLElement>('[data-part="global-val"]')
+      const relVal = this.querySelector<HTMLElement>('[data-part="rel-val"]')
+      const globalFill = this.querySelector<HTMLElement>('[data-part="global-fill"]')
+      const relFill = this.querySelector<HTMLElement>('[data-part="rel-fill"]')
+
+      if (
+        !c0 || !c1 || !a0El || !a1El || !diffEl ||
+        !globalSlider || !relSlider || !globalVal || !relVal ||
+        !globalFill || !relFill
+      ) return
+
+      globalSlider.disabled = false
+      relSlider.disabled = false
+
+      const setBar = (el: HTMLElement, deg: number) => {
+        const pct = ((deg + 180) / 360) * 100
+        if (deg >= 0) {
+          el.style.left = '50%'
+          el.style.width = `${(pct - 50).toFixed(2)}%`
+        } else {
+          el.style.left = `${pct.toFixed(2)}%`
+          el.style.width = `${(50 - pct).toFixed(2)}%`
+        }
+      }
+
+      const render = () => {
+        const phi0 = normDeg(this.globalDeg)
+        const phi1 = normDeg(this.globalDeg + this.relativeDeg)
+        const diff = normDeg(this.relativeDeg)
+
+        c0.setAttribute('data-amplitude', formatAmplitude(phi0))
+        c1.setAttribute('data-amplitude', formatAmplitude(phi1))
+
+        a0El.textContent = fmtDeg(phi0)
+        a1El.textContent = fmtDeg(phi1)
+        diffEl.textContent = fmtDeg(diff)
+
+        globalVal.textContent = fmtDeg(this.globalDeg)
+        relVal.textContent = fmtDeg(this.relativeDeg)
+
+        setBar(globalFill, this.globalDeg)
+        setBar(relFill, this.relativeDeg)
+      }
+
+      globalSlider.addEventListener('input', () => {
+        this.globalDeg = Number(globalSlider.value)
+        render()
+      })
+
+      relSlider.addEventListener('input', () => {
+        this.relativeDeg = Number(relSlider.value)
+        render()
+      })
+
+      render()
+    }
+  }
+
+  if (!customElements.get('relative-phase-explorer')) {
+    customElements.define('relative-phase-explorer', RelativePhaseExplorer)
+  }
+</script>
+
+<style>
+  relative-phase-explorer {
+    display: block;
+    margin: 24px 0;
+  }
+
+  figure {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #E6E4D9;
+    border-radius: 12px;
+    background: #F2F0E5;
+  }
+
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+  }
+
+  .circles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex: 1 1 170px;
+  }
+
+  .circles :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .readout {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1 1 210px;
+  }
+
+  .stat {
+    padding: 8px 6px;
+    border-radius: 8px;
+    background: #F2F0E5;
+    border: 1px solid #E6E4D9;
+    text-align: center;
+  }
+
+  .stat-diff {
+    background: #E9F4F2;
+    border-color: #B7DDD8;
+  }
+
+  .stat dt {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6F6E69;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+
+  .stat-diff dt {
+    color: #24837B;
+    font-family: inherit;
+  }
+
+  .stat dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #100F0F;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-diff dd {
+    color: #24837B;
+  }
+
+  .controls {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    display: grid;
+    gap: 12px;
+  }
+
+  .slider-row {
+    display: block;
+  }
+
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .slider-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #403E3C;
+  }
+
+  .slider-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #205EA6;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider-val-rel {
+    color: #24837B;
+  }
+
+  .range-wrap {
+    position: relative;
+    display: block;
+    height: 26px;
+  }
+
+  .track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: #E6E4D9;
+    overflow: hidden;
+  }
+
+  .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .fill-global {
+    background: #205EA6;
+  }
+
+  .fill-rel {
+    background: #24837B;
+  }
+
+  input[type='range'] {
+    position: relative;
+    width: 100%;
+    height: 26px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  input[type='range']:disabled {
+    cursor: default;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #205EA6;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+
+  input[data-part='rel-slider']::-webkit-slider-thumb {
+    border-color: #24837B;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #205EA6;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+
+  input[data-part='rel-slider']::-moz-range-thumb {
+    border-color: #24837B;
+  }
+
+  input[type='range']:focus-visible {
+    outline: 2px solid #24837B;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #575653;
+  }
+
+  .noscript-note {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: #6F6E69;
+  }
+
+  @media (max-width: 480px) {
+    figure {
+      padding: 12px;
+    }
+
+    .stage {
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .controls {
+      padding: 10px 12px;
+    }
+  }
+</style>
