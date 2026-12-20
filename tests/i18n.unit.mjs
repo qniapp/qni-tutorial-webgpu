@@ -17,6 +17,7 @@ import {
   complexArgumentStrings,
   complexPlaneStrings,
   matrixMultiplicationStrings,
+  phaseComparisonStrings,
   probabilisticBitLabStrings,
   probabilityLineStrings,
   quantumBitStrings,
@@ -102,6 +103,7 @@ test('explorer strings and intro diagram dictionary cover all locales with match
   const jaAmpRadKeys = Object.keys(amplitudeRadiusStrings.ja).sort()
   const jaComplexPlaneKeys = Object.keys(complexPlaneStrings.ja).sort()
   const jaRyKeys = Object.keys(ryExplorerStrings.ja).sort()
+  const jaPhaseCompKeys = Object.keys(phaseComparisonStrings.ja).sort()
   const diagrams = JSON.parse(readFileSync('src/i18n/diagrams.json', 'utf8'))
   const jaDiagNames = Object.keys(diagrams.ja).sort()
   assert.equal(jaDiagNames.length, 21)
@@ -119,6 +121,7 @@ test('explorer strings and intro diagram dictionary cover all locales with match
     assert.deepEqual(Object.keys(amplitudeRadiusStrings[locale]).sort(), jaAmpRadKeys)
     assert.deepEqual(Object.keys(complexPlaneStrings[locale]).sort(), jaComplexPlaneKeys)
     assert.deepEqual(Object.keys(ryExplorerStrings[locale]).sort(), jaRyKeys)
+    assert.deepEqual(Object.keys(phaseComparisonStrings[locale]).sort(), jaPhaseCompKeys)
     assert.deepEqual(Object.keys(diagrams[locale]).sort(), jaDiagNames)
     for (const name of jaDiagNames) {
       assert.deepEqual(Object.keys(diagrams[locale][name]).sort(), Object.keys(diagrams.ja[name]).sort())

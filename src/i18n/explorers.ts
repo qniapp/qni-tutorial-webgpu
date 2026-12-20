@@ -178,6 +178,16 @@ export interface RyExplorerStrings {
   probLabel: string
 }
 
+export interface PhaseComparisonStrings {
+  globalFigureLabel: string
+  relativeFigureLabel: string
+  globalSliderLabel: string
+  relativeSliderLabel: string
+  directLabel: string
+  afterHLabel: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -733,5 +743,35 @@ export const ryExplorerStrings: Record<Locale, RyExplorerStrings> = {
     figureLabel: 'Ry 门旋转角 θ 与测量概率变化',
     sliderLabel: '旋转角 θ（0 到 π）',
     probLabel: '概率',
+  },
+}
+
+export const phaseComparisonStrings: Record<Locale, PhaseComparisonStrings> = {
+  ja: {
+    globalFigureLabel: '全体位相と測定確率の比較',
+    relativeFigureLabel: '相対位相と測定確率の比較',
+    globalSliderLabel: '全体位相 φ',
+    relativeSliderLabel: '相対位相 φ',
+    directLabel: 'そのまま測る',
+    afterHLabel: 'H の後に測る',
+    noscript: '位相の比較図を操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    globalFigureLabel: 'Global phase and measurement probability comparison',
+    relativeFigureLabel: 'Relative phase and measurement probability comparison',
+    globalSliderLabel: 'Global phase φ',
+    relativeSliderLabel: 'Relative phase φ',
+    directLabel: 'Measure directly',
+    afterHLabel: 'Measure after H',
+    noscript: 'Enable JavaScript to interact with this comparison.',
+  },
+  'zh-cn': {
+    globalFigureLabel: '全局相位与测量概率比较',
+    relativeFigureLabel: '相对相位与测量概率比较',
+    globalSliderLabel: '全局相位 φ',
+    relativeSliderLabel: '相对相位 φ',
+    directLabel: '直接测量',
+    afterHLabel: 'H 之后测量',
+    noscript: '请启用 JavaScript 以操作此对比图。',
   },
 }
