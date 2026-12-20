@@ -4,71 +4,276 @@ import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
 import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../data/navigation'
 const equal = Math.SQRT1_2
-const base = import.meta.env.BASE_URL
 ---
-<TutorialLayout title="H ゲート" description="シンプルな重ね合わせ状態を作る" section="QPU 命令その 1" hasCircuit hasMath>
-  <p>
-    H ゲート <h-gate></h-gate> はフランスの数学者、ジャック・サロモン・アダマール (Jacques Salomon
-    Hadamard, 1865 - 1963) の名前を冠したゲートで、別名アダマールゲートとも呼びます<Sidenote id="h-gate" numbered>英語では「ハダマードゲート (Hadamard gate)」と言います。日本語の「アダマールゲート」は、フランス語の元々の発音 (Hadamard の最初の h と最後の d を発音しない) に近いカタカナ表記です。</Sidenote>。
-  </p>
-  <p><h-gate></h-gate> はシンプルな重ね合わせ状態を作ります。 <Ket label="0" /> または <Ket label="1" /> に作用させると、次のように大きさの等しい重ねあわせ状態を作ります。</p>
-  <div class="qc-figure">
-    <div class="qc-transition"><span><qubit-circle data-amplitude="1" data-ket="0"></qubit-circle><qubit-circle data-amplitude="0" data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude={equal} data-ket="0"></qubit-circle><qubit-circle data-amplitude={equal} data-ket="1"></qubit-circle></span></div>
-    <div class="qc-transition"><span><qubit-circle data-amplitude="0" data-ket="0"></qubit-circle><qubit-circle data-amplitude="1" data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude={equal} data-ket="0"></qubit-circle><qubit-circle data-amplitude={-equal} data-ket="1"></qubit-circle></span></div>
+<TutorialLayout title="H ゲート" description="|0⟩・|1⟩ から等確率の重ね合わせ状態を作るアダマールゲート" section="QPU 命令その 1" hasCircuit hasMath>
+
+<p>
+  <a href={href('x_gate')}>前の節</a>では振幅を入れ替える X ゲートを学びました。
+  次は確定状態から等確率の重ね合わせを作る <strong>H ゲート</strong>（<strong>アダマールゲート</strong><Sidenote id="h-gate" numbered>フランスの数学者ジャック・サロモン・アダマール（Jacques Salomon Hadamard, 1865–1963）にちなみます。英語では「ハダマードゲート（Hadamard gate）」と言い、日本語の「アダマール」はフランス語本来の発音（先頭の h と末尾の d を発音しない）に近い表記です。</Sidenote>）<h-gate></h-gate> を学びます。
+</p>
+
+<h2>H ゲートの働き</h2>
+
+<p>
+  <Ket label="0" /> や <Ket label="1" /> の確定状態に <h-gate></h-gate> を適用すると、次のように 0 と 1 の確率が 50% ずつ（振幅の大きさが等しい）重ね合わせ状態になります。
+  <Ket label="0" /> から作られる状態を <Ket label="+" />、<Ket label="1" /> から作られる状態を <Ket label="-" /> と呼びます。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
   </div>
-  <p><Ket label="1" /> に対して <h-gate></h-gate> を適用したときのみ、<Ket label="1" /> の位相が π 変化していることに注意してください。 <Ket label="0" /> に対する <h-gate></h-gate> 操作は、位相の回転を含みません。</p>
-  <p><h-gate></h-gate> は QPU 独自の命令です。量子ビットだけが持つ重ね合わせ状態を作るという性質を持つので、従来の論理演算には H ゲートに対応するものはありません。</p>
-
-  <h2>ハンズオン</h2>
-  <p><h-gate></h-gate> を <Ket label="0" /> と <Ket label="1" /> に適用して、重ね合わせ状態が作られることを確認しましょう。 <Ket label="0" /> は最初から回路にセットされていますが、<Ket label="1" /> を作るにはどうしたらいいでしょうか? (ヒント: X ゲートを使います)</p>
-  <qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\"]"} circuit='{"cols":[["|0>"]]}'></qni-webgpu-circuit>
-
-  <h2>逆演算</h2>
-  <p><h-gate></h-gate> を続けて 2 回適用するとどうなるでしょうか? 直感的には分かりづらいですが、そんな時には Qni で試してみましょう! 実際に <h-gate></h-gate> を 2 個連続して置くと、<Ket label="0" /> も <Ket label="1" /> もそれぞれ元の状態に戻ります。つまり、<h-gate></h-gate> も X ゲートと同様にそれ自身を打ち消す効果を持っているので、それ自身の逆演算です。</p>
-  <div class="qc-figure qc-figure-scroll"><fit-content>
-    <div class="qc-transition"><span><qubit-circle data-amplitude="1" data-ket="0"></qubit-circle><qubit-circle data-amplitude="0" data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude={equal} data-ket="0"></qubit-circle><qubit-circle data-amplitude={equal} data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude="1" data-ket="0"></qubit-circle><qubit-circle data-amplitude="0" data-ket="1"></qubit-circle></span></div>
-    <div class="qc-transition"><span><qubit-circle data-amplitude="0" data-ket="0"></qubit-circle><qubit-circle data-amplitude="1" data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude={equal} data-ket="0"></qubit-circle><qubit-circle data-amplitude={-equal} data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude="0" data-ket="0"></qubit-circle><qubit-circle data-amplitude="1" data-ket="1"></qubit-circle></span></div>
-  </fit-content></div>
-
-  <h2>H ゲートを回転として見る</h2>
-  <p><h-gate></h-gate> を回転として見ると、<h-gate></h-gate> はブロッホ球の X 軸と Z 軸の中間 (黒い矢印) を軸とした 180 度の回転となります。たとえば北極の <Ket label="0" /> 状態に <h-gate></h-gate> を適用すると、赤い矢印に沿って X の文字の部分まで回転します。もう一度適用すると、青い矢印に沿って 180 度回転し元の位置に戻ります (逆演算)。</p>
-  <figure>
-    <Sidenote id="h-gate-rotation">H ゲートの回転</Sidenote>
-    <BlochIllustration rotation />
-  </figure>
-
-  <h2>任意の重ね合わせ状態に H ゲートを適用</h2>
-  <p>次のように振幅の大きさと位相の異なる重ね合わせ状態に H ゲートを適用した場合、その変化はどのように理解するとよいでしょうか?</p>
-  <div class="qc-figure">
-    <div class="qc-transition"><span><qubit-circle data-amplitude="-0.38268" data-ket="0"></qubit-circle><qubit-circle data-amplitude="0.7855 - 0.48636i" data-ket="1"></qubit-circle></span><span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span><span><qubit-circle data-amplitude="0.28483 - 0.34391i" data-ket="0"></qubit-circle><qubit-circle data-amplitude="-0.82603 + 0.34391i" data-ket="1"></qubit-circle></span></div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
   </div>
-  <p>これを頭の中だけで想像するのは大変なので、さしあたっては Qni に計算をおまかせして OK です。実は、円の図だけでおおまかな変化を導き出すこともできるのですが、そのためには H ゲートを行列で表したもの (ゲートの行列表現) の知識が必要になります。詳しい方法はのちほど紹介します。</p>
+</div>
 
-  <h2>クイズ</h2>
+<p>
+  <Ket label="0" /> に適用した <Ket label="+" /> では 2 つの針がどちらも真上（位相 0、相対位相 0）なのに対し、<Ket label="1" /> に適用した <Ket label="-" /> では出力の <Ket label="1" /> の振幅が負（位相 \(\pi\)＝180°、針が真下）になり、相対位相が \(\pi\) になる点に注目してください。
+</p>
 
-  <orbit-reviewarea color="brown">
-    <orbit-prompt question="重ね合わせ状態を作る量子ゲートの名前は?" answer="H ゲート"></orbit-prompt>
-    <orbit-prompt question="H ゲートの作用は?" answer="重ね合わせ状態を作る"></orbit-prompt>
-    <orbit-prompt question="H ゲートの別名は?" answer="アダマールゲート"></orbit-prompt>
-    <orbit-prompt question="H ゲートを適用するとどうなる?" question-attachments="https://qniapp.github.io/qni/images/superposition-100-0.png" answer="|0⟩ と |1⟩ の等しい重ね合わせができる" answer-attachments="https://qniapp.github.io/qni/images/superposition-50-50.png"></orbit-prompt>
-    <orbit-prompt question="H ゲートを適用するとどうなる?" question-attachments="https://qniapp.github.io/qni/images/superposition-0-100.png" answer="|0⟩ と |1⟩ の等しい重ね合わせができ、|1⟩ のみ位相が反転する" answer-attachments="https://qniapp.github.io/qni/images/superposition-minus-state.png"></orbit-prompt>
-    <orbit-prompt question="量子ビットに H ゲートを 2 回連続して適用するとどうなる?" answer="元に戻る" answer-attachments="https://qniapp.github.io/qni/images/h-gate-reversibility.png"></orbit-prompt>
-    <orbit-prompt cloze="H ゲートは{それ自身を打ち消す}効果を持っていることから、H ゲートはそれ自身の{逆演算}であると言う"></orbit-prompt>
-  </orbit-reviewarea>
-  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<p>
+  古典の論理演算（<code>NOT</code> など）には、H ゲートに直接対応する操作はありません。
+  また、古典のコイントスと同じ 50%/50% の確率に見えても、H ゲートは位相情報を保ったまま作用するため可逆（元に戻せる）という大きな違いがあります。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>下の回路に <h-gate></h-gate> や <x-gate></x-gate> を置いて、次の 4 パターンを確かめてみましょう（回路の末尾にカーソルを合わせると結果を確認できます）。</p>
+
+<ul>
+  <li><h-gate></h-gate> を 1 個置き、<Ket label="0" /> が <Ket label="+" />（50% ずつ、針は両方とも真上）になることを確認します。</li>
+  <li><x-gate></x-gate> のあとに <h-gate></h-gate> を置き、<Ket label="1" /> が <Ket label="-" />（<Ket label="1" /> の針だけ真下）になることを確認します。</li>
+  <li><h-gate></h-gate> を 2 個並べて、<Ket label="0" /> に戻ることを確認します。</li>
+  <li><x-gate></x-gate> → <h-gate></h-gate> → <h-gate></h-gate> の順に並べて、<Ket label="1" /> に戻ることを確認します。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\"]"} circuit='{"cols":[["|0>"]]}'></qni-webgpu-circuit>
+
+<h2>H ゲートの逆演算</h2>
+
+<p>
+  ハンズオンで確かめたように、<h-gate></h-gate> を 2 回続けて適用すると <Ket label="0" /> も <Ket label="1" /> も元の状態に戻ります（任意の重ね合わせ状態でも同様に元に戻ります）。
+  つまり <h-gate></h-gate> は確定状態から重ね合わせを作るだけでなく、重ね合わせを解消して元に戻す働きも持ち、X ゲートと同じく<strong>自分自身の逆演算</strong>です。
+</p>
+
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>ブロッホ球での回転</h2>
+
+<p>
+  ブロッホ球の上で見ると、<h-gate></h-gate> は正の x 軸と正の z 軸のちょうど中間（45° の方向、黒い矢印）を軸とした <strong>180°（\(\pi\)）回転</strong>に対応します<Sidenote id="h-gate-rotation" numbered>X ゲートと同様に、厳密にはこの軸まわりの \(\pi\) 回転 \(R_n(\pi)\) は \(-iH\) であり全体位相だけ異なりますが、ブロッホ球上や測定確率では同じ操作として見えます。</Sidenote>。
+  北極の <Ket label="0" /> に適用すると赤い弧に沿って x 軸上の点 <Ket label="+" /> へ移り、もう一度適用すると青い弧に沿って 180° 回転して元の <Ket label="0" /> に戻ります。
+</p>
+
+<figure>
+  <BlochIllustration rotation caption="正の x 軸と正の z 軸の中間（黒矢印）まわりの 180° 回転。赤の半周が |0⟩ → |+⟩、青の半周が |+⟩ → |0⟩ に対応します（ドラッグまたは矢印キーで視点を回転できます）。" />
+</figure>
+
+<h2>一般の重ね合わせ状態への作用</h2>
+
+<p>
+  次のように <Ket label="0" /> と <Ket label="1" /> で振幅の大きさや位相が異なる重ね合わせ状態に <h-gate></h-gate> を適用した場合、出力の 2 つの振幅は元の振幅の和と差から決まります。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="-0.38268" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.7855 - 0.48636i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0.28484 - 0.34391i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="-0.82603 + 0.34391i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  複雑な重ね合わせへの作用を頭の中だけで暗算するのは大変なので、ひとまず計算は Qni に任せましょう。
+  ゲートの行列表現を使った詳しい計算方法は、後の章の「<a href={href('matrix_adjoint')}>行列と随伴</a>」で扱います。
+</p>
+
+<h2>まとめ</h2>
+
+<p>
+  H ゲート <h-gate></h-gate> は、① <Ket label="0" /> を <Ket label="+" />（相対位相 0）、<Ket label="1" /> を <Ket label="-" />（相対位相 \(\pi\)）の等確率重ね合わせに変える、② 2 回続けると元に戻る<strong>自分自身の逆演算</strong>である、③ ブロッホ球では<strong>正の x 軸と正の z 軸の中間（45°）の軸まわりの 180°（\(\pi\)）回転</strong>にあたる、の 3 点がポイントです。
+  次の節「<a href={href('phase_gate')}>PHASE ゲート</a>」では、H ゲートで作った重ね合わせの位相を自在に回す操作を学びます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="H ゲートの別名は?"
+    answer="アダマールゲート"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="状態 |0⟩ に H ゲートを適用すると、どんな状態になる?"
+    answer="|0⟩ と |1⟩ が 50% ずつで相対位相 0 の重ね合わせ状態（|+⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="状態 |1⟩ に H ゲートを適用すると、H|0⟩（|+⟩）とどこが違う?"
+    answer="確率は同じ 50% ずつだが、|1⟩ の位相が π（180°、符号マイナス）になり相対位相が π になる（|-⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="状態 |+⟩ に H ゲートを適用するとどの状態になる?"
+    answer="状態 |0⟩ に戻る（重ね合わせを解消して確定状態に戻せる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="任意の量子ビットに H ゲートを続けて 2 回適用するとどうなる? また、この性質を何と言う?"
+    answer="元の状態に戻る（H ゲートは自分自身の逆演算である）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ブロッホ球の上で、H ゲートはどの軸のまわりに何度回転する操作に対応する?"
+    answer="正の x 軸と正の z 軸の中間（45°）の軸まわりに 180°（π）回転する操作"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 
 <style>
-  .qc-figure { max-width: 100%; margin-block: 24px; }
-  .qc-transition { display: flex; align-items: center; justify-content: center; gap: 8px; margin-block: 24px; }
-  .qc-transition > span { display: inline-flex; flex: none; align-items: center; white-space: nowrap; }
-  .qc-transition > span:not(.qc-operation) { gap: 8px; }
-  .qc-transition :global(qubit-circle) { margin-right: 0; }
-  .qc-figure-scroll { overflow-x: auto; }
-  .qc-figure-scroll .qc-transition { justify-content: flex-start; }
-  @media (min-width: 640px) { .qc-figure:not(.qc-figure-scroll) { width: var(--prose-width); } }
-  .qc-operation { position: relative; width: 64px; height: 32px; justify-content: center; color: #DAD8CE; }
-  .qc-operation > :global(svg) { position: absolute; width: 64px; height: 13px; }
-  .qc-operation :global(h-gate) { font-size: 24px; z-index: 1; }
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      gap: 20px;
+      padding: 14px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-transition + .qc-transition {
+      padding-top: 16px;
+      border-top: 1px solid #DAD8CE;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 6px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
 </style>
