@@ -61,7 +61,11 @@
     ]
   ],
   "measurement_operation": [
-    []
+    [
+      "H",
+      "Z",
+      "Measure"
+    ]
   ],
   "no_cloning_theorem": [],
   "gate_combination": [

@@ -1,45 +1,36 @@
 {
   "title": "MEASUREMENT 命令",
   "slug": "measurement_operation",
-  "description": "量子ビットから 0 または 1 を読み出す",
+  "description": "量子ビットから確率的に 0 または 1 を読み出す非可逆な命令",
   "sidenotes": [
     "measurement",
     "quantum-origin"
   ],
   "images": [],
-  "orbitPrompts": 8,
+  "orbitPrompts": 6,
   "orbit": [
     {
-      "question": "量子ビットから 0 または 1 を読み出す QPU 命令は?",
-      "answer": "MEASUREMENT ゲート"
+      "cloze": "量子ビットから確率的に 0 または 1 を読み出す非可逆な QPU 命令を {MEASUREMENT 命令} と呼ぶ"
     },
     {
-      "cloze": "量子ビットから 0 または 1 を読み出す操作を{測定}または{観測}と呼ぶ"
+      "question": "重ね合わせ状態をそのまま測定したとき、0 または 1 が得られる確率は何で決まる?",
+      "answer": "それぞれに対応する振幅の大きさの 2 乗（青い円の面積／ボルンの規則）で決まる"
     },
     {
-      "cloze": "|0⟩ を測定すると {100}% の確率で |0⟩ が得られる"
+      "question": "重ね合わせ状態を測定して 1 が得られた直後、その量子ビットの状態はどうなり、続けて再測定すると何が出る?",
+      "answer": "状態 |1⟩ に収縮し、続けて再測定すると必ず 1 が返る"
     },
     {
-      "cloze": "|1⟩ を測定すると {100}% の確率で |1⟩ が得られる"
+      "question": "MEASUREMENT 命令が逆演算を持たない（非可逆である）のはなぜか?",
+      "answer": "異なる重ね合わせ状態からでも同じ測定結果（|0⟩ や |1⟩）になり得るため、出力から元の状態を一意に復元できないから"
     },
     {
-      "question": "測定して |0⟩ が得られる確率は?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-50-50.png",
-      "answer": "50%"
+      "question": "量子ビットをそのまま計算基底で測定するとき、振幅の位相は測定確率にどう影響する?",
+      "answer": "直後の測定確率には直接影響しない（測定前に H ゲート等で干渉させると影響が現れる）"
     },
     {
-      "question": "測定して |1⟩ が得られる確率は?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-50-50.png",
-      "answer": "50%"
-    },
-    {
-      "question": "1 ビットの乱数を生成する回路はどのように構成できるか?",
-      "answer": "H ゲートと MEASUREMENT ゲート",
-      "answer-attachments": "https://qniapp.github.io/qni/images/random_bit_generator_circuit.png"
-    },
-    {
-      "question": "量子ビットを測定して得られる乱数にはどんな特徴があるか?",
-      "answer": "原理的にまったく予測できない完璧な乱数"
+      "question": "1 ビットの量子乱数を生成する最も基本的な回路の構成は?",
+      "answer": "WRITE 0 で |0⟩ に初期化 → H ゲートで 50%/50% の重ね合わせを作る → MEASUREMENT 命令で測定する"
     }
   ],
   "circuits": [
@@ -99,12 +90,12 @@
       "size": "base"
     },
     {
-      "amplitude": "0.25 + 0.43301i",
+      "amplitude": "0.25 + 0.4330127018922193i",
       "ket": "0",
       "size": "base"
     },
     {
-      "amplitude": "0.43301 - 0.75i",
+      "amplitude": "0.4330127018922193 - 0.75i",
       "ket": "1",
       "size": "base"
     },

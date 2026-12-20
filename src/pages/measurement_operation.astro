@@ -1,195 +1,352 @@
 ---
-import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
-import branchSvg from '../assets/qubit-transition-branch-arrow.svg?raw'
-import BlochIllustration from '../components/BlochIllustration.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
+import branchSvg from '../assets/qubit-transition-branch-arrow.svg?raw'
+import { href } from '../data/navigation'
+
+const s3Over4 = Math.sqrt(3) / 4
+const amp0 = `0.25 + ${s3Over4}i`
+const amp1 = `${s3Over4} - 0.75i`
 ---
-<TutorialLayout title="MEASUREMENT 命令" description="量子ビットから 0 または 1 を読み出す" section="QPU 命令その 1" hasMath hasCircuit>
-
-
-<p>
-  MEASUREMENT 命令 <measurement-gate></measurement-gate> は量子ビットから 0 または 1 (<Ket label="0" /> または
-  <Ket label="1" />) の値を読み出します。 この読み出す操作 (Measurement) を測定または観測と呼びます <Sidenote id="measurement" numbered>本チュートリアルでは全体を通して Measurement の訳語に測定を使います。</Sidenote>。 量子コンピュータの計算結果を何らかの形で利用するには、必ず <measurement-gate></measurement-gate> を実行する必要があります。
-</p>
-
-<h2>単純な状態の測定</h2>
+<TutorialLayout title="MEASUREMENT 命令" description="量子ビットから確率的に 0 または 1 を読み出す非可逆な命令" section="QPU 命令その 1" hasMath hasCircuit>
 
 <p>
-  量子ビット状態が <Ket label="0" /> または <Ket label="1" /> の場合に <measurement-gate></measurement-gate>
-  を作用させた結果は次の通りです。 それぞれ測定すると、そのまま同じ <Ket label="0" /> と <Ket label="1" />
-  が返されます。
+  <a href={href('write_operation')}>前の節</a>では、量子ビットを強制的に初期化する非可逆な WRITE 命令を学びました。
+  この節では、もう 1 つの非可逆な QPU 命令として、量子ビットから古典ビットの <code>0</code> または <code>1</code> を確率的に読み出す <strong>MEASUREMENT 命令</strong> <measurement-gate></measurement-gate>（<strong>測定</strong><Sidenote id="measurement" numbered>Measurement は「測定」または「観測」と訳されます。本チュートリアルでは「測定」を使います。</Sidenote>）を学びます。
 </p>
 
-<div class="my-5 flex justify-center overflow-x-auto md:mr-auto md:w-7/12">
-  <div class="flex flex-col">
-    <div class="mb-8 flex flex-row items-center space-x-2">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
+<h2>確定状態の測定</h2>
 
-      <div class="relative h-8 w-16">
-        <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
-          <Fragment set:html={transitionSvg} />
-        </div>
-        <measurement-gate class="qpu-operation-sm absolute inset-0 m-auto"></measurement-gate>
-      </div>
+<p>
+  量子ビットの状態が <Ket label="0" /> または <Ket label="1" /> の確定状態にあるとき、<measurement-gate></measurement-gate> を実行すると結果は確率 100% で決まります。
+  <Ket label="0" /> を測定すれば古典ビット <code>0</code> が得られて状態は <Ket label="0" /> のまま、<Ket label="1" /> を測定すれば古典ビット <code>1</code> が得られて状態は <Ket label="1" /> のままです。
+</p>
 
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><measurement-gate></measurement-gate></span>
+    <span class="outcome-group">
+      <span class="outcome-badge">0</span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </span>
+  </div>
 
-    <div class="flex flex-row items-center space-x-2">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-
-      <div class="relative h-8 w-16">
-        <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
-          <Fragment set:html={transitionSvg} />
-        </div>
-        <measurement-gate class="qpu-operation-sm absolute inset-0 m-auto"></measurement-gate>
-      </div>
-
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><measurement-gate></measurement-gate></span>
+    <span class="outcome-group">
+      <span class="outcome-badge">1</span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </span>
   </div>
 </div>
 
 <h2>重ね合わせ状態の測定</h2>
 
 <p>
-  量子ビットが重ね合わせ状態にある場合、0 と 1 が出る確率は <Ket label="0" /> と <Ket label="1" /> の確率
-  (青い円の面積 = 振幅の大きさの 2 乗) に応じて決まります。
-  このように、測定の結果にはランダム性があります。
+  重ね合わせ状態にある量子ビットに <measurement-gate></measurement-gate> を実行すると、古典ビットの <code>0</code> または <code>1</code> が確率的に得られます。
+  どちらが出るかの確率は、それぞれの振幅の大きさの 2 乗（青い円の面積）で決まります（このルールを<strong>ボルンの規則</strong>と呼びます）。
+  下の例では、25% の確率で <code>0</code>、75% の確率で <code>1</code> が得られます。
 </p>
 
-<div class="my-5 flex justify-center overflow-x-auto md:mr-auto md:w-7/12">
-  <div class="flex flex-col">
-    <div class="flex flex-row items-center space-x-4">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.25 + 0.43301i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.43301 - 0.75i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
+<p>
+  同時に、量子ビットの状態そのものも測定結果に合わせて変化します。
+  <code>0</code> が得られれば <Ket label="0" /> に、<code>1</code> が得られれば <Ket label="1" /> に変わり（<strong>状態の収縮</strong>）、元の重ね合わせには戻りません。
+  そのため、測定直後に何も操作せずもう一度測定すると、必ず 1 回目と同じ結果が確率 100% で返ります（<strong>連続測定</strong>）。
+</p>
 
-      <div class="flex flex-col items-end">
-        <span class="text-xs font-bold text-purple-500">25%</span>
-        <div class="relative h-12 w-12">
-          <Fragment set:html={branchSvg} />
-          <measurement-gate class="qpu-operation-sm absolute inset-0 m-auto"></measurement-gate>
-        </div>
-        <span class="text-xs font-bold text-purple-500">75%</span>
-      </div>
+<div class="qc-figure">
+  <div class="qc-branch-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={amp0} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={amp1} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
 
-      <div class="flex flex-col space-y-4">
-        <div class="flex flex-row space-x-2">
-          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-        </div>
-        <div class="flex flex-row space-x-2">
-          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-        </div>
-      </div>
-    </div>
+    <span class="qc-branch-op">
+      <Fragment set:html={branchSvg} />
+      <measurement-gate></measurement-gate>
+      <span class="branch-prob branch-prob-top">25%</span>
+      <span class="branch-prob branch-prob-bottom">75%</span>
+    </span>
+
+    <span class="branch-outcomes">
+      <span class="outcome-group">
+        <span class="outcome-badge">0</span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+      </span>
+      <span class="outcome-group">
+        <span class="outcome-badge">1</span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+      </span>
+    </span>
   </div>
 </div>
 
+<h2>逆演算を持たない（非可逆性）</h2>
+
 <p>
-  測定によって量子ビットの振幅の大きさと位相の情報は破壊されるので、<measurement-gate></measurement-gate>
-  は <write-gate data-value="0"></write-gate> や <write-gate data-value="1"></write-gate> と同じく逆演算を持ちません。
-  また、位相と振幅の大きさは互いに独立したパラメータなので、位相の値は測定結果にまったく何の影響も及ぼしません。
+  <measurement-gate></measurement-gate> を実行すると、元の重ね合わせの振幅の大きさや位相の情報が失われ、<Ket label="0" /> または <Ket label="1" /> に収縮します。
+  25%/75% の状態でも 50%/50% の状態でも、測定後は同じ <Ket label="0" /> や <Ket label="1" /> になり得る（多対一）ため、出力から元の状態を一意に復元することはできません。
+  したがって <measurement-gate></measurement-gate> は <a href={href('write_operation')}>WRITE 命令</a> と同じく逆演算を持たない<strong>非可逆な QPU 命令</strong>です。
+</p>
+
+<p>
+  また、ある状態を<strong>そのまま直ちに計算基底で測定する場合</strong>、0 と 1 の確率は振幅の大きさだけで決まるため、位相は測定確率に直接は影響しません。
+  ただし測定の前に H ゲートなどの干渉ゲートを適用すると、相対位相の違いが測定確率の違いとして現れます（<a href={href('phase_gate')}>PHASE ゲート</a>・後の章「<a href={href('global_relative_phase')}>全体位相と相対位相</a>」を参照）。
 </p>
 
 <h2>量子乱数ジェネレータ</h2>
 
 <p>
-  <measurement-gate></measurement-gate> とこれまでに学んだ <write-gate data-value="0"></write-gate> や <write-gate data-value="1"></write-gate>、<h-gate></h-gate>
-  を組合わせることで、最初の量子アプリケーション「量子乱数ジェネレータ」を作ることができます。 <write-gate data-value="0"></write-gate> で <Ket label="0" /> に初期化した量子ビットを <h-gate></h-gate>
-  で重ね合わせ状態にし、<measurement-gate></measurement-gate> で測定することで 0 または 1
-  をランダムに得ることができます。
+  <write-gate data-value="0"></write-gate>（WRITE 0）で <Ket label="0" /> に初期化し、<h-gate></h-gate> で 50% ずつの重ね合わせ <Ket label="+" /> を作ってから <measurement-gate></measurement-gate> で測定すると、<code>0</code> と <code>1</code> を等確率で出力する <strong>1 ビットの量子乱数ジェネレータ</strong>になります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\"],[\"H\"],[\"Measure\"]]}"}></qni-webgpu-circuit>
+<p>
+  アルゴリズムで決定的に生成する疑似乱数と異なり、量子測定の確率的な性質を利用した乱数は物理原理に基づく予測困難な乱数です（実際の量子ハードウェアでは、ゲート誤差や読み出しの偏りを取り除く後処理を組み合わせて使います）。
+  暗号鍵の生成や確率的シミュレーションなど幅広い分野で応用が進んでいます<Sidenote id="quantum-origin" numbered>たとえば Quantinuum 社（旧 Cambridge Quantum 社）は量子コンピュータを用いた乱数生成プラットフォーム「<a href="https://www.quantinuum.com/blog/introducing-quantum-origin">Quantum Origin</a>」を提供しています。</Sidenote>。
+  なお、下の Qni 回路ではこの量子測定をブラウザ上でシミュレーションしています。
+</p>
+
+<h2>ハンズオン</h2>
 
 <p>
-  重ね合わせ状態を測定して得られる量子乱数は、従来のコンピュータで計算的に生成する疑似乱数と異なり、原理的にまったく予測できない完璧な乱数です。
-  単なる乱数生成と言ってもその用途は広く、セキュリティ分野での安全な暗号鍵の生成はもちろん、モンテカルロ法といった乱数を使ったアルゴリズムの速度や精度向上にもつながります。
-  実際に、量子乱数の生成はすでにサービス化もされています<Sidenote id="quantum-origin" numbered><a
-    href="https://www.quantumbusinessmagazine.com/post/cambrid"
-    >Cambridge Quantum社、量子乱数生成サービス「Quantum Origin」を発表</a
-  ></Sidenote>。
+  下の回路は 1 ビットの量子乱数ジェネレータ（<code>|0&gt; → H → Measure</code>）です。
+  再実行ボタンとパレットの <code>H</code>・<code>Z</code>・<code>Measure</code> を使って、次の 4 つを確かめてみましょう。
+</p>
+
+<ul>
+  <li>実行ボタンを何度か押し、<code>0</code> と <code>1</code> がランダムに出る（50% ずつ）ことを確認します。</li>
+  <li><code>Measure</code> の後ろにもう 1 個 <code>Measure</code> を並べ、何度実行しても 2 回目の結果が必ず 1 回目と一致する（状態の収縮・連続測定）ことを確認します。</li>
+  <li>2 個目の <code>Measure</code> を外して <code>H</code> と <code>Measure</code> の間に <code>Z</code> を置いても、直後の測定確率は 50%/50% のまま変わらないことを確認します。</li>
+  <li>さらに <code>Z</code> の後ろに <code>H</code> を足す（<code>|0&gt; → H → Z → H → Measure</code>）と、相対位相の違いが干渉で測定結果に現れ、必ず <code>1</code> が出ることを確認します。</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" run-button palette={"[\"H\",\"Z\",\"Measure\"]"} circuit={'{"cols":[["|0>"],["H"],["Measure"]]}'}></qni-webgpu-circuit>
+</div>
+
+<h2>まとめ</h2>
+
+<p>
+  MEASUREMENT 命令 <measurement-gate></measurement-gate> は、① 振幅の大きさの 2 乗（ボルンの規則）に従って古典ビット <code>0</code> または <code>1</code> を得る、② 量子ビットは結果に対応する <Ket label="0" />・<Ket label="1" /> に収縮し、直後の再測定では必ず同じ値が返る、③ 元の重ね合わせを復元できない<strong>非可逆な QPU 命令</strong>である、の 3 点がポイントです。
+  1 回の測定で状態が壊れてしまうなら「測る前に量子ビットをコピーしておけばよいのでは？」と思うかもしれません。次の節「<a href={href('no_cloning_theorem')}>CLONE 命令!?</a>」で、それがなぜ不可能なのかを見ていきましょう。
 </p>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="量子ビットから 0 または 1 を読み出す QPU 命令は?"
-    answer="MEASUREMENT ゲート"
+    cloze="量子ビットから確率的に 0 または 1 を読み出す非可逆な QPU 命令を {MEASUREMENT 命令} と呼ぶ"
   ></orbit-prompt>
   <orbit-prompt
-    cloze="量子ビットから 0 または 1 を読み出す操作を{測定}または{観測}と呼ぶ"
-  ></orbit-prompt>
-  <orbit-prompt cloze="|0⟩ を測定すると {100}% の確率で |0⟩ が得られる"></orbit-prompt>
-  <orbit-prompt cloze="|1⟩ を測定すると {100}% の確率で |1⟩ が得られる"></orbit-prompt>
-  <orbit-prompt
-    question="測定して |0⟩ が得られる確率は?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition-50-50.png"
-    answer="50%"
+    question="重ね合わせ状態をそのまま測定したとき、0 または 1 が得られる確率は何で決まる?"
+    answer="それぞれに対応する振幅の大きさの 2 乗（青い円の面積／ボルンの規則）で決まる"
   ></orbit-prompt>
   <orbit-prompt
-    question="測定して |1⟩ が得られる確率は?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition-50-50.png"
-    answer="50%"
+    question="重ね合わせ状態を測定して 1 が得られた直後、その量子ビットの状態はどうなり、続けて再測定すると何が出る?"
+    answer="状態 |1⟩ に収縮し、続けて再測定すると必ず 1 が返る"
   ></orbit-prompt>
   <orbit-prompt
-    question="1 ビットの乱数を生成する回路はどのように構成できるか?"
-    answer="H ゲートと MEASUREMENT ゲート"
-    answer-attachments="https://qniapp.github.io/qni/images/random_bit_generator_circuit.png"
+    question="MEASUREMENT 命令が逆演算を持たない（非可逆である）のはなぜか?"
+    answer="異なる重ね合わせ状態からでも同じ測定結果（|0⟩ や |1⟩）になり得るため、出力から元の状態を一意に復元できないから"
   ></orbit-prompt>
   <orbit-prompt
-    question="量子ビットを測定して得られる乱数にはどんな特徴があるか?"
-    answer="原理的にまったく予測できない完璧な乱数"
+    question="量子ビットをそのまま計算基底で測定するとき、振幅の位相は測定確率にどう影響する?"
+    answer="直後の測定確率には直接影響しない（測定前に H ゲート等で干渉させると影響が現れる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 ビットの量子乱数を生成する最も基本的な回路の構成は?"
+    answer="WRITE 0 で |0⟩ に初期化 → H ゲートで 50%/50% の重ね合わせを作る → MEASUREMENT 命令で測定する"
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script>import "../components/circuit-display"</script>
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
+
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
-  .h-12 { height:48px; } .w-12 { width:48px; } .h-12 :global(svg) { width:100%; height:100%; }
-  .text-purple-500 { color:#A855F7; } .font-bold { font-weight:700; }
-  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
-  .h-8 :global(svg) { width:100%; height:100%; }
-  .relative.h-8 :global(x-gate.qpu-operation-sm), .relative :global(measurement-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
-  .items-center > :global(phase-gate) { font-size:32px; }
-  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
-  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
-  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .items-center :global(quantum-circuit) { margin-block:20px; }
-  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition,
+  .qc-branch-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .outcome-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .outcome-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid #DAD8CE;
+    background: #F2F0E5;
+    color: #5E409D;
+    font: 600 12px/1 ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(measurement-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    background: #FFFCF0;
+    padding: 1px;
+    border-radius: 3px;
+  }
+
+  .qc-branch-op {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 76px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-branch-op > :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 64px;
+    height: 76px;
+  }
+
+  .qc-branch-op :global(measurement-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    background: #FFFCF0;
+    padding: 1px;
+    border-radius: 3px;
+  }
+
+  .branch-prob {
+    position: absolute;
+    left: 36px;
+    font: 600 11px/1 system-ui, -apple-system, sans-serif;
+    color: #5E409D;
+    white-space: nowrap;
+  }
+
+  .branch-prob-top {
+    top: 2px;
+  }
+
+  .branch-prob-bottom {
+    bottom: 2px;
+  }
+
+  .branch-outcomes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: none;
+  }
+
+  @media (max-width: 360px) {
+    .qc-figure {
+      padding: 14px 8px;
+    }
+
+    .qc-transition,
+    .qc-branch-transition {
+      gap: 6px;
+    }
+
+    .state-pair {
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .outcome-group {
+      gap: 4px;
+    }
+
+    .qc-operation,
+    .qc-branch-op {
+      width: 52px;
+    }
+
+    .qc-branch-op > :global(svg) {
+      width: 52px;
+    }
+
+    .branch-prob {
+      left: 28px;
+    }
+  }
 </style>
