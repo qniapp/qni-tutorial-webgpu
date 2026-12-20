@@ -105,6 +105,21 @@ export interface SuperpositionCircleStrings {
   noscript: string
 }
 
+export interface QubitStateStrings {
+  probFigureLabel: string
+  probSvgLabel: string
+  probSliderAria: string
+  probCaption: string
+  probValueTemplate: string
+  ampFigureLabel: string
+  ampSvgLabel: string
+  ampSliderAria: string
+  ampCaption: string
+  ampValueTemplate: string
+  probPrefix: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -440,6 +455,51 @@ export const superpositionCircleStrings: Record<Locale, SuperpositionCircleStrin
     sliderAria: '出现 |0⟩ 的概率 (%)',
     valueTemplate: '|0⟩ {p0}%，|1⟩ {p1}%',
     caption: '拖动滑块时，两个内圆的面积会同步变化，概率之和始终保持 100%。',
+    noscript: '请启用 JavaScript 以操作此图。',
+  },
+}
+
+export const qubitStateStrings: Record<Locale, QubitStateStrings> = {
+  ja: {
+    probFigureLabel: '確率的ビットの状態線分グラフ',
+    probSvgLabel: '確率 p0 と p1 の関係 p0 + p1 = 1 を表す 45 度の線分。ドラッグまたは矢印キーで動かせます。',
+    probSliderAria: '確率 p0 (0〜1)',
+    probCaption: '確率的ビットの状態は p0 + p1 = 1（0 ≤ p0, p1 ≤ 1）を満たす線分上の点で表せます。',
+    probValueTemplate: 'p0 = {p0}、p1 = {p1}',
+    ampFigureLabel: '実数振幅の単位円グラフ',
+    ampSvgLabel: '実数振幅 a0 と a1 の関係 a0² + a1² = 1 を表す半径 1 の円。ドラッグまたは矢印キーで動かせます。',
+    ampSliderAria: '単位円上の角度 (-180°〜180°)',
+    ampCaption: '実数の振幅 (a0, a1) は半径 1 の円上を動きます。負の値になっても 2 乗した確率は 0 以上になります。',
+    ampValueTemplate: 'a0 = {a0} (確率 {p0})、a1 = {a1} (確率 {p1})',
+    probPrefix: '確率',
+    noscript: 'グラフを操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    probFigureLabel: 'Probabilistic bit state segment graph',
+    probSvgLabel: '45-degree segment showing p0 + p1 = 1. Drag or use arrow keys to move the point.',
+    probSliderAria: 'Probability p0 (0 to 1)',
+    probCaption: 'Probabilistic bit states lie on the line segment p0 + p1 = 1 (0 ≤ p0, p1 ≤ 1).',
+    probValueTemplate: 'p0 = {p0}, p1 = {p1}',
+    ampFigureLabel: 'Real amplitude unit circle graph',
+    ampSvgLabel: 'Unit circle showing a0² + a1² = 1. Drag or use arrow keys to move around the circle.',
+    ampSliderAria: 'Angle on the unit circle (-180° to 180°)',
+    ampCaption: 'Real amplitudes (a0, a1) trace the unit circle. Even negative amplitudes square to non-negative probabilities.',
+    ampValueTemplate: 'a0 = {a0} (prob {p0}), a1 = {a1} (prob {p1})',
+    probPrefix: 'prob',
+    noscript: 'Enable JavaScript to interact with this graph.',
+  },
+  'zh-cn': {
+    probFigureLabel: '概率比特状态线段图',
+    probSvgLabel: '表示 p0 + p1 = 1 的 45 度线段。可拖动或用方向键移动圆点。',
+    probSliderAria: '概率 p0（0 到 1）',
+    probCaption: '概率比特的状态位于满足 p0 + p1 = 1（0 ≤ p0, p1 ≤ 1）的线段上。',
+    probValueTemplate: 'p0 = {p0}，p1 = {p1}',
+    ampFigureLabel: '实数振幅单位圆图',
+    ampSvgLabel: '表示 a0² + a1² = 1 的单位圆。可拖动或用方向键沿圆周移动。',
+    ampSliderAria: '单位圆上的角度（-180° 到 180°）',
+    ampCaption: '实数振幅 (a0, a1) 位于半径为 1 的单位圆上。即使振幅为负，平方后的概率依然非负。',
+    ampValueTemplate: 'a0 = {a0}（概率 {p0}），a1 = {a1}（概率 {p1}）',
+    probPrefix: '概率',
     noscript: '请启用 JavaScript 以操作此图。',
   },
 }

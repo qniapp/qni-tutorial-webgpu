@@ -1,0 +1,533 @@
+---
+import { qubitStateStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  mode: 'probability' | 'amplitude'
+  locale?: Locale
+  initial?: number
+}
+
+const { mode, locale = defaultLocale, initial } = Astro.props
+const t = qubitStateStrings[locale]
+const isAmp = mode === 'amplitude'
+const defaultInitial = initial ?? (isAmp ? 45 : 50)
+const patternId = `qubit-grid-${mode}-${locale}`
+---
+
+<qubit-state-explorer
+  data-original-image
+  data-state-plot={mode}
+  data-mode={mode}
+  data-initial={String(defaultInitial)}
+  data-value-template={isAmp ? t.ampValueTemplate : t.probValueTemplate}
+>
+  <figure aria-label={isAmp ? t.ampFigureLabel : t.probFigureLabel}>
+    <div class="explorer-body">
+      <div class="plot-pane">
+        {isAmp ? (
+          <svg
+            viewBox="0 0 268 250"
+            tabindex="0"
+            role="slider"
+            aria-label={t.ampSvgLabel}
+            aria-valuemin="-180"
+            aria-valuemax="180"
+            aria-valuenow={String(defaultInitial)}
+            aria-valuetext=""
+            data-part="svg"
+          >
+            <defs>
+              <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="1" height="1" fill="#DAD8CE" />
+              </pattern>
+            </defs>
+            <rect x="40" y="30" width="188" height="188" fill={`url(#${patternId})`} />
+
+            <!-- Axes through center (134, 124), radius R = 80 -->
+            <path d="M36 124 H238 M134 222 V20" fill="none" stroke="#6F6E69" stroke-width="1.3" />
+            <path d="M233 120.5 L240 124 L233 127.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M130.5 25 L134 18 L137.5 25" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Ticks (-1, 0, 1) -->
+            <text x="218" y="138" text-anchor="start" class="tick">1</text>
+            <text x="50" y="138" text-anchor="end" class="tick">-1</text>
+            <text x="128" y="42" text-anchor="end" class="tick">1</text>
+            <text x="128" y="213" text-anchor="end" class="tick">-1</text>
+
+            <!-- Axis labels -->
+            <text x="244" y="128" text-anchor="start" class="axis-label">a₀</text>
+            <text x="142" y="22" text-anchor="start" class="axis-label">a₁</text>
+
+            <!-- Exact 1:1 unit circle -->
+            <circle cx="134" cy="124" r="80" fill="none" stroke="#4385BE" stroke-width="2.6" />
+
+            <!-- Dynamic projections and radius vector -->
+            <line data-part="proj-x" x1="190.57" y1="67.43" x2="190.57" y2="124" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line data-part="proj-y" x1="134" y1="67.43" x2="190.57" y2="67.43" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line data-part="vec" x1="134" y1="124" x2="190.57" y2="67.43" stroke="#24837B" stroke-width="1.8" />
+
+            <!-- Interactive handle -->
+            <g data-part="handle" class="handle" transform="translate(190.57, 67.43)">
+              <circle r="15" fill="transparent" />
+              <circle r="10.5" fill="rgba(36, 131, 123, 0.16)" class="halo" />
+              <circle r="6.5" fill="#24837B" stroke="#FFFCF0" stroke-width="2" />
+            </g>
+          </svg>
+        ) : (
+          <svg
+            viewBox="0 0 264 250"
+            tabindex="0"
+            role="slider"
+            aria-label={t.probSvgLabel}
+            aria-valuemin="0"
+            aria-valuemax="1"
+            aria-valuenow={String(defaultInitial / 100)}
+            aria-valuetext=""
+            data-part="svg"
+          >
+            <defs>
+              <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="1" height="1" fill="#DAD8CE" />
+              </pattern>
+            </defs>
+            <rect x="48" y="34" width="180" height="180" fill={`url(#${patternId})`} />
+
+            <!-- Subtle 0.5 guide lines (exact 1:1 square: dx=dy=180 -> 45 deg) -->
+            <line x1="138" y1="34" x2="138" y2="214" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="48" y1="124" x2="228" y2="124" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+
+            <!-- Axes -->
+            <path d="M48 214 H240 M48 214 V22" fill="none" stroke="#6F6E69" stroke-width="1.3" />
+            <path d="M235 210.5 L242 214 L235 217.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M44.5 27 L48 20 L51.5 27" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Ticks -->
+            <text x="41" y="38" text-anchor="end" class="tick">1</text>
+            <text x="41" y="128" text-anchor="end" class="tick">0.5</text>
+            <text x="41" y="218" text-anchor="end" class="tick">0</text>
+            <text x="138" y="229" text-anchor="middle" class="tick">0.5</text>
+            <text x="228" y="229" text-anchor="middle" class="tick">1</text>
+
+            <!-- Axis labels -->
+            <text x="48" y="13" text-anchor="start" class="axis-label">p₁</text>
+            <text x="242" y="246" text-anchor="end" class="axis-label">p₀</text>
+
+            <!-- Exact 45-degree line segment -->
+            <line x1="48" y1="34" x2="228" y2="214" stroke="#4385BE" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Dynamic projection lines -->
+            <line data-part="proj-x" x1="138" y1="124" x2="138" y2="214" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+            <line data-part="proj-y" x1="48" y1="124" x2="138" y2="124" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+
+            <!-- Interactive handle -->
+            <g data-part="handle" class="handle" transform="translate(138, 124)">
+              <circle r="15" fill="transparent" />
+              <circle r="10.5" fill="rgba(36, 131, 123, 0.16)" class="halo" />
+              <circle r="6.5" fill="#24837B" stroke="#FFFCF0" stroke-width="2" />
+            </g>
+          </svg>
+        )}
+      </div>
+
+      <div class="readout-pane">
+        {isAmp ? (
+          <>
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-label">a₀</span>
+                <span class="metric-value" data-part="val-x">+0.71</span>
+              </div>
+              <div class="sub-head">
+                <span>{t.probPrefix} a₀²</span>
+                <span class="sub-value" data-part="prob-x">0.50</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-x" data-part="bar-x" style="width: 50%"></div></div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-label">a₁</span>
+                <span class="metric-value" data-part="val-y">+0.71</span>
+              </div>
+              <div class="sub-head">
+                <span>{t.probPrefix} a₁²</span>
+                <span class="sub-value" data-part="prob-y">0.50</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-y" data-part="bar-y" style="width: 50%"></div></div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-label">p₀</span>
+                <span class="metric-value" data-part="val-x">0.50</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-x" data-part="bar-x" style="width: 50%"></div></div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-head">
+                <span class="metric-label">p₁</span>
+                <span class="metric-value" data-part="val-y">0.50</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill bar-y" data-part="bar-y" style="width: 50%"></div></div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="range-wrap">
+        <div class="track"><div class="fill" data-part="slider-fill"></div></div>
+        <input
+          type="range"
+          min={isAmp ? '-180' : '0'}
+          max={isAmp ? '180' : '100'}
+          step="1"
+          value={String(defaultInitial)}
+          disabled
+          aria-label={isAmp ? t.ampSliderAria : t.probSliderAria}
+          data-part="slider"
+        />
+      </div>
+    </div>
+
+    <figcaption>{isAmp ? t.ampCaption : t.probCaption}</figcaption>
+  </figure>
+  <noscript><p>{t.noscript}</p></noscript>
+</qubit-state-explorer>
+
+<script>
+const wrapDeg = (deg: number) => {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180
+  if (d === -180 && deg > 0) d = 180
+  return Math.round(d)
+}
+
+const fmtSigned = (v: number) => {
+  const n = Math.abs(v) < 0.005 ? 0 : v
+  return `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(2)}`
+}
+
+class QubitStateExplorer extends HTMLElement {
+  private cleanup: (() => void) | null = null
+
+  connectedCallback() {
+    if (this.cleanup) return
+    const q = <T extends Element = HTMLElement>(part: string) =>
+      this.querySelector<T>(`[data-part="${part}"]`)!
+
+    const mode = this.dataset.mode === 'amplitude' ? 'amplitude' : 'probability'
+    const svg = q<SVGSVGElement>('svg')
+    const handle = q<SVGGElement>('handle')
+    const projX = q<SVGLineElement>('proj-x')
+    const projY = q<SVGLineElement>('proj-y')
+    const vec = this.querySelector<SVGLineElement>('[data-part="vec"]')
+    const valX = q('val-x')
+    const valY = q('val-y')
+    const probX = this.querySelector<HTMLElement>('[data-part="prob-x"]')
+    const probY = this.querySelector<HTMLElement>('[data-part="prob-y"]')
+    const barX = q('bar-x')
+    const barY = q('bar-y')
+    const slider = q<HTMLInputElement>('slider')
+    const sliderFill = q('slider-fill')
+    const valueTemplate = this.dataset.valueTemplate || ''
+
+    let state = Number(this.dataset.initial ?? (mode === 'amplitude' ? '45' : '50'))
+
+    const render = () => {
+      if (mode === 'amplitude') {
+        state = wrapDeg(state)
+        const rad = (state * Math.PI) / 180
+        const a0 = Math.cos(rad)
+        const a1 = Math.sin(rad)
+        const p0 = a0 * a0
+        const p1 = a1 * a1
+        const px = 134 + 80 * a0
+        const py = 124 - 80 * a1
+
+        handle.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`)
+        projX.setAttribute('x1', px.toFixed(2))
+        projX.setAttribute('y1', py.toFixed(2))
+        projX.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y1', py.toFixed(2))
+        projY.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y2', py.toFixed(2))
+        if (vec) {
+          vec.setAttribute('x2', px.toFixed(2))
+          vec.setAttribute('y2', py.toFixed(2))
+        }
+
+        const s0 = fmtSigned(a0)
+        const s1 = fmtSigned(a1)
+        const sp0 = p0.toFixed(2)
+        const sp1 = p1.toFixed(2)
+        valX.textContent = s0
+        valY.textContent = s1
+        valX.dataset.neg = a0 < -0.005 ? 'true' : 'false'
+        valY.dataset.neg = a1 < -0.005 ? 'true' : 'false'
+        if (probX) probX.textContent = sp0
+        if (probY) probY.textContent = sp1
+        barX.style.width = `${(p0 * 100).toFixed(1)}%`
+        barY.style.width = `${(p1 * 100).toFixed(1)}%`
+
+        slider.value = String(state)
+        sliderFill.style.width = `${((state + 180) / 360) * 100}%`
+        const vt = valueTemplate
+          .replace('{a0}', s0)
+          .replace('{p0}', sp0)
+          .replace('{a1}', s1)
+          .replace('{p1}', sp1)
+        svg.setAttribute('aria-valuenow', String(state))
+        svg.setAttribute('aria-valuetext', vt)
+        slider.setAttribute('aria-valuetext', vt)
+      } else {
+        state = Math.max(0, Math.min(100, Math.round(state)))
+        const p0 = state / 100
+        const p1 = 1 - p0
+        const px = 48 + 180 * p0
+        const py = 214 - 180 * p1
+
+        handle.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`)
+        projX.setAttribute('x1', px.toFixed(2))
+        projX.setAttribute('y1', py.toFixed(2))
+        projX.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y1', py.toFixed(2))
+        projY.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y2', py.toFixed(2))
+
+        const sp0 = p0.toFixed(2)
+        const sp1 = p1.toFixed(2)
+        valX.textContent = sp0
+        valY.textContent = sp1
+        barX.style.width = `${state}%`
+        barY.style.width = `${100 - state}%`
+
+        slider.value = String(state)
+        sliderFill.style.width = `${state}%`
+        const vt = valueTemplate.replace('{p0}', sp0).replace('{p1}', sp1)
+        svg.setAttribute('aria-valuenow', sp0)
+        svg.setAttribute('aria-valuetext', vt)
+        slider.setAttribute('aria-valuetext', vt)
+      }
+    }
+
+    const setFromPointer = (e: PointerEvent) => {
+      const pt = svg.createSVGPoint()
+      pt.x = e.clientX
+      pt.y = e.clientY
+      const pos = pt.matrixTransform(svg.getScreenCTM()!.inverse())
+      if (mode === 'amplitude') {
+        const rad = Math.atan2(124 - pos.y, pos.x - 134)
+        state = (rad * 180) / Math.PI
+      } else {
+        const dx = 180, dy = 180
+        const t = ((pos.x - 48) * dx + (pos.y - 34) * dy) / (dx * dx + dy * dy)
+        state = Math.max(0, Math.min(100, t * 100))
+      }
+      render()
+    }
+
+    const onDown = (e: PointerEvent) => {
+      svg.setPointerCapture(e.pointerId)
+      setFromPointer(e)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (svg.hasPointerCapture(e.pointerId)) setFromPointer(e)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      const step = mode === 'amplitude' ? 5 : 5
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        state += step
+        render()
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        e.preventDefault()
+        state -= step
+        render()
+      }
+    }
+    const onInput = () => {
+      state = Number(slider.value)
+      render()
+    }
+
+    slider.disabled = false
+    svg.addEventListener('pointerdown', onDown)
+    svg.addEventListener('pointermove', onMove)
+    svg.addEventListener('keydown', onKeyDown)
+    slider.addEventListener('input', onInput)
+    render()
+
+    this.cleanup = () => {
+      svg.removeEventListener('pointerdown', onDown)
+      svg.removeEventListener('pointermove', onMove)
+      svg.removeEventListener('keydown', onKeyDown)
+      slider.removeEventListener('input', onInput)
+    }
+  }
+
+  disconnectedCallback() {
+    this.cleanup?.()
+    this.cleanup = null
+  }
+}
+
+if (!customElements.get('qubit-state-explorer')) {
+  customElements.define('qubit-state-explorer', QubitStateExplorer)
+}
+</script>
+
+<style>
+  qubit-state-explorer {
+    display: block;
+    width: var(--prose-width, 100%);
+    margin: 24px 0 28px;
+    --paper: #FFFCF0;
+    --bg-2: #F2F0E5;
+    --ink: #100F0F;
+    --muted: #6F6E69;
+    --blue: #205EA6;
+    --blue-mid: #4385BE;
+    --teal: #24837B;
+    --red: #AF3029;
+    --line: #DAD8CE;
+    --thumb-size: 22px;
+    color: var(--ink);
+  }
+  qubit-state-explorer, qubit-state-explorer * { box-sizing: border-box; }
+  figure {
+    margin: 0;
+    border-block: 1px solid var(--line);
+    padding: 20px 0 16px;
+  }
+  .explorer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+  .plot-pane svg {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin-inline: auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .plot-pane svg:active { cursor: grabbing; }
+  .plot-pane svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+  .tick { fill: var(--muted); font: 10.5px ui-monospace, Menlo, monospace; }
+  .axis-label { fill: var(--ink); font: 600 12px ui-monospace, Menlo, monospace; }
+  .handle { cursor: grab; }
+  .handle:hover .halo { fill: rgba(36, 131, 123, 0.28); }
+
+  .readout-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-2);
+  }
+  .metric { display: flex; flex-direction: column; gap: 4px; }
+  .metric-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .metric-label { font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--ink); }
+  .metric-value {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .metric-value[data-neg="true"] { color: var(--red); }
+  .sub-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-value { font-family: ui-monospace, Menlo, monospace; font-weight: 600; color: var(--ink); }
+  .bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; transition: width 60ms linear; }
+  .bar-x { background: var(--blue-mid); }
+  .bar-y { background: var(--teal); }
+
+  .controls { margin-top: 10px; }
+  .range-wrap { position: relative; }
+  .track {
+    position: absolute;
+    inset-inline: calc(var(--thumb-size) / 2);
+    height: 3px;
+    top: 18.5px;
+    background: var(--line);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .fill { height: 100%; background: var(--blue-mid); border-radius: 3px; }
+  input[type="range"] {
+    display: block;
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    background: var(--paper);
+    margin-top: calc((3px - var(--thumb-size)) / 2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  input[type="range"]:focus-visible { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .explorer-body { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill { transition: none; }
+  }
+</style>
