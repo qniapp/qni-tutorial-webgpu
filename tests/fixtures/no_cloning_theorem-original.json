@@ -1,16 +1,36 @@
 {
   "title": "CLONE 命令!?",
   "slug": "no_cloning_theorem",
-  "description": "禁じられた QPU 命令",
+  "description": "未知の量子状態を完全に複製できない理由（クローン禁止定理）",
   "sidenotes": [
     "no-cloning-theorem-proof",
     "no_cloning_theorem-note-2"
   ],
   "images": [
-    "images/p-bit/wikipedia_youtube_cat.png"
+    "images/p-bit/probability_data_encoding.svg"
   ],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 5,
+  "orbit": [
+    {
+      "cloze": "任意の未知の量子状態を完全に複製する操作は存在しないという定理を {クローン禁止定理} と呼ぶ"
+    },
+    {
+      "question": "|0⟩ や |1⟩ のような既知の基底状態はコピーできる?",
+      "answer": "できる（禁止されているのは任意の未知の量子状態を複製する万能な操作）"
+    },
+    {
+      "question": "同じ量子回路を何度も実行して同じ状態を複数個用意することは、クローン禁止定理に反する?",
+      "answer": "反しない（作り方が既知の状態なら、同じ準備操作を繰り返して何個でも作れる）"
+    },
+    {
+      "question": "仮に量子ビットのクローンを大量に作れたとしても、計算基底の測定だけを繰り返して推定できない情報は?",
+      "answer": "相対位相（振幅の大きさ＝確率しか推定できず、相対位相を推定するには H ゲート等を挟んで基底を変える必要がある）"
+    },
+    {
+      "question": "クローン禁止定理は量子コンピュータにとって制約になる一方、どんな応用分野の安全性を支えている?",
+      "answer": "量子暗号通信（盗聴者が通信途中の未知の量子ビットを完全にコピーできない根拠になる）"
+    }
+  ],
   "circuits": [],
   "amplitudes": []
 }
