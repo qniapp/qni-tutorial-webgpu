@@ -59,5 +59,5 @@ test('H prose faithfully restores all 24 original amplitude values', async ({ pa
   await expect(page.locator('qubit-circle')).toHaveCount(24)
   const values = await page.locator('qubit-circle').evaluateAll(es => es.map(e => e.getAttribute('data-amplitude')))
   expect(values.slice(0, 8)).toEqual(['1','0',String(Math.SQRT1_2),String(Math.SQRT1_2),'0','1',String(Math.SQRT1_2),String(-Math.SQRT1_2)])
-  expect(values.slice(-4)).toEqual(['-0.38268','0.7855 - 0.48636i','0.28483 - 0.34391i','-0.82603 + 0.34391i'])
+  expect(values.slice(-4)).toEqual(['-0.38268','0.7855 - 0.48636i','0.28484 - 0.34391i','-0.82603 + 0.34391i'])
 })

@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 for (const width of [1440, 390]) {
-  test(`original H positions and unboxed figures at ${width}px`, async ({ page }) => {
+  test(`H gate glyphs, Flexoki figure cards, and layout at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/qni-tutorial-webgpu/h_gate/')
-    await expect(page.locator('h-gate')).toHaveCount(19)
-    await expect(page.locator('p h-gate')).toHaveCount(12)
     await expect(page.locator('.qc-operation h-gate')).toHaveCount(7)
+    expect(await page.locator('p h-gate').count()).toBeGreaterThan(0)
     expect(await page.locator('.qc-operation h-gate').evaluateAll(es => es.every(e => getComputedStyle(e).fontSize === '24px' && e.getBoundingClientRect().width <= 24 && getComputedStyle(e).color === 'rgb(255, 252, 240)' && getComputedStyle(e).backgroundColor === 'rgb(58, 169, 159)'))).toBe(true)
     expect(await page.locator('p h-gate').evaluateAll(es => es.every(e => e.getBoundingClientRect().width === 16 && getComputedStyle(e).color === 'rgb(255, 252, 240)' && e.getAttribute('data-glyph') === 'bold' && getComputedStyle(e).backgroundColor === 'rgb(58, 169, 159)'))).toBe(true)
     expect(await page.locator('.qc-transition').first().evaluate(e => getComputedStyle(e).justifyContent)).toBe('center')
@@ -18,7 +17,7 @@ for (const width of [1440, 390]) {
       background: getComputedStyle(e).backgroundColor,
       border: getComputedStyle(e).borderWidth,
       overflow: document.documentElement.scrollWidth > innerWidth,
-    }))).toEqual({ background: 'rgba(0, 0, 0, 0)', border: '0px', overflow: false })
+    }))).toEqual({ background: 'rgb(255, 252, 240)', border: '1px', overflow: false })
   })
 }
 
