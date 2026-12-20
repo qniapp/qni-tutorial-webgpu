@@ -27,7 +27,7 @@ function expectedChapters() {
   const chapters = original.chapters.map(chapter => {
     const title = chapter.title.replaceAll('グローヴァー', 'グローバー').replaceAll('グロヴァー', 'グローバー')
     const pages = chapter.pages.map(({ title: t, slug }) => ({
-      title: t.replaceAll('グローヴァー', 'グローバー').replaceAll('グロヴァー', 'グローバー'),
+      title: t.replaceAll('グローヴァー', 'グローバー').replaceAll('グロヴァー', 'グローバー').replaceAll('組合わせゲート', '組み合わせゲート'),
       slug,
     }))
     return { title, pages }

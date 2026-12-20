@@ -54,7 +54,7 @@ export const toc: TocChapter[] = [
       { title: 'WRITE 命令', slug: 'write_operation' },
       { title: 'MEASUREMENT 命令', slug: 'measurement_operation' },
       { title: 'CLONE 命令!?', slug: 'no_cloning_theorem' },
-      { title: '組合わせゲート', slug: 'gate_combination' },
+      { title: '組み合わせゲート', slug: 'gate_combination' },
     ],
   },
   {

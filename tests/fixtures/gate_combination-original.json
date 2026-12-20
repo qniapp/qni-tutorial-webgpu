@@ -1,47 +1,34 @@
 {
-  "title": "組合わせゲート",
+  "title": "組み合わせゲート",
   "slug": "gate_combination",
-  "description": "ゲートを組合わせて別のゲートを作る",
+  "description": "基本ゲートを組み合わせて別のゲートを作る方法と回路の変形",
   "sidenotes": [],
   "images": [],
-  "orbitPrompts": 8,
+  "orbitPrompts": 6,
   "orbit": [
     {
-      "question": "H ゲートを連続して 2 回置いた回路は何と同等?",
-      "answer": "何もしない回路",
-      "answer-attachments": "https://qniapp.github.io/qni/images/HH.png"
+      "question": "H ゲートと X ゲートだけで PHASE(π)（Z ゲート）を作る組み合わせは?",
+      "answer": "H - X - H"
     },
     {
-      "question": "2 つの連続する H ゲートが「消える」のはなぜ?",
-      "answer": "H ゲートはそれ自体の逆演算でもあるから"
+      "question": "H ゲートと PHASE(π)（Z ゲート）だけで X ゲートを作る組み合わせは?",
+      "answer": "H - PHASE(π) - H（または H - Z - H）"
     },
     {
-      "question": "PHASE(π/2) ゲートを連続して 2 回置いた回路は何と同等?",
-      "answer": "PHASE(π)"
+      "question": "隣り合う 2 つの H ゲートが打ち消し合って「何もしない」と同じになるのはなぜ?",
+      "answer": "H ゲートはそれ自身が逆演算であり、連続して 2 回掛けると元の状態に戻るから"
     },
     {
-      "question": "PHASE(π) ゲート、PHASE(π/2) ゲートのみを置いた回路は何と同等?",
-      "answer": "PHASE(3π/2)"
+      "question": "PHASE(π/2)（S ゲート）を 2 回連続で掛けるとどのゲートと同等になる?",
+      "answer": "PHASE(π)（Z ゲート）"
     },
     {
-      "question": "PHASE(π) ゲートを H, X ゲートだけで作ると?",
-      "answer": "H-X-H",
-      "answer-attachments": "https://qniapp.github.io/qni/images/HXH.png"
+      "question": "平方根 X ゲート（√X / X^½）とはどんなゲートで、何回掛けると元の状態に戻る?",
+      "answer": "2 回掛けると X ゲートと同等になり、4 回掛けると元の状態に戻るゲート"
     },
     {
-      "question": "平方根 X ゲートはどんなゲート?",
-      "answer": "2 回掛けると X になるゲート",
-      "answer-attachments": "https://qniapp.github.io/qni/images/2rnots.png"
-    },
-    {
-      "question": "平方根 X ゲートを H, PHASE(π/2) ゲートだけで作ると?",
-      "answer": "H-PHASE(π/2)-H",
-      "answer-attachments": "https://qniapp.github.io/qni/images/rnot_gate_decomposition.png"
-    },
-    {
-      "question": "X ゲートを H, PHASE(π) ゲートだけで作ると?",
-      "answer": "H-PHASE(π)-H",
-      "answer-attachments": "https://qniapp.github.io/qni/images/X_gate_decomposition.png"
+      "question": "平方根 X ゲート（√X）を H ゲートと PHASE(π/2)（S ゲート）だけで作ると?",
+      "answer": "H - PHASE(π/2) - H（または H - S - H）"
     }
   ],
   "circuits": [
@@ -69,5 +56,76 @@
       ]
     }
   ],
-  "amplitudes": []
+  "amplitudes": [
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "1",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "1",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "-0.7071067811865476",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "1",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.5 + 0.5i",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.5 - 0.5i",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "1",
+      "ket": "1",
+      "size": "base"
+    }
+  ]
 }
