@@ -1,191 +1,393 @@
 ---
-import minusSvg from '../assets/cpu-minus.svg?raw'
-import arrowSvg from '../assets/cpu-arrow-right.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../data/navigation'
+
+const equal = Math.SQRT1_2
+const phase13pi8 = `${equal * Math.cos((13 * Math.PI) / 8)} - ${Math.abs(equal * Math.sin((13 * Math.PI) / 8))}i`
+const cosPi8 = Math.cos(Math.PI / 8)
+const sinPi8 = Math.sin(Math.PI / 8)
+const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 ---
-<TutorialLayout title="PHASE ゲート" description="位相を直接操作する" section="QPU 命令その 1" hasMath hasCircuit>
-
+<TutorialLayout title="PHASE ゲート" description="測定確率を変えずに |1⟩ の位相を回転するゲート" section="QPU 命令その 1" hasMath hasCircuit>
 
 <p>
-  PHASE ゲート <phase-gate></phase-gate> はその名の通り<Sidenote id="phase-gate" numbered>phase:
-  相、位相、フェーズ</Sidenote>、位相を操作するゲートです。
-  重ね合わせ状態にある量子ビットに適用することで、指定した角度だけ <Ket label="1" />
-  の位相を回転できます。
+  <a href={href('h_gate')}>前の節</a>では等確率の重ね合わせ <Ket label="+" />・<Ket label="-" /> を作る H ゲートを学びました。
+  次は測定確率を変えずに <Ket label="1" /> の位相を回す <strong>PHASE ゲート</strong><Sidenote id="phase-gate" numbered>phase：相、位相、フェーズ。</Sidenote> <phase-gate></phase-gate> を学びます。
 </p>
 
-<div class="my-5 flex overflow-x-auto md:mr-auto md:w-7/12">
-  <div class="flex flex-col">
-    <div class="mb-8 flex flex-row items-center space-x-1">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="π/4"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<h2>PHASE ゲートの働き</h2>
 
-    <div class="mb-8 flex flex-row items-center space-x-1">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="π/2"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<p>
+  <phase-gate></phase-gate> は、回転角 \(\varphi\)（ラジアン）をパラメータに 1 つ持つゲートです。
+  たとえば位相を \(\pi/2\) 回転するゲートは、アイコンの上に角度が付いて <phase-gate data-angle="π/2"></phase-gate> と表示されます。
+  文中では <span class="nowrap">PHASE(\(\pi/2\))</span>（一般には <span class="nowrap">PHASE(\(\varphi\))</span>）、Qni のパレットでは <code>P(π/2)</code> のように <code>P</code> と表記します。
+</p>
 
-    <div class="flex flex-row items-center space-x-1">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="13π/8"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.2706 - 0.65328i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<p>
+  <span class="nowrap">PHASE(\(\varphi\))</span> は任意の 1 量子ビット状態に対して、<Ket label="0" /> の振幅は一切変えず、<Ket label="1" /> の振幅だけに {String.raw`\(e^{i\varphi}\)`} を掛けて位相を<strong>反時計回りに \(\varphi\) 回転</strong>させます（円表示では 0° が真上の 12 時方向です）。
+</p>
+
+<p class="formula">
+  {String.raw`\[ P(\varphi)|0\rangle = |0\rangle, \quad P(\varphi)|1\rangle = e^{i\varphi}|1\rangle \]`}
+</p>
+
+<p>
+  前節の H ゲートで作った重ね合わせ <Ket label="+" /> に、角度 \(\pi/4\)（45°）・\(\pi/2\)（90°）・\(13\pi/8\)（292.5°）の PHASE ゲートをそれぞれ適用すると、次のように <Ket label="1" /> の針だけが反時計回りに回転します。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="13π/8"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={phase13pi8} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
   </div>
 </div>
 
 <p>
-  <phase-gate></phase-gate> は角度を示すパラメータを必ず 1 つ持ちます。 たとえば、位相を π/2
-  回転する <phase-gate></phase-gate> は上に π/2 が付きます。文中では PHASE(π/2)
-  などとパラメータを付けて書きます。
+  3 段目の \(13\pi/8\)（292.5°）の円にカーソルを合わせると、ポップアップの位相は <strong>−67.50°</strong> と表示されます。
+  円は \(2\pi\)（360°）で 1 周するため、反時計回りに 292.5° 回すのと時計回りに 67.5°（\(-3\pi/8\)）回すのは同じ針の向きになります。
 </p>
 
 <p>
-  <phase-gate></phase-gate> は <Ket label="0" /> に何の変化も与えないことに注意してください。 また <phase-gate></phase-gate> は <Ket label="1" />
-  の位相のみを回転するので、振幅の大きさにも影響は与えません。また回転する角度は振幅の大きさの影響を受けません<Sidenote id="phase-and-amplitude-norm" numbered>量子ビットの振幅の大きさと位相は独立したパラメータである、ということを思い出しましょう (<a
-    href="https://qniapp.github.io/qni/circle_notation.html"
-    >状態ベクトル表示</a
-  >を参照)。</Sidenote>。
+  また、<phase-gate></phase-gate> は位相だけを回転させるため、振幅の大きさ（円の半径と面積）は一切変わりません。
+  したがって、適用直後に 0 と 1 が測定される<strong>確率も変化しません</strong>。
+  回転する角度も振幅の大きさには依存せず、次のように確率が偏った重ね合わせ状態でも同じ角度だけ回転します<Sidenote id="phase-and-amplitude-norm" numbered>量子ビットの振幅の大きさと位相は独立したパラメータです（<a href={href('circle_notation')}>状態ベクトル表示</a>を参照）。なお、確定状態 <Ket label="1" /> 単独に適用すると全体位相だけが変わるため観測上の違いは出ませんが、重ね合わせ状態に適用すると <Ket label="0" /> と <Ket label="1" /> の<strong>相対位相</strong>が変わり、後続の H ゲートなどの干渉結果に現れます（詳しくは後の章「<a href={href('global_relative_phase')}>全体位相と相対位相</a>」を参照）。</Sidenote>。
 </p>
 
-<div class="my-5 flex overflow-x-auto md:mr-auto md:w-7/12">
-  <div class="flex flex-col">
-    <div class="flex flex-row items-center space-x-1">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.92388" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.38268" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="π/4"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.92388" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.2706 + 0.2706i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(sinPi8)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={unequalPi4} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
   </div>
 </div>
 
+<h2>逆演算</h2>
+
 <p>
-  マイナスの角度を指定することで、位相を逆方向に回転できます。 たとえば PHASE(π/2)
-  に対するマイナス回転の PHASE(-π/2) を作ることができます。 位相を π/2 回転した後 -π/2
-  すると元に戻るので、 PHASE(π/2) と PHASE(-π/2) はお互いに逆演算です。
+  マイナスの角度を指定すると、位相を逆方向（時計回り）に回転できます。
+  位相を \(\varphi\) 回転したあとに \(-\varphi\) 回転すると元の状態に戻るため、<span class="nowrap">PHASE(\(\varphi\))</span> の逆演算は <span class="nowrap">PHASE(\(-\varphi\))</span> です（位相は \(2\pi\) 周期なので、<span class="nowrap">PHASE(\(2\pi - \varphi\))</span> でも同じ結果になります）。
+  たとえば <span class="nowrap">PHASE(\(\pi/2\))</span> と <span class="nowrap">PHASE(\(-\pi/2\))</span> はお互いに逆演算です。
 </p>
 
-<div class="my-5 flex overflow-x-auto"><fit-content>
-  <div class="flex flex-col">
-    <div class="flex flex-row items-center space-x-1">
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="π/2"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-      <div class="flex flex-row items-center">
-        <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-        <phase-gate data-angle="-π/2"></phase-gate>
-        <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-      </div>
-      <div class="flex flex-row space-x-2">
-        <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-      </div>
-    </div>
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="-π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
   </div>
+</div>
 
-  
-</fit-content></div>
+<h2>特別な角度（Z・S・T ゲート）</h2>
+
+<p>
+  PHASE ゲートの中でも特によく使う角度には、固有の名前と記号が付いています。
+  特に <strong>Z ゲート</strong>（<span class="nowrap">PHASE(\(\pi\))</span>）は <Ket label="+" /> を <Ket label="-" /> に変え、2 回適用すると \(2\pi\) 回転して元に戻る自分自身の逆演算です。
+</p>
+
+<table class="special-angles">
+  <thead>
+    <tr>
+      <th>ゲート名</th>
+      <th>対応する PHASE</th>
+      <th>回転角</th>
+      <th>主な特徴</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Z ゲート</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi\))</span></td>
+      <td>180°</td>
+      <td><Ket label="1" /> の符号を反転（<Ket label="+" /> ↔ <Ket label="-" />）。自分自身の逆演算</td>
+    </tr>
+    <tr>
+      <td><strong>S ゲート</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/2\))</span></td>
+      <td>90°</td>
+      <td>2 回続けると Z ゲートになる（逆演算は \(S^\dagger = P(-\pi/2)\)）</td>
+    </tr>
+    <tr>
+      <td><strong>T ゲート</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/4\))</span></td>
+      <td>45°</td>
+      <td>2 回続けると S ゲートになる（逆演算は \(T^\dagger = P(-\pi/4)\)）</td>
+    </tr>
+  </tbody>
+</table>
 
 <h2>ハンズオン</h2>
 
 <p>
-  <phase-gate></phase-gate> を重ね合わせ状態に適用して、<Ket label="1" /> の位相を回転してみましょう。<phase-gate></phase-gate> の角度はデフォルトで π/2
-  にセットされています。変更するには、回路上に配置した <phase-gate></phase-gate>
-  をクリックし、ポップアップメニューから角度のアイコンをクリックしてください。
+  下の回路には、あらかじめ H ゲートで作った重ね合わせ状態 <Ket label="+" /> が用意されています。
+  パレットの <code>P(π/2)</code> を回路に置いて、次の 4 つを確かめてみましょう。
+  角度を変えるには、<strong>回路上に置いたゲートの上部に表示された角度（<code>π/2</code> など）をクリック</strong>して書き換え、Enter キーで確定します。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"P(π/2)\"]"} circuit={"{\"cols\":[[\"{重ね合わせ\"],[\"|0>\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+<ul>
+  <li><code>P(π/2)</code> を 1 個置き、<Ket label="1" /> の針だけが反時計回りに 90°（左向き）へ回り、0 と 1 の確率は 50% ずつのままなことを確認します。</li>
+  <li>角度を <code>π/4</code> に変えて、反時計回りに 45° 回ることを確認します。</li>
+  <li>角度を <code>π</code> に変えて、<Ket label="+" /> が <Ket label="-" />（<Ket label="1" /> の針が真下、Z ゲートと同じ）になることを確認します。</li>
+  <li><code>P(π/2)</code> の後ろにもう 1 個置いて角度を <code>-π/2</code> に変え、元の <Ket label="+" /> に戻る（逆演算）ことを確認します。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/2)\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<h2>まとめ</h2>
+
+<p>
+  PHASE ゲート <phase-gate></phase-gate> は、① <Ket label="0" /> を変えず <Ket label="1" /> の位相だけを反時計回りに \(\varphi\) 回転する（測定確率は不変）、② 逆演算は <span class="nowrap">PHASE(\(-\varphi\))</span>（\(2\pi\) 周期で <span class="nowrap">PHASE(\(2\pi - \varphi\))</span> と同じ）、③ 特別な角度 \(\pi, \pi/2, \pi/4\) はそれぞれ <strong>Z・S・T ゲート</strong>と呼ばれる、の 3 点がポイントです。
+  ここまで学んだ X・H・PHASE ゲートはいずれも元に戻せる可逆な操作でしたが、次の節「<a href={href('write_operation')}>WRITE 命令</a>」では逆演算を持たない初期化操作を学びます。
+</p>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    cloze="PHASE ゲートは重ね合わせ状態にある量子ビットの {|1⟩} の{位相}を{回転}させる"
+    cloze="PHASE(φ) ゲートは {|0⟩} の振幅を変えず、{|1⟩} の{位相}だけを φ（反時計回り）回転させる"
   ></orbit-prompt>
   <orbit-prompt
-    question="PHASE ゲート π/4 を適用するとどうなる?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition-50-50.png"
-    answer="|1⟩ の位相が π/4 回転する"
-    answer-attachments="https://qniapp.github.io/qni/images/superposition-50-50-phase¼π.png"
+    question="PHASE(φ) ゲートを適用すると、直後に 0 と 1 が測定される確率はどうなる?"
+    answer="振幅の大きさ（円の半径・面積）は変わらないため、測定確率も変化しない"
   ></orbit-prompt>
-  <orbit-prompt question="PHASE ゲート π/4 の逆演算は?" answer="PHASE ゲート -π/4"></orbit-prompt>
-  <orbit-prompt question="PHASE ゲート -π/2 の逆演算は?" answer="PHASE ゲート π/2"></orbit-prompt>
+  <orbit-prompt
+    question="状態 |+⟩ に PHASE(π) を適用するとどの状態になる?"
+    answer="|1⟩ の位相が π（180°）回転して状態 |-⟩ になる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π/4) の逆演算は?（マイナスの角度と 0〜2π の角度の両方で）"
+    answer="PHASE(-π/4)（2π 周期なので PHASE(7π/4) でも同じ）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π) は別の名前で何ゲートと呼ばれる?"
+    answer="Z ゲート"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π/2) と PHASE(π/4) はそれぞれ何ゲートと呼ばれる?"
+    answer="PHASE(π/2) は S ゲート、PHASE(π/4) は T ゲート"
+  ></orbit-prompt>
 </orbit-reviewarea>
 
-<script>import "../components/circuit-display"</script>
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
+
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
-  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
-  .h-8 :global(svg) { width:100%; height:100%; }
-  .relative.h-8 :global(x-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
-  .items-center > :global(phase-gate) { font-size:32px; }
-  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
-  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
-  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .items-center :global(quantum-circuit) { margin-block:20px; }
-  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .formula {
+    text-align: center;
+    margin: 14px 0;
+  }
+
+  p :global(phase-gate[data-angle]::before) {
+    font-size: 10px;
+    line-height: 11px;
+  }
+
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 20px 14px 16px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(phase-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  .special-angles {
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .special-angles th {
+    text-align: left;
+    padding: 8px 8px 8px 0;
+    border-bottom: 1.5px solid #DAD8CE;
+    color: #6F6E69;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .special-angles td {
+    padding: 9px 8px 9px 0;
+    border-bottom: 1px solid #E6E4D9;
+    vertical-align: top;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      padding: 16px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 8px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate) {
+      transform: rotate(-90deg);
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate[data-angle]::before) {
+      left: calc(100% + 6px);
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+
+    .special-angles th,
+    .special-angles td {
+      font-size: 13px;
+      padding-right: 6px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .formula {
+      font-size: 0.9em;
+    }
+
+    .qc-figure {
+      padding: 18px 8px 14px;
+    }
+
+    .qc-transition {
+      gap: 6px;
+    }
+
+    .state-pair {
+      gap: 12px;
+      padding-right: 12px;
+    }
+
+    .qc-operation {
+      width: 52px;
+    }
+
+    .special-angles th {
+      white-space: normal;
+    }
+
+    .special-angles th,
+    .special-angles td {
+      font-size: 12px;
+      padding: 8px 4px 8px 0;
+    }
+  }
 </style>
