@@ -141,6 +141,12 @@
     },
     "superposition_50_50": {
       "title": "重ね合わせ状態の円表示"
+    },
+    "phase_needle": {
+      "title": "円の中に描かれた時計の針のような線"
+    },
+    "phase_measured_0_100": {
+      "title": "測定後の例（|1⟩ に確定）"
     }
   },
   "en": {
@@ -285,6 +291,12 @@
     },
     "superposition_50_50": {
       "title": "Superposition in circle notation"
+    },
+    "phase_needle": {
+      "title": "Clock-hand line inside each circle"
+    },
+    "phase_measured_0_100": {
+      "title": "Example after measurement (collapsed to |1⟩)"
     }
   },
   "zh-cn": {
@@ -429,6 +441,12 @@
     },
     "superposition_50_50": {
       "title": "叠加态的圆圈表示"
+    },
+    "phase_needle": {
+      "title": "圆圈内像时钟指针一样的线段"
+    },
+    "phase_measured_0_100": {
+      "title": "测量后的示例（坍缩为 |1⟩）"
     }
   }
 }

@@ -8,21 +8,36 @@
   "images": [
     "images/amplitude_amplification_overview.png"
   ],
-  "orbitPrompts": 3,
+  "orbitPrompts": 7,
   "orbit": [
     {
-      "question": "時計の針のような線は何を表す?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition_phase.png",
+      "question": "Qni の円表示で、時計の針のような線は何を表す?",
+      "question-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_needle.svg",
       "answer": "位相"
     },
     {
-      "question": "量子ビットを測定すると、その確率と位相はどうなる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition_phase.png",
-      "answer": "破壊される",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-0-100.png"
+      "question": "位相はどの向きを正として回転し、何度回すと元の向きに戻る?",
+      "answer": "反時計回りが正で、360°（2π）回すと元の向きに戻る"
     },
     {
-      "cloze": "位相の主な用途は{データのエンコード}と{確率の間接的な操作}である"
+      "cloze": "量子計算で意味を持つのは |0⟩ と |1⟩ の位相差である{相対位相}であり、全体に共通して足される{全体位相}を変えても測定結果は変わらない"
+    },
+    {
+      "question": "|0⟩ と |1⟩ の針を両方同じ角度だけ回すと、相対位相はどうなる?",
+      "answer": "変わらない"
+    },
+    {
+      "question": "量子ビットを 0 か 1 かで測定すると、測定前の確率配分と位相はどうなる?",
+      "question-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_needle.svg",
+      "answer": "測定前の確率配分と位相の情報は失われ、|0⟩ または |1⟩ のどちらかに確定する",
+      "answer-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/phase/phase_measured_0_100.svg"
+    },
+    {
+      "question": "そのまま 0 か 1 かを測定するとき、位相はどちらが出るかの確率に直接影響する?",
+      "answer": "直接は影響しない"
+    },
+    {
+      "cloze": "位相の主な使いみちは{データのエンコード}と{確率の間接的な操作}である"
     }
   ],
   "circuits": [

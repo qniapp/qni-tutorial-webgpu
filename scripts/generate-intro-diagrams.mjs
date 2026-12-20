@@ -777,6 +777,30 @@ function genSuperpositionCircles(p0, p1) {
   }
 }
 
+// 19–20. phase quiz circle diagrams (Flexoki blue + phase needle, 0° = 12 o'clock, CCW positive)
+function genPhaseCircles(p0, deg0, p1, deg1) {
+  return (t) => {
+    const R = 52
+    const circleMarkup = (cx, p, deg, ket) => {
+      const r = R * Math.sqrt(p)
+      const rad = (deg * Math.PI) / 180
+      const x2 = (cx - Math.sin(rad) * r).toFixed(2)
+      const y2 = (108 - Math.cos(rad) * r).toFixed(2)
+      const disc = p > 0 ? `<circle cx="${cx}" cy="108" r="${r.toFixed(2)}" fill="#4385BE" />` : ''
+      const needle = p > 0 ? `<line x1="${cx}" y1="108" x2="${x2}" y2="${y2}" stroke="#100F0F" stroke-width="2" stroke-linecap="round" />` : ''
+      return `
+  <circle cx="${cx}" cy="108" r="${R}" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+  ${disc}
+  ${needle}
+  <text x="${cx}" y="180" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="14" font-weight="600">${ket}</text>`
+    }
+    return wrapSvg(250, 174, `${circleMarkup(176, p0, deg0, '|0⟩')}${circleMarkup(324, p1, deg1, '|1⟩')}
+
+  <line x1="40" y1="202" x2="460" y2="202" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="230" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+  }
+}
+
 const specs = [
   ['search_linear', 'search_linear.svg', genSearchLinear],
   ['search_quantum', 'search_quantum.svg', genSearchQuantum],
@@ -796,6 +820,8 @@ const specs = [
   ['superposition_100_0', 'superposition/superposition_100_0.svg', genSuperpositionCircles(1, 0)],
   ['superposition_0_100', 'superposition/superposition_0_100.svg', genSuperpositionCircles(0, 1)],
   ['superposition_50_50', 'superposition/superposition_50_50.svg', genSuperpositionCircles(0.5, 0.5)],
+  ['phase_needle', 'phase/phase_needle.svg', genPhaseCircles(0.24, 114, 0.76, -39)],
+  ['phase_measured_0_100', 'phase/phase_measured_0_100.svg', genPhaseCircles(0, 0, 1, 0)],
 ]
 
 let count = 0
