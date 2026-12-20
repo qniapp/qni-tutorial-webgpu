@@ -1,0 +1,360 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const equal = Math.SQRT1_2
+const phase13pi8 = `${equal * Math.cos((13 * Math.PI) / 8)} - ${Math.abs(equal * Math.sin((13 * Math.PI) / 8))}i`
+const cosPi8 = Math.cos(Math.PI / 8)
+const sinPi8 = Math.sin(Math.PI / 8)
+const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
+---
+<TutorialLayout title="PHASE Gate" description="A gate that rotates the phase of |1⟩ without changing measurement probabilities" section="QPU Operations 1" locale="en" hasMath hasCircuit>
+
+<p>
+  In the <a href={href('h_gate', 'en')}>previous section</a> we learned the H gate, which creates equal-probability superpositions <Ket label="+" /> and <Ket label="-" />.
+  Next we learn the <strong>PHASE gate</strong> <phase-gate></phase-gate>, which rotates the phase of <Ket label="1" /> without changing measurement probabilities.
+</p>
+
+<h2>What the PHASE Gate Does</h2>
+
+<p>
+  <phase-gate></phase-gate> takes a single rotation-angle parameter \(\varphi\) (in radians).
+  For example, a gate that rotates phase by \(\pi/2\) displays its angle above the icon as <phase-gate data-angle="π/2"></phase-gate>.
+  In prose we write <span class="nowrap">PHASE(\(\pi/2\))</span> (or in general <span class="nowrap">PHASE(\(\varphi\))</span>), and in Qni's palette it is labeled with <code>P</code>, such as <code>P(π/2)</code>.
+</p>
+
+<p>
+  On any single-qubit state, <span class="nowrap">PHASE(\(\varphi\))</span> leaves the <Ket label="0" /> amplitude completely untouched and multiplies only the <Ket label="1" /> amplitude by {String.raw`\(e^{i\varphi}\)`}, <strong>rotating its phase counterclockwise by \(\varphi\)</strong> (in circle notation, 0° points straight up at 12 o'clock).
+</p>
+
+<p class="formula">
+  {String.raw`\[ P(\varphi)|0\rangle = |0\rangle, \quad P(\varphi)|1\rangle = e^{i\varphi}|1\rangle \]`}
+</p>
+
+<p>
+  Applying PHASE gates with angles \(\pi/4\) (45°), \(\pi/2\) (90°), and \(13\pi/8\) (292.5°) to the superposition <Ket label="+" /> rotates only the <Ket label="1" /> needle counterclockwise:
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="13π/8"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={phase13pi8} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  Hover over the \(13\pi/8\) (292.5°) circle in the third row and the tooltip reads <strong>−67.50°</strong>.
+  Because a full circle is \(2\pi\) (360°), rotating 292.5° counterclockwise points in the exact same direction as rotating 67.5° (\(-3\pi/8\)) clockwise.
+</p>
+
+<p>
+  Because <phase-gate></phase-gate> rotates only phase, amplitude magnitudes (circle radii and areas) never change.
+  Consequently, the <strong>probabilities of measuring 0 and 1 right afterward do not change</strong>.
+  The rotation angle is also independent of amplitude magnitude—an unequal superposition rotates by the exact same angle<Sidenote id="phase-and-amplitude-norm" numbered>Amplitude magnitude and phase are independent parameters of a qubit (see <a href={href('circle_notation', 'en')}>State Vector Notation</a>). Applying PHASE to a definite <Ket label="1" /> state changes only its global phase and has no observable effect; applying it to a superposition changes the <strong>relative phase</strong> between <Ket label="0" /> and <Ket label="1" />, which shows up when subsequent interference gates such as H are applied.</Sidenote>.
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(sinPi8)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={unequalPi4} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>Inverse Operation</h2>
+
+<p>
+  A negative angle rotates phase in the opposite direction (clockwise).
+  Rotating by \(\varphi\) and then by \(-\varphi\) restores the original state, so the inverse of <span class="nowrap">PHASE(\(\varphi\))</span> is <span class="nowrap">PHASE(\(-\varphi\))</span> (and because phase is \(2\pi\)-periodic, <span class="nowrap">PHASE(\(2\pi - \varphi\))</span> gives the exact same result).
+  For instance, <span class="nowrap">PHASE(\(\pi/2\))</span> and <span class="nowrap">PHASE(\(-\pi/2\))</span> are inverses of each other.
+</p>
+
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="-π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>Special Angles (Z, S, and T Gates)</h2>
+
+<p>
+  The most commonly used PHASE angles have their own dedicated names and symbols.
+  In particular, the <strong>Z gate</strong> (<span class="nowrap">PHASE(\(\pi\))</span>) turns <Ket label="+" /> into <Ket label="-" />, and applying it twice rotates by \(2\pi\) back to the original state—making it its own inverse.
+</p>
+
+<table class="special-angles">
+  <thead>
+    <tr>
+      <th>Gate</th>
+      <th>Equivalent PHASE</th>
+      <th>Angle</th>
+      <th>Key Property</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Z gate</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi\))</span></td>
+      <td>180°</td>
+      <td>Flips the sign of <Ket label="1" /> (<Ket label="+" /> ↔ <Ket label="-" />). Its own inverse</td>
+    </tr>
+    <tr>
+      <td><strong>S gate</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/2\))</span></td>
+      <td>90°</td>
+      <td>Two S gates equal Z (inverse is \(S^\dagger = P(-\pi/2)\))</td>
+    </tr>
+    <tr>
+      <td><strong>T gate</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/4\))</span></td>
+      <td>45°</td>
+      <td>Two T gates equal S (inverse is \(T^\dagger = P(-\pi/4)\))</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Hands-on</h2>
+
+<p>
+  The circuit below starts with the superposition <Ket label="+" /> created by an H gate.
+  Place <code>P(π/2)</code> from the palette onto the circuit and verify four things.
+  To change the angle, <strong>click the angle label (such as <code>π/2</code>) above the gate on the circuit</strong>, type a new angle, and press Enter.
+</p>
+
+<ul>
+  <li>Place one <code>P(π/2)</code> and confirm that only the <Ket label="1" /> needle rotates 90° counterclockwise (pointing left), while probabilities stay 50%/50%.</li>
+  <li>Change the angle to <code>π/4</code> and confirm a 45° counterclockwise rotation.</li>
+  <li>Change the angle to <code>π</code> and confirm that <Ket label="+" /> becomes <Ket label="-" /> (the <Ket label="1" /> needle points straight down, identical to a Z gate).</li>
+  <li>Place a second gate after <code>P(π/2)</code> with angle <code>-π/2</code> and confirm that the state returns to <Ket label="+" /> (inverse).</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/2)\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<h2>Summary</h2>
+
+<p>
+  Three key points about the PHASE gate <phase-gate></phase-gate>: (1) it leaves <Ket label="0" /> unchanged and rotates only <Ket label="1" />'s phase counterclockwise by \(\varphi\) (measurement probabilities stay unchanged), (2) its inverse is <span class="nowrap">PHASE(\(-\varphi\))</span> (equivalent to <span class="nowrap">PHASE(\(2\pi - \varphi\))</span> mod \(2\pi\)), and (3) the special angles \(\pi, \pi/2, \pi/4\) are called the <strong>Z, S, and T gates</strong>.
+  The X, H, and PHASE gates we have studied so far are all reversible; in the next section, <a href={href('write_operation', 'en')}>WRITE Operation</a>, we will learn an irreversible initialization operation.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="The PHASE(φ) gate leaves {|0⟩} unchanged and rotates only the {phase} of {|1⟩} counterclockwise by φ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="After applying PHASE(φ), what happens to the probabilities of measuring 0 and 1 immediately afterward?"
+    answer="Amplitude magnitudes (circle radii and areas) do not change, so measurement probabilities remain unchanged"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What state do you get by applying PHASE(π) to |+⟩?"
+    answer="The phase of |1⟩ rotates by π (180°), yielding |−⟩"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the inverse of PHASE(π/4) (both as a negative angle and in 0 to 2π)?"
+    answer="PHASE(-π/4) (or PHASE(7π/4), since phase is 2π-periodic)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is another name for PHASE(π)?"
+    answer="The Z gate"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What are the special names for PHASE(π/2) and PHASE(π/4)?"
+    answer="PHASE(π/2) is the S gate, and PHASE(π/4) is the T gate"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .formula {
+    text-align: center;
+    margin: 14px 0;
+  }
+
+  p :global(phase-gate[data-angle]::before) {
+    font-size: 10px;
+    line-height: 11px;
+  }
+
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 20px 14px 16px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(phase-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  .special-angles {
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .special-angles th {
+    text-align: left;
+    padding: 8px 8px 8px 0;
+    border-bottom: 1.5px solid #DAD8CE;
+    color: #6F6E69;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .special-angles td {
+    padding: 9px 8px 9px 0;
+    border-bottom: 1px solid #E6E4D9;
+    vertical-align: top;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      padding: 16px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 8px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate) {
+      transform: rotate(-90deg);
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate[data-angle]::before) {
+      left: calc(100% + 6px);
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+
+    .special-angles th,
+    .special-angles td {
+      font-size: 13px;
+      padding-right: 6px;
+    }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="CLONE Operation!?" description="Why an unknown quantum state cannot be perfectly copied (the no-cloning theorem)" section="QPU Operations 1" locale="en" hasMath>
+
+<p>
+  In the <a href={href('measurement_operation', 'en')}>previous section</a> we learned that measuring a qubit destroys its original superposition.
+  You might wonder, "Can't we just copy the qubit into another qubit before measuring it?" The answer is no: <strong>there is no general-purpose CLONE operation that can perfectly copy an unknown quantum state</strong>.
+</p>
+
+<h2>What Is the No-Cloning Theorem?</h2>
+
+<p>
+  In a classical computer, you can freely copy a variable or block of memory to another location.
+  In a quantum computer, however, <strong>no operation exists that takes an arbitrary unknown quantum state and creates an exact copy on another qubit while preserving the original</strong>.
+  This fundamental result is called the <strong>no-cloning theorem</strong><Sidenote id="no-cloning-theorem-proof" numbered>The mathematical proof follows directly from the linearity (unitarity) of quantum mechanics and is covered in the appendix "Proof of the No-Cloning Theorem".</Sidenote>.
+</p>
+
+<h2>What Can and Cannot Be Copied</h2>
+
+<p>
+  What the no-cloning theorem forbids is a universal operation that duplicates an <strong>arbitrary unknown quantum state</strong>.
+  The following two cases do <em>not</em> violate the no-cloning theorem:
+</p>
+
+<ul>
+  <li><strong>States with a known preparation</strong>: If you know how a state was prepared (for example, applying H to <Ket label="0" /> to make <Ket label="+" />), you can run the same circuit on multiple qubits or repeatedly to prepare as many copies as you want.</li>
+  <li><strong>Fixed orthogonal basis states</strong>: If the input is guaranteed to be either <Ket label="0" /> or <Ket label="1" />, it can be copied (using the CNOT gate covered in a later chapter; applying that same gate to a superposition produces entanglement rather than independent copies).</li>
+</ul>
+
+<h2>What If Arbitrary Cloning Were Possible? (Thought Experiment)</h2>
+
+<p>
+  While the mathematical proof rests on the linearity of quantum mechanics, a thought experiment shows what absurd consequences a universal CLONE operation would have.
+</p>
+
+<p>
+  In <a href={href('p_bit', 'en')}>Probabilistic Bits</a>, we imagined encoding huge classical data (an encyclopedia, videos, cat photos) as a sequence of 0s and 1s into a single binary fraction between 0 and 1.
+  If you could make millions or billions of exact clones of a single qubit, repeatedly measuring them would let you estimate its measurement probability to arbitrary precision<Sidenote id="no_cloning_theorem-note-2" numbered>For example, if 1,000 out of 1,000,000 clones measure <code>1</code>, the probability of <code>1</code> is estimated as about 0.1% (0.001). Making more clones reduces statistical error without limit, exposing arbitrarily many digits after the binary point. (Note that computational-basis measurements alone reveal only probabilities—amplitude magnitudes; estimating relative phase also requires changing basis with gates such as H before measuring.)</Sidenote>.
+</p>
+
+<figure class="diagram-figure">
+  <img
+    src={`${base}images/en/p-bit/probability_data_encoding.svg`}
+    alt="Thought experiment encoding large classical data—text, video, and photos—as a 0/1 bit string into a single binary probability between 0 and 1"
+  />
+</figure>
+
+<p>
+  If such cloning were possible, you could pack vast amounts of data into the amplitude magnitude of a single qubit, clone it en masse, and read out arbitrarily large data from just one qubit.
+  Under the laws of quantum mechanics, however, at most 1 bit of classical information can be extracted from measuring a single qubit, so no universal cloning operation can exist.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  Three key points from the <strong>no-cloning theorem</strong>: (1) no CLONE operation can perfectly copy an arbitrary unknown quantum state, (2) preparing multiple copies from a known circuit or copying orthogonal basis states (<Ket label="0" />, <Ket label="1" />) is still possible, and (3) repeated computational-basis measurements reveal only probabilities—estimating relative phase requires changing basis.
+  Although not being able to copy sounds like a limitation, it becomes the foundation of security in quantum cryptography: an eavesdropper cannot secretly clone unknown qubits in transit.
+  In the next section, <a href={href('gate_combination', 'en')}>Combining Gates</a>, we will learn how to build new operations by combining the gates we have learned so far.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="The result stating that no operation can perfectly copy an arbitrary unknown quantum state is the {no-cloning theorem}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Can known basis states such as |0⟩ and |1⟩ be copied?"
+    answer="Yes (what is forbidden is a universal operation that copies an arbitrary unknown quantum state)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Does running the same quantum circuit repeatedly to prepare identical states violate the no-cloning theorem?"
+    answer="No (when the preparation procedure is known, you can prepare as many identical states as you like)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Even if you could make many clones of a qubit, what information cannot be estimated by repeating computational-basis measurements alone?"
+    answer="Relative phase (computational-basis measurements reveal only probabilities / amplitude magnitudes; estimating relative phase requires changing basis, e.g. with H)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="While the no-cloning theorem is a constraint for quantum computing, what field's security does it underpin?"
+    answer="Quantum cryptography (an eavesdropper cannot perfectly copy unknown qubits in transit)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .diagram-figure {
+    margin: 20px 0;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .diagram-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

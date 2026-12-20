@@ -1,0 +1,267 @@
+---
+import LogicIllustration from '../../components/LogicIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="CPU vs. QPU Operations" description="How quantum gates differ from classical logic operations" section="QPU Operations 1" locale="en">
+
+<p>
+  In the previous chapter we saw how circle notation represents the state of a qubit.
+  Now let's look at two key differences between QPU operations on qubits and classical CPU operations.
+</p>
+
+<h2>QPU Operations Act Directly on Superpositions</h2>
+
+<p>
+  In classical CPU logic gates (such as <code>AND</code>, <code>OR</code>, and <code>NOT</code>), each input and output bit can only be 0 or 1.
+  Click the 0 / 1 inputs below to see how the outputs change.
+</p>
+
+<LogicIllustration locale="en" />
+
+<p>
+  By contrast, QPU operations take qubits in a superposition of 0 and 1 directly as inputs and outputs.
+  A qubit carries amplitudes for <span class="ket-inline">|0⟩</span> and <span class="ket-inline">|1⟩</span> (area for probability, needle angle for phase), and a quantum gate transforms those amplitudes to change probabilities and/or phases (some gates change both, while others change only phase).
+  The diagram below shows an example using the <code>X</code> gate from the next section.
+</p>
+
+<div class="qpu-flow">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">QPU Op</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>Quantum Gates Are Reversible (They Have Inverses)</h2>
+
+<p>
+  Classical <code>NOT</code> simply swaps 0 and 1, so it can be undone (reversible), whereas most CPU gates such as <code>AND</code> and <code>OR</code> cannot recover 2 input bits from 1 output bit.
+  For example, when <code>AND</code> outputs 0, the input could have been 00, 01, or 10—it cannot be uniquely determined. We call such operations <strong>irreversible</strong>.
+</p>
+
+<p>
+  On the other hand, <strong>every quantum gate that transforms a qubit state is reversible</strong>.
+  By applying the corresponding <strong>inverse operation</strong>, you can restore the output qubit back to its original input state (though this does not let you read out the state itself).
+  Note that among QPU operations, initialization (<code>WRITE</code>) and readout (<code>MEASUREMENT</code>) discard amplitude/phase information and are therefore irreversible.
+</p>
+
+<div class="qpu-flow qpu-flow-three">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">Op</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">Inverse</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>As we will see later, inverse operations are one of the most frequently used techniques in quantum programming.</p>
+
+<p>
+  For instance, after entangling qubits with a sequence of quantum gates, applying each gate's inverse in <strong>reverse order</strong> disentangles them back to their original state<Sidenote id="disentangle" numbered>Explained in detail later in the Entanglement and Disentangling sections.</Sidenote>.
+</p>
+
+<p>
+  Inverses are also used to reset scratch (temporary) qubits back to 0 for reuse without disturbing their relationship with other qubits—a technique called <strong>uncomputation</strong><Sidenote id="uncomputation" numbered>Explained in detail later in the Multiplication Circuit section.</Sidenote>.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  Quantum gates differ from classical CPU operations in two major ways: (1) they <strong>act directly on superposition states (amplitudes)</strong>, and (2) they are <strong>all reversible with inverse operations</strong> (with measurement and initialization as exceptions).
+  In the next section, <a href={href('x_gate', 'en')}>X Gate (Quantum NOT)</a>, we will try out superposition and reversibility with the quantum counterpart of classical <code>NOT</code>.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How many inputs and outputs does a classical AND gate have?"
+    answer="2 input bits and 1 output bit"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="A quantum gate transforms a qubit's {amplitudes}, changing its {probabilities} and/or {phases}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What do quantum gates take as inputs and produce as outputs?"
+    answer="Qubits (one or more; measurement operations instead return classical 0/1 bits)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Name one irreversible classical logic gate and one reversible one."
+    answer="Irreversible: AND (or OR); Reversible: NOT"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why are quantum gates considered reversible?"
+    answer="Applying the corresponding inverse operation restores the output back to the original input state"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which QPU operations are the main irreversible exceptions?"
+    answer="MEASUREMENT and WRITE (initialization), because they discard amplitude and phase information"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In what order do you apply inverses to undo a multi-gate quantum circuit?"
+    answer="Apply each gate's inverse in the reverse order of the original circuit"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .ket-inline {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  .qpu-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .op-step {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .op-line {
+    display: block;
+    width: 14px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #1C6C66;
+    color: #FFFCF0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .op-arrow {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid #6F6E69;
+    border-right: 2px solid #6F6E69;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .qpu-flow-three {
+    gap: 6px;
+    padding: 16px 10px;
+  }
+
+  .qpu-flow-three .op-line {
+    width: 8px;
+  }
+
+  .qpu-flow-three .op-arrow {
+    width: 10px;
+  }
+
+  .qpu-flow-three .op-badge {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .qpu-flow {
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 12px;
+    }
+
+    .op-step {
+      flex-direction: column;
+    }
+
+    .op-line,
+    .qpu-flow-three .op-line {
+      width: 2px;
+      height: 10px;
+    }
+
+    .op-arrow,
+    .qpu-flow-three .op-arrow {
+      width: 2px;
+      height: 12px;
+    }
+
+    .op-arrow::after {
+      right: 50%;
+      top: auto;
+      bottom: -1px;
+      transform: translateX(50%) rotate(135deg);
+    }
+  }
+</style>

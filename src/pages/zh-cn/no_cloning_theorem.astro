@@ -1,0 +1,104 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="CLONE 指令！？" description="为什么未知量子态无法被完美复制（不可克隆定理）" section="QPU 指令（一）" locale="zh-cn" hasMath>
+
+<p>
+  <a href={href('measurement_operation', 'zh-cn')}>上一节</a>我们学到，测量量子比特会破坏原来的叠加态。
+  “那在测量之前先复制到另一个量子比特不行吗？”答案是不行：<strong>不存在能够完美复制未知量子态的通用 CLONE 指令</strong>。
+</p>
+
+<h2>什么是不可克隆定理</h2>
+
+<p>
+  在经典计算机中，变量的值和内存数据可以随意复制到别处。
+  但在量子计算机中，<strong>不存在任何操作能够在保留原状态的同时，将任意未知的量子态完美复制到另一个量子比特上</strong>。
+  这条重要结论称为<strong>不可克隆定理</strong>（No-cloning theorem）<Sidenote id="no-cloning-theorem-proof" numbered>不可克隆定理的数学证明直接源于量子力学的线性性（幺正性），详见附录《不可克隆定理的证明》。</Sidenote>。
+</p>
+
+<h2>哪些情况能复制、哪些不能</h2>
+
+<p>
+  不可克隆定理禁止的是接收<strong>任意未知量子态</strong>并进行复制的万能操作。
+  以下两种情况并不违反不可克隆定理：
+</p>
+
+<ul>
+  <li><strong>制备方法已知的状态</strong>：例如知道是通过“对 <Ket label="0" /> 施加 H 门得到 <Ket label="+" />”构造的状态，就可以在多个量子比特上或反复执行同一电路，想要多少份就能准备多少份。</li>
+  <li><strong>固定的正交基态</strong>：如果输入确定只可能是 <Ket label="0" /> 或 <Ket label="1" />，则可以复制（用后面章节的 CNOT 门实现；但把同一操作施加到叠加态上会产生量子纠缠，而非独立副本）。</li>
+</ul>
+
+<h2>如果可以任意复制（思想实验）</h2>
+
+<p>
+  不可克隆定理的数学依据是量子力学的线性性，不过我们也可以通过思想实验来看看：假如存在能任意复制量子态的 CLONE 指令，会发生多么荒谬的事情。
+</p>
+
+<p>
+  在《<a href={href('p_bit', 'zh-cn')}>概率比特</a>》一节中，我们设想过把海量数据（百科全书、视频、猫咪照片等）转为 0 和 1 序列，作为 0 到 1 之间的二进制小数编码进单个概率中。
+  假如能把单个量子比特完美克隆出几百万份、几亿份，反复测量这些副本就能以任意高的精度估计出原量子比特的测量概率<Sidenote id="no_cloning_theorem-note-2" numbered>例如测量 100 万份副本，其中 1,000 次得到 <code>1</code>，就能估计出 <code>1</code> 的概率约为 0.1%（0.001）。副本越多、测量次数越多，统计误差就越小，小数点后的位数可以被无限精确地读出（注意仅靠计算基测量只能获知概率＝振幅大小，要估计相对相位还需要在测量前加 H 门等变换基底）。</Sidenote>。
+</p>
+
+<figure class="diagram-figure">
+  <img
+    src={`${base}images/zh-cn/p-bit/probability_data_encoding.svg`}
+    alt="将文章、视频、照片等海量经典数据转为 0 和 1 比特串，并编码进 0 到 1 之间二进制概率的思想实验示意图"
+  />
+</figure>
+
+<p>
+  如果真能这样复制，只需把海量数据塞进 1 个量子比特的振幅大小里，再大量克隆并测量，就能从区区 1 个量子比特中读出任意庞大的数据。
+  但在量子力学规律下，对 1 个量子比特测量最多只能提取 1 比特经典信息，因此不可能存在万能的复制操作。
+</p>
+
+<h2>小结</h2>
+
+<p>
+  <strong>不可克隆定理</strong>的三个要点：① 不存在能完美复制任意未知量子态的 CLONE 指令，② 制备方法已知的状态仍可重复构造，正交基态（<Ket label="0" />、<Ket label="1" />）也可复制，③ 仅靠计算基大量测量只能估计概率，估计相对相位需要变换测量基底。
+  无法复制看似是一种限制，但在后续的量子密码通信中，它恰恰成为安全性的基石——窃听者无法偷偷复制传输中的未知量子比特。
+  下一节《<a href={href('gate_combination', 'zh-cn')}>组合门</a>》将学习如何组合已学过的量子门来构造新的操作。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="指出不存在能完美复制任意未知量子态的操作的定理称为 {不可克隆定理}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="像 |0⟩ 和 |1⟩ 这样已知的基态可以复制吗？"
+    answer="可以（被禁止的是复制任意未知量子态的万能操作）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="反复执行同一个量子电路来准备多个相同状态，是否违反不可克隆定理？"
+    answer="不违反（只要制备方法已知，就可以重复准备任意多个相同状态）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="即便能大量克隆量子比特，仅重复计算基测量也无法估计哪项信息？"
+    answer="相对相位（计算基测量只能估计概率＝振幅大小，估计相对相位需要加 H 门等变换基底）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="不可克隆定理虽然对量子计算构成约束，却支撑了哪个应用领域的安全性？"
+    answer="量子密码通信（保证窃听者无法完美复制传输中的未知量子比特）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .diagram-figure {
+    margin: 20px 0;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .diagram-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

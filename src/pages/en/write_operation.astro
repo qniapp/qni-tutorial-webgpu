@@ -1,0 +1,244 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const fmtComplex = (re: number, im: number) =>
+  im >= 0 ? `${re} + ${im}i` : `${re} - ${Math.abs(im)}i`
+
+const a0 = String(-Math.sin(Math.PI / 8))
+const a1Mag = Math.cos(Math.PI / 8)
+const a1 = fmtComplex(a1Mag * Math.cos(-Math.PI / 6), a1Mag * Math.sin(-Math.PI / 6))
+
+const b0 = String(Math.SQRT1_2)
+const b1 = fmtComplex(Math.SQRT1_2 * Math.cos(Math.PI / 3), Math.SQRT1_2 * Math.sin(Math.PI / 3))
+
+const c0Mag = Math.cos(Math.PI / 3)
+const c1Mag = Math.sin(Math.PI / 3)
+const c0 = fmtComplex(c0Mag * Math.cos(-Math.PI / 4), c0Mag * Math.sin(-Math.PI / 4))
+const c1 = fmtComplex(c1Mag * Math.cos((3 * Math.PI) / 4), c1Mag * Math.sin((3 * Math.PI) / 4))
+---
+<TutorialLayout title="WRITE Operation" description="An irreversible operation that forcibly resets a qubit to |0⟩ or |1⟩" section="QPU Operations 1" locale="en" hasMath hasCircuit>
+
+<p>
+  The X, H, and PHASE gates up through the <a href={href('phase_gate', 'en')}>previous section</a> were all reversible operations.
+  In this section we learn the irreversible <strong>WRITE operation</strong> (<strong>WRITE 0</strong> <write-gate data-value="0"></write-gate> and <strong>WRITE 1</strong> <write-gate data-value="1"></write-gate>), which forcibly initializes a qubit to <Ket label="0" /> or <Ket label="1" />.
+</p>
+
+<h2>What WRITE Does and Why It Is Needed</h2>
+
+<p>
+  The <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> symbols placed at the start of earlier hands-on circuits are WRITE operations.
+  To run a quantum computation, you must start from a known state (<Ket label="0" /> or <Ket label="1" />) so the outcome is well-defined.
+  On real quantum hardware, qubits also retain effects from prior computations or environmental noise, so WRITE serves to reset them at the start or middle of a circuit.
+</p>
+
+<p>
+  Typically you place <write-gate data-value="0"></write-gate> (or <write-gate data-value="1"></write-gate>) at the beginning of a circuit to set the initial state, then follow it with quantum gates such as H and Z:
+</p>
+
+<div class="circuit-example">
+  <p class="circuit-label">Example: initialize to <Ket label="0" />, then apply H and Z gates</p>
+  <div data-original-image>
+    <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={'{"cols":[["|0>"],["H"],["Z"]]}'}></qni-webgpu-circuit>
+  </div>
+</div>
+
+<h2>No Inverse Operation (Irreversibility)</h2>
+
+<p>
+  No matter what state a qubit is in, <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> erase all previous amplitude magnitudes and phases and forcibly reset it to <Ket label="0" /> or <Ket label="1" /> (applying <write-gate data-value="0"></write-gate> to a qubit already in <Ket label="0" /> simply leaves it in <Ket label="0" />).
+</p>
+
+<p>
+  As shown in the top two rows below, applying <write-gate data-value="0"></write-gate> to two completely different superpositions (different probabilities and phases) produces the exact same <Ket label="0" /> state.
+  Because many distinct inputs collapse to a single output (<strong>many-to-one</strong>), you cannot tell what the original state was from the output alone.
+  Therefore WRITE has no inverse—it is an <strong>irreversible QPU operation</strong> (for the same reason as classical <code>AND</code> in <a href={href('cpu_vs_qpu_operations', 'en')}>CPU vs. QPU Operations</a>).
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={a0} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={a1} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><write-gate data-value="0"></write-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={b0} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={b1} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><write-gate data-value="0"></write-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition qc-transition-sep">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={c0} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={c1} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><write-gate data-value="1"></write-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>Hands-on</h2>
+
+<p>
+  The circuit below starts with the superposition <Ket label="+" /> created by an H gate.
+  Use <code>|0&gt;</code>, <code>H</code>, and <code>X</code> from the palette to verify three things:
+</p>
+
+<ul>
+  <li>Place <code>|0&gt;</code> (WRITE 0) after <code>H</code> and confirm that the superposition is forcibly reset to <Ket label="0" />.</li>
+  <li>Place <code>H</code> or <code>X</code> after the reset <code>|0&gt;</code> and confirm that computation can continue from the freshly initialized state.</li>
+  <li>Place <code>X</code> right after the initial <code>|0&gt;</code> to confirm that you can start a computation from <Ket label="1" />.</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" palette={"[\"|0>\",\"H\",\"X\"]"} circuit={'{"cols":[["|0>"],["H"]]}'}></qni-webgpu-circuit>
+</div>
+
+<h2>Summary</h2>
+
+<p>
+  Three key points about WRITE (WRITE 0 <write-gate data-value="0"></write-gate> and WRITE 1 <write-gate data-value="1"></write-gate>): (1) it initializes a qubit to a known <Ket label="0" /> or <Ket label="1" /> state at the start or middle of a circuit, (2) it resets any input state regardless of amplitude or phase to a single output (many-to-one), and (3) it therefore has no inverse and is an <strong>irreversible QPU operation</strong>.
+  In the next section, <a href={href('measurement_operation', 'en')}>MEASUREMENT Operation</a>, we will learn the other irreversible QPU operation: measurement.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="The QPU operation that forcibly resets a qubit to |0⟩ or |1⟩ is the {WRITE operation}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why do quantum circuits begin with a WRITE operation?"
+    answer="Because a computation must start from a known state (|0⟩ or |1⟩) for its result to be well-defined"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What state do you get by applying WRITE 0 to a qubit in superposition?"
+    answer="It is forcibly reset to |0⟩ regardless of its original amplitude magnitudes or phases"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Is WRITE a reversible quantum gate or an irreversible QPU operation?"
+    answer="An irreversible QPU operation (it has no inverse)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does WRITE have no inverse?"
+    answer="Because every input state maps to the same output (|0⟩ or |1⟩) (many-to-one), so the original state cannot be recovered from the output"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .circuit-example {
+    margin: 16px 0 24px;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .circuit-label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #6F6E69;
+  }
+
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .qc-transition-sep {
+    padding-top: 14px;
+    border-top: 1px dashed #DAD8CE;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(write-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    background: #FFFCF0;
+    padding-inline: 2px;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 360px) {
+    .qc-figure {
+      padding: 14px 8px;
+    }
+
+    .qc-transition {
+      gap: 6px;
+    }
+
+    .state-pair {
+      gap: 12px;
+      padding-right: 12px;
+    }
+
+    .qc-operation {
+      width: 52px;
+    }
+  }
+</style>

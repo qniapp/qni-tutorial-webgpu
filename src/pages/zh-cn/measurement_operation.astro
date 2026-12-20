@@ -1,0 +1,351 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import branchSvg from '../../assets/qubit-transition-branch-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const s3Over4 = Math.sqrt(3) / 4
+const amp0 = `0.25 + ${s3Over4}i`
+const amp1 = `${s3Over4} - 0.75i`
+---
+<TutorialLayout title="MEASUREMENT 指令" description="按概率从量子比特读取 0 或 1 的不可逆指令" section="QPU 指令（一）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <a href={href('write_operation', 'zh-cn')}>上一节</a>我们学习了将量子比特强制初始化的不可逆 WRITE 指令。
+  本节介绍另一种不可逆的 QPU 指令：按概率从量子比特读取经典比特 <code>0</code> 或 <code>1</code> 的 <strong>MEASUREMENT 指令</strong> <measurement-gate></measurement-gate>（<strong>测量</strong><Sidenote id="measurement" numbered>Measurement 常译作“测量”或“观测”。本教程统一使用“测量”。</Sidenote>）。
+</p>
+
+<h2>确定态的测量</h2>
+
+<p>
+  当量子比特处于 <Ket label="0" /> 或 <Ket label="1" /> 的确定态时，执行 <measurement-gate></measurement-gate> 的结果是 100% 确定的。
+  测量 <Ket label="0" /> 会得到经典比特 <code>0</code> 且状态保持 <Ket label="0" />；测量 <Ket label="1" /> 会得到经典比特 <code>1</code> 且状态保持 <Ket label="1" />。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><measurement-gate></measurement-gate></span>
+    <span class="outcome-group">
+      <span class="outcome-badge">0</span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><measurement-gate></measurement-gate></span>
+    <span class="outcome-group">
+      <span class="outcome-badge">1</span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </span>
+  </div>
+</div>
+
+<h2>叠加态的测量</h2>
+
+<p>
+  对处于叠加态的量子比特执行 <measurement-gate></measurement-gate>，会按概率得到经典比特 <code>0</code> 或 <code>1</code>。
+  得到各自结果的概率由对应振幅大小的平方（蓝色圆的面积）决定（这一规则称为<strong>玻恩定则</strong>）。
+  下面的例子中，得到 <code>0</code> 的概率为 25%，得到 <code>1</code> 的概率为 75%。
+</p>
+
+<p>
+  与此同时，量子比特本身的状态也会随测量结果而改变：测得 <code>0</code> 就坍缩为 <Ket label="0" />，测得 <code>1</code> 就坍缩为 <Ket label="1" />（<strong>态坍缩</strong>），原来的叠加态不复存在。
+  因此，测量后若不施加其他操作而立刻再次测量，必然以 100% 概率返回与第一次相同的结果（<strong>连续测量</strong>）。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-branch-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={amp0} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={amp1} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+
+    <span class="qc-branch-op">
+      <Fragment set:html={branchSvg} />
+      <measurement-gate></measurement-gate>
+      <span class="branch-prob branch-prob-top">25%</span>
+      <span class="branch-prob branch-prob-bottom">75%</span>
+    </span>
+
+    <span class="branch-outcomes">
+      <span class="outcome-group">
+        <span class="outcome-badge">0</span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+      </span>
+      <span class="outcome-group">
+        <span class="outcome-badge">1</span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+      </span>
+    </span>
+  </div>
+</div>
+
+<h2>不存在逆运算（不可逆性）</h2>
+
+<p>
+  执行 <measurement-gate></measurement-gate> 后，原叠加态的振幅大小与相位信息都会丢失，状态坍缩为 <Ket label="0" /> 或 <Ket label="1" />。
+  无论是 25%/75% 还是 50%/50% 的状态，测量后都可能得到相同的 <Ket label="0" /> 或 <Ket label="1" />（多对一），无法从输出唯一还原原状态。
+  因此 <measurement-gate></measurement-gate> 与 <a href={href('write_operation', 'zh-cn')}>WRITE 指令</a>一样，是没有逆运算的<strong>不可逆 QPU 指令</strong>。
+</p>
+
+<p>
+  此外，对某个状态<strong>直接按计算基测量时</strong>，得到 0 和 1 的概率只取决于振幅大小，相位不会直接影响测量概率。
+  但如果在测量前施加 H 门等干涉门，相对相位的差异就会转化为测量概率的差异（参见《<a href={href('phase_gate', 'zh-cn')}>PHASE 门</a>》）。
+</p>
+
+<h2>量子随机数发生器</h2>
+
+<p>
+  用 <write-gate data-value="0"></write-gate>（WRITE 0）初始化为 <Ket label="0" />，用 <h-gate></h-gate> 构造各 50% 的叠加态 <Ket label="+" />，再用 <measurement-gate></measurement-gate> 测量，就得到了以等概率输出 <code>0</code> 和 <code>1</code> 的 <strong>1 比特量子随机数发生器</strong>。
+</p>
+
+<p>
+  与算法确定性生成的伪随机数不同，基于量子测量随机性的随机数源自物理原理、难以预测（实际量子硬件还会配合后处理来消除门误差与读出偏差）。
+  它在密钥生成、概率模拟等诸多领域都有应用<Sidenote id="quantum-origin" numbered>例如 Quantinuum（原 Cambridge Quantum）提供了基于量子计算机的随机数生成平台“<a href="https://www.quantinuum.com/blog/introducing-quantum-origin">Quantum Origin</a>”。</Sidenote>。
+  下面的 Qni 电路会在浏览器中模拟这一量子测量过程。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  下面的电路是 1 比特量子随机数发生器（<code>|0&gt; → H → Measure</code>）。
+  使用运行按钮以及工具栏中的 <code>H</code>、<code>Z</code>、<code>Measure</code>，验证以下 4 项内容：
+</p>
+
+<ul>
+  <li>多次点击运行按钮，确认 <code>0</code> 和 <code>1</code> 随机出现（各约 50%）。</li>
+  <li>在 <code>Measure</code> 后面再放 1 个 <code>Measure</code>，确认无论运行多少次，第二次结果始终与第一次一致（态坍缩／连续测量）。</li>
+  <li>移除第二个 <code>Measure</code>，在 <code>H</code> 和 <code>Measure</code> 之间插入 <code>Z</code>，确认直接测量的概率仍保持 50%/50%。</li>
+  <li>在 <code>Z</code> 后面再加 1 个 <code>H</code>（<code>|0&gt; → H → Z → H → Measure</code>），确认相对相位通过干涉转化为必然输出 <code>1</code>。</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" run-button palette={"[\"H\",\"Z\",\"Measure\"]"} circuit={'{"cols":[["|0>"],["H"],["Measure"]]}'}></qni-webgpu-circuit>
+</div>
+
+<h2>小结</h2>
+
+<p>
+  MEASUREMENT 指令 <measurement-gate></measurement-gate> 的三个要点：① 按振幅大小的平方（玻恩定则）得到经典比特 <code>0</code> 或 <code>1</code>，② 量子比特坍缩为对应的 <Ket label="0" /> 或 <Ket label="1" />，紧接着再次测量必返回相同值，③ 无法恢复原叠加态，是<strong>不可逆的 QPU 指令</strong>。
+  既然一次测量就会破坏状态，你可能会想：“在测量前先把量子比特复制一份不行吗？”下一节《<a href={href('no_cloning_theorem', 'zh-cn')}>CLONE 指令！？</a>》将揭晓为什么这做不到。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="按概率从量子比特读取 0 或 1 的不可逆 QPU 指令称为 {MEASUREMENT 指令}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="直接测量叠加态时，得到 0 或 1 的概率由什么决定？"
+    answer="由各自对应振幅大小的平方（蓝色圆的面积／玻恩定则）决定"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="测量叠加态得到 1 后，量子比特的状态会变成什么？紧接着再测一次会得到什么？"
+    answer="坍缩为状态 |1⟩，紧接着再次测量必定返回 1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么 MEASUREMENT 指令没有逆运算（不可逆）？"
+    answer="因为不同的叠加态测量后都可能得到相同的 |0⟩ 或 |1⟩，无法从输出唯一还原原状态"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="直接按计算基测量量子比特时，振幅的相位如何影响测量概率？"
+    answer="不直接影响当下的测量概率（在测量前施加 H 门等干涉门时才会显现影响）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 比特量子随机数发生器最基本的电路结构是什么？"
+    answer="WRITE 0 初始化为 |0⟩ → H 门构造 50%/50% 叠加态 → MEASUREMENT 指令测量"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition,
+  .qc-branch-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .outcome-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+
+  .outcome-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid #DAD8CE;
+    background: #F2F0E5;
+    color: #5E409D;
+    font: 600 12px/1 ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(measurement-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    background: #FFFCF0;
+    padding: 1px;
+    border-radius: 3px;
+  }
+
+  .qc-branch-op {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 76px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-branch-op > :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 64px;
+    height: 76px;
+  }
+
+  .qc-branch-op :global(measurement-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    background: #FFFCF0;
+    padding: 1px;
+    border-radius: 3px;
+  }
+
+  .branch-prob {
+    position: absolute;
+    left: 36px;
+    font: 600 11px/1 system-ui, -apple-system, sans-serif;
+    color: #5E409D;
+    white-space: nowrap;
+  }
+
+  .branch-prob-top {
+    top: 2px;
+  }
+
+  .branch-prob-bottom {
+    bottom: 2px;
+  }
+
+  .branch-outcomes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: none;
+  }
+
+  @media (max-width: 360px) {
+    .qc-figure {
+      padding: 14px 8px;
+    }
+
+    .qc-transition,
+    .qc-branch-transition {
+      gap: 6px;
+    }
+
+    .state-pair {
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .outcome-group {
+      gap: 4px;
+    }
+
+    .qc-operation,
+    .qc-branch-op {
+      width: 52px;
+    }
+
+    .qc-branch-op > :global(svg) {
+      width: 52px;
+    }
+
+    .branch-prob {
+      left: 28px;
+    }
+  }
+</style>

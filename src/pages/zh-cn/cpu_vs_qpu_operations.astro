@@ -1,0 +1,267 @@
+---
+import LogicIllustration from '../../components/LogicIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="与 CPU 指令的区别" description="经典逻辑运算与量子门的区别" section="QPU 指令（一）" locale="zh-cn">
+
+<p>
+  上一章我们学习了用圆表示法来描述量子比特的状态。
+  接下来我们来看操作量子比特的 QPU 指令与经典 CPU 指令之间的两个主要区别。
+</p>
+
+<h2>QPU 指令可以直接作用于叠加态</h2>
+
+<p>
+  在 CPU 的逻辑运算（<code>AND</code>、<code>OR</code>、<code>NOT</code> 等）中，每个输入和输出比特只能取值 0 或 1。
+  点击下图中的输入 0 / 1，看看输出会如何变化。
+</p>
+
+<LogicIllustration locale="zh-cn" />
+
+<p>
+  相比之下，QPU 指令可以直接将处于 0 和 1 叠加态的量子比特作为输入与输出。
+  量子比特带有 <span class="ket-inline">|0⟩</span> 和 <span class="ket-inline">|1⟩</span> 的振幅（面积表示概率，指针方向表示相位），量子门通过变换振幅来改变概率和相位（有的门同时改变两者，有的门只改变相位）。
+  下图是下一节将学习的 <code>X</code> 门变换示例。
+</p>
+
+<div class="qpu-flow">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">QPU 指令</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>量子门都是可逆的（存在逆运算）</h2>
+
+<p>
+  经典的 <code>NOT</code> 只是把 0 和 1 互换，因此可以还原（可逆）；但 <code>AND</code>、<code>OR</code> 等大多数 CPU 指令无法从 1 比特的输出反推出 2 比特的输入。
+  例如 <code>AND</code> 输出为 0 时，输入可能是 00、01 或 10，无法唯一确定。这种操作称为<strong>不可逆</strong>。
+</p>
+
+<p>
+  另一方面，变换量子比特状态的<strong>所有量子门都是可逆的</strong>。
+  只要施加对应的<strong>逆运算</strong>，就能把输出的量子比特还原回原来的输入状态（但这并不意味着可以直接读出状态本身）。
+  不过在 QPU 指令中，用于初始化的 <code>WRITE</code> 与用于读取结果的 <code>MEASUREMENT</code>（测量）会丢失振幅与相位信息，因此属于不可逆操作。
+</p>
+
+<div class="qpu-flow qpu-flow-three">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">指令</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">逆运算</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>后面我们会详细看到，逆运算是量子编程中最常用的基本技巧之一。</p>
+
+<p>
+  例如用多个量子门让量子比特发生纠缠后，只要按<strong>相反顺序</strong>依次施加各门的逆运算，就可以把纠缠的量子比特解纠缠还原回原始状态<Sidenote id="disentangle" numbered>详见后续《量子纠缠》与《解纠缠》章节。</Sidenote>。
+</p>
+
+<p>
+  此外，在计算过程中用作临时变量的辅助量子比特，也可以通过逆运算在不破坏与其他量子比特关系的前提下还原回 0 以便复用，这一技巧称为<strong>反计算（uncomputation）</strong><Sidenote id="uncomputation" numbered>详见后续《乘法电路》章节。</Sidenote>。
+</p>
+
+<h2>小结</h2>
+
+<p>
+  QPU 的量子门与经典 CPU 指令有两大区别：① <strong>可以直接作用于叠加态（振幅）</strong>，② <strong>全部可逆并存在逆运算</strong>（测量与初始化除外）。
+  下一节《<a href={href('x_gate', 'zh-cn')}>X 门（量子 NOT）</a>》将用对应经典 <code>NOT</code> 的 <code>X</code> 门，亲手体验对叠加态的作用与逆运算。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="经典计算机的 AND 门分别有几个输入和输出？"
+    answer="2 个输入比特、1 个输出比特"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子门变换输入量子比特的{振幅}，从而改变{概率}或{相位}"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子门的输入和输出是什么？"
+    answer="量子比特（1 个或多个；测量指令则返回 0/1 经典比特）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="请各举一个不可逆与可逆的经典逻辑运算例子。"
+    answer="不可逆：AND（或 OR）；可逆：NOT"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么说量子门都是可逆的？"
+    answer="因为施加对应的逆运算就能将输出还原回原来的输入状态"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QPU 指令中，常见的不可逆例外有哪些？"
+    answer="测量（MEASUREMENT）和初始化（WRITE）（会丢失振幅和相位信息）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="用逆运算还原由多个量子门组成的电路时，应按什么顺序施加？"
+    answer="按原电路的相反顺序，依次施加各门的逆运算"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .ket-inline {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  .qpu-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .op-step {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .op-line {
+    display: block;
+    width: 14px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #1C6C66;
+    color: #FFFCF0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .op-arrow {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid #6F6E69;
+    border-right: 2px solid #6F6E69;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .qpu-flow-three {
+    gap: 6px;
+    padding: 16px 10px;
+  }
+
+  .qpu-flow-three .op-line {
+    width: 8px;
+  }
+
+  .qpu-flow-three .op-arrow {
+    width: 10px;
+  }
+
+  .qpu-flow-three .op-badge {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .qpu-flow {
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 12px;
+    }
+
+    .op-step {
+      flex-direction: column;
+    }
+
+    .op-line,
+    .qpu-flow-three .op-line {
+      width: 2px;
+      height: 10px;
+    }
+
+    .op-arrow,
+    .qpu-flow-three .op-arrow {
+      width: 2px;
+      height: 12px;
+    }
+
+    .op-arrow::after {
+      right: 50%;
+      top: auto;
+      bottom: -1px;
+      transform: translateX(50%) rotate(135deg);
+    }
+  }
+</style>

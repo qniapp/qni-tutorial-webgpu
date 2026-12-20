@@ -1,0 +1,278 @@
+---
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+const equal = Math.SQRT1_2
+---
+<TutorialLayout title="H 门" description="将 |0⟩ 和 |1⟩ 变为等概率叠加态的阿达马门" section="QPU 指令（一）" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('x_gate', 'zh-cn')}>上一节</a>我们学习了互换振幅的 X 门。
+  接下来学习从确定状态生成等概率叠加态的 <strong>H 门</strong>（<strong>阿达马门</strong><Sidenote id="h-gate" numbered>以法国数学家雅克·萨洛蒙·阿达马（Jacques Salomon Hadamard, 1865–1963）命名，英文为 Hadamard gate。</Sidenote>）<h-gate></h-gate>。
+</p>
+
+<h2>H 门的作用</h2>
+
+<p>
+  对确定状态 <Ket label="0" /> 或 <Ket label="1" /> 施加 <h-gate></h-gate>，会生成 0 和 1 概率各占 50%（振幅大小相等）的叠加态。
+  由 <Ket label="0" /> 得到的状态记作 <Ket label="+" />，由 <Ket label="1" /> 得到的状态记作 <Ket label="-" />。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  注意两者相位的区别：由 <Ket label="0" /> 得到的 <Ket label="+" /> 中两根指针都朝正上方（相位均为 0，相对相位为 0）；而由 <Ket label="1" /> 得到的 <Ket label="-" /> 中 <Ket label="1" /> 的振幅为负（相位为 \(\pi\)＝180°，指针朝正下方），相对相位为 \(\pi\)。
+</p>
+
+<p>
+  经典逻辑运算（如 <code>NOT</code>）中没有与 H 门直接对应的操作。
+  虽然概率看起来和经典抛硬币一样都是 50%/50%，但 H 门保留了相位信息，因此是可逆的（可以还原）。
+</p>
+
+<h2>动手实验</h2>
+
+<p>在下面的电路中放置 <h-gate></h-gate> 和 <x-gate></x-gate>，验证以下 4 种情况（将光标移到电路末端可查看结果）：</p>
+
+<ul>
+  <li>放 1 个 <h-gate></h-gate>，确认 <Ket label="0" /> 变为 <Ket label="+" />（各占 50%，两根指针均朝上）。</li>
+  <li>先放 <x-gate></x-gate> 再放 <h-gate></h-gate>，确认 <Ket label="1" /> 变为 <Ket label="-" />（仅 <Ket label="1" /> 的指针朝下）。</li>
+  <li>连续放 2 个 <h-gate></h-gate>，确认回到 <Ket label="0" />。</li>
+  <li>依次放 <x-gate></x-gate> → <h-gate></h-gate> → <h-gate></h-gate>，确认回到 <Ket label="1" />。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\"]"} circuit='{"cols":[["|0>"]]}'></qni-webgpu-circuit>
+
+<h2>H 门的逆运算</h2>
+
+<p>
+  正如实验中验证的，连续施加两次 <h-gate></h-gate>，无论是 <Ket label="0" />、<Ket label="1" /> 还是任意叠加态，都会回到原状态。
+  也就是说，<h-gate></h-gate> 既能从确定态构造叠加态，也能将叠加态还原回确定态，与 X 门一样<strong>是它自身的逆运算</strong>。
+</p>
+
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>布洛赫球上的旋转</h2>
+
+<p>
+  在布洛赫球上，<h-gate></h-gate> 对应绕正 x 轴与正 z 轴正中间（45° 方向，黑色箭头）旋转 <strong>180°（\(\pi\)）</strong>的操作<Sidenote id="h-gate-rotation" numbered>与 X 门类似，严格来说绕该轴旋转 \(\pi\) 的 \(R_n(\pi)\) 等于 \(-iH\)，仅差一个全局相位，在布洛赫球和测量概率上完全等效。</Sidenote>。
+  从北极 <Ket label="0" /> 出发，沿红弧转到 x 轴上的 <Ket label="+" />；再施加一次则沿蓝弧转回北极 <Ket label="0" />。
+</p>
+
+<figure>
+  <BlochIllustration rotation caption="绕正 x 轴与正 z 轴中间轴（黑色箭头）旋转 180°。红弧表示 |0⟩ → |+⟩，蓝弧表示 |+⟩ → |0⟩（可拖动或使用方向键旋转视角）。" />
+</figure>
+
+<h2>对一般叠加态的作用</h2>
+
+<p>
+  当 <h-gate></h-gate> 作用于 <Ket label="0" /> 和 <Ket label="1" /> 振幅大小与相位各不相同的一般叠加态时，输出的两个振幅由原振幅的和与差决定。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="-0.38268" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.7855 - 0.48636i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0.28484 - 0.34391i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="-0.82603 + 0.34391i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  对复杂叠加态手算比较麻烦，这里先放心交给 Qni 计算即可；用矩阵精确计算的方法会在后续数学章节中介绍。
+</p>
+
+<h2>小结</h2>
+
+<p>
+  H 门 <h-gate></h-gate> 的三个要点：① 将 <Ket label="0" /> 变为 <Ket label="+" />（相对相位 0）、将 <Ket label="1" /> 变为 <Ket label="-" />（相对相位 \(\pi\)）的等概率叠加态，② 连续施加两次即复原，是<strong>自身的逆运算</strong>，③ 在布洛赫球上对应<strong>绕正 x 轴与正 z 轴中间（45°）轴旋转 180°（\(\pi\)）</strong>。
+  下一节《<a href={href('phase_gate', 'zh-cn')}>PHASE 门</a>》将学习如何自由旋转叠加态的相位。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="H 门的别称是什么？"
+    answer="阿达马门（Hadamard gate）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对状态 |0⟩ 施加 H 门会得到什么状态？"
+    answer="|0⟩ 和 |1⟩ 各占 50%、相对相位为 0 的叠加态（|+⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="H|1⟩ 与 H|0⟩（|+⟩）有什么不同？"
+    answer="概率同样是各 50%，但 |1⟩ 的相位为 π（180°，负号），相对相位为 π（|-⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对状态 |+⟩ 施加 H 门会变成什么状态？"
+    answer="回到 |0⟩（可以将叠加态还原为确定态）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对任意量子比特连续施加两次 H 门会怎样？这一性质叫什么？"
+    answer="恢复到原来的状态（H 门是它自身的逆运算）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在布洛赫球上，H 门对应绕哪条轴旋转多少度？"
+    answer="绕正 x 轴与正 z 轴中间（45°）轴旋转 180°（π）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      gap: 20px;
+      padding: 14px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-transition + .qc-transition {
+      padding-top: 16px;
+      border-top: 1px solid #DAD8CE;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 6px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>

@@ -1,0 +1,279 @@
+---
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+const equal = Math.SQRT1_2
+---
+<TutorialLayout title="H Gate" description="The Hadamard gate that creates equal-probability superpositions from |0⟩ and |1⟩" section="QPU Operations 1" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('x_gate', 'en')}>previous section</a> we learned the X gate, which swaps amplitudes.
+  Next we learn the <strong>H gate</strong> (<strong>Hadamard gate</strong><Sidenote id="h-gate" numbered>Named after the French mathematician Jacques Salomon Hadamard (1865–1963).</Sidenote>) <h-gate></h-gate>, which creates an equal-probability superposition from a definite state.
+</p>
+
+<h2>What the H Gate Does</h2>
+
+<p>
+  Applying <h-gate></h-gate> to a definite state <Ket label="0" /> or <Ket label="1" /> creates a superposition with 50% probability each (equal amplitude magnitudes).
+  The state created from <Ket label="0" /> is written <Ket label="+" />, and the state created from <Ket label="1" /> is written <Ket label="-" />.
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  Notice the difference in phase: in <Ket label="+" /> (from <Ket label="0" />), both needles point straight up (phase 0, relative phase 0), whereas in <Ket label="-" /> (from <Ket label="1" />), the <Ket label="1" /> amplitude is negative (phase \(\pi\) = 180°, needle straight down), giving a relative phase of \(\pi\).
+</p>
+
+<p>
+  Classical logic operations (like <code>NOT</code>) have no direct equivalent to the H gate.
+  Even though the probabilities look like a 50%/50% coin flip, the H gate preserves phase information and is therefore reversible (can be undone).
+</p>
+
+<h2>Hands-on</h2>
+
+<p>Place <h-gate></h-gate> and <x-gate></x-gate> gates on the circuit below to verify four cases (hover over the end of the circuit to inspect the result):</p>
+
+<ul>
+  <li>Place one <h-gate></h-gate> and confirm that <Ket label="0" /> becomes <Ket label="+" /> (50% each, both needles straight up).</li>
+  <li>Place <x-gate></x-gate> followed by <h-gate></h-gate> and confirm that <Ket label="1" /> becomes <Ket label="-" /> (only the <Ket label="1" /> needle points straight down).</li>
+  <li>Place two <h-gate></h-gate> gates in a row and confirm that the qubit returns to <Ket label="0" />.</li>
+  <li>Place <x-gate></x-gate> → <h-gate></h-gate> → <h-gate></h-gate> and confirm that it returns to <Ket label="1" />.</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\"]"} circuit='{"cols":[["|0>"]]}'></qni-webgpu-circuit>
+
+<h2>Inverse of the H Gate</h2>
+
+<p>
+  As you just saw, applying <h-gate></h-gate> twice in a row restores both <Ket label="0" /> and <Ket label="1" />—and in fact any superposition—back to the original state.
+  Thus <h-gate></h-gate> not only creates superpositions from definite states but also undoes them: just like X, <strong>H is its own inverse</strong>.
+</p>
+
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>Rotation on the Bloch Sphere</h2>
+
+<p>
+  On the Bloch sphere, <h-gate></h-gate> is a <strong>180° (\(\pi\)) rotation</strong> around the axis halfway between the positive x-axis and positive z-axis (45°, black arrow)<Sidenote id="h-gate-rotation" numbered>As with X, strictly speaking the \(\pi\) rotation \(R_n(\pi)\) equals \(-iH\), differing only by a global phase, which is identical on the Bloch sphere and in measurement probabilities.</Sidenote>.
+  Starting from the north pole <Ket label="0" />, it swings along the red arc to <Ket label="+" /> on the x-axis; applying it a second time swings along the blue arc back to <Ket label="0" />.
+</p>
+
+<figure>
+  <BlochIllustration rotation caption="180° rotation around the axis halfway between +x and +z (black arrow). The red arc shows |0⟩ → |+⟩ and the blue arc shows |+⟩ → |0⟩ (drag or use arrow keys to rotate the view)." />
+</figure>
+
+<h2>Action on a General Superposition</h2>
+
+<p>
+  When <h-gate></h-gate> is applied to a general superposition whose <Ket label="0" /> and <Ket label="1" /> amplitudes have different magnitudes and phases, the two output amplitudes are determined by the sum and difference of the input amplitudes.
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="-0.38268" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.7855 - 0.48636i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="0.28484 - 0.34391i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="-0.82603 + 0.34391i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  Computing this by hand for arbitrary superpositions is tedious, so for now let Qni handle the math.
+  The matrix calculation is covered later in the math chapter.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  Three key points about the H gate <h-gate></h-gate>: (1) it maps <Ket label="0" /> to <Ket label="+" /> (relative phase 0) and <Ket label="1" /> to <Ket label="-" /> (relative phase \(\pi\)), both 50%/50%, (2) it is <strong>its own inverse</strong> (applying it twice returns to the original state), and (3) on the Bloch sphere it is a <strong>180° (\(\pi\)) rotation around the 45° axis halfway between +x and +z</strong>.
+  In the next section, <a href={href('phase_gate', 'en')}>PHASE Gate</a>, we will learn how to rotate the phase of a superposition freely.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is another name for the H gate?"
+    answer="The Hadamard gate"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What state do you get by applying the H gate to |0⟩?"
+    answer="An equal 50%/50% superposition with relative phase 0 (|+⟩)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does H|1⟩ differ from H|0⟩ (|+⟩)?"
+    answer="The probabilities are both 50%/50%, but |1⟩ has phase π (180°, negative sign), giving relative phase π (|-⟩)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What state do you get by applying the H gate to |+⟩?"
+    answer="It returns to |0⟩ (H can undo superposition back to a definite state)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens when you apply the H gate twice in a row to any qubit, and what is this property called?"
+    answer="It returns to the original state (the H gate is its own inverse)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="On the Bloch sphere, around which axis and by what angle does the H gate rotate?"
+    answer="180° (π) around the 45° axis halfway between the positive x-axis and positive z-axis"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      gap: 20px;
+      padding: 14px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-transition + .qc-transition {
+      padding-top: 16px;
+      border-top: 1px solid #DAD8CE;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 6px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>

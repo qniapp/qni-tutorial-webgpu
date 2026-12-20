@@ -1,0 +1,360 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const equal = Math.SQRT1_2
+const phase13pi8 = `${equal * Math.cos((13 * Math.PI) / 8)} - ${Math.abs(equal * Math.sin((13 * Math.PI) / 8))}i`
+const cosPi8 = Math.cos(Math.PI / 8)
+const sinPi8 = Math.sin(Math.PI / 8)
+const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
+---
+<TutorialLayout title="PHASE 门" description="不改变测量概率、仅旋转 |1⟩ 相位的量子门" section="QPU 指令（一）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <a href={href('h_gate', 'zh-cn')}>上一节</a>我们学习了生成等概率叠加态 <Ket label="+" /> 与 <Ket label="-" /> 的 H 门。
+  接下来学习不改变测量概率、只旋转 <Ket label="1" /> 相位的 <strong>PHASE 门</strong><Sidenote id="phase-gate" numbered>phase：相位。</Sidenote> <phase-gate></phase-gate>。
+</p>
+
+<h2>PHASE 门的作用</h2>
+
+<p>
+  <phase-gate></phase-gate> 带有 1 个旋转角参数 \(\varphi\)（弧度）。
+  例如旋转相位 \(\pi/2\) 的门会在图标上方显示角度，写作 <phase-gate data-angle="π/2"></phase-gate>。
+  正文中写作 <span class="nowrap">PHASE(\(\pi/2\))</span>（一般为 <span class="nowrap">PHASE(\(\varphi\))</span>），在 Qni 的工具栏中则用 <code>P</code> 表示，如 <code>P(π/2)</code>。
+</p>
+
+<p>
+  对任意单量子比特状态，<span class="nowrap">PHASE(\(\varphi\))</span> 完全不改变 <Ket label="0" /> 的振幅，只给 <Ket label="1" /> 的振幅乘上 {String.raw`\(e^{i\varphi}\)`}，使其相位<strong>逆时针旋转 \(\varphi\)</strong>（圆表示法中 0° 朝正上方 12 点方向）。
+</p>
+
+<p class="formula">
+  {String.raw`\[ P(\varphi)|0\rangle = |0\rangle, \quad P(\varphi)|1\rangle = e^{i\varphi}|1\rangle \]`}
+</p>
+
+<p>
+  对 H 门生成的叠加态 <Ket label="+" /> 分别施加角度为 \(\pi/4\)（45°）、\(\pi/2\)（90°）、\(13\pi/8\)（292.5°）的 PHASE 门，只有 <Ket label="1" /> 的指针会逆时针旋转：
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="13π/8"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={phase13pi8} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  将光标移到第 3 行 \(13\pi/8\)（292.5°）的圆上，弹窗中的相位会显示为 <strong>−67.50°</strong>。
+  因为一圈是 \(2\pi\)（360°），逆时针转 292.5° 与顺时针转 67.5°（\(-3\pi/8\)）指向完全相同。
+</p>
+
+<p>
+  此外，<phase-gate></phase-gate> 只旋转相位，不会改变振幅的大小（圆的半径与面积）。
+  因此施加后立刻测量 0 和 1 的<strong>概率不会改变</strong>。
+  旋转角度也不受振幅大小影响，即使在概率不均等的叠加态中也会旋转相同角度<Sidenote id="phase-and-amplitude-norm" numbered>振幅的大小和相位是彼此独立的参数（参见《<a href={href('circle_notation', 'zh-cn')}>状态向量表示</a>》）。对确定状态 <Ket label="1" /> 单独施加 PHASE 门只改变全局相位，没有可观测差异；但对叠加态施加会改变 <Ket label="0" /> 与 <Ket label="1" /> 之间的<strong>相对相位</strong>，在后续施加 H 门等干涉门时就会体现出来。</Sidenote>。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(sinPi8)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(cosPi8)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={unequalPi4} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>逆运算</h2>
+
+<p>
+  指定负角度可以让相位朝反方向（顺时针）旋转。
+  旋转 \(\varphi\) 后再旋转 \(-\varphi\) 就会复原，因此 <span class="nowrap">PHASE(\(\varphi\))</span> 的逆运算是 <span class="nowrap">PHASE(\(-\varphi\))</span>（由于相位以 \(2\pi\) 为周期，<span class="nowrap">PHASE(\(2\pi - \varphi\))</span> 效果相同）。
+  例如 <span class="nowrap">PHASE(\(\pi/2\))</span> 与 <span class="nowrap">PHASE(\(-\pi/2\))</span> 互为逆运算。
+</p>
+
+<div class="qc-figure qc-figure-three">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={`${equal}i`} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="-π/2"></phase-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(equal)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(equal)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<h2>特殊角度（Z、S、T 门）</h2>
+
+<p>
+  在 PHASE 门中，最常用的几个角度有各自专用的名称和符号。
+  尤其是 <strong>Z 门</strong>（<span class="nowrap">PHASE(\(\pi\))</span>），它把 <Ket label="+" /> 变为 <Ket label="-" />，连续施加两次旋转 \(2\pi\) 回到原状，是它自身的逆运算。
+</p>
+
+<table class="special-angles">
+  <thead>
+    <tr>
+      <th>门名称</th>
+      <th>对应 PHASE</th>
+      <th>旋转角</th>
+      <th>主要特点</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Z 门</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi\))</span></td>
+      <td>180°</td>
+      <td>翻转 <Ket label="1" /> 的符号（<Ket label="+" /> ↔ <Ket label="-" />），自身的逆运算</td>
+    </tr>
+    <tr>
+      <td><strong>S 门</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/2\))</span></td>
+      <td>90°</td>
+      <td>连续 2 次等于 Z 门（逆运算为 \(S^\dagger = P(-\pi/2)\)）</td>
+    </tr>
+    <tr>
+      <td><strong>T 门</strong></td>
+      <td><span class="nowrap">PHASE(\(\pi/4\))</span></td>
+      <td>45°</td>
+      <td>连续 2 次等于 S 门（逆运算为 \(T^\dagger = P(-\pi/4)\)）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>动手实验</h2>
+
+<p>
+  下面的电路已经用 H 门准备好了叠加态 <Ket label="+" />。
+  把工具栏中的 <code>P(π/2)</code> 放到电路中，验证以下 4 项内容。
+  要修改角度，请<strong>点击电路上门图标上方的角度（如 <code>π/2</code>）</strong>，输入新角度后按 Enter 键确认。
+</p>
+
+<ul>
+  <li>放 1 个 <code>P(π/2)</code>，确认只有 <Ket label="1" /> 的指针逆时针旋转 90°（朝左），0 和 1 的概率仍为各 50%。</li>
+  <li>将角度改为 <code>π/4</code>，确认逆时针旋转 45°。</li>
+  <li>将角度改为 <code>π</code>，确认 <Ket label="+" /> 变为 <Ket label="-" />（<Ket label="1" /> 的指针朝下，与 Z 门等效）。</li>
+  <li>在 <code>P(π/2)</code> 后面再放 1 个并将角度改为 <code>-π/2</code>，确认恢复回 <Ket label="+" />（逆运算）。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/2)\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<h2>小结</h2>
+
+<p>
+  PHASE 门 <phase-gate></phase-gate> 的三个要点：① 不改变 <Ket label="0" />，仅将 <Ket label="1" /> 的相位逆时针旋转 \(\varphi\)（测量概率不变），② 逆运算为 <span class="nowrap">PHASE(\(-\varphi\))</span>（以 \(2\pi\) 为周期等同于 <span class="nowrap">PHASE(\(2\pi - \varphi\))</span>），③ 特殊角度 \(\pi, \pi/2, \pi/4\) 分别称为 <strong>Z、S、T 门</strong>。
+  至此学习的 X、H、PHASE 门都是可逆操作；下一节《<a href={href('write_operation', 'zh-cn')}>WRITE 指令</a>》将学习不可逆的初始化操作。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="PHASE(φ) 门不改变 {|0⟩} 的振幅，只将 {|1⟩} 的{相位}逆时针旋转 φ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="施加 PHASE(φ) 门后，立刻测量得到 0 和 1 的概率会怎样？"
+    answer="振幅大小（圆的半径与面积）不变，因此测量概率也不变"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对状态 |+⟩ 施加 PHASE(π) 会得到什么状态？"
+    answer="|1⟩ 的相位旋转 π（180°），变为状态 |-⟩"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π/4) 的逆运算是什么？（分别用负角和 0〜2π 表示）"
+    answer="PHASE(-π/4)（以 2π 为周期，因此 PHASE(7π/4) 也相同）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π) 的别称是什么门？"
+    answer="Z 门"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="PHASE(π/2) 和 PHASE(π/4) 分别称为什么门？"
+    answer="PHASE(π/2) 是 S 门，PHASE(π/4) 是 T 门"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .formula {
+    text-align: center;
+    margin: 14px 0;
+  }
+
+  p :global(phase-gate[data-angle]::before) {
+    font-size: 10px;
+    line-height: 11px;
+  }
+
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 20px 14px 16px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(phase-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  .qc-figure-three .qc-transition {
+    gap: 6px;
+  }
+
+  .qc-figure-three .qc-operation {
+    width: 52px;
+  }
+
+  .special-angles {
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .special-angles th {
+    text-align: left;
+    padding: 8px 8px 8px 0;
+    border-bottom: 1.5px solid #DAD8CE;
+    color: #6F6E69;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .special-angles td {
+    padding: 9px 8px 9px 0;
+    border-bottom: 1px solid #E6E4D9;
+    vertical-align: top;
+  }
+
+  @media (max-width: 520px) {
+    .qc-figure-three {
+      padding: 16px 12px;
+    }
+
+    .qc-figure-three .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-figure-three .qc-operation {
+      transform: rotate(90deg);
+      margin: 8px 0;
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate) {
+      transform: rotate(-90deg);
+    }
+
+    .qc-figure-three .qc-operation :global(phase-gate[data-angle]::before) {
+      left: calc(100% + 6px);
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+
+    .special-angles th,
+    .special-angles td {
+      font-size: 13px;
+      padding-right: 6px;
+    }
+  }
+</style>

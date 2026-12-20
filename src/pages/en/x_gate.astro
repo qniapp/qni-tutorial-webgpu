@@ -1,0 +1,367 @@
+---
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import arrowSvg from '../../assets/cpu-arrow-right.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="X Gate (Quantum NOT)" description="The quantum NOT gate that swaps the amplitudes of |0⟩ and |1⟩" section="QPU Operations 1" locale="en" hasMath hasCircuit>
+
+<p>
+  The "QPU operation" we saw in the <a href={href('cpu_vs_qpu_operations', 'en')}>previous section</a> is actually the <strong>X gate</strong> (<strong>quantum NOT</strong>) <x-gate></x-gate>.
+  Let's see how it compares to classical <code>NOT</code>, how it acts on superpositions, and what it looks like on the Bloch sphere.
+</p>
+
+<h2>The X Gate and Classical NOT</h2>
+
+<p>
+  Classical <code>NOT</code> flips 0 to 1 and 1 to 0—it simply swaps 0 and 1.
+</p>
+
+<div class="not-box">
+  <ul class="not-list">
+    <li><span><code>NOT</code> 0</span><span class="not-arrow" aria-hidden="true" set:html={arrowSvg}></span><span>1</span></li>
+    <li><span><code>NOT</code> 1</span><span class="not-arrow" aria-hidden="true" set:html={arrowSvg}></span><span>0</span></li>
+  </ul>
+</div>
+
+<p>
+  The X gate <x-gate></x-gate> is the quantum counterpart of classical <code>NOT</code>: it swaps <Ket label="0" /> and <Ket label="1" />.
+  In circle notation, the contents (amplitudes) of the two circles swap places.
+</p>
+
+<div class="x-flow-stack">
+  <div class="x-flow">
+    <div class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="x-transition relative h-8 w-16">
+      <div class="x-transition-bg">
+        <Fragment set:html={transitionSvg} />
+      </div>
+      <x-gate class="qpu-operation-sm"></x-gate>
+    </div>
+
+    <div class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+
+  <div class="x-flow">
+    <div class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="x-transition relative h-8 w-16">
+      <div class="x-transition-bg">
+        <Fragment set:html={transitionSvg} />
+      </div>
+      <x-gate class="qpu-operation-sm"></x-gate>
+    </div>
+
+    <div class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  Place one <x-gate></x-gate> on the circuit below to confirm <Ket label="0" /> → <Ket label="1" />, then place a second one to confirm <Ket label="1" /> → <Ket label="0" />.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+
+<h2>Action on Superposition States</h2>
+
+<p>
+  Where the X gate <x-gate></x-gate> goes beyond classical <code>NOT</code> is that it acts directly on qubits in superposition.
+  Consider the same superposition from the previous section (~24% for <Ket label="0" />, ~76% for <Ket label="1" />):
+</p>
+
+<div class="single-state">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  Applying <x-gate></x-gate> to this state swaps the entire <strong>amplitudes</strong> of <Ket label="0" /> and <Ket label="1" />—both their probabilities (areas) and their phases (needle angles).
+</p>
+
+<div class="x-flow x-flow-card">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>Inverse of the X Gate</h2>
+
+<p>
+  Applying <x-gate></x-gate> twice in a row swaps the amplitudes of <Ket label="0" /> and <Ket label="1" /> twice, returning to the original state.
+  In other words, <strong>the X gate is its own inverse</strong>.
+</p>
+
+<div class="x-flow x-flow-card x-flow-three">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>The circuit below prepares the same superposition state. Place <x-gate></x-gate> to the <strong>right</strong> of the preparation block (<code>{'{Prepare superposition ... }'}</code>) and try:</p>
+
+<ul>
+  <li>Place one <x-gate></x-gate> and confirm that the probabilities (areas) and phases (needle angles) of <Ket label="0" /> and <Ket label="1" /> swap places.</li>
+  <li>Place two <x-gate></x-gate> gates in a row and confirm that the qubit returns to its original state.</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"{Prepare superposition\"],[\"|0>\"],[\"Ry(23π_34)\"],[\"Rz(41π_15)\"],[\"P(5π_12)\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Rotation on the Bloch Sphere</h2>
+
+<p>
+  As we saw in <a href={href('qubit', 'en')}>Qubits</a>, single-qubit gates correspond to rotations on the Bloch sphere.
+  The X gate <x-gate></x-gate> rotates the state by <strong>180° (\(\pi\)) around the x-axis</strong><Sidenote id="x-gate" numbered>The name "X gate" comes from the Pauli matrix \(X\) (\(\sigma_x\)). Strictly speaking, a \(\pi\) rotation \(R_x(\pi)\) equals \(-iX\), differing only by a global phase, which is identical on the Bloch sphere and in measurement probabilities.</Sidenote>.
+</p>
+
+<figure>
+  <BlochIllustration rotation axis="x" caption="180° rotation around the x-axis (black arrow). The red arc shows |0⟩ → |1⟩ and the blue arc shows |1⟩ → |0⟩ (drag or use arrow keys to rotate the view)." />
+</figure>
+
+<p>
+  Similarly, there are a Y gate <y-gate></y-gate> (180° / \(\pi\) rotation around the y-axis) and a Z gate <z-gate></z-gate> (180° / \(\pi\) rotation around the z-axis).
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  Three key points about the X gate <x-gate></x-gate>: (1) it <strong>swaps the amplitudes (probabilities and phases)</strong> of <Ket label="0" /> and <Ket label="1" />, (2) it is <strong>its own inverse</strong> (applying it twice returns to the original state), and (3) on the Bloch sphere it is a <strong>180° (\(\pi\)) rotation around the x-axis</strong>.
+  In the next section, <a href={href('h_gate', 'en')}>H Gate</a>, we will learn the signature gate for creating a superposition from a definite state.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What does classical NOT do to 0 and 1?"
+    answer="It flips (swaps) 0 to 1 and 1 to 0"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The X gate swaps the {amplitudes} (probabilities and phases) of |0⟩ and |1⟩"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What state do you get by applying the X gate once to |0⟩?"
+    answer="|1⟩ (and applying it to |1⟩ gives |0⟩)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens to probabilities and phases when you apply the X gate to a superposition?"
+    answer="Both the probabilities (areas) and phases (needle angles) of |0⟩ and |1⟩ swap directly"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens when you apply the X gate twice in a row to any qubit, and what is this property called?"
+    answer="It returns to the original state (the X gate is its own inverse)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="On the Bloch sphere, around which axis and by what angle does the X gate rotate?"
+    answer="180° (π) around the x-axis"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .not-box {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+  }
+
+  .not-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px 24px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  .not-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .not-arrow {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: #6F6E69;
+  }
+
+  .not-arrow :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .single-state {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+  }
+
+  .x-flow-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .x-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .x-flow-card {
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .relative { position: relative; }
+  .h-8 { height: 32px; }
+  .w-16 { width: 64px; }
+
+  .x-transition {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .x-transition-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    color: #DAD8CE;
+  }
+
+  .x-transition-bg :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .relative.h-8 :global(x-gate.qpu-operation-sm) {
+    position: relative;
+    z-index: 1;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .x-flow-three {
+    gap: 6px;
+    padding: 16px 10px;
+  }
+
+  .x-flow-three .w-16 {
+    width: 52px;
+  }
+
+  @media (max-width: 520px) {
+    .x-flow-three {
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 12px;
+    }
+
+    .x-flow-three .x-transition {
+      transform: rotate(90deg);
+      margin: 6px 0;
+    }
+
+    .x-flow-three .relative.h-8 :global(x-gate.qpu-operation-sm) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>
