@@ -4,17 +4,25 @@ import { defaultLocale, type Locale } from '../i18n/routing'
 
 interface Props {
   locale?: Locale
+  mode?: 'radius' | 'angle'
 }
 
-const { locale = defaultLocale } = Astro.props
+const { locale = defaultLocale, mode = 'radius' } = Astro.props
 const t = complexPlaneStrings[locale]
-const markerId = `complex-plane-arrow-${locale}`
+const markerId = `complex-plane-arrow-${mode}-${locale}`
+const initialAngle = mode === 'angle' ? 90 : 53
+const initialRadius = 0.5
+const initRad = (initialAngle * Math.PI) / 180
+const initA = initialRadius * Math.cos(initRad)
+const initB = initialRadius * Math.sin(initRad)
+const initX = (180 + 120 * initA).toFixed(2)
+const initY = (170 - 120 * initB).toFixed(2)
 ---
 
-<figure data-complex-plane data-original-image>
+<figure data-complex-plane data-mode={mode} data-original-image>
   <div class="card">
     <div class="pane plot-pane">
-      <svg viewBox="0 0 360 344" role="img" aria-label={t.svgLabel}>
+      <svg viewBox="0 0 360 326" role="img" aria-label={t.svgLabel}>
         <defs>
           <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 Z" fill="#205EA6" />
@@ -24,7 +32,7 @@ const markerId = `complex-plane-arrow-${locale}`
           const p = 60 + i * 30
           return <g class="grid"><path d={`M${p} 50 V290 M60 ${p - 10} H300`} /></g>
         })}
-        <circle cx="180" cy="170" r="120" fill="none" stroke="#DAD8CE" stroke-width="1.8" stroke-dasharray="4 3" />
+        <circle cx="180" cy="170" r="120" fill="none" stroke="#DAD8CE" stroke-width="1.6" stroke-dasharray="4 3" />
         <path d="M30 170 H330 M180 310 V24" class="axis" />
         <g class="ticks">
           <text x="304" y="188">1</text>
@@ -35,19 +43,18 @@ const markerId = `complex-plane-arrow-${locale}`
         </g>
         <text x="328" y="210" text-anchor="end" class="axis-name">{t.realAxis}</text>
         <text x="190" y="24" class="axis-name">{t.imagAxis}</text>
-        <path data-legs d="M180 170 H216 V122" fill="none" stroke="#24837B" stroke-width="2" />
+        <path data-legs d={`M180 170 H${initX} V${initY}`} fill="none" stroke="#24837B" stroke-width="2" />
         <path data-right-angle d="M208 170 V162 H216" fill="none" stroke="#24837B" stroke-width="1.5" />
-        <line data-arrow x1="180" y1="170" x2="216" y2="122" stroke="#205EA6" stroke-width="2.6" marker-end={`url(#${markerId})`} />
+        <line data-arrow x1="180" y1="170" x2={initX} y2={initY} stroke="#205EA6" stroke-width="2.6" marker-end={`url(#${markerId})`} />
         <text data-a x="198" y="192" text-anchor="middle" class="tri-label">a</text>
         <text data-b x="228" y="146" class="tri-label">b</text>
         <text data-length x="186" y="134" text-anchor="end" class="hyp-label">|a+bi|</text>
-        <text x="180" y="334" text-anchor="middle" class="unit-note">{t.unitHint}</text>
       </svg>
 
       <dl class="readout" aria-live="polite" aria-atomic="true">
         <div class="stat">
           <dt>a, b</dt>
-          <dd data-ab>0.30, 0.40</dd>
+          <dd data-ab>{initA.toFixed(2)}, {initB.toFixed(2)}</dd>
         </div>
         <div class="stat">
           <dt>|a+bi|</dt>
@@ -61,55 +68,60 @@ const markerId = `complex-plane-arrow-${locale}`
     </div>
 
     <div class="pane controls">
-      <label class="slider-row">
-        <span class="slider-head">
-          <span class="slider-name">{t.angleLabel}</span>
-          <strong class="slider-val" data-angle-label>53°</strong>
-        </span>
-        <span class="range-wrap">
-          <span class="track"><span class="fill fill-blue" data-angle-fill style="width: 14.7%"></span></span>
-          <input data-angle type="range" min="0" max="360" step="1" value="53" aria-valuetext="偏角 53 度" />
-        </span>
-      </label>
-
-      <label class="slider-row">
-        <span class="slider-head">
-          <span class="slider-name">{t.radiusLabel}</span>
-          <strong class="slider-val slider-val-teal" data-radius-label>0.50</strong>
-        </span>
-        <span class="range-wrap">
-          <span class="track"><span class="fill fill-teal" data-radius-fill style="width: 50%"></span></span>
-          <input data-radius type="range" min="0" max="1" step="0.01" value="0.5" aria-valuetext="長さ 0.50" />
-        </span>
-      </label>
+      {mode === 'radius' ? (
+        <label class="slider-row">
+          <span class="slider-head">
+            <span class="slider-name">{t.radiusLabel}</span>
+            <strong class="slider-val slider-val-teal" data-radius-label>0.50</strong>
+          </span>
+          <span class="range-wrap">
+            <span class="track"><span class="fill fill-teal" data-radius-fill style="width: 50%"></span></span>
+            <input data-radius type="range" min="0" max="1" step="0.01" value="0.5" />
+          </span>
+        </label>
+      ) : (
+        <label class="slider-row">
+          <span class="slider-head">
+            <span class="slider-name">{t.angleLabel}</span>
+            <strong class="slider-val" data-angle-label>90°</strong>
+          </span>
+          <span class="range-wrap">
+            <span class="track"><span class="fill fill-blue" data-angle-fill style="width: 25%"></span></span>
+            <input data-angle type="range" min="0" max="360" step="1" value="90" />
+          </span>
+        </label>
+      )}
     </div>
   </div>
 </figure>
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-complex-plane]')) {
+    if (root.dataset.ready) continue
+    root.dataset.ready = 'true'
     const angleInput = root.querySelector<HTMLInputElement>('[data-angle]')
     const radiusInput = root.querySelector<HTMLInputElement>('[data-radius]')
-    if (!angleInput || !radiusInput) continue
     const part = (name: string) => root.querySelector<SVGElement>(`[data-${name}]`)!
     const fmt = (v: number, digits = 2) => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(digits)
 
     function paint() {
-      const angle = Number(angleInput!.value)
-      const radius = Number(radiusInput!.value)
+      const angle = angleInput ? Number(angleInput.value) : 53
+      const radius = radiusInput ? Number(radiusInput.value) : 0.5
       const radians = (angle * Math.PI) / 180
       const a = radius * Math.cos(radians)
       const b = radius * Math.sin(radians)
       const isZero = radius < 0.001
 
-      root.querySelector('[data-angle-label]')!.textContent = isZero ? '—' : `${angle}°`
-      root.querySelector('[data-radius-label]')!.textContent = fmt(radius)
-      angleInput!.setAttribute('aria-valuetext', isZero ? '偏角 未定義' : `偏角 ${angle} 度`)
-      radiusInput!.setAttribute('aria-valuetext', `長さ ${fmt(radius)}`)
-      const aFill = root.querySelector<HTMLElement>('[data-angle-fill]')
-      if (aFill) aFill.style.width = `${(angle / 360) * 100}%`
-      const rFill = root.querySelector<HTMLElement>('[data-radius-fill]')
-      if (rFill) rFill.style.width = `${radius * 100}%`
+      if (angleInput) {
+        root.querySelector('[data-angle-label]')!.textContent = `${angle}°`
+        const aFill = root.querySelector<HTMLElement>('[data-angle-fill]')
+        if (aFill) aFill.style.width = `${(angle / 360) * 100}%`
+      }
+      if (radiusInput) {
+        root.querySelector('[data-radius-label]')!.textContent = fmt(radius)
+        const rFill = root.querySelector<HTMLElement>('[data-radius-fill]')
+        if (rFill) rFill.style.width = `${radius * 100}%`
+      }
 
       const x = 180 + 120 * a
       const y = 170 - 120 * b
@@ -147,40 +159,37 @@ const markerId = `complex-plane-arrow-${locale}`
       }
       if (showLen) {
         if (!showA) {
-          // Pure imaginary (90° or 270°): keep |a+bi| cleanly on the opposite side of b
           lenEl.setAttribute('x', String(180 - 14))
           lenEl.setAttribute('y', ((170 + y) / 2 + 4).toFixed(2))
           lenEl.setAttribute('text-anchor', 'end')
         } else if (!showB) {
-          // Pure real (0° or 180°): place |a+bi| above the axis
           lenEl.setAttribute('x', ((180 + x) / 2).toFixed(2))
           lenEl.setAttribute('y', '156')
           lenEl.setAttribute('text-anchor', 'middle')
         } else {
-          const length = Math.hypot(a, b)
-          const nx = -b / length
-          const ny = -a / length
-          lenEl.setAttribute('x', (180 + 60 * a + 18 * nx).toFixed(2))
-          lenEl.setAttribute('y', (170 - 60 * b + 18 * ny).toFixed(2))
-          lenEl.setAttribute('text-anchor', a >= 0 ? 'end' : 'start')
+          const mx = (180 + x) / 2
+          const my = (170 + y) / 2
+          const nx = -sy * Math.abs(b) / radius
+          const ny = -sx * Math.abs(a) / radius
+          lenEl.setAttribute('x', (mx + 18 * nx).toFixed(2))
+          lenEl.setAttribute('y', (my + 18 * ny + 4).toFixed(2))
+          lenEl.setAttribute('text-anchor', 'middle')
         }
       }
 
-      const probability = a * a + b * b
       root.querySelector('[data-ab]')!.textContent = `${fmt(a)}, ${fmt(b)}`
       root.querySelector('[data-len]')!.textContent = fmt(radius, 3)
-      root.querySelector('[data-prob]')!.textContent = `${Number((100 * probability).toFixed(2))}%`
+      root.querySelector('[data-prob]')!.textContent = `${Number((100 * radius * radius).toFixed(1))}%`
     }
 
-    angleInput.addEventListener('input', paint)
-    radiusInput.addEventListener('input', paint)
+    angleInput?.addEventListener('input', paint)
+    radiusInput?.addEventListener('input', paint)
     paint()
   }
 </script>
 
 <style>
-  figure[data-complex-plane] {
-    display: block;
+  figure {
     box-sizing: border-box;
     width: 100%;
     max-width: var(--prose-width, 560px);
@@ -188,129 +197,68 @@ const markerId = `complex-plane-arrow-${locale}`
     margin-inline: 0 auto;
     color: #100F0F;
   }
-
-  .card {
-    display: grid;
-    gap: 10px;
-  }
-
+  .card { display: grid; gap: 10px; }
   .pane {
     padding: 12px 14px;
     border: 1px solid #DAD8CE;
     border-radius: 10px;
     background: #FFFCF0;
   }
-
-  svg {
-    display: block;
-    width: 100%;
-    max-width: 340px;
-    height: auto;
-    margin: 0 auto;
-  }
-
-  .grid { fill: none; stroke: #ECEAE0; stroke-width: 1; }
-  .axis { fill: none; stroke: #6F6E69; stroke-width: 1.4; }
-  .ticks text { font: 12px ui-monospace, Menlo, monospace; fill: #6F6E69; }
-  .axis-name { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #575653; }
-  .tri-label { font: 600 13px ui-monospace, Menlo, monospace; fill: #24837B; }
-  .hyp-label { font: 700 13px ui-monospace, Menlo, monospace; fill: #205EA6; }
-  .unit-note { font: 11.5px system-ui, -apple-system, sans-serif; fill: #6F6E69; }
-
+  svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+  .grid path { stroke: #EFECE0; stroke-width: 1; }
+  .axis { stroke: #878580; stroke-width: 1.4; }
+  .ticks text, .axis-name { font: 12.5px system-ui, -apple-system, sans-serif; fill: #6F6E69; }
+  .tri-label { font: 600 13px system-ui, -apple-system, sans-serif; fill: #24837B; }
+  .hyp-label { font: 600 13px system-ui, -apple-system, sans-serif; fill: #205EA6; }
   .readout {
-    margin: 10px 0 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+    margin: 10px 0 0;
   }
-
   .stat {
-    padding: 7px 6px;
+    padding: 7px 8px;
     border-radius: 8px;
     background: #F2F0E5;
-    border: 1px solid #E6E4D9;
     text-align: center;
-  }
-
-  .stat-accent {
-    background: #E9F4F2;
-    border-color: #B7DDD8;
-  }
-
-  .stat dt { font-size: 11px; font-weight: 600; color: #6F6E69; }
-  .stat-accent dt { color: #24837B; }
-  .stat dd {
-    margin: 2px 0 0;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #100F0F;
-    font-family: ui-monospace, Menlo, monospace;
     font-variant-numeric: tabular-nums;
   }
+  .stat dt { font-size: 11.5px; color: #6F6E69; margin: 0; }
+  .stat dd { font-size: 14px; font-weight: 600; margin: 2px 0 0; color: #100F0F; }
   .stat-accent dd { color: #24837B; }
-
-  .controls { display: grid; gap: 6px; }
   .slider-row { display: block; }
   .slider-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13.5px;
   }
-  .slider-name { font-size: 12.5px; font-weight: 600; color: #403E3C; }
-  .slider-val { font-size: 13px; font-weight: 700; color: #205EA6; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .slider-name { color: #575653; }
+  .slider-val { color: #205EA6; font-variant-numeric: tabular-nums; }
   .slider-val-teal { color: #24837B; }
-
-  .range-wrap { position: relative; display: block; height: 40px; }
+  .range-wrap { position: relative; display: flex; align-items: center; height: 34px; }
   .track {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
+    left: 0; right: 0;
     height: 6px;
-    transform: translateY(-50%);
     border-radius: 999px;
     background: #E6E4D9;
     overflow: hidden;
+    pointer-events: none;
   }
   .fill { display: block; height: 100%; }
   .fill-blue { background: #205EA6; }
   .fill-teal { background: #24837B; }
-
   input[type='range'] {
     position: relative;
-    width: 100%;
-    height: 40px;
-    margin: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    background: transparent;
-    cursor: pointer;
     z-index: 1;
-  }
-  input[type='range']::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #FFFCF0;
-    border: 2.5px solid #205EA6;
-    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
-  }
-  input[data-radius]::-webkit-slider-thumb { border-color: #24837B; }
-  input[type='range']::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #FFFCF0;
-    border: 2.5px solid #205EA6;
-    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
-  }
-  input[data-radius]::-moz-range-thumb { border-color: #24837B; }
-  input[type='range']:focus-visible { outline: 2px solid #24837B; outline-offset: 2px; border-radius: 6px; }
-
-  @media (max-width: 400px) {
-    .readout { gap: 6px; }
-    .stat dd { font-size: 12px; }
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    background: transparent;
+    accent-color: #24837B;
+    cursor: pointer;
   }
 </style>

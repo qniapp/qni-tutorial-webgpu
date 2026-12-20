@@ -16,29 +16,28 @@ const id = `inner-product-${crypto.randomUUID()}`
     ))}
   </div>
 
-  <svg viewBox="0 0 360 320" role="img" aria-labelledby={`${id}-title`}>
+  <svg viewBox="0 0 360 300" role="img" aria-labelledby={`${id}-title`}>
     <title id={`${id}-title`}>{s.svgTitle}</title>
     <defs>
       <marker id={`${id}-first`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4385BE" /></marker>
       <marker id={`${id}-second`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#24837B" /></marker>
       <marker id={`${id}-sum`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#100F0F" /></marker>
     </defs>
-    <circle cx="180" cy="155" r="114" class="unit-circle" />
-    <path d="M36 155 H324 M180 290 V20" class="axis" />
+    <circle cx="180" cy="150" r="112" class="unit-circle" />
+    <path d="M36 150 H324 M180 282 V18" class="axis" />
     <g class="ticks">
-      <text x="299" y="176">1</text>
-      <text x="45" y="176">−1</text>
-      <text x="188" y="46">i</text>
-      <text x="188" y="274">−i</text>
-      <text x="166" y="174">0</text>
+      <text x="297" y="171">1</text>
+      <text x="46" y="171">−1</text>
+      <text x="188" y="44">i</text>
+      <text x="188" y="268">−i</text>
+      <text x="166" y="169">0</text>
     </g>
-    <text x="302" y="198" class="axis-name">{s.reLabel}</text>
-    <text x="192" y="24" class="axis-name">{s.imLabel}</text>
-    <line data-vector="sum" x1="180" y1="155" x2="294" y2="155" stroke="#100F0F" stroke-width="5" stroke-dasharray="4 4" marker-end={`url(#${id}-sum)`} />
-    <line data-vector="first" x1="180" y1="155" x2="237" y2="155" stroke="#4385BE" stroke-width="2.5" marker-end={`url(#${id}-first)`} />
-    <line data-vector="second" x1="237" y1="155" x2="294" y2="155" stroke="#24837B" stroke-width="2.5" marker-end={`url(#${id}-second)`} />
-    <circle data-zero-dot cx="180" cy="155" r="5" fill="#100F0F" visibility="hidden" />
-    <text x="180" y="312" text-anchor="middle" class="axis-name">{s.radiusNote}</text>
+    <text x="302" y="193" class="axis-name">{s.reLabel}</text>
+    <text x="192" y="22" class="axis-name">{s.imLabel}</text>
+    <line data-vector="sum" x1="180" y1="150" x2="292" y2="150" stroke="#100F0F" stroke-width="5" stroke-dasharray="4 4" marker-end={`url(#${id}-sum)`} />
+    <line data-vector="first" x1="180" y1="150" x2="236" y2="150" stroke="#4385BE" stroke-width="2.5" marker-end={`url(#${id}-first)`} />
+    <line data-vector="second" x1="236" y1="150" x2="292" y2="150" stroke="#24837B" stroke-width="2.5" marker-end={`url(#${id}-second)`} />
+    <circle data-zero-dot cx="180" cy="150" r="5" fill="#100F0F" visibility="hidden" />
   </svg>
 
   <ul class="legend">
@@ -49,27 +48,17 @@ const id = `inner-product-${crypto.randomUUID()}`
 
   <div class="prob-box">
     <div class="prob-head">
-      <span>{s.probLabel}</span>
+      <span data-sum-chip>⟨a|b⟩ = 1</span>
       <strong data-percent>100%</strong>
     </div>
     <div class="prob-track"><div class="prob-fill" data-prob-fill style="width: 100%"></div></div>
   </div>
 
-  <div class="controls">
-    {(['a', 'b'] as const).map(state => (
-      <fieldset>
-        <legend>{state === 'a' ? s.stateA : s.stateB}</legend>
-        <label for={`${id}-${state}-t`}>{s.thetaLabel} <span data-value={`${state}-t`}>90°</span></label>
-        <input id={`${id}-${state}-t`} data-control={`${state}-t`} type="range" min="0" max="180" step="1" value="90" aria-valuetext="90°" />
-        <label for={`${id}-${state}-phi`}>{s.phiLabel} <span data-value={`${state}-phi`}>0°</span></label>
-        <input id={`${id}-${state}-phi`} data-control={`${state}-phi`} type="range" min="-180" max="180" step="1" value="0" aria-valuetext="0°" />
-      </fieldset>
-    ))}
-  </div>
-
-  <output aria-live="polite" aria-atomic="true">a = (0.7071, 0.7071)
-b = (0.7071, 0.7071)
-{s.sumTerm}: ⟨a|b⟩ ≈ 1 · {s.probTerm}: |⟨a|b⟩|² ≈ 1 (100%)</output>
+  <label class="slider-row">
+    <span>{s.stateB} {s.phiLabel}</span>
+    <strong data-phi-val>0°</strong>
+    <input data-phi type="range" min="-180" max="180" step="1" value="0" />
+  </label>
 </figure>
 
 <script>
@@ -80,44 +69,37 @@ b = (0.7071, 0.7071)
     if (root.dataset.ready) continue
     root.dataset.ready = 'true'
     const s = JSON.parse(root.dataset.strings || '{}') as InnerProductStrings
-    const controls = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-control]'))
-    const value = (name: string) => Number(controls.find(c => c.dataset.control === name)!.value)
+    const phiInput = root.querySelector<HTMLInputElement>('[data-phi]')!
     const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset-btn]'))
-    const presets: [number, number, number, number][] = [
-      [90, 0, 90, 0],
-      [90, 90, 90, 90],
-      [90, 0, 90, 180],
+    const presets: [number, number][] = [
+      [0, 0],
+      [90, 90],
+      [0, 180],
     ]
+    let aPhi = 0
 
     function paint() {
-      const a = M.state(value('a-t'), value('a-phi'))
-      const b = M.state(value('b-t'), value('b-phi'))
+      const bPhi = Number(phiInput.value)
+      root.querySelector('[data-phi-val]')!.textContent = `${bPhi}°`
+      const a = M.state(90, aPhi)
+      const b = M.state(90, bPhi)
       const left = [M.conj(a[0]), M.conj(a[1])]
       const first = M.mul(left[0], b[0])
       const second = M.mul(left[1], b[1])
       const sum = M.add(first, second)
       const probability = Math.max(0, Math.min(1, M.abs2(sum)))
-      const percent = `${Number((100 * probability).toFixed(2))}%`
-      const real = (n: number) => String(Number(n.toFixed(4)))
+      const percent = `${Number((100 * probability).toFixed(1))}%`
 
-      controls.forEach(c => {
-        root.querySelector<HTMLElement>(`[data-value="${c.dataset.control}"]`)!.textContent = `${c.value}°`
-        c.setAttribute('aria-valuetext', `${c.value}°`)
-      })
-
-      // Slightly offset second vector vertically if first & second are collinear & opposite so cancellation is visible
       const cross = first[0] * second[1] - first[1] * second[0]
       const dot = first[0] * second[0] + first[1] * second[1]
       const offsetY = Math.abs(cross) < 1e-3 && dot < -1e-3 ? 5 : 0
 
       const setVec = (name: string, start: [number, number], end: [number, number], dy = 0) => {
         const line = root.querySelector<SVGLineElement>(`[data-vector="${name}"]`)!
-        const x1 = 180 + 114 * start[0], y1 = 155 - 114 * start[1] + dy
-        const x2 = 180 + 114 * end[0], y2 = 155 - 114 * end[1] + dy
-        line.setAttribute('x1', String(x1))
-        line.setAttribute('y1', String(y1))
-        line.setAttribute('x2', String(x2))
-        line.setAttribute('y2', String(y2))
+        line.setAttribute('x1', String(180 + 112 * start[0]))
+        line.setAttribute('y1', String(150 - 112 * start[1] + dy))
+        line.setAttribute('x2', String(180 + 112 * end[0]))
+        line.setAttribute('y2', String(150 - 112 * end[1] + dy))
         line.style.visibility = Math.hypot(end[0] - start[0], end[1] - start[1]) < 1e-6 ? 'hidden' : 'visible'
       }
 
@@ -125,29 +107,20 @@ b = (0.7071, 0.7071)
       setVec('second', first, sum, offsetY / 2)
       setVec('sum', [0, 0], sum, 0)
 
-      const zeroDot = root.querySelector<SVGCircleElement>('[data-zero-dot]')!
-      zeroDot.setAttribute('visibility', Math.hypot(sum[0], sum[1]) < 1e-6 ? 'visible' : 'hidden')
-
-      root.querySelector('[data-percent]')!.textContent = percent
+      root.querySelector('[data-zero-dot]')!.setAttribute('visibility', Math.hypot(sum[0], sum[1]) < 1e-6 ? 'visible' : 'hidden')
+      root.querySelector('[data-sum-chip]')!.textContent = `⟨a|b⟩ = ${M.format(sum)}`
+      root.querySelector('[data-percent]')!.textContent = `${s.probLabel} = ${percent}`
       root.querySelector<HTMLElement>('[data-prob-fill]')!.style.width = `${100 * probability}%`
 
-      root.querySelector('output')!.textContent = [
-        `a = (${M.format(a[0])}, ${M.format(a[1])})   b = (${M.format(b[0])}, ${M.format(b[1])})`,
-        `${s.leftConj}: ā₀ ≈ ${M.format(left[0])}, ā₁ ≈ ${M.format(left[1])}`,
-        `${s.firstTerm}: ā₀b₀ ≈ ${M.format(first)}   ${s.secondTerm}: ā₁b₁ ≈ ${M.format(second)}`,
-        `${s.sumTerm}: ⟨a|b⟩ ≈ ${M.format(sum)}   ${s.probTerm}: |⟨a|b⟩|² ≈ ${real(probability)} (${percent})`,
-      ].join('\n')
-
-      const cur = controls.map(c => Number(c.value))
       presetBtns.forEach((btn, idx) => {
-        const matched = presets[idx].every((n, i) => n === cur[i])
-        btn.setAttribute('aria-pressed', String(matched))
+        btn.setAttribute('aria-pressed', String(presets[idx][0] === aPhi && presets[idx][1] === bPhi))
       })
     }
 
-    controls.forEach(c => c.addEventListener('input', paint))
+    phiInput.addEventListener('input', paint)
     presetBtns.forEach((btn, idx) => btn.addEventListener('click', () => {
-      presets[idx].forEach((n, i) => { controls[i].value = String(n) })
+      aPhi = presets[idx][0]
+      phiInput.value = String(presets[idx][1])
       paint()
     }))
     paint()
@@ -157,27 +130,25 @@ b = (0.7071, 0.7071)
 <style>
   figure {
     width: 100%;
-    max-width: 560px;
-    min-width: 0;
-    margin: 24px 0;
+    max-width: 540px;
+    margin: 20px 0;
     color: #100F0F;
-    line-height: 1.6;
   }
   .preset-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .preset-row button {
-    flex: 1 1 140px;
-    min-height: 38px;
-    padding: 6px 10px;
+    flex: 1 1 130px;
+    min-height: 36px;
+    padding: 5px 10px;
     border: 1px solid #DAD8CE;
     border-radius: 8px;
     background: #FFFCF0;
     color: #100F0F;
-    font: 500 13.5px/1.3 system-ui, -apple-system, sans-serif;
+    font: 500 13px/1.3 system-ui, -apple-system, sans-serif;
     cursor: pointer;
   }
   .preset-row button[aria-pressed='true'] {
@@ -185,17 +156,8 @@ b = (0.7071, 0.7071)
     background: #DDF1EF;
     font-weight: 600;
   }
-  svg {
-    display: block;
-    width: 100%;
-    max-width: 360px;
-    height: auto;
-    margin: 0 auto;
-  }
-  svg text {
-    font: 13px system-ui, -apple-system, sans-serif;
-    fill: #6F6E69;
-  }
+  svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+  svg text { font: 12.5px system-ui, -apple-system, sans-serif; fill: #6F6E69; }
   .unit-circle { fill: none; stroke: #DAD8CE; stroke-width: 1.75; }
   .axis { fill: none; stroke: #878580; stroke-width: 1.25; }
   .legend {
@@ -205,79 +167,39 @@ b = (0.7071, 0.7071)
     gap: 6px 16px;
     list-style: none;
     padding: 0;
-    margin: 6px 0 12px;
+    margin: 4px 0 10px;
     font-size: 13px;
     color: #575653;
   }
-  .swatch { display: inline-block; width: 20px; margin-right: 6px; border-top: 3px solid; vertical-align: middle; }
+  .swatch { display: inline-block; width: 18px; margin-right: 6px; border-top: 3px solid; vertical-align: middle; }
   .first { border-color: #4385BE; }
   .second { border-color: #24837B; }
   .sum { border-color: #100F0F; border-top-style: dashed; }
-  .prob-box { margin: 10px 0 14px; }
+  .prob-box { margin: 8px 0 10px; }
   .prob-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    font-size: 14px;
+    gap: 6px;
+    font-size: 13.5px;
     margin-bottom: 4px;
     font-variant-numeric: tabular-nums;
   }
+  .prob-head strong { color: #24837B; }
   .prob-track {
-    height: 12px;
+    height: 10px;
     border-radius: 999px;
     background: #F2F0E5;
     border: 1px solid #DAD8CE;
     overflow: hidden;
   }
-  .prob-fill {
-    height: 100%;
-    background: #24837B;
-    transition: width 100ms ease;
-  }
-  .controls {
+  .prob-fill { height: 100%; background: #24837B; transition: width 100ms ease; }
+  .slider-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  fieldset {
-    min-width: 0;
-    margin: 0;
-    padding: 10px 12px;
-    border: 1px solid #DAD8CE;
-    border-radius: 8px;
-    background: #FFFCF0;
-  }
-  legend {
-    padding: 0 6px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
     font-size: 13.5px;
-    font-weight: 600;
   }
-  label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #575653;
-    font-variant-numeric: tabular-nums;
-  }
-  input[type='range'] {
-    display: block;
-    width: 100%;
-    min-height: 40px;
-    margin: 0;
-    accent-color: #24837B;
-  }
-  output {
-    display: block;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-    margin: 12px 0 0;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #F2F0E5;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.7;
-  }
-  @media (max-width: 420px) {
-    .controls { grid-template-columns: 1fr; }
-  }
+  .slider-row strong { color: #24837B; font-variant-numeric: tabular-nums; }
+  .slider-row input { grid-column: 1 / -1; width: 100%; min-height: 40px; margin: 0; accent-color: #24837B; }
 </style>
