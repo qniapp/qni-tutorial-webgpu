@@ -1,54 +1,37 @@
 {
   "title": "X ゲート (量子 NOT)",
   "slug": "x_gate",
-  "description": "演算ペアの入れ替え",
+  "description": "|0⟩ と |1⟩ の振幅を入れ替える量子 NOT",
   "sidenotes": [
     "x-gate"
   ],
   "images": [
     "images/rotation-by-pi-around-x-axis.png"
   ],
-  "orbitPrompts": 9,
+  "orbitPrompts": 6,
   "orbit": [
     {
-      "cloze": "古典の NOT 演算では、NOT 0 → {1} になる"
+      "question": "古典の NOT 演算は、0 と 1 に対してどんな働きをする?",
+      "answer": "0 を 1 に、1 を 0 に反転（入れ替え）する"
     },
     {
-      "cloze": "古典の NOT 演算では、NOT 1 → {0} になる"
+      "cloze": "X ゲートは量子ビットの |0⟩ と |1⟩ の{振幅}（確率と位相）を入れ替える"
     },
     {
-      "question": "0 → 1, 1 → 0 という作用を持つ CPU 演算は?",
-      "answer": "NOT 演算"
+      "question": "状態 |0⟩ に X ゲートを 1 回適用するとどの状態になる?",
+      "answer": "状態 |1⟩（|1⟩ に適用すると |0⟩）"
     },
     {
-      "question": "古典の NOT 演算に対応する量子ゲートは?",
-      "answer": "X ゲート"
+      "question": "重ね合わせ状態に X ゲートを適用すると、確率と位相はどうなる?",
+      "answer": "|0⟩ と |1⟩ の確率（面積）と位相（針の向き）がそのまま入れ替わる"
     },
     {
-      "question": "X ゲートを適用するとどうなる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-100-0.png",
-      "answer": "|0⟩ と |1⟩ が入れ替わる",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-0-100.png"
+      "question": "任意の量子ビットに X ゲートを続けて 2 回適用するとどうなる? また、この性質を何と言う?",
+      "answer": "元の状態に戻る（X ゲートは自分自身の逆演算である）"
     },
     {
-      "question": "X ゲートを適用するとどうなる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-0-100.png",
-      "answer": "|0⟩ と |1⟩ が入れ替わる",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-100-0.png"
-    },
-    {
-      "question": "X ゲートを適用するとどうなる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition_phase.png",
-      "answer": "|0⟩ と |1⟩ が入れ替わる",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition_phase_reversed.png"
-    },
-    {
-      "question": "量子ビットに X ゲートを 2 回連続して適用するとどうなる?",
-      "answer": "元に戻る",
-      "answer-attachments": "https://qniapp.github.io/qni/images/x-gate-reversibility.png"
-    },
-    {
-      "cloze": "X ゲートは{それ自身を打ち消す}効果を持っていることから、X ゲートはそれ自身の{逆演算}であると言う"
+      "question": "ブロッホ球の上で、X ゲートはどの軸のまわりに何度回転する操作に対応する?",
+      "answer": "x 軸まわりに 180°（π）回転する操作"
     }
   ],
   "circuits": [
@@ -68,13 +51,13 @@
           "|0>"
         ],
         [
-          "H"
+          "Ry(23π_34)"
         ],
         [
-          "Ry(3π_4)"
+          "Rz(41π_15)"
         ],
         [
-          "P(31π_17)"
+          "P(5π_12)"
         ],
         [
           "}"
