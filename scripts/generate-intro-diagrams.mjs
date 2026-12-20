@@ -753,6 +753,30 @@ function genPBitLine01(t) {
   <text x="250" y="298" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
 }
 
+// 16–18. superposition quiz circle diagrams (Flexoki blue, no phase needle)
+function genSuperpositionCircles(p0, p1) {
+  return (t) => {
+    const R = 52
+    const r0 = (R * Math.sqrt(p0)).toFixed(2)
+    const r1 = (R * Math.sqrt(p1)).toFixed(2)
+    const disc0 = p0 > 0 ? `<circle cx="176" cy="108" r="${r0}" fill="#4385BE" />` : ''
+    const disc1 = p1 > 0 ? `<circle cx="324" cy="108" r="${r1}" fill="#4385BE" />` : ''
+    return wrapSvg(250, 174, `
+  <!-- |0> circle -->
+  <circle cx="176" cy="108" r="${R}" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+  ${disc0}
+  <text x="176" y="180" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="14" font-weight="600">|0⟩</text>
+
+  <!-- |1> circle -->
+  <circle cx="324" cy="108" r="${R}" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+  ${disc1}
+  <text x="324" y="180" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="14" font-weight="600">|1⟩</text>
+
+  <line x1="40" y1="202" x2="460" y2="202" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="230" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+  }
+}
+
 const specs = [
   ['search_linear', 'search_linear.svg', genSearchLinear],
   ['search_quantum', 'search_quantum.svg', genSearchQuantum],
@@ -769,6 +793,9 @@ const specs = [
   ['circuit_matrix_bridge', 'quantum-circuit/circuit_matrix_bridge.svg', genCircuitMatrixBridge],
   ['probability_data_encoding', 'p-bit/probability_data_encoding.svg', genProbabilityDataEncoding],
   ['p_bit_line_01', 'p-bit/p_bit_line_01.svg', genPBitLine01],
+  ['superposition_100_0', 'superposition/superposition_100_0.svg', genSuperpositionCircles(1, 0)],
+  ['superposition_0_100', 'superposition/superposition_0_100.svg', genSuperpositionCircles(0, 1)],
+  ['superposition_50_50', 'superposition/superposition_50_50.svg', genSuperpositionCircles(0.5, 0.5)],
 ]
 
 let count = 0

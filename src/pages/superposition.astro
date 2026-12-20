@@ -1,78 +1,97 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Sidenote from '../components/Sidenote.astro'
+import SuperpositionCircleExplorer from '../components/SuperpositionCircleExplorer.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="重ね合わせ状態" description="円表示による重ね合わせ状態の視覚化" section="量子ビット" hasMath>
 
 
-<p>Qni では、1 ビットでの 0 と 1 の重ね合わせ状態を次のように 2 つの円で表示します。</p>
+<p>
+  Qni では、量子ビットの重ね合わせ状態を 2 つの円で表します。
+  まずは確率と記号の読み方を押さえ、確率的ビットとの違いは次の節で見ていきます。
+</p>
 
-<div class="my-5 flex flex-row items-center justify-center md:mr-auto md:w-7/12">
+<h2>円表示で重ね合わせを見る</h2>
+
+<p>
+  1 つの量子ビットが 0 と 1 の重ね合わせ状態にあるとき、Qni では次のように 2 つの円を並べて表示します。
+</p>
+
+<div class="my-5 flex flex-row items-center justify-center">
   <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-probability></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-probability></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
   </div>
 </div>
 
 <p>
-  2 個の円はそれぞれ古典ビット 0 (左) と 1 (右)
-  を表しており、内側の円の面積はそれぞれの確率を表しています。 この状態ではどちらも五分五分なので、0
-  と 1 がそれぞれ 50% の確率で重ね合っていると読みます。
-  円の上にマウスポインタをホバーすることで、これらの確率を表示できます。
+  左の円は測定で 0 が出る状態、右の円は測定で 1 が出る状態に対応しています。
+  外側の円を 100% としたとき、<strong>内側の青い円の面積の割合</strong>がそれぞれの確率を表します。
+  上の例ではどちらも面積が半分なので、測定すると 0 と 1 がそれぞれ 50% の確率で得られます。
+  円にマウスポインタを重ねる（スマホではタップする）と確率を確認できます。
 </p>
 
-<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
-  これからは古典ビット 0 と 1 をそれぞれ記号 <Ket label="0" /> と <Ket label="1" /> で表します。
-  これらは量子力学や量子コンピュータでよく使われる記号で、「ディラックのケット
-  (または単にケット)」と呼ばれます。 後に詳しく説明しますが、現時点では 0 と 1
-  の状態を区別するための単なるラベルと考えて大丈夫です。
-</div>
+<h2>ディラックのケット</h2>
 
 <p>
-  <Ket label="0" /> と <Ket label="1" /> の確率は、合計が 100%
-  という条件さえ満たせば好きな値を取ることができます。
-  たとえば、次のようなさまざまな状態のバリエーションが考えられます。
+  円の下にある <Ket label="0" /> と <Ket label="1" /> は、量子力学や量子コンピュータでよく使われる記号で、<strong>ディラックのケット</strong>（または単に<strong>ケット</strong>）と呼ばれます。
+  それぞれ「測定すると確実に 0 が得られる状態」と「測定すると確実に 1 が得られる状態」を表します。
+  後の章でベクトルとして詳しく学びますが、まずは 0 と 1 の確定した状態を区別するラベルと考えて大丈夫です。
 </p>
 
-<div class="my-5 md:mr-auto md:w-7/12">
+<h2>いろいろな確率の組み合わせ</h2>
+
+<p>
+  <Ket label="0" /> と <Ket label="1" /> の確率は、それぞれ 0%〜100% の範囲で合計が 100% になれば、どんな組み合わせでもとることができます。
+  下のスライダーを動かして、2 つの円の面積が連動して変わる様子を確かめてみてください（50% のときは、面積が半分なので半径は半分より大きく見えます）。
+</p>
+
+<SuperpositionCircleExplorer initial={50} />
+
+<p>代表的な組み合わせを一覧にすると次のようになります。</p>
+
+<div class="my-5">
   <table>
     <thead>
       <tr>
-        <th>確率</th>
+        <th>状態（確率）</th>
         <th>円表示</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td class="align-middle"><Ket label="0" /> が 100%</td>
+        <td class="align-middle"><Ket label="0" /> が 100%、<Ket label="1" /> が 0%</td>
         <td>
           <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="1.0" data-ket="0" data-size="xl" data-show-popup-probability></qubit-circle> <qubit-circle data-amplitude="0.0" data-ket="1" data-size="xl" data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="1.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
           </div>
         </td>
       </tr>
       <tr>
-        <td class="align-middle"><Ket label="1" /> が 100%</td>
+        <td class="align-middle"><Ket label="0" /> が 0%、<Ket label="1" /> が 100%</td>
         <td>
           <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.0" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-probability></qubit-circle> <qubit-circle data-amplitude="1.0" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="1.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
           </div>
         </td>
       </tr>
       <tr>
-        <td class="align-middle"><Ket label="0" /> と <Ket label="1" /> が 50%</td>
+        <td class="align-middle"><Ket label="0" /> と <Ket label="1" /> がそれぞれ 50%</td>
         <td>
           <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-probability></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
           </div>
         </td>
       </tr>
       <tr>
-        <td class="align-middle"><Ket label="0" /> が 80%, <Ket label="1" /> が 20%</td>
+        <td class="align-middle"><Ket label="0" /> が 80%、<Ket label="1" /> が 20%</td>
         <td>
           <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-probability></qubit-circle> <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
           </div>
         </td>
       </tr>
@@ -81,49 +100,58 @@ const base = import.meta.env.BASE_URL
 </div>
 
 <p>
-  表の 1 行目と 2 行目は、古典ビットと同じ状態を表しています。 <Ket label="0" /> が 100% または <Ket label="1" /> が 100% の状態では重ね合わせは生じていないため、それぞれ古典ビット 0 と 1
-  でも表現できるからです。 <Ket label="0" /> が 100% の状態を、単に状態 <Ket label="0" /> と呼びます。同様に、<Ket label="1" /> が 100% の状態を状態 <Ket label="1" /> と呼びます。
+  表の 1 行目と 2 行目は、測定すると古典ビットと同じように確定した 0 または 1 が得られる状態です。
+  <Ket label="0" /> が 100% の状態を単に「状態 <Ket label="0" />」、<Ket label="1" /> が 100% の状態を「状態 <Ket label="1" />」と呼びます。
+</p>
+
+<h2>重ね合わせ状態の測定</h2>
+
+<p>
+  表の 3 行目と 4 行目のように、<Ket label="0" /> と <Ket label="1" /> の両方に確率を持つ状態が<strong>重ね合わせ状態</strong>です。
+  重ね合わせ状態にある量子ビットを測定すると、測定前の確率配分は失われ、結果に応じて状態 <Ket label="0" />（表の 1 行目）または状態 <Ket label="1" />（表の 2 行目）のどちらかに確定します。
 </p>
 
 <p>
-  表の 3 行目と 4 行目は重ね合わせ状態にあります。 これらを測定すると確率の情報 (内側の円)
-  は破壊され、状態 <Ket label="0" /> または <Ket label="1" /> に変化します。
-  つまり、重ね合わせ状態にあるビットを測定すると、古典ビット 0 または 1
-  で表すことのできる状態に変化します。
+  ここまでは確率の大きさだけに注目したため、前節の確率的ビットと同じように見えたかもしれません。
+  しかし量子ビットでは、0 と 1 が出る確率がまったく同じでも、異なる重ね合わせ状態が存在します。
+  その違いを生み出すのが、内側の円の「半径（振幅）」と「位相」です。次の節から、量子ビットならではの性質を詳しく見ていきましょう。
 </p>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
-  <orbit-prompt cloze="Qni の円表示において、内側の円の{面積}は 0 または 1 の確率を表す">
-  </orbit-prompt>
-  <orbit-prompt cloze={String.raw`ビットの状態 0 は記号 {$|0\rangle$} で表せる`}> </orbit-prompt>
-  <orbit-prompt cloze={String.raw`ビットの状態 1 は記号 {$|1\rangle$} で表せる`}> </orbit-prompt>
-  <orbit-prompt
-    question="古典ビット 0 を Qni の円表示で表すと?"
-    answer-attachments="https://qniapp.github.io/qni/images/superposition-100-0.png"
-    answer=""
-  >
-  </orbit-prompt>
-  <orbit-prompt
-    question="古典ビット 1 を Qni の円表示で表すと?"
-    answer-attachments="https://qniapp.github.io/qni/images/superposition-0-100.png"
-    answer=""
-  >
+  <orbit-prompt cloze="Qni の円表示において、外側の円を 100% としたとき、内側の円の{面積}の割合が測定で 0 や 1 が出る確率を表す">
   </orbit-prompt>
   <orbit-prompt cloze={String.raw`記号 $|0\rangle$ や $|1\rangle$ などをディラックの{ケット}と呼ぶ`}>
   </orbit-prompt>
   <orbit-prompt
-    question="この状態を測定すると、何%の確率でどんな状態になる?"
-    question-attachments="https://qniapp.github.io/qni/images/superposition-50-50.png"
-    answer={String.raw`50%の確率で $|0\rangle$ または $|1\rangle$`}
+    question={String.raw`状態 $|0\rangle$ と $|1\rangle$ の確率を足すと、いつもいくつになる?`}
+    answer="100%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`状態 $|0\rangle$ を Qni の円表示で表すと?`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_100_0.svg"
+    answer={String.raw`左の円 ($|0\rangle$) が 100% でいっぱい、右の円 ($|1\rangle$) は空`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`状態 $|1\rangle$ を Qni の円表示で表すと?`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_0_100.svg"
+    answer={String.raw`左の円 ($|0\rangle$) は空、右の円 ($|1\rangle$) が 100% でいっぱい`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この状態を測定すると、どんな確率でどの状態になる?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_50_50.svg"
+    answer={String.raw`それぞれ 50% の確率で $|0\rangle$ または $|1\rangle$ になる`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="重ね合わせ状態にある量子ビットを測定するとどうなる?"
+    answer={String.raw`測定前の確率配分は失われ、$|0\rangle$ または $|1\rangle$ のどちらかに確定する`}
   ></orbit-prompt>
 </orbit-reviewarea>
 
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  figure[class~='!w-full'] { width: 100%; max-width: none; }
   .my-5 { margin-block: 20px; }
   .flex { display: flex; }
   .flex-row { flex-direction: row; }
@@ -131,12 +159,10 @@ const base = import.meta.env.BASE_URL
   .justify-center { justify-content: center; }
   .space-x-2 { gap: 8px; }
   .flex :global(qubit-circle) { margin-right: 0; flex: none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill: #84CC16; }
-  .border-l-4 { border-left: 4px solid #60A5FA; background: #EFF6FF; padding: 16px; font-size: 16px; line-height: 28px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
   th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; }
   td { padding: 8px; border-bottom: 1px solid #DAD8CE; }
   th:first-child, td:first-child { padding-left: 0; }
   td.align-middle { vertical-align: middle; }
-  @media (min-width:768px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
+  @media (min-width:640px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
 </style>

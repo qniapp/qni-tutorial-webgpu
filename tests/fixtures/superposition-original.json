@@ -7,31 +7,33 @@
   "orbitPrompts": 7,
   "orbit": [
     {
-      "cloze": "Qni の円表示において、内側の円の{面積}は 0 または 1 の確率を表す"
-    },
-    {
-      "cloze": "ビットの状態 0 は記号 {$|0\\rangle$} で表せる"
-    },
-    {
-      "cloze": "ビットの状態 1 は記号 {$|1\\rangle$} で表せる"
-    },
-    {
-      "question": "古典ビット 0 を Qni の円表示で表すと?",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-100-0.png",
-      "answer": ""
-    },
-    {
-      "question": "古典ビット 1 を Qni の円表示で表すと?",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-0-100.png",
-      "answer": ""
+      "cloze": "Qni の円表示において、外側の円を 100% としたとき、内側の円の{面積}の割合が測定で 0 や 1 が出る確率を表す"
     },
     {
       "cloze": "記号 $|0\\rangle$ や $|1\\rangle$ などをディラックの{ケット}と呼ぶ"
     },
     {
-      "question": "この状態を測定すると、何%の確率でどんな状態になる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-50-50.png",
-      "answer": "50%の確率で $|0\\rangle$ または $|1\\rangle$"
+      "question": "状態 $|0\\rangle$ と $|1\\rangle$ の確率を足すと、いつもいくつになる?",
+      "answer": "100%"
+    },
+    {
+      "question": "状態 $|0\\rangle$ を Qni の円表示で表すと?",
+      "answer-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_100_0.svg",
+      "answer": "左の円 ($|0\\rangle$) が 100% でいっぱい、右の円 ($|1\\rangle$) は空"
+    },
+    {
+      "question": "状態 $|1\\rangle$ を Qni の円表示で表すと?",
+      "answer-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_0_100.svg",
+      "answer": "左の円 ($|0\\rangle$) は空、右の円 ($|1\\rangle$) が 100% でいっぱい"
+    },
+    {
+      "question": "この状態を測定すると、どんな確率でどの状態になる?",
+      "question-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/superposition/superposition_50_50.svg",
+      "answer": "それぞれ 50% の確率で $|0\\rangle$ または $|1\\rangle$ になる"
+    },
+    {
+      "question": "重ね合わせ状態にある量子ビットを測定するとどうなる?",
+      "answer": "測定前の確率配分は失われ、$|0\\rangle$ または $|1\\rangle$ のどちらかに確定する"
     }
   ]
 }

@@ -96,6 +96,15 @@ export interface ProbabilisticBitLabStrings {
   noscript: string
 }
 
+export interface SuperpositionCircleStrings {
+  figureLabel: string
+  svgLabel: string
+  sliderAria: string
+  valueTemplate: string
+  caption: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -405,5 +414,32 @@ export const probabilisticBitLabStrings: Record<Locale, ProbabilisticBitLabStrin
     theoryMarkerLabel: '设定概率',
     caption: '单次测量只得到一个 0 或 1；随着测量次数增加，统计比例会逐渐逼近设定的概率（黑色竖线）。',
     noscript: '请启用 JavaScript 以使用测量模拟器。',
+  },
+}
+
+export const superpositionCircleStrings: Record<Locale, SuperpositionCircleStrings> = {
+  ja: {
+    figureLabel: '重ね合わせ状態の円表示エクスプローラー',
+    svgLabel: '|0⟩ と |1⟩ の 2 つの円表示。下のスライダーで確率を変えると内側の円の面積が連動して変わります。',
+    sliderAria: '|0⟩ が出る確率 (%)',
+    valueTemplate: '|0⟩ {p0}%、|1⟩ {p1}%',
+    caption: 'スライダーを動かすと、合計 100% を保ったまま 2 つの内側の円の面積が連動して変わります。',
+    noscript: '円表示を操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    figureLabel: 'Superposition circle notation explorer',
+    svgLabel: 'Two circles representing |0⟩ and |1⟩. Move the slider below to change their probabilities and inner circle areas.',
+    sliderAria: 'Probability of |0⟩ (%)',
+    valueTemplate: '|0⟩ {p0}%, |1⟩ {p1}%',
+    caption: 'Move the slider to see both inner circle areas change together while their probabilities always sum to 100%.',
+    noscript: 'Enable JavaScript to interact with the circle explorer.',
+  },
+  'zh-cn': {
+    figureLabel: '叠加态圆圈表示浏览器',
+    svgLabel: '表示 |0⟩ 与 |1⟩ 的两个圆圈。拖动下方滑块可联动改变两个内圆的面积。',
+    sliderAria: '出现 |0⟩ 的概率 (%)',
+    valueTemplate: '|0⟩ {p0}%，|1⟩ {p1}%',
+    caption: '拖动滑块时，两个内圆的面积会同步变化，概率之和始终保持 100%。',
+    noscript: '请启用 JavaScript 以操作此图。',
   },
 }

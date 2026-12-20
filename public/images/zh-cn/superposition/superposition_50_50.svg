@@ -1,0 +1,31 @@
+<svg width="500" height="250" viewBox="0 0 500 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="1" height="1" fill="#DAD8CE" />
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#205EA6" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#24837B" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#878580" />
+    </marker>
+  </defs>
+  <rect width="500" height="250" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="174" fill="url(#dot-grid)" />
+
+  <!-- |0> circle -->
+  <circle cx="176" cy="108" r="52" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+  <circle cx="176" cy="108" r="36.77" fill="#4385BE" />
+  <text x="176" y="180" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600">|0⟩</text>
+
+  <!-- |1> circle -->
+  <circle cx="324" cy="108" r="52" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+  <circle cx="324" cy="108" r="36.77" fill="#4385BE" />
+  <text x="324" y="180" text-anchor="middle" fill="#100F0F" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600">|1⟩</text>
+
+  <line x1="40" y1="202" x2="460" y2="202" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="230" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="14" font-weight="700">叠加态的圆圈表示</text>
+</svg>

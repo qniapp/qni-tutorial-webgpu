@@ -132,6 +132,15 @@
       "end0": "(100%, 0%)",
       "mid": "(50%, 50%)",
       "title": "確率的ビットが取りうる状態（右下がりの線分）"
+    },
+    "superposition_100_0": {
+      "title": "状態 |0⟩（|0⟩ が 100%、|1⟩ が 0%）"
+    },
+    "superposition_0_100": {
+      "title": "状態 |1⟩（|0⟩ が 0%、|1⟩ が 100%）"
+    },
+    "superposition_50_50": {
+      "title": "重ね合わせ状態の円表示"
     }
   },
   "en": {
@@ -267,6 +276,15 @@
       "end0": "(100%, 0%)",
       "mid": "(50%, 50%)",
       "title": "Possible states of a probabilistic bit (line segment)"
+    },
+    "superposition_100_0": {
+      "title": "State |0⟩ (100% |0⟩, 0% |1⟩)"
+    },
+    "superposition_0_100": {
+      "title": "State |1⟩ (0% |0⟩, 100% |1⟩)"
+    },
+    "superposition_50_50": {
+      "title": "Superposition in circle notation"
     }
   },
   "zh-cn": {
@@ -402,6 +420,15 @@
       "end0": "(100%, 0%)",
       "mid": "(50%, 50%)",
       "title": "概率比特可取的状态（向右下倾斜的线段）"
+    },
+    "superposition_100_0": {
+      "title": "状态 |0⟩（|0⟩ 为 100%，|1⟩ 为 0%）"
+    },
+    "superposition_0_100": {
+      "title": "状态 |1⟩（|0⟩ 为 0%，|1⟩ 为 100%）"
+    },
+    "superposition_50_50": {
+      "title": "叠加态的圆圈表示"
     }
   }
 }
