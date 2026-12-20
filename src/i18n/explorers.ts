@@ -138,6 +138,21 @@ export interface AmplificationDiagramStrings {
   circleAriaTemplate: string
 }
 
+export interface ComplexArgumentStrings {
+  figureLabel: string
+  svgLabel: string
+  planeTitle: string
+  circleTitle: string
+  realAxis: string
+  imagAxis: string
+  ampLabel: string
+  argLabel: string
+  popupLabel: string
+  sliderAria: string
+  caption: string
+  noscript: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -573,5 +588,50 @@ export const amplificationDiagramStrings: Record<Locale, AmplificationDiagramStr
     afterLabel: '振幅放大 3 次后（约 96%）',
     caption: '点击任意圆圈即可切换被标记的位置。',
     circleAriaTemplate: '标记状态 {i}',
+  },
+}
+
+export const complexArgumentStrings: Record<Locale, ComplexArgumentStrings> = {
+  ja: {
+    figureLabel: '複素平面の偏角と Qni 円表示の対応',
+    svgLabel: '複素平面上の点 (a, b) と偏角。ドラッグまたはスライダーで 0°〜360° を動かせます。',
+    planeTitle: '複素平面（0° = 右）',
+    circleTitle: 'Qni の円表示（0° = 真上）',
+    realAxis: 'a（実部）',
+    imagAxis: 'b（虚部）',
+    ampLabel: '振幅',
+    argLabel: '偏角 (0〜2π)',
+    popupLabel: 'Qni 表示',
+    sliderAria: '偏角 (-180°〜180°)',
+    caption: '複素平面では右向き（正の実軸）が 0°、Qni の円表示では真上（12 時）が 0° です。どちらも反時計回りに同じ角度だけ回転します。',
+    noscript: '偏角を操作するには JavaScript を有効にしてください。',
+  },
+  en: {
+    figureLabel: 'Complex argument and Qni circle notation correspondence',
+    svgLabel: 'Point (a, b) and argument on the complex plane. Drag or move the slider across all four quadrants.',
+    planeTitle: 'Complex plane (0° = right)',
+    circleTitle: 'Qni circle (0° = top)',
+    realAxis: 'a (Re)',
+    imagAxis: 'b (Im)',
+    ampLabel: 'Amplitude',
+    argLabel: 'Argument (0–2π)',
+    popupLabel: 'Qni popup',
+    sliderAria: 'Argument (-180° to 180°)',
+    caption: 'The complex plane starts 0° to the right, while Qni circles start 0° at the top (12 o’clock); both rotate counterclockwise by the same angle.',
+    noscript: 'Enable JavaScript to interact with this diagram.',
+  },
+  'zh-cn': {
+    figureLabel: '复平面辐角与 Qni 圆圈表示的对应关系',
+    svgLabel: '复平面上的点 (a, b) 及其辐角。可拖动圆点或滑块在四个象限中旋转。',
+    planeTitle: '复平面（0° = 右）',
+    circleTitle: 'Qni 圆圈（0° = 正上）',
+    realAxis: 'a（实部）',
+    imagAxis: 'b（虚部）',
+    ampLabel: '振幅',
+    argLabel: '辐角 (0–2π)',
+    popupLabel: 'Qni 显示',
+    sliderAria: '辐角（-180° 到 180°）',
+    caption: '复平面以向右（正实轴）为 0°，Qni 圆圈表示以正上方（12 点方向）为 0°，两者均按逆时针方向旋转相同角度。',
+    noscript: '请启用 JavaScript 以操作此图。',
   },
 }

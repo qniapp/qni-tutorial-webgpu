@@ -801,6 +801,34 @@ function genPhaseCircles(p0, deg0, p1, deg1) {
   }
 }
 
+// 21. argument_of_complex (circle_notation quiz diagram)
+function genArgumentOfComplex(t) {
+  return wrapSvg(280, 204, `
+  <!-- Axes through center (250, 128) -->
+  <path d="M110 128 H392 M250 212 V34" fill="none" stroke="#6F6E69" stroke-width="1.4" />
+  <path d="M387 124.5 L394 128 L387 131.5" fill="none" stroke="#6F6E69" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M246.5 39 L250 32 L253.5 39" fill="none" stroke="#6F6E69" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+
+  <text x="394" y="147" text-anchor="end" fill="#575653" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.realAxis)}</text>
+  <text x="258" y="38" text-anchor="start" fill="#575653" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.imagAxis)}</text>
+
+  <!-- Reference circle -->
+  <circle cx="250" cy="128" r="76" fill="none" stroke="#DAD8CE" stroke-width="1.4" stroke-dasharray="4 3" />
+
+  <!-- Projections and vector to (a, b) at 38 deg -->
+  <line x1="310" y1="81" x2="310" y2="128" stroke="#878580" stroke-width="1.1" stroke-dasharray="3 3" />
+  <line x1="250" y1="81" x2="310" y2="81" stroke="#878580" stroke-width="1.1" stroke-dasharray="3 3" />
+  <path d="M286 128 A36 36 0 0 0 278.4 105.8" fill="none" stroke="#24837B" stroke-width="2.2" />
+  <line x1="250" y1="128" x2="310" y2="81" stroke="#205EA6" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="310" cy="81" r="5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.8" />
+
+  <text x="319" y="77" fill="#100F0F" font-family="${MONO}" font-size="12" font-weight="600">${esc(t.point)}</text>
+  <text x="292" y="116" fill="#24837B" font-family="${SANS}" font-size="12" font-weight="700">${esc(t.arg)}</text>
+
+  <line x1="40" y1="232" x2="460" y2="232" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
+  <text x="250" y="260" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+}
+
 const specs = [
   ['search_linear', 'search_linear.svg', genSearchLinear],
   ['search_quantum', 'search_quantum.svg', genSearchQuantum],
@@ -822,6 +850,7 @@ const specs = [
   ['superposition_50_50', 'superposition/superposition_50_50.svg', genSuperpositionCircles(0.5, 0.5)],
   ['phase_needle', 'phase/phase_needle.svg', genPhaseCircles(0.24, 114, 0.76, -39)],
   ['phase_measured_0_100', 'phase/phase_measured_0_100.svg', genPhaseCircles(0, 0, 1, 0)],
+  ['argument_of_complex', 'circle-notation/argument_of_complex.svg', genArgumentOfComplex],
 ]
 
 let count = 0

@@ -4,39 +4,38 @@
   "description": "量子ビットの振幅や確率、位相の円表示",
   "sidenotes": [
     "circle_notation-note-1",
-    "q-bit-1",
-    "magnitude"
+    "q-bit-1"
   ],
   "images": [
     "images/argument_of_complex.png"
   ],
-  "orbitPrompts": 8,
+  "orbitPrompts": 7,
   "orbit": [
     {
-      "cloze": "量子コンピュータが持つ量子ビット全体の状態を{状態ベクトル}と呼ぶ"
+      "cloze": "量子ビットの各状態の振幅を並べたものを{状態ベクトル}と呼び、Qni ではそれを円の並び（{円表示}）で表す"
     },
     {
-      "cloze": "Qni では{円}を並べることで状態ベクトルを表現する"
+      "cloze": "振幅は{複素数}で表され、1 つの値の中に{確率}と{位相}の 2 つの情報を持つ"
     },
     {
-      "cloze": "振幅は、量子ビットの測定結果に影響する{重み}を表す"
+      "question": "Qni の円表示で、内側の青い円の半径と面積はそれぞれ何を表す?",
+      "answer": "半径は振幅の大きさ（絶対値）、面積は確率"
     },
     {
-      "cloze": "振幅は、状態ベクトルの円それぞれの{確率}と{位相}の両方を 1 つの値で表す"
+      "question": "Qni の円表示で、位相の針はどの向きが 0° で、どちら回りが正?",
+      "answer": "真上（12 時）が 0° で、反時計回りが正"
     },
     {
-      "cloze": "状態ベクトルの円の確率は、振幅の{大きさ}の 2 乗"
-    },
-    {
-      "cloze": "振幅の{大きさ}は、状態ベクトルの青い円の{半径}で表される"
-    },
-    {
-      "cloze": "状態ベクトルの円の位相は、振幅の{偏角}"
+      "cloze": "振幅 $a + bi$ の位相は、複素平面上での{偏角}として決まる"
     },
     {
       "question": "振幅 $a + bi$ の偏角を図で表すと?",
-      "answer": "",
-      "answer-attachments": "https://qniapp.github.io/qni/images/argument_of_complex.png"
+      "answer": "複素平面で正の実軸（横軸）から点 (a, b) までの反時計回りの角度",
+      "answer-attachments": "https://qniapp.github.io/qni-tutorial-webgpu/images/circle-notation/argument_of_complex.svg"
+    },
+    {
+      "question": "偏角が $3\\pi/2$（$270^\\circ$）のとき、Qni のポップアップの位相表示は何度で、針はどちらを向く?",
+      "answer": "-90°、針は右（3 時）を向く"
     }
   ],
   "circuits": [],
@@ -117,7 +116,7 @@
       "size": "xl"
     },
     {
-      "amplitude": "-0.7071067811865476",
+      "amplitude": "-0.7071067811865476i",
       "ket": "1",
       "size": "xl"
     }

@@ -91,12 +91,13 @@ export class QubitCircle extends HTMLElement {
     needle!.setAttribute('x2', String(center - Math.sin(phase) * inner)); needle!.setAttribute('y2', String(center - Math.cos(phase) * inner)); needle!.setAttribute('stroke-width', String(stroke))
     needle!.style.display = magnitude === 0 || this.flag('data-hide-phase') ? 'none' : ''
     outline!.setAttribute('r', String(radius)); outline!.setAttribute('stroke-width', String(stroke)); outline!.setAttribute('stroke', magnitude === 0 ? '#DAD8CE' : '#6F6E69')
-    this.setAttribute('aria-label', this.valid ? `${this.ketLabel()}、振幅 ${this.amplitudeText()}、確率 ${signed(this.probability(), 4)}%、位相 ${signed(this.phaseDegrees(), 2)}°` : '振幅が不正です')
+    this.setAttribute('aria-label', this.valid ? `${this.ketLabel()}、振幅 ${this.amplitudeText()}、確率 ${signed(this.probability(), 4)}%、位相 ${this.phaseText()}` : '振幅が不正です')
     if (active === this) showTooltip(this)
   }
   private amplitudeText() { return `${signed(this.real, 5)} ${signed(this.imag, 5)}i` }
   private probability() { return Math.hypot(this.real, this.imag) ** 2 * 100 }
   private phaseDegrees() { return this.real === 0 && this.imag === 0 ? 0 : Math.atan2(this.imag, this.real) * 180 / Math.PI }
+  private phaseText() { return this.real === 0 && this.imag === 0 ? '—' : `${signed(this.phaseDegrees(), 2)}°` }
   private ketLabel() {
     const ket = Number(this.getAttribute('data-ket') ?? 0), count = Number(this.getAttribute('data-qubit-count') ?? 1)
     return `|${(Number.isSafeInteger(ket) && ket >= 0 ? ket : 0).toString(2).padStart(Math.max(1, Math.min(32, Number.isFinite(count) ? Math.floor(count) : 1)), '0')}⟩`
@@ -109,7 +110,7 @@ export class QubitCircle extends HTMLElement {
     if (this.flag('data-show-popup-header')) rows.push(`${this.ketLabel()} (${this.getAttribute('data-ket') ?? '0'})`)
     if (!explicit || this.flag('data-show-popup-amplitude')) rows.push(`振幅: ${this.amplitudeText()}`)
     if (!explicit || this.flag('data-show-popup-probability')) rows.push(`確率: ${signed(this.probability(), 4)}%`)
-    if (!explicit || this.flag('data-show-popup-phase')) rows.push(`位相: ${signed(this.phaseDegrees(), 2)}°`)
+    if (!explicit || this.flag('data-show-popup-phase')) rows.push(`位相: ${this.phaseText()}`)
     return rows.join('\n')
   }
 }
