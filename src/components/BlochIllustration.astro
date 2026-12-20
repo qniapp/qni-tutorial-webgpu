@@ -1,14 +1,20 @@
 ---
-interface Props { rotation?: boolean; axis?: 'h'|'x' }
-const {rotation=false,axis='h'}=Astro.props
+interface Props {
+  rotation?: boolean
+  axis?: 'h' | 'x'
+  caption?: string
+}
+const { rotation = false, axis = 'h', caption } = Astro.props
 ---
 <div class="bloch-illustration" data-original-image>
-  <bloch-display data-mode={rotation?axis+'-rotation':'sphere'} data-x="0" data-y="0" data-z="1"></bloch-display>
+  <bloch-display data-mode={rotation ? axis + '-rotation' : 'sphere'} data-x="0" data-y="0" data-z="1"></bloch-display>
+  {caption && <p class="bloch-caption">{caption}</p>}
 </div>
 <script>import './bloch-display'</script>
 <style>
-.bloch-illustration { max-width:100%; width:360px; margin:auto; }
-:global(bloch-display) { display:block; width:100%; touch-action:none; }
-:global(bloch-display svg) { display:block; width:100%; height:auto; cursor:grab; }
-:global(bloch-display svg:focus-visible) { outline:2px solid #3AA99F; outline-offset:4px; }
+.bloch-illustration { max-width: 100%; width: 360px; margin: auto; }
+:global(bloch-display) { display: block; width: 100%; touch-action: none; }
+:global(bloch-display svg) { display: block; width: 100%; height: auto; cursor: grab; }
+:global(bloch-display svg:focus-visible) { outline: 2px solid #205EA6; outline-offset: 4px; }
+.bloch-caption { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #6F6E69; text-align: center; }
 </style>
