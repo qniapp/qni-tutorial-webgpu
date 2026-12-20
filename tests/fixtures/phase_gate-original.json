@@ -1,46 +1,46 @@
 {
   "title": "PHASE ゲート",
   "slug": "phase_gate",
-  "description": "位相を直接操作する",
+  "description": "測定確率を変えずに |1⟩ の位相を回転するゲート",
   "sidenotes": [
     "phase-gate",
     "phase-and-amplitude-norm"
   ],
   "images": [],
-  "orbitPrompts": 4,
+  "orbitPrompts": 6,
   "orbit": [
     {
-      "cloze": "PHASE ゲートは重ね合わせ状態にある量子ビットの {|1⟩} の{位相}を{回転}させる"
+      "cloze": "PHASE(φ) ゲートは {|0⟩} の振幅を変えず、{|1⟩} の{位相}だけを φ（反時計回り）回転させる"
     },
     {
-      "question": "PHASE ゲート π/4 を適用するとどうなる?",
-      "question-attachments": "https://qniapp.github.io/qni/images/superposition-50-50.png",
-      "answer": "|1⟩ の位相が π/4 回転する",
-      "answer-attachments": "https://qniapp.github.io/qni/images/superposition-50-50-phase¼π.png"
+      "question": "PHASE(φ) ゲートを適用すると、直後に 0 と 1 が測定される確率はどうなる?",
+      "answer": "振幅の大きさ（円の半径・面積）は変わらないため、測定確率も変化しない"
     },
     {
-      "question": "PHASE ゲート π/4 の逆演算は?",
-      "answer": "PHASE ゲート -π/4"
+      "question": "状態 |+⟩ に PHASE(π) を適用するとどの状態になる?",
+      "answer": "|1⟩ の位相が π（180°）回転して状態 |-⟩ になる"
     },
     {
-      "question": "PHASE ゲート -π/2 の逆演算は?",
-      "answer": "PHASE ゲート π/2"
+      "question": "PHASE(π/4) の逆演算は?（マイナスの角度と 0〜2π の角度の両方で）",
+      "answer": "PHASE(-π/4)（2π 周期なので PHASE(7π/4) でも同じ）"
+    },
+    {
+      "question": "PHASE(π) は別の名前で何ゲートと呼ばれる?",
+      "answer": "Z ゲート"
+    },
+    {
+      "question": "PHASE(π/2) と PHASE(π/4) はそれぞれ何ゲートと呼ばれる?",
+      "answer": "PHASE(π/2) は S ゲート、PHASE(π/4) は T ゲート"
     }
   ],
   "circuits": [
     {
       "cols": [
         [
-          "{重ね合わせ"
-        ],
-        [
           "|0>"
         ],
         [
           "H"
-        ],
-        [
-          "}"
         ]
       ]
     }
@@ -49,112 +49,112 @@
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.5 + 0.5i",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476i",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.2706 - 0.65328i",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.92388",
-      "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.38268",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.92388",
-      "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.2706 + 0.2706i",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
+    },
+    {
+      "amplitude": "0.2705980500730987 - 0.6532814824381882i",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.9238795325112867",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.3826834323650898",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.9238795325112867",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.2705980500730985 + 0.2705980500730985i",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "0",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "1",
+      "size": "base"
+    },
+    {
+      "amplitude": "0.7071067811865476",
+      "ket": "0",
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476i",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "0",
-      "size": "lg"
+      "size": "base"
     },
     {
       "amplitude": "0.7071067811865476",
       "ket": "1",
-      "size": "lg"
+      "size": "base"
     }
   ]
 }
