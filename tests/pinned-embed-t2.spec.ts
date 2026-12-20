@@ -246,7 +246,7 @@ for (const action of ['click', 'Enter', 'Space'] as const) {
     const embeds = await running(page, 1)
     const embed = embeds.first()
     expect((await read(embed)).cols).toEqual([['|0>'], ['H'], ['Measure']])
-    await embed.evaluate(e => e.setAttribute('run-button', ''))
+    await embed.evaluate(e => { e.setAttribute('palette', '[]'); e.setAttribute('run-button', '') })
     await expect(embed).toHaveAttribute('data-state', 'running')
     const canvas = embed.locator('canvas')
     await canvas.scrollIntoViewIfNeeded()
