@@ -1,20 +1,220 @@
-<div data-logic-illustration data-original-image>
-<svg viewBox="0 0 520 180" tabindex="0" role="button" aria-label="ANDとNOTの入力を切り替える">
-  <g fill="#100F0F" font-family="system-ui,sans-serif" font-size="14"><text x="8" y="18" fill="#AF3029">入力</text><text x="205" y="18" fill="#205EA6">出力</text><text x="280" y="18" fill="#AF3029">入力</text><text x="470" y="18" fill="#205EA6">出力</text>
-  <text x="12" y="73" data-a>0</text><text x="12" y="127" data-b>1</text><text x="222" y="102" data-and>0</text><text x="285" y="100" data-not-in>0</text><text x="490" y="100" data-not-out>1</text><text x="86" y="102">AND</text><text x="374" y="102">NOT</text></g>
-  <g fill="none" stroke="#6F6E69" stroke-width="2"><path d="M35 70H75 M35 124H75 M75 50H120A48 48 0 0 1 120 146H75Z M168 98H210 M305 98H350 M350 50L435 98L350 146Z M450 98H480"/><circle cx="443" cy="98" r="7"/></g>
-</svg>
-</div>
-<script>
-for(const root of document.querySelectorAll('[data-logic-illustration]')) {
-  let a=0,b=1
-  const render=()=>{for(const [selector,value]of [['[data-a]',a],['[data-b]',b],['[data-and]',a&b],['[data-not-in]',a],['[data-not-out]',1-a]] as const)root.querySelector(selector)!.textContent=String(value)}
-  const svg=root.querySelector('svg')!
-  svg.addEventListener('click',e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const pos=p.matrixTransform(svg.getScreenCTM()!.inverse());if(pos.x<260&&pos.y>100)b=1-b;else a=1-a;render()})
-  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a=1-a;render()}})
+---
+import { logicIllustrationStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
 }
+
+const { locale = defaultLocale } = Astro.props
+const t = logicIllustrationStrings[locale]
+---
+
+<div data-logic-illustration data-original-image class="logic-grid">
+  <div class="gate-pane">
+    <div class="col-labels">
+      <span class="lbl-in">{t.inputLabel}</span>
+      <span class="lbl-out">{t.outputLabel}</span>
+    </div>
+    <div class="gate-row">
+      <div class="inputs inputs-two">
+        <button type="button" class="bit-btn" data-toggle-a aria-label={t.toggleAndA} aria-pressed="false">0</button>
+        <button type="button" class="bit-btn is-one" data-toggle-b aria-label={t.toggleAndB} aria-pressed="true">1</button>
+      </div>
+      <svg class="gate-svg" viewBox="0 0 132 88" aria-hidden="true">
+        <path d="M0 22 H26 M0 66 H26 M26 8 H60 A36 36 0 0 1 60 80 H26 Z M96 44 H132" fill="none" stroke="#6F6E69" stroke-width="2" />
+        <text x="58" y="49" text-anchor="middle" class="gate-name">AND</text>
+      </svg>
+      <span class="bit-out" data-and>0</span>
+    </div>
+  </div>
+
+  <div class="gate-pane">
+    <div class="col-labels">
+      <span class="lbl-in">{t.inputLabel}</span>
+      <span class="lbl-out">{t.outputLabel}</span>
+    </div>
+    <div class="gate-row">
+      <div class="inputs">
+        <button type="button" class="bit-btn" data-toggle-not aria-label={t.toggleNot} aria-pressed="false">0</button>
+      </div>
+      <svg class="gate-svg" viewBox="0 0 132 88" aria-hidden="true">
+        <path d="M0 44 H26 M26 12 L90 44 L26 76 Z M104 44 H132" fill="none" stroke="#6F6E69" stroke-width="2" stroke-linejoin="round" />
+        <circle cx="97" cy="44" r="6" fill="#FFFCF0" stroke="#6F6E69" stroke-width="2" />
+        <text x="50" y="49" text-anchor="middle" class="gate-name">NOT</text>
+      </svg>
+      <span class="bit-out is-one" data-not-out>1</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll('[data-logic-illustration]')) {
+    let a = 0
+    let b = 1
+    let n = 0
+
+    const btnA = root.querySelector<HTMLButtonElement>('[data-toggle-a]')
+    const btnB = root.querySelector<HTMLButtonElement>('[data-toggle-b]')
+    const btnN = root.querySelector<HTMLButtonElement>('[data-toggle-not]')
+    const outAnd = root.querySelector<HTMLElement>('[data-and]')
+    const outNot = root.querySelector<HTMLElement>('[data-not-out]')
+
+    if (!btnA || !btnB || !btnN || !outAnd || !outNot) continue
+
+    const paintBit = (el: HTMLElement, val: number) => {
+      el.textContent = String(val)
+      el.classList.toggle('is-one', val === 1)
+      if (el instanceof HTMLButtonElement) {
+        el.setAttribute('aria-pressed', String(val === 1))
+      }
+    }
+
+    const render = () => {
+      paintBit(btnA, a)
+      paintBit(btnB, b)
+      paintBit(outAnd, a & b)
+      paintBit(btnN, n)
+      paintBit(outNot, 1 - n)
+    }
+
+    btnA.addEventListener('click', () => {
+      a = 1 - a
+      render()
+    })
+    btnB.addEventListener('click', () => {
+      b = 1 - b
+      render()
+    })
+    btnN.addEventListener('click', () => {
+      n = 1 - n
+      render()
+    })
+  }
 </script>
+
 <style>
-svg { display:block; width:100%; height:auto; cursor:pointer; }
-svg:focus-visible { outline:2px solid #3AA99F; outline-offset:4px; }
+  .logic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+  }
+
+  .gate-pane {
+    padding: 12px 14px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+  }
+
+  .col-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .lbl-in {
+    color: #AF3029;
+  }
+
+  .lbl-out {
+    color: #205EA6;
+  }
+
+  .gate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .inputs {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .bit-btn,
+  .bit-out {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .bit-btn {
+    border: 1.5px solid #DAD8CE;
+    background: #F2F0E5;
+    color: #403E3C;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .bit-btn:hover {
+    border-color: #AF3029;
+  }
+
+  .bit-btn.is-one {
+    background: #F6E5E4;
+    border-color: #AF3029;
+    color: #AF3029;
+  }
+
+  .bit-btn:focus-visible {
+    outline: 2px solid #24837B;
+    outline-offset: 2px;
+  }
+
+  .bit-out {
+    border: 1.5px solid #DAD8CE;
+    background: #FFFCF0;
+    color: #6F6E69;
+  }
+
+  .bit-out.is-one {
+    background: #EBF3F9;
+    border-color: #205EA6;
+    color: #205EA6;
+  }
+
+  .gate-svg {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 80px;
+    max-width: 132px;
+    height: auto;
+  }
+
+  .gate-name {
+    fill: #100F0F;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px) {
+    .logic-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .bit-btn,
+    .bit-out {
+      width: 44px;
+      height: 44px;
+    }
+  }
 </style>

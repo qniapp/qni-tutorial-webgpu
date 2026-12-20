@@ -60,6 +60,6 @@ for(const width of [1440,390]) {
   await expect(page.locator('mjx-merror')).toHaveCount(0)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   await page.goto('/qni-tutorial-webgpu/cpu_vs_qpu_operations/')
-  const logic=page.locator('[data-logic-illustration] svg');await logic.focus();await page.keyboard.press('Enter');await expect(logic.locator('[data-and]')).toHaveText('1');await expect(logic.locator('[data-not-out]')).toHaveText('0')
+  const logic=page.locator('[data-logic-illustration]');await logic.locator('[data-toggle-a]').click();await expect(logic.locator('[data-and]')).toHaveText('1');await expect(logic.locator('[data-not-out]')).toHaveText('1');await logic.locator('[data-toggle-not]').click();await expect(logic.locator('[data-not-out]')).toHaveText('0')
  })
 }

@@ -1,7 +1,7 @@
 {
   "title": "CPU 命令との違い",
   "slug": "cpu_vs_qpu_operations",
-  "description": "量子コンピュータ版 論理演算",
+  "description": "古典論理演算と量子ゲートの違い",
   "sidenotes": [
     "disentangle",
     "uncomputation"
@@ -9,38 +9,34 @@
   "images": [
     "images/logic_gates_and_not.png"
   ],
-  "orbitPrompts": 8,
+  "orbitPrompts": 7,
   "orbit": [
     {
-      "question": "CPU 論理演算が入力と出力に取ることのできる値は?",
-      "answer": "0 と 1"
+      "question": "古典コンピュータの AND ゲートは、入力と出力の数がそれぞれいくつ?",
+      "answer": "入力が 2 ビット、出力が 1 ビット"
     },
     {
-      "question": "古典コンピュータの AND ゲートは、入力と出力の数はそれぞれいくつ?",
-      "answer": "入力が2つ、出力が1つ"
+      "cloze": "量子ゲートは入力した量子ビットの{振幅}を変換し、{確率}や{位相}を変えることができる"
     },
     {
-      "question": "QPU 命令の入力と出力は何か?",
-      "answer": "1 量子ビット"
+      "question": "量子ゲートが入力・出力として扱うのは何か?",
+      "answer": "量子ビット（1 つまたは複数。なお測定命令は 0/1 の古典ビットを返す）"
     },
     {
-      "cloze": "QPU 命令は入力した量子ビットの{確率(振幅の大きさの2乗)}と{位相}に作用する"
+      "question": "古典論理演算のうち、非可逆な例と可逆な例を 1 つずつ挙げると?",
+      "answer": "非可逆: AND（または OR）、可逆: NOT"
     },
     {
-      "question": "QPU 命令の入力と出力は何か?",
-      "answer": "1 量子ビット"
+      "question": "量子ゲートはなぜ可逆と言えるのか?",
+      "answer": "対応する逆演算を適用すれば、出力を元の入力状態に戻せるため"
     },
     {
-      "question": "非可逆な CPU 命令を 1 つ挙げよ",
-      "answer": "AND, OR, NAND, XOR など"
+      "question": "QPU 命令のうち、一般に非可逆となる代表的な例外は?",
+      "answer": "測定（MEASUREMENT）と初期化（WRITE）（振幅や位相の情報が失われるため）"
     },
     {
-      "question": "古典 AND ゲートはなぜ非可逆か?",
-      "answer": "出力の 1 ビットから入力の 2 ビットを一意に復元できないから"
-    },
-    {
-      "question": "QPU 命令はなぜほとんどが可逆か?",
-      "answer": "逆演算を行う命令が存在するから"
+      "question": "複数の量子ゲートからなる回路を逆演算で元に戻すとき、どの順に適用する?",
+      "answer": "元の命令と逆順に、それぞれの逆演算を適用する"
     }
   ],
   "circuits": [],
@@ -86,13 +82,13 @@
       "size": "lg"
     },
     {
-      "amplitude": "0.67819 - 0.54997i",
-      "ket": "1",
+      "amplitude": "-0.20015 + 0.44444i",
+      "ket": "0",
       "size": "lg"
     },
     {
-      "amplitude": "-0.20015 + 0.44444i",
-      "ket": "0",
+      "amplitude": "0.67819 - 0.54997i",
+      "ket": "1",
       "size": "lg"
     }
   ]
