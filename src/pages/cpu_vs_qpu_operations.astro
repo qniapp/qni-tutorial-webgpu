@@ -1,167 +1,267 @@
 ---
 import LogicIllustration from '../components/LogicIllustration.astro'
-import minusSvg from '../assets/cpu-minus.svg?raw'
-import arrowSvg from '../assets/cpu-arrow-right.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
-import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
-<TutorialLayout title="CPU 命令との違い" description="量子コンピュータ版 論理演算" section="QPU 命令その 1">
-
+<TutorialLayout title="CPU 命令との違い" description="古典論理演算と量子ゲートの違い" section="QPU 命令その 1">
 
 <p>
-  QPU 命令は、CPU で実行される AND や NOT, OR といった命令 (論理演算) の量子ビット版です。 QPU
-  命令と CPU 命令には、次の大きな違いがあります。
+  前の章では、量子ビットの状態を円表示で表す方法を見ました。
+  量子ビットを操作する QPU 命令と、古典の CPU 命令との 2 つの違いを確認します。
 </p>
 
 <h2>QPU 命令は重ね合わせ状態に作用できる</h2>
 
 <p>
-  CPU 論理演算は 0 または 1 のみを入力・出力します。 0 と 1 は古典 1 ビットで表せる値のすべてです。
+  CPU の論理演算（<code>AND</code>、<code>OR</code>、<code>NOT</code> など）では、各入力・出力ビットに取れる値は 0 または 1 のみです。
+  下の図で入力の 0 / 1 をクリックして、出力がどう変わるか試してみてください。
 </p>
 
-<figure>
-  <LogicIllustration />
-</figure>
+<LogicIllustration />
 
 <p>
-  一方で QPU 命令は量子ビットを入出力します。 量子ビットは 0 と 1 だけでなく、0 と 1 の確率
-  (重ね合わせ) を持つことができ、また位相という角度データも持つのでした。 QPU
-  命令は量子ビットの持つ確率と位相の両方に作用します。
+  一方で QPU 命令は、0 と 1 の重ね合わせ状態にある量子ビットをそのまま入力・出力できます。
+  量子ビットは <span class="ket-inline">|0⟩</span> と <span class="ket-inline">|1⟩</span> の振幅（面積が確率、針の向きが位相）を持っており、量子ゲートは振幅を変換することで確率や位相を変えます（両方変える命令も、位相だけを変える命令もあります）。
+  下の図は、次の節で学ぶ <code>X</code> ゲートによる変換の一例です。
 </p>
 
-<div class="my-5 flex overflow-x-auto">
-  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
+<div class="qpu-flow">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
 
-    <div class="flex flex-row items-center">
-      <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-sm text-white">QPU命令</span>
-      <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-    </div>
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">QPU 命令</span>
+    <span class="op-arrow"></span>
+  </div>
 
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
   </div>
 </div>
 
-<h2>QPU 命令の大部分は逆方向の命令 (逆演算) を持つ</h2>
+<h2>量子ゲートは可逆である（逆演算を持つ）</h2>
 
 <p>
-  AND などの CPU 命令では、出力の 1 ビットから入力の 2 ビットを知ることはできません。 たとえば、AND
-  の出力が 0 だった場合には、入力は 00/01/10 の 3 通りで、どれか 1 つに特定することはできません。
-  これを「AND は非可逆である」と言います。
+  古典の <code>NOT</code> は 0 と 1 を入れ替えるだけなので元に戻せます（可逆）が、<code>AND</code> や <code>OR</code> など多くの CPU 命令は出力の 1 ビットから入力の 2 ビットを特定できません。
+  たとえば <code>AND</code> の出力が 0 のとき、入力は 00 / 01 / 10 の 3 通りがあり、1 つに決まりません。これを<strong>非可逆</strong>と言います。
 </p>
 
 <p>
-  一方でほとんどの QPU 命令は可逆です。 つまりある QPU 命令に対応する逆命令 (逆演算)
-  を適用することで、出力の量子ビットから元々の入力された量子ビットを得ることができます
+  一方で、量子ビットの状態を変換する<strong>量子ゲートはすべて可逆</strong>です。
+  対応する<strong>逆演算</strong>を適用すれば、出力の量子ビットを元の入力状態に戻すことができます（状態そのものを読み出せるわけではありません）。
+  ただし QPU 命令の中でも、初期化を行う <code>WRITE</code> や結果を取り出す <code>MEASUREMENT</code>（測定）は振幅・位相の情報を失うため非可逆です。
 </p>
 
-<div class="my-5 flex overflow-x-auto"><fit-content>
-  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
-
-    <div class="flex flex-row items-center">
-      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
-      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">命令</span>
-      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
-    </div>
-
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
-
-    <div class="flex flex-row items-center">
-      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
-      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">逆演算</span>
-      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
-    </div>
-
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
+<div class="qpu-flow qpu-flow-three">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
   </div>
-</fit-content></div>
 
-<p>後に詳しく見ていきますが、逆演算は量子プログラミングでひんぱんに使うテクニックの 1 つです。</p>
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">命令</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="op-step" aria-hidden="true">
+    <span class="op-line"></span>
+    <span class="op-badge">逆演算</span>
+    <span class="op-arrow"></span>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>後で詳しく見ていきますが、逆演算は量子プログラミングでよく使う基本テクニックの 1 つです。</p>
 
 <p>
-  たとえば量子ビット同士をもつれさせるいくつかの QPU
-  命令の後に逆演算を施すと、もつれた量子ビットを元通りに戻すことができます。
-  この量子ビットをもつれさせる/ほどくという操作は、量子プログラミングの基本的なテクニックです<Sidenote id="disentangle" numbered><a href="https://qniapp.github.io/qni/entanglement.html">量子もつれ</a>と<a
-    href="https://qniapp.github.io/qni/disentangle.html"
-    >もつれをほどく</a
-  >で説明しています。</Sidenote>。
+  たとえば複数の量子ゲートで量子ビット同士をもつれさせた後、それぞれの逆演算を<strong>逆順</strong>に適用すると、もつれた量子ビットを元の状態へほどくことができます<Sidenote id="disentangle" numbered>詳しくは「<a href={href('entanglement')}>量子もつれ</a>」と「<a href={href('disentangle')}>もつれをほどく</a>」で説明しています。</Sidenote>。
 </p>
 
 <p>
-  逆演算は実行中にぐちゃぐちゃになった量子ビットの状態をリセットして、元の初期状態に戻すのにも使えます。
-  たとえばある処理内の一時変数として使った量子ビットを、処理が終了した後リセットして 0
-  に戻し、再利用する場合などです<Sidenote id="uncomputation" numbered><a
-    href="https://qniapp.github.io/qni/multiplication_circuit.html"
-    >かけ算回路</a
-  >で説明しています。</Sidenote>。
+  また、計算の途中で作業用（一時変数）として使った量子ビットを、他の量子ビットとの関係を壊さずに元の 0 へ戻して再利用するときにも使います（<strong>アンコンピュテーション</strong>）<Sidenote id="uncomputation" numbered>詳しくは「<a href={href('multiplication_circuit')}>かけ算回路</a>」で説明しています。</Sidenote>。
 </p>
 
-<p>これらのテクニックの基本となる、代表的な QPU 命令と逆演算を具体的に見ていきましょう。</p>
+<h2>まとめ</h2>
+
+<p>
+  QPU の量子ゲートは、①<strong>重ね合わせ状態（振幅）にそのまま作用できる</strong>こと、②<strong>すべて可逆で逆演算を持つ</strong>こと（測定・初期化は例外）の 2 点が古典の CPU 命令との大きな違いです。
+  次の節「<a href={href('x_gate')}>X ゲート (量子 NOT)</a>」では、古典の <code>NOT</code> に対応する <code>X</code> ゲートを使って、重ね合わせへの作用と逆演算を実際に試しましょう。
+</p>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="CPU 論理演算が入力と出力に取ることのできる値は?"
-    answer="0 と 1"
+    question="古典コンピュータの AND ゲートは、入力と出力の数がそれぞれいくつ?"
+    answer="入力が 2 ビット、出力が 1 ビット"
   ></orbit-prompt>
   <orbit-prompt
-    question="古典コンピュータの AND ゲートは、入力と出力の数はそれぞれいくつ?"
-    answer="入力が2つ、出力が1つ"
-  ></orbit-prompt>
-  <orbit-prompt question="QPU 命令の入力と出力は何か?" answer="1 量子ビット"></orbit-prompt>
-  <orbit-prompt cloze="QPU 命令は入力した量子ビットの{確率(振幅の大きさの2乗)}と{位相}に作用する">
-  </orbit-prompt>
-  <orbit-prompt question="QPU 命令の入力と出力は何か?" answer="1 量子ビット"></orbit-prompt>
-  <orbit-prompt
-    question="非可逆な CPU 命令を 1 つ挙げよ"
-    answer="AND, OR, NAND, XOR など"
+    cloze="量子ゲートは入力した量子ビットの{振幅}を変換し、{確率}や{位相}を変えることができる"
   ></orbit-prompt>
   <orbit-prompt
-    question="古典 AND ゲートはなぜ非可逆か?"
-    answer="出力の 1 ビットから入力の 2 ビットを一意に復元できないから"
+    question="量子ゲートが入力・出力として扱うのは何か?"
+    answer="量子ビット（1 つまたは複数。なお測定命令は 0/1 の古典ビットを返す）"
   ></orbit-prompt>
   <orbit-prompt
-    question="QPU 命令はなぜほとんどが可逆か?"
-    answer="逆演算を行う命令が存在するから"
+    question="古典論理演算のうち、非可逆な例と可逆な例を 1 つずつ挙げると?"
+    answer="非可逆: AND（または OR）、可逆: NOT"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子ゲートはなぜ可逆と言えるのか?"
+    answer="対応する逆演算を適用すれば、出力を元の入力状態に戻せるため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QPU 命令のうち、一般に非可逆となる代表的な例外は?"
+    answer="測定（MEASUREMENT）と初期化（WRITE）（振幅や位相の情報が失われるため）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="複数の量子ゲートからなる回路を逆演算で元に戻すとき、どの順に適用する?"
+    answer="元の命令と逆順に、それぞれの逆演算を適用する"
   ></orbit-prompt>
 </orbit-reviewarea>
 
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .ket-inline {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  .qpu-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .op-step {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .op-line {
+    display: block;
+    width: 14px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #1C6C66;
+    color: #FFFCF0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .op-arrow {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: #6F6E69;
+  }
+
+  .op-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid #6F6E69;
+    border-right: 2px solid #6F6E69;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .qpu-flow-three {
+    gap: 6px;
+    padding: 16px 10px;
+  }
+
+  .qpu-flow-three .op-line {
+    width: 8px;
+  }
+
+  .qpu-flow-three .op-arrow {
+    width: 10px;
+  }
+
+  .qpu-flow-three .op-badge {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .qpu-flow {
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 12px;
+    }
+
+    .op-step {
+      flex-direction: column;
+    }
+
+    .op-line,
+    .qpu-flow-three .op-line {
+      width: 2px;
+      height: 10px;
+    }
+
+    .op-arrow,
+    .qpu-flow-three .op-arrow {
+      width: 2px;
+      height: 12px;
+    }
+
+    .op-arrow::after {
+      right: 50%;
+      top: auto;
+      bottom: -1px;
+      transform: translateX(50%) rotate(135deg);
+    }
+  }
 </style>

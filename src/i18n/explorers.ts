@@ -188,6 +188,14 @@ export interface PhaseComparisonStrings {
   noscript: string
 }
 
+export interface LogicIllustrationStrings {
+  inputLabel: string
+  outputLabel: string
+  toggleAndA: string
+  toggleAndB: string
+  toggleNot: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -773,5 +781,29 @@ export const phaseComparisonStrings: Record<Locale, PhaseComparisonStrings> = {
     directLabel: '直接测量',
     afterHLabel: 'H 之后测量',
     noscript: '请启用 JavaScript 以操作此对比图。',
+  },
+}
+
+export const logicIllustrationStrings: Record<Locale, LogicIllustrationStrings> = {
+  ja: {
+    inputLabel: '入力',
+    outputLabel: '出力',
+    toggleAndA: 'AND の入力 A を切り替え',
+    toggleAndB: 'AND の入力 B を切り替え',
+    toggleNot: 'NOT の入力を切り替え',
+  },
+  en: {
+    inputLabel: 'Input',
+    outputLabel: 'Output',
+    toggleAndA: 'Toggle AND input A',
+    toggleAndB: 'Toggle AND input B',
+    toggleNot: 'Toggle NOT input',
+  },
+  'zh-cn': {
+    inputLabel: '输入',
+    outputLabel: '输出',
+    toggleAndA: '切换 AND 输入 A',
+    toggleAndB: '切换 AND 输入 B',
+    toggleNot: '切换 NOT 输入',
   },
 }
