@@ -196,6 +196,92 @@ export interface LogicIllustrationStrings {
   toggleNot: string
 }
 
+export interface BasisProjectionStrings {
+  ariaLabel: string
+  axisNote: string
+  basis01: string
+  basisPm: string
+  angleLabel: string
+  comp: string
+  sq: string
+}
+
+export interface InnerProductStrings {
+  svgTitle: string
+  reLabel: string
+  imLabel: string
+  radiusNote: string
+  legendFirst: string
+  legendSecond: string
+  legendSum: string
+  probLabel: string
+  stateA: string
+  stateB: string
+  thetaLabel: string
+  phiLabel: string
+  presets: [string, string, string]
+  leftConj: string
+  firstTerm: string
+  secondTerm: string
+  sumTerm: string
+  probTerm: string
+}
+
+export interface MatrixVectorStrings {
+  gateLabel: string
+  thetaGateLabel: string
+  stateThetaLabel: string
+  statePhiLabel: string
+  presets: [string, string, string]
+  inputTitle: string
+  outputTitle: string
+  matrixTitle: string
+  vectorTitle: string
+  rowLabel: string
+  row1: string
+  row2: string
+}
+
+export interface AdjointBuilderStrings {
+  gateLabel: string
+  stageLabel: string
+  stages: [string, string, string]
+  stageHeadings: [string, string, string]
+  stateThetaLabel: string
+  originalHeading: string
+  inputTitle: string
+  afterUTitle: string
+  afterAdjointTitle: string
+  productTitle: string
+  diffLabel: string
+}
+
+export interface UnitaryTesterStrings {
+  matrixLabel: string
+  angleLabel: string
+  inputTitle: string
+  outputTitle: string
+  unitaryBadge: string
+  notUnitaryBadge: string
+  hermitianBadge: string
+  notHermitianBadge: string
+  sumLabel: string
+  productLabel: string
+}
+
+export interface ObservableExpectationStrings {
+  angleLabel: string
+  modeZ: string
+  modeX: string
+  probTitle: string
+  meanTitle: string
+  descZ: string
+  descX: string
+  probSuffix: string
+  mapPrefix: string
+  meanPrefix: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -805,5 +891,263 @@ export const logicIllustrationStrings: Record<Locale, LogicIllustrationStrings> 
     toggleAndA: '切换 AND 输入 A',
     toggleAndB: '切换 AND 输入 B',
     toggleNot: '切换 NOT 输入',
+  },
+}
+
+export const basisProjectionStrings: Record<Locale, BasisProjectionStrings> = {
+  ja: {
+    ariaLabel: '実数振幅の状態ベクトルと 2 組の基底への射影',
+    axisNote: '横が |0⟩、縦が |1⟩ の振幅',
+    basis01: '0/1 基底（Z 基底）',
+    basisPm: '+/− 基底（X 基底）',
+    angleLabel: '矢印の角度 t',
+    comp: '成分',
+    sq: '2 乗',
+  },
+  en: {
+    ariaLabel: 'Real-amplitude state vector and its projections onto two bases',
+    axisNote: 'Horizontal: |0⟩ amplitude, Vertical: |1⟩ amplitude',
+    basis01: '0/1 basis (Z basis)',
+    basisPm: '+/− basis (X basis)',
+    angleLabel: 'Vector angle t',
+    comp: 'component',
+    sq: 'squared',
+  },
+  'zh-cn': {
+    ariaLabel: '实数振幅状态向量及其在两组基上的投影',
+    axisNote: '横轴为 |0⟩ 振幅，纵轴为 |1⟩ 振幅',
+    basis01: '0/1 基（Z 基）',
+    basisPm: '+/− 基（X 基）',
+    angleLabel: '箭头角度 t',
+    comp: '分量',
+    sq: '平方',
+  },
+}
+
+export const innerProductStrings: Record<Locale, InnerProductStrings> = {
+  ja: {
+    svgTitle: '内積の複素平面',
+    reLabel: '実部',
+    imLabel: '虚部',
+    radiusNote: '単位円（半径 1）',
+    legendFirst: '第 1 項 ā₀b₀',
+    legendSecond: '第 2 項 ā₁b₁',
+    legendSum: '和 ⟨a|b⟩',
+    probLabel: '確率 |⟨a|b⟩|²',
+    stateA: '左の状態 a',
+    stateB: '右の状態 b',
+    thetaLabel: '角度 θ',
+    phiLabel: '相対位相 φ',
+    presets: ['どちらも |+⟩', '同じ状態（φ = 90°）', '直交（|+⟩ と |−⟩）'],
+    leftConj: '左の共役',
+    firstTerm: '第 1 項',
+    secondTerm: '第 2 項',
+    sumTerm: '和',
+    probTerm: '確率',
+  },
+  en: {
+    svgTitle: 'Complex plane for the inner product',
+    reLabel: 'Re',
+    imLabel: 'Im',
+    radiusNote: 'Unit circle (radius 1)',
+    legendFirst: 'Term 1: ā₀b₀',
+    legendSecond: 'Term 2: ā₁b₁',
+    legendSum: 'Sum: ⟨a|b⟩',
+    probLabel: 'Probability |⟨a|b⟩|²',
+    stateA: 'Left state a',
+    stateB: 'Right state b',
+    thetaLabel: 'Angle θ',
+    phiLabel: 'Relative phase φ',
+    presets: ['Both |+⟩', 'Same state (φ = 90°)', 'Orthogonal (|+⟩ & |−⟩)'],
+    leftConj: 'Left conjugate',
+    firstTerm: 'Term 1',
+    secondTerm: 'Term 2',
+    sumTerm: 'Sum',
+    probTerm: 'Probability',
+  },
+  'zh-cn': {
+    svgTitle: '内积的复平面',
+    reLabel: '实部',
+    imLabel: '虚部',
+    radiusNote: '单位圆（半径 1）',
+    legendFirst: '第 1 项 ā₀b₀',
+    legendSecond: '第 2 项 ā₁b₁',
+    legendSum: '和 ⟨a|b⟩',
+    probLabel: '概率 |⟨a|b⟩|²',
+    stateA: '左侧状态 a',
+    stateB: '右侧状态 b',
+    thetaLabel: '角度 θ',
+    phiLabel: '相对相位 φ',
+    presets: ['均为 |+⟩', '相同状态（φ = 90°）', '正交（|+⟩ 与 |−⟩）'],
+    leftConj: '左侧共轭',
+    firstTerm: '第 1 项',
+    secondTerm: '第 2 项',
+    sumTerm: '和',
+    probTerm: '概率',
+  },
+}
+
+export const matrixVectorStrings: Record<Locale, MatrixVectorStrings> = {
+  ja: {
+    gateLabel: 'ゲート',
+    thetaGateLabel: 'Ry の回転角',
+    stateThetaLabel: '入力の角度 θ',
+    statePhiLabel: '入力の相対位相 φ',
+    presets: ['一般の重ね合わせ', '|0⟩', '|1⟩'],
+    inputTitle: '入力',
+    outputTitle: 'ゲート適用後',
+    matrixTitle: '行列',
+    vectorTitle: '入力ベクトル',
+    rowLabel: '注目する行',
+    row1: '1 行目（α′）',
+    row2: '2 行目（β′）',
+  },
+  en: {
+    gateLabel: 'Gate',
+    thetaGateLabel: 'Ry rotation angle',
+    stateThetaLabel: 'Input angle θ',
+    statePhiLabel: 'Input relative phase φ',
+    presets: ['Superposition', '|0⟩', '|1⟩'],
+    inputTitle: 'Input',
+    outputTitle: 'After gate',
+    matrixTitle: 'Matrix',
+    vectorTitle: 'Input vector',
+    rowLabel: 'Highlight row',
+    row1: 'Row 1 (α′)',
+    row2: 'Row 2 (β′)',
+  },
+  'zh-cn': {
+    gateLabel: '量子门',
+    thetaGateLabel: 'Ry 旋转角',
+    stateThetaLabel: '输入角度 θ',
+    statePhiLabel: '输入相对相位 φ',
+    presets: ['一般叠加态', '|0⟩', '|1⟩'],
+    inputTitle: '输入',
+    outputTitle: '施加门之后',
+    matrixTitle: '矩阵',
+    vectorTitle: '输入向量',
+    rowLabel: '关注行',
+    row1: '第 1 行（α′）',
+    row2: '第 2 行（β′）',
+  },
+}
+
+export const adjointBuilderStrings: Record<Locale, AdjointBuilderStrings> = {
+  ja: {
+    gateLabel: 'ユニタリ行列 U',
+    stageLabel: '随伴を作る手順',
+    stages: ['1. 元の U', '2. 転置 Uᵀ', '3. 共役転置 U†'],
+    stageHeadings: ['元の U', '転置後 Uᵀ', '完成 U†'],
+    stateThetaLabel: '入力の角度 θ（φ = 60°）',
+    originalHeading: '元の U',
+    inputTitle: '入力',
+    afterUTitle: 'U 適用後',
+    afterAdjointTitle: 'さらに U† 適用後',
+    productTitle: 'U†U（単位行列 I に一致）',
+    diffLabel: '入力との差',
+  },
+  en: {
+    gateLabel: 'Unitary matrix U',
+    stageLabel: 'Build the adjoint',
+    stages: ['1. Original U', '2. Transpose Uᵀ', '3. Adjoint U†'],
+    stageHeadings: ['Original U', 'Transposed Uᵀ', 'Adjoint U†'],
+    stateThetaLabel: 'Input angle θ (φ = 60°)',
+    originalHeading: 'Original U',
+    inputTitle: 'Input',
+    afterUTitle: 'After U',
+    afterAdjointTitle: 'Then after U†',
+    productTitle: 'U†U (equals identity I)',
+    diffLabel: 'Difference from input',
+  },
+  'zh-cn': {
+    gateLabel: '幺正矩阵 U',
+    stageLabel: '构造伴随步骤',
+    stages: ['1. 原始 U', '2. 转置 Uᵀ', '3. 共轭转置 U†'],
+    stageHeadings: ['原始 U', '转置后 Uᵀ', '完成 U†'],
+    stateThetaLabel: '输入角度 θ（φ = 60°）',
+    originalHeading: '原始 U',
+    inputTitle: '输入',
+    afterUTitle: '施加 U 后',
+    afterAdjointTitle: '再施加 U† 后',
+    productTitle: 'U†U（等于单位矩阵 I）',
+    diffLabel: '与输入的误差',
+  },
+}
+
+export const unitaryTesterStrings: Record<Locale, UnitaryTesterStrings> = {
+  ja: {
+    matrixLabel: '試す行列 A',
+    angleLabel: '入力の角度 t',
+    inputTitle: '入力ベクトル',
+    outputTitle: '出力 A|ψ⟩',
+    unitaryBadge: 'ユニタリ（A†A = I）',
+    notUnitaryBadge: '非ユニタリ（A†A ≠ I）',
+    hermitianBadge: 'エルミート（A† = A）',
+    notHermitianBadge: '非エルミート（A† ≠ A）',
+    sumLabel: '出力の |α′|² + |β′|²',
+    productLabel: 'A†A',
+  },
+  en: {
+    matrixLabel: 'Matrix A',
+    angleLabel: 'Input angle t',
+    inputTitle: 'Input vector',
+    outputTitle: 'Output A|ψ⟩',
+    unitaryBadge: 'Unitary (A†A = I)',
+    notUnitaryBadge: 'Not unitary (A†A ≠ I)',
+    hermitianBadge: 'Hermitian (A† = A)',
+    notHermitianBadge: 'Not Hermitian (A† ≠ A)',
+    sumLabel: 'Output |α′|² + |β′|²',
+    productLabel: 'A†A',
+  },
+  'zh-cn': {
+    matrixLabel: '测试矩阵 A',
+    angleLabel: '输入角度 t',
+    inputTitle: '输入向量',
+    outputTitle: '输出 A|ψ⟩',
+    unitaryBadge: '幺正（A†A = I）',
+    notUnitaryBadge: '非幺正（A†A ≠ I）',
+    hermitianBadge: '厄米（A† = A）',
+    notHermitianBadge: '非厄米（A† ≠ A）',
+    sumLabel: '输出的 |α′|² + |β′|²',
+    productLabel: 'A†A',
+  },
+}
+
+export const observableExpectationStrings: Record<Locale, ObservableExpectationStrings> = {
+  ja: {
+    angleLabel: '状態の角度 θ（Ry(θ)|0⟩）',
+    modeZ: 'Z を測る',
+    modeX: 'X を測る（H の後）',
+    probTitle: '測定確率',
+    meanTitle: '期待値（平均）',
+    descZ: 'そのまま 0/1（Z 基底）で測定',
+    descX: 'H を掛けてから 0/1 測定（+/− 基底）',
+    probSuffix: 'の確率',
+    mapPrefix: '固有値',
+    meanPrefix: '期待値',
+  },
+  en: {
+    angleLabel: 'State angle θ (Ry(θ)|0⟩)',
+    modeZ: 'Measure Z',
+    modeX: 'Measure X (after H)',
+    probTitle: 'Measurement probabilities',
+    meanTitle: 'Expectation value (average)',
+    descZ: 'Measure directly in 0/1 (Z basis)',
+    descX: 'Apply H then measure 0/1 (+/− basis)',
+    probSuffix: 'probability',
+    mapPrefix: 'Eigenvalues',
+    meanPrefix: 'Expectation',
+  },
+  'zh-cn': {
+    angleLabel: '状态角度 θ（Ry(θ)|0⟩）',
+    modeZ: '测量 Z',
+    modeX: '测量 X（施加 H 后）',
+    probTitle: '测量概率',
+    meanTitle: '期望值（平均值）',
+    descZ: '直接按 0/1（Z 基）测量',
+    descX: '先施加 H 再按 0/1 测量（+/− 基）',
+    probSuffix: '的概率',
+    mapPrefix: '特征值',
+    meanPrefix: '期望值',
   },
 }

@@ -1,0 +1,109 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import PhaseComparisonExplorer from '../../components/PhaseComparisonExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="全局相位与相对相位" description="对比一起旋转与单独旋转的指针，用 H 门将相位差转化为概率" section="单量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+  <p>
+    在<a href={href('amplitude_probability', 'zh-cn')}>上一节</a>我们看到，<code>P(π/2)</code> 只旋转相位而不改变直接测量的概率。
+    本节用公式和 <code>H</code> 门的干涉来确认全局相位与相对相位的区别。
+  </p>
+
+  <h2>两根指针一起转（全局相位）</h2>
+  <p>
+    下图初始状态中 <Ket label="0" /> 和 <Ket label="1" /> 的振幅均为 {String.raw`\(1/\sqrt{2}\)`}（约 0.707）。
+    拖动滑块让两根指针一起旋转 90°（\(\pi/2\)）、180°（\(\pi\)），观察“直接测量”与“<code>H</code> 之后测量”的概率。
+  </p>
+  <PhaseComparisonExplorer mode="global" locale="zh-cn" />
+  <p>
+    无论角度多大，直接测量都是 50%/50%，<code>H</code> 之后测量始终是 100% 得到 0。
+    把所有振幅同角度旋转 \(\varphi\) 对应给整体乘上单位复数 {String.raw`\(e^{i\varphi}\)`}：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} e^{i\varphi}=\cos\varphi+i\sin\varphi,\qquad |e^{i\varphi}|=1 \\ (\alpha,\beta) \longrightarrow (e^{i\varphi}\alpha,\, e^{i\varphi}\beta) \end{gathered} \]`}</p>
+  <p>
+    由于量子门是线性的，公共因子 {String.raw`\(e^{i\varphi}\)`} 会原样留在整体前面，取模平方时 {String.raw`\(|e^{i\varphi}z|^2 = |z|^2\)`} 完全消去。
+    因此<strong>全局相位</strong>无法被任何测量区分。
+  </p>
+
+  <h2>只转其中一根指针（相对相位）</h2>
+  <p>
+    现在固定 <Ket label="0" />，只把 <Ket label="1" /> 的指针旋转 \(\varphi\)（即施加 <code>PHASE</code> 门）：
+  </p>
+  <PhaseComparisonExplorer mode="relative" locale="zh-cn" />
+  <p>
+    直接测量仍然恒为 50%/50%，但 <code>H</code> 之后测量的概率会从 100% 得到 <code>0</code>（\(\varphi = 0^\circ\)）变为 50%/50%（\(\varphi = 90^\circ\)），再变为 100% 得到 <code>1</code>（\(\varphi = 180^\circ\)）。
+    两根指针之间的角度差称为<strong>相对相位</strong>。
+  </p>
+  <p>
+    施加 <code>H</code> 之前状态是 {String.raw`\((1/\sqrt{2},\, e^{i\varphi}/\sqrt{2})\)`}，施加 <code>H</code> 后会对两个振幅求和与求差：
+  </p>
+  <p>{String.raw`\[ \alpha' = \frac{1 + e^{i\varphi}}{2},\qquad \beta' = \frac{1 - e^{i\varphi}}{2} \]`}</p>
+  <p>
+    当 \(\varphi = 0\) 时，<Ket label="0" /> 相长干涉、<Ket label="1" /> 相消干涉；当 \(\varphi = \pi\) 时，{String.raw`\(e^{i\pi} = -1\)`}，干涉反转，<Ket label="1" /> 的概率变为 100%<Sidenote id="grp-z-basis" numbered>直接按 0/1 测量称为 <strong>Z 基测量</strong>；先施加 <code>H</code> 再测量对应 <strong>+/− 基（X 基）测量</strong>，下一节会系统整理。</Sidenote>。
+  </p>
+
+  <h2>动手实验：用 H 门把相对相位转化为概率</h2>
+  <p>
+    下方电路从 <Ket label="0" /> 出发依次执行 <code>H → P(π/2) → H</code>。点击每一步下方查看振幅与概率变化。
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="3"
+    show-state-panel="true"
+    palette={'["H","P(π/2)","P(π)","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["H"],["P(π/2)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>中间放 <code>P(π/2)</code> 时，输出概率为 50%/50%。</li>
+    <li>把 <code>P(π/2)</code> 换成 <code>P(π)</code>（或 <code>Z</code>），确认 <code>1</code> 的概率变为 100%。</li>
+    <li>移除中间的相位门，确认 <code>H → H</code> 回到 100% 得到 <code>0</code>。</li>
+  </ol>
+
+  <h2>小结</h2>
+  <p>
+    乘在所有振幅上的公共相位因子 {String.raw`\(e^{i\varphi}\)`}（<strong>全局相位</strong>）永远不影响测量结果；
+    振幅之间的相位差（<strong>相对相位</strong>）会改变 <code>H</code> 等门的干涉并直接影响概率。
+    下一节<a href={href('basis_inner_product', 'zh-cn')}>基与内积</a>将把“先施加 <code>H</code> 再测量”整理为更换测量基的计算。
+  </p>
+
+  <h2>测验</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="给量子态的所有振幅同乘 $e^{i\\varphi}$（全局相位）后，测量概率会改变吗？"
+      answer="不会改变，即使后续再施加任意量子门也不会改变"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="全局相位和相对相位有什么区别？"
+      answer="全局相位是所有振幅旋转相同角度（不可观测）；相对相位是振幅之间的角度差（可通过干涉观测）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="为什么改变相对相位不会改变直接 0/1 测量的概率？"
+      answer="因为直接测量只取决于各振幅的模平方 $|e^{i\\varphi}\\beta|^2 = |\\beta|^2$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="从 $|0\\rangle$ 出发执行 $H \\to P(\\pi) \\to H$ 后，测出 0 和 1 的概率各是多少？"
+      answer="0 为 0%，1 为 100%"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="从 $|0\\rangle$ 出发执行 $H \\to P(\\pi/2) \\to H$ 后，测出 0 和 1 的概率各是多少？"
+      answer="0 和 1 各为 50%"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="$e^{i\\pi}$ 等于多少？"
+      answer="$-1$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="为什么 $H$ 门能把相对相位转化为概率差异？"
+      answer="因为 $H$ 门会对两个振幅相加和相减，相位差决定相长干涉还是相消干涉"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  ol { max-width: 76ch; padding-left: 24px; }
+  li + li { margin-top: 14px; }
+  @media (min-width: 640px) { ol { width: var(--prose-width); margin-right: auto; } }
+</style>

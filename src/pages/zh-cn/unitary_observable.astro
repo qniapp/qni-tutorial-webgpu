@@ -1,0 +1,135 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import UnitaryMatrixTester from '../../components/UnitaryMatrixTester.astro'
+import ObservableExpectationExplorer from '../../components/ObservableExpectationExplorer.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="幺正矩阵与观测量" description="保持总概率不变的幺正矩阵与定义测量值和期望值的厄米观测量" section="单量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+  <p>
+    在<a href={href('matrix_adjoint', 'zh-cn')}>上一节</a>中，我们用矩阵表示量子门，并用伴随 \(U^\dagger\) 构造逆操作。
+    本节区分 2×2 矩阵的两种角色：演化状态的<strong>幺正矩阵</strong>，以及表示可测量物理量的<strong>厄米矩阵（观测量）</strong>。
+  </p>
+
+  <h2>为什么量子门必须是幺正矩阵</h2>
+  <p>
+    任何合法的量子比特态都必须满足总概率为 1（{String.raw`\(|\alpha|^2 + |\beta|^2 = 1\)`}）。
+    封闭量子系统的量子门必须对任意输入都保持状态向量长度为 1，这类矩阵称为<strong>幺正矩阵</strong>：
+  </p>
+  <p>{String.raw`\[ U^\dagger U = I \]`}</p>
+  <p>
+    对于方阵，\(U^\dagger U = I\) 自动等价于 \(U U^\dagger = I\)。
+    利用 {String.raw`\((U|\psi\rangle)^\dagger = \langle\psi|U^\dagger\)`}，可见输出长度的平方保持为 1：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \langle U\psi|U\psi\rangle = \langle\psi|U^\dagger U|\psi\rangle \\ = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1 \end{gathered} \]`}</p>
+  <p>
+    在下方切换幺正矩阵（<code>H</code>、<code>Z</code>、<code>S</code>）与非幺正矩阵（对角矩阵 {String.raw`\(\operatorname{diag}(1, 0.5) = \bigl(\begin{smallmatrix}1&0\\0&0.5\end{smallmatrix}\bigr)\)`}、<code>1.5 I</code>、错切矩阵），观察输出是否始终停留在单位圆上（输入角 \(t\) 为实平面角 \((\cos t, \sin t)\)）：
+  </p>
+  <UnitaryMatrixTester locale="zh-cn" />
+  <p>
+    <code>H</code>、<code>Z</code>、<code>S</code> 在任意角度 \(t\) 下都保持 {String.raw`\(|\alpha'|^2 + |\beta'|^2 = 1.000\)`}；
+    而非幺正矩阵会让输出偏离单位圆，因此不能直接作为封闭系统的量子门。
+  </p>
+
+  <h2>厄米矩阵、观测量与特征值</h2>
+  <p>
+    与自身伴随相等的矩阵 \(A^\dagger = A\) 称为<strong>厄米矩阵</strong>。
+    在量子力学中，可测量的物理量（<strong>观测量</strong>）用厄米矩阵表示。
+  </p>
+  <p>若矩阵 \(A\) 作用在非零态 <Ket label="v" /> 上只将其缩放 \(\lambda\) 倍：</p>
+  <p>{String.raw`\[ A|v\rangle = \lambda|v\rangle \]`}</p>
+  <p>
+    则称 <Ket label="v" /> 为<strong>特征态</strong>，\(\lambda\) 为<strong>特征值</strong>。
+    一般矩阵的特征值可能是复数，但<strong>厄米矩阵的所有特征值必为实数</strong>，且不同特征值对应的特征态相互正交，从而保证测量记录到的数值（如 +1、−1）必为实数。
+  </p>
+  <p>
+    \(Z\) 和 \(X\) 既是幺正矩阵（门）也是厄米矩阵（观测量）。
+    相比之下，<code>S = P(π/2)</code> 是幺正的但不是厄米的（\(S^\dagger \neq S\)），而 {String.raw`\(\operatorname{diag}(1, 0.5)\)`} 是厄米的但不是幺正的。
+  </p>
+  <ul>
+    <li><strong>观测量 \(Z\)</strong>：特征态 <Ket label="0" />（特征值 +1）和 <Ket label="1" />（特征值 −1）</li>
+    <li><strong>观测量 \(X\)</strong>：特征态 <Ket label="+" />（特征值 +1）和 <Ket label="−" />（特征值 −1）</li>
+  </ul>
+
+  <h2>期望值与测量概率的关系</h2>
+  <p>
+    设观测量 \(A\) 的标准正交特征基为 <Ket label="v_k" />（特征值 \(\lambda_k\)），测量 <Ket label="\psi" /> 得到 \(\lambda_k\) 的概率为 {String.raw`\(p_k = |\langle v_k|\psi\rangle|^2\)`}。
+    反复制备并测量同一状态所得结果的平均值称为<strong>期望值</strong> {String.raw`\(\langle A\rangle\)`}：
+  </p>
+  <p>{String.raw`\[ \langle A\rangle = \langle\psi|A|\psi\rangle = \sum_k \lambda_k\, p_k \]`}</p>
+  <p>对一般单量子比特态 {String.raw`\(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\)`}：</p>
+  <p>{String.raw`\[ \begin{gathered} \langle Z\rangle = |\alpha|^2 - |\beta|^2 = P(0) - P(1) \\[6pt] \langle X\rangle = 2\operatorname{Re}(\overline{\alpha}\beta) = P(+) - P(-) \end{gathered} \]`}</p>
+  <p>
+    对于 <code>Ry(θ)</code> 制备的状态 {String.raw`\(\cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`}，有 {String.raw`\(\langle Z\rangle = \cos\theta\)`}、{String.raw`\(\langle X\rangle = \sin\theta\)`}，正好对应布洛赫球极角 \(\theta\) 的 \(z\)、\(x\) 坐标<Sidenote id="obs-single-shot" numbered>期望值是多次测量的平均值：即使 ⟨Z⟩ = 0.5，单次测量也只会得到 +1 或 −1，永远不会直接测出 0.5。</Sidenote>。
+  </p>
+  <ObservableExpectationExplorer locale="zh-cn" />
+
+  <h2>动手实验：从电路概率计算期望值</h2>
+  <p>第一条电路直接在 0/1（Z 基）下查看 <code>Ry(π/3)</code>（\(\theta = 60^\circ\)）的概率。</p>
+  <qni-webgpu-circuit
+    max-wire-count="1" selected-step="1" show-state-panel="true"
+    palette={'["Ry(π/3)","Ry(π/2)","Ry(π)","H","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li><code>Probability</code> 显示 0 为 75%、1 为 25%，期望值 {String.raw`\(\langle Z\rangle = 0.75 - 0.25 = 0.5\)`}（\(\cos 60^\circ\)）。</li>
+    <li>把 <code>Ry(π/3)</code> 换成 <code>Ry(π/2)</code> 得到 50%/50%（\(\langle Z\rangle = 0\)），换成 <code>Ry(π)</code> 得到 1 为 100%（\(\langle Z\rangle = -1\)）。</li>
+  </ol>
+  <p>第二条电路在 <code>Ry(π/3)</code> 后加入 <code>H</code>，通过 0/1 概率读出 X 基（+/− 基）的概率。</p>
+  <qni-webgpu-circuit
+    max-wire-count="1" selected-step="2" show-state-panel="true"
+    palette={'["Ry(π/3)","Ry(π/2)","H","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li><code>Probability</code> 约为 93.3% 与 6.7%，差值约 0.866（\(\sin 60^\circ = \langle X\rangle\)）。</li>
+    <li>把 <code>Ry(π/3)</code> 换成 <code>Ry(π/2)</code> 得到 \(\langle X\rangle = +1\)；再在 <code>Ry(π/2)</code> 与 <code>H</code> 之间插入 <code>Z</code> 制备 <Ket label="−" />，确认 \(\langle X\rangle = -1\)。</li>
+  </ol>
+
+  <h2>小结</h2>
+  <p>
+    封闭系统的量子门是保持总概率为 1 的<strong>幺正矩阵</strong>（\(U^\dagger U = I\)），可测量物理量是具有实数特征值的<strong>厄米矩阵</strong>（\(A^\dagger = A\)）。
+    期望值 {String.raw`\(\langle A\rangle = \langle\psi|A|\psi\rangle\)`} 是特征值按测量概率加权的平均值。
+    至此我们学完了单量子比特的数学基础；下一章量子密码通信（BB84 协议）将利用 Z 基与 X 基的切换来检测窃听。
+  </p>
+
+  <h2>测验</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="幺正矩阵 $U$ 的定义条件是什么？"
+      answer="$U^\\dagger U = I$（方阵时与 $UU^\\dagger = I$ 等价）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="为什么封闭系统的量子门必须是幺正矩阵？"
+      answer="为了对任意输入都保持状态向量长度不变（总概率恒为 1）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="厄米矩阵 $A$ 的条件是什么？它的特征值有什么性质？"
+      answer="$A^\\dagger = A$，且所有特征值必为实数"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="请各举一个“幺正但非厄米”和“厄米但非幺正”的矩阵例子。"
+      answer="幺正但非厄米：$S = P(\\pi/2)$；厄米但非幺正：$\\operatorname{diag}(1, 0.5)$ 或 $0.5 I$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="观测量 $Z$ 对 $|0\\rangle$ 和 $|1\\rangle$ 的特征值分别是多少？"
+      answer="$|0\\rangle$ 为 $+1$，$|1\\rangle$ 为 $-1$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="若 $\\langle Z\\rangle = 0.5$，单次测量 $Z$ 会直接得到 0.5 吗？"
+      answer="不会，单次测量只能得到 $+1$ 或 $-1$，0.5 是多次测量的平均值"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="如何用左矢右矢表示状态 $|\\psi\\rangle$ 下观测量 $A$ 的期望值 $\\langle A\\rangle$？"
+      answer="$\\langle A\\rangle = \\langle\\psi|A|\\psi\\rangle = \\sum_k \\lambda_k p_k$"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>

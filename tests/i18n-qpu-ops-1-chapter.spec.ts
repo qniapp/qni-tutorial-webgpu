@@ -70,5 +70,5 @@ test('QPU Operations 1 language switcher, hreflang, and prev/next navigation wor
 
   await page.goto(pageUrl('en', 'gate_combination'), { waitUntil: 'load' })
   await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/no_cloning_theorem/`)
-  await expect(page.locator('.page-footer-next')).toHaveCount(0)
+  await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/en/amplitude_probability/`)
 })

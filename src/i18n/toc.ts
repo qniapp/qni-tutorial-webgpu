@@ -36,6 +36,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Combining Gates', slug: 'gate_combination' },
       ],
     },
+    {
+      title: '1-Qubit Math',
+      pages: [
+        { title: 'Amplitude Magnitude and Probability', slug: 'amplitude_probability' },
+        { title: 'Global and Relative Phase', slug: 'global_relative_phase' },
+        { title: 'Bases and Inner Products', slug: 'basis_inner_product' },
+        { title: 'Matrices and Adjoints', slug: 'matrix_adjoint' },
+        { title: 'Unitaries and Observables', slug: 'unitary_observable' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -69,6 +79,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'MEASUREMENT 指令', slug: 'measurement_operation' },
         { title: 'CLONE 指令！？', slug: 'no_cloning_theorem' },
         { title: '组合门', slug: 'gate_combination' },
+      ],
+    },
+    {
+      title: '单量子比特的数学',
+      pages: [
+        { title: '振幅长度与概率', slug: 'amplitude_probability' },
+        { title: '全局相位与相对相位', slug: 'global_relative_phase' },
+        { title: '基与内积', slug: 'basis_inner_product' },
+        { title: '矩阵与伴随', slug: 'matrix_adjoint' },
+        { title: '幺正矩阵与观测量', slug: 'unitary_observable' },
       ],
     },
   ],

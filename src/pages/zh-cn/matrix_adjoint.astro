@@ -1,0 +1,121 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import MatrixVectorExplorer from '../../components/MatrixVectorExplorer.astro'
+import AdjointBuilder from '../../components/AdjointBuilder.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="矩阵与伴随" description="用 2×2 矩阵表示单量子比特门，并用伴随矩阵构造逆操作" section="单量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+  <p>
+    在<a href={href('basis_inner_product', 'zh-cn')}>上一节</a>中，我们对右矢取复共轭并转置得到了左矢。
+    本节用 2×2 矩阵表示单量子比特门，并用同样的“转置＋复共轭”（<strong>伴随</strong>）构造逆操作。
+  </p>
+
+  <h2>用矩阵乘向量表示量子门</h2>
+  <p>
+    单量子比特门等价于用 2×2 矩阵左乘输入列向量 \((\alpha, \beta)^T\) 得到输出列向量 \((\alpha', \beta')^T\)：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \begin{pmatrix} u_{00} & u_{01} \\ u_{10} & u_{11} \end{pmatrix} \begin{pmatrix} \alpha \\ \beta \end{pmatrix} \\[4pt] = \begin{pmatrix} u_{00}\alpha + u_{01}\beta \\ u_{10}\alpha + u_{11}\beta \end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    矩阵有两种读法：按<strong>行</strong>看是计算输出分量的加权求和公式；按<strong>列</strong>看，第 1 列是 <Ket label="0" /> 的输出，第 2 列是 <Ket label="1" /> 的输出。
+    在下方切换量子门与输入状态试试看<Sidenote id="matrix-circle-dir" numbered>圆表示指针方向与 Qni 一致：相位 0° 朝正上，+90° 朝正左。</Sidenote>。
+  </p>
+  <MatrixVectorExplorer locale="zh-cn" />
+  <p>常见单量子比特门的矩阵如下（其中 <code>S = P(π/2)</code>，<code>S† = P(-π/2)</code>）：</p>
+  <p>{String.raw`\[ \begin{gathered} X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \\[6pt] H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad S=\begin{pmatrix}1&0\\0&i\end{pmatrix} \\[6pt] R_y(\theta)=\begin{pmatrix}\cos\tfrac{\theta}{2}&-\sin\tfrac{\theta}{2}\\\sin\tfrac{\theta}{2}&\cos\tfrac{\theta}{2}\end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    当输入为 <Ket label="1" /> 时，<code>Z</code> 和 <code>S</code> 只旋转 <Ket label="1" /> 的指针；由于此时 <Ket label="0" /> 振幅为 0，这只是全局相位变化，不会改变测量概率。
+  </p>
+
+  <h2>矩阵乘法与门的作用顺序</h2>
+  <p>
+    在电路中先施加门 <code>B</code> 再施加门 <code>A</code>，对状态 <Ket label="\psi" /> 的作用写作 {String.raw`\(A(B|\psi\rangle) = (AB)|\psi\rangle\)`}。
+    注意：<strong>电路图从左到右的顺序，在矩阵乘法中是从右到左的顺序</strong>。
+  </p>
+  <p>
+    矩阵乘积 \(AB\) 的每个元素由 \(A\) 的行与 \(B\) 的列逐项相乘求和得到。例如先 <code>Ry(π/3)</code> 后 <code>S</code> 的合成矩阵为：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} S\,R_y(\pi/3)=\begin{pmatrix}1&0\\0&i\end{pmatrix}\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{1}{2}&\tfrac{\sqrt{3}}{2}\end{pmatrix} \\[6pt] =\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{i}{2}&\tfrac{i\sqrt{3}}{2}\end{pmatrix} \end{gathered} \]`}</p>
+
+  <h2>伴随矩阵（共轭转置）与逆操作</h2>
+  <p>
+    把矩阵 \(U\) 的行与列互换（<strong>转置</strong> \(U^T\)）并对每个元素取复共轭，得到的矩阵称为<strong>伴随矩阵</strong>（共轭转置），记作 \(U^\dagger\)。
+    转置与共轭的先后顺序不影响结果；对列向量取伴随就是左矢 {String.raw`\((|\psi\rangle)^\dagger = \langle\psi|\)`}。
+  </p>
+  <p>
+    对于量子门矩阵（<strong>幺正矩阵</strong>），在 \(U\) 之后施加 \(U^\dagger\) 会得到单位矩阵 \(I\)，从而完全恢复原状态：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} U^\dagger U = U U^\dagger = I = \begin{pmatrix}1&0\\0&1\end{pmatrix} \\[6pt] U^\dagger(U|\psi\rangle)=|\psi\rangle \end{gathered} \]`}</p>
+  <p>在下方分步观察 <code>S</code>、<code>Ry(π/3)</code> 和 <code>S Ry(π/3)</code> 的转置与复共轭过程：</p>
+  <AdjointBuilder locale="zh-cn" />
+  <p>
+    <code>X</code>、<code>Z</code>、<code>H</code> 满足 \(U^\dagger = U\)（自身即逆操作），而 <code>S</code> 满足 \(S^\dagger = P(-\pi/2) \neq S\)。
+    两个矩阵乘积的伴随会反转顺序：{String.raw`\((AB)^\dagger = B^\dagger A^\dagger\)`}（先撤销后施加的 <code>A</code>，再撤销 <code>B</code>）。
+  </p>
+  <p>
+    并非所有矩阵的伴随都等于逆矩阵。例如 {String.raw`\(A = \tfrac{1}{2}I\)`} 的伴随仍是 {String.raw`\(\tfrac{1}{2}I\)`}，{String.raw`\(A^\dagger A = \tfrac{1}{4}I \neq I\)`}，其逆矩阵为 \(A^{-1} = 2I\)。
+    {String.raw`\(U^\dagger = U^{-1}\)`} 是幺正矩阵独有的性质。
+  </p>
+
+  <h2>动手实验：在电路中验证 S 与 S† 相互抵消</h2>
+  <p>下方电路依次执行 <code>H → S → S† → H</code>（其中 <code>S = P(π/2)</code>，<code>S† = P(-π/2)</code>）。</p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="4"
+    show-state-panel="true"
+    palette={'["H","S","S†","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["H"],["S"],["S†"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>不编辑电路直接观察最终状态，确认回到 100% 得到 <Ket label="0" />。</li>
+    <li>依次点击每个门下方，观察 <code>S</code> 把 <Ket label="1" /> 的指针左转 90°，<code>S†</code> 再把它转回正上方。</li>
+    <li>将 <code>S†</code> 拖出电路，先预测最终 0/1 概率再验证。</li>
+  </ol>
+
+  <h2>小结</h2>
+  <p>
+    单量子比特门用 2×2 矩阵表示，电路从左到右对应矩阵从右到左相乘。
+    共轭转置得到的伴随矩阵 \(U^\dagger\) 对幺正门给出逆操作（\(U^\dagger U = I\)），且乘积伴随反转顺序 \((AB)^\dagger = B^\dagger A^\dagger\)。
+    下一节<a href={href('unitary_observable', 'zh-cn')}>幺正矩阵与观测量</a>将对比幺正门矩阵与厄米观测量矩阵。
+  </p>
+
+  <h2>测验</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="单量子比特门矩阵的第 1 列和第 2 列分别表示什么？"
+      answer="第 1 列是作用在 $|0\\rangle$ 上的输出，第 2 列是作用在 $|1\\rangle$ 上的输出"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="在电路中先施加门 $B$ 再施加门 $A$，对状态 $|\\psi\\rangle$ 的矩阵乘法怎么写？"
+      answer="$AB|\\psi\\rangle$（从右向左作用）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="构造伴随矩阵 $U^\\dagger$ 需要哪两个操作？"
+      answer="转置（行列互换）与逐元素取复共轭"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="矩阵 $A = \\begin{pmatrix}1 & i \\\\ 2 & 0\\end{pmatrix}$ 的伴随矩阵 $A^\\dagger$ 是什么？"
+      answer="$\\begin{pmatrix}1 & 2 \\\\ -i & 0\\end{pmatrix}$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="$S = P(\\pi/2)$ 的伴随 $S^\\dagger$ 等于哪个相位门？"
+      answer="$P(-\\pi/2)$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="两个矩阵乘积的伴随 $(AB)^\\dagger$ 展开后是什么？"
+      answer="$B^\\dagger A^\\dagger$（顺序反转）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="对任意可逆矩阵 $A$，伴随 $A^\\dagger$ 一定等于逆矩阵 $A^{-1}$ 吗？"
+      answer="不一定（例如 $A = 0.5 I$ 的伴随是 $0.5 I$，逆矩阵是 $2I$）；只有幺正矩阵满足 $U^\\dagger = U^{-1}$"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>

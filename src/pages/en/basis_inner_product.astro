@@ -1,0 +1,136 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import BasisProjectionExplorer from '../../components/BasisProjectionExplorer.astro'
+import InnerProductExplorer from '../../components/InnerProductExplorer.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Bases and Inner Products" description="Reading quantum states in different bases and computing probabilities with complex inner products" section="1-Qubit Math" locale="en" hasMath hasCircuit>
+  <p>
+    In the <a href={href('global_relative_phase', 'en')}>previous section</a>, applying <code>H</code> before measurement turned relative phase into probability.
+    Here we formalize that operation as switching to a different <strong>basis</strong> and reading components with an <strong>inner product</strong>.
+  </p>
+
+  <h2>Reading the Same State Along Different Axes (Bases)</h2>
+  <p>
+    Any 1-qubit state can be written uniquely as a linear combination of two reference states.
+    A pair of mutually perpendicular unit-length reference vectors is called an <strong>orthonormal basis</strong>.
+    The standard measurement pair <Ket label="0" /> and <Ket label="1" /> is the <strong>0/1 basis (Z basis)</strong>, while <Ket label="+" /> and <Ket label="−" /> form the <strong>+/− basis (X basis)</strong>.
+  </p>
+  <p>
+    The figure below draws a real-amplitude state as a unit arrow at angle \(t\) with components \((\cos t, \sin t)\)<Sidenote id="basis-real-plane" numbered>This is a 2D plane of real amplitudes, not the 3D Bloch sphere: <Ket label="0" /> lies at 0°, <Ket label="+" /> at 45°, and <Ket label="1" /> at 90°.</Sidenote>.
+    Switching between the 0/1 basis and the +/− basis leaves the state arrow untouched and changes only its projections (components) onto the chosen axes.
+  </p>
+  <BasisProjectionExplorer locale="en" />
+  <p>
+    At \(t = 30^\circ\), the components in the 0/1 basis are about 0.866 and 0.500 (squares 75% and 25%), whereas in the +/− basis they are about 0.966 and 0.259 (squares 93.3% and 6.7%).
+    In either basis, the squared components sum to 1 (100%).
+  </p>
+
+  <h2>State Vectors and Orthonormal Bases</h2>
+  <p>
+    Writing <Ket label="0" /> and <Ket label="1" /> as column vectors lets us write any 1-qubit state as a 2-entry column vector (a <strong>ket</strong>):
+  </p>
+  <p>{String.raw`\[ \begin{gathered} |0\rangle=\begin{pmatrix}1\\0\end{pmatrix},\quad |1\rangle=\begin{pmatrix}0\\1\end{pmatrix} \\[6pt] |\psi\rangle=\alpha|0\rangle+\beta|1\rangle=\begin{pmatrix}\alpha\\\beta\end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    In the same notation, the +/− basis (X basis) states are:
+  </p>
+  <p>{String.raw`\[ |+\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix},\quad |-\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix} \]`}</p>
+
+  <h2>Bras and Complex Inner Products</h2>
+  <p>
+    The overlap between two states <Ket label="a" /> and <Ket label="b" /> is measured by their <strong>inner product</strong> {String.raw`\(\langle a|b\rangle\)`}.
+    Taking the complex conjugate of each entry of <Ket label="a" /> and laying it out as a row vector produces the <strong>bra</strong> {String.raw`\(\langle a| = (\overline{a_0},\, \overline{a_1})\)`}, which we multiply component-wise with <Ket label="b" /> and sum:
+  </p>
+  <p>{String.raw`\[ \langle a|b\rangle=\overline{a_0}\,b_0+\overline{a_1}\,b_1 \]`}</p>
+  <p>
+    Conjugating the left vector ensures that any normalized state's inner product with itself is real and equal to 1: {String.raw`\(\langle a|a\rangle = |a_0|^2 + |a_1|^2 = 1\)`}.
+    Without conjugation, an imaginary component \(0.707i\) would contribute \((0.707i)^2 = -0.5\) instead of \(+0.5\).
+  </p>
+  <p>
+    Distinct states in an orthonormal basis have inner product 0 (they are <strong>orthogonal</strong>): {String.raw`\(\langle +|-\rangle = \tfrac{1}{2} - \tfrac{1}{2} = 0\)`}, while {String.raw`\(\langle +|+\rangle = \langle -|-\rangle = 1\)`}.
+  </p>
+  <p>
+    Explore the inner product of two states {String.raw`\((\cos(\theta/2),\, e^{i\varphi}\sin(\theta/2))\)`} below as the tip-to-tail sum of two complex vectors<Sidenote id="inner-complex-plane" numbered>This diagram uses the standard complex plane (real right, imaginary up), rotated 90° from Qni's phase needle (0° straight up).</Sidenote>.
+  </p>
+  <InnerProductExplorer locale="en" />
+  <p>
+    Under "Same state (\(\varphi = 90^\circ\))", conjugating the left state flips the sign of the imaginary part so Term 2 becomes \(+0.5\) and the sum stays 1 (100%).
+    Under "Orthogonal (<Ket label="+" /> & <Ket label="−" />)", Term 1 (\(+0.5\)) and Term 2 (\(-0.5\)) cancel at the origin (0%).
+  </p>
+
+  <h2>Squared Inner Product and Measurement Probability</h2>
+  <p>
+    When a normalized state <Ket label="b" /> is measured in an orthonormal basis containing <Ket label="a" />, the probability of obtaining outcome <Ket label="a" /> is {String.raw`\(|\langle a|b\rangle|^2\)`}.
+    In the +/− basis, the components of <Ket label="\psi" /> are:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} c_+=\langle +|\psi\rangle=\frac{\alpha+\beta}{\sqrt{2}} \\[6pt] c_-=\langle -|\psi\rangle=\frac{\alpha-\beta}{\sqrt{2}} \end{gathered} \]`}</p>
+  <p>
+    Applying <code>H</code> once maps <Ket label="\psi" /> to amplitudes \(c_+\) and \(c_-\) on <Ket label="0" /> and <Ket label="1" /><Sidenote id="basis-vs-h" numbered>Switching basis in the diagram changes only the axes used to read a fixed state; applying <code>H</code> in a circuit physically transforms the state so standard 0/1 measurement reads the +/− components.</Sidenote>.
+    Thus applying <code>H</code> before 0/1 measurement yields the exact probabilities of measuring in the X (+/−) basis.
+  </p>
+
+  <h2>Hands-On: Verify Basis Change in a Circuit</h2>
+  <p>
+    Prepare the \(t = 30^\circ\) state (\(\alpha \approx 0.866, \beta = 0.5\)) using <code>Ry(π/3)</code> (\(\theta = 60^\circ = 2t\)) and check the probabilities after <code>H</code>.
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="2"
+    show-state-panel="true"
+    palette={'["H","Ry(π/3)","Ry(π/2)","Ry(-π/2)","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>Without editing, verify that after <code>H</code> the probabilities are about 93.3% for 0 and 6.7% for 1, matching the +/− basis readout in the first figure.</li>
+    <li>Click just below <code>Ry(π/3)</code> to confirm that before <code>H</code> the probabilities are 75% and 25% (the 0/1 basis readout).</li>
+    <li>Replace <code>Ry(π/3)</code> with <code>Ry(π/2)</code> to prepare <Ket label="+" /> (100% <code>0</code> after <code>H</code>), and with <code>Ry(-π/2)</code> to prepare <Ket label="−" /> (100% <code>1</code> after <code>H</code>).</li>
+  </ol>
+
+  <h2>Summary</h2>
+  <p>
+    The same quantum state has different components depending on which orthonormal basis (Z or X) you read it in.
+    Taking the complex conjugate and transposing a ket to a bra gives the inner product {String.raw`\(\langle a|b\rangle\)`}, whose squared magnitude gives measurement probability.
+    In the next section, <a href={href('matrix_adjoint', 'en')}>Matrices and Adjoints</a>, we extend this conjugate-transpose operation to matrices to invert quantum gates.
+  </p>
+
+  <h2>Quiz</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="In the column vector $|\\psi\\rangle = (\\alpha, \\beta)^T$, which basis state does each entry correspond to?"
+      answer="$\\alpha$ is the amplitude of $|0\\rangle$ and $\\beta$ is the amplitude of $|1\\rangle$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="How do you construct the bra $\\langle a|$ from the ket $|a\\rangle = (a_0, a_1)^T$?"
+      answer="Take the complex conjugate of each entry and transpose into a row vector $(\\overline{a_0}, \\overline{a_1})$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Why is the left vector conjugated in the inner product $\\langle a|b\\rangle$?"
+      answer="So that $\\langle a|a\\rangle = |a_0|^2 + |a_1|^2$ is always real and equal to 1 for any normalized state"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the inner product of two orthogonal states?"
+      answer="$0$ (for example, $\\langle +|-\\rangle = 0$)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="When measuring $|b\\rangle$ in an orthonormal basis containing $|a\\rangle$, what is the probability of outcome $|a\\rangle$?"
+      answer="$|\\langle a|b\\rangle|^2$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="If $\\langle +|\\psi\\rangle = 0.5 + 0.5i$, what is the probability of measuring $+$ in the $+/$− basis?"
+      answer="$0.5^2 + 0.5^2 = 0.5$ (50%)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Which gate do you apply immediately before standard 0/1 measurement to measure in the X (+/−) basis?"
+      answer="The $H$ gate"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>
