@@ -1,0 +1,154 @@
+---
+import AmplificationIllustration from '../../components/AmplificationIllustration.astro'
+import CircleFigure from '../../components/CircleFigure.astro'
+import RelativePhaseExplorer from '../../components/RelativePhaseExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Phase" description="The angular parameter of a qubit" section="Qubits" locale="en" hasMath hasCircuit>
+
+<p>
+  The longitude angle on the Bloch sphere from the previous section is called <strong>phase</strong>.
+  Here we explore what phase does—even when probabilities alone cannot show it.
+</p>
+
+<h2>What Is Phase?</h2>
+
+<p>
+  In Qni's circle notation, the clock-hand-like line drawn inside each circle shows the phase of that state.
+  Hover over a circle (or tap it on mobile) to inspect its amplitude, probability, and phase values.
+</p>
+
+<CircleFigure>
+  <div class="flex justify-center space-x-2">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</CircleFigure>
+
+<p>
+  In Qni's circle notation, straight up (12 o'clock) is \(0^\circ\), and positive angles rotate counterclockwise.
+  Phase is periodic—rotating by \(2\pi\) (\(360^\circ\)) returns the needle to the same direction—and Qni's popup displays it in the range \(-180^\circ\) to \(+180^\circ\).
+</p>
+
+<h2>Global Phase and Relative Phase</h2>
+
+<p>
+  In quantum computing, only the <strong>relative phase</strong>—the angle difference between <Ket label="0" /> and <Ket label="1" />—has physical meaning.
+  Adding the same angle to every amplitude changes the <strong>global phase</strong>, which leaves all measurement outcomes unchanged.
+</p>
+
+<p>
+  For example, the right pair of circles below is obtained from the left pair by adding a global phase of \(+45^\circ\).
+  Because the phase difference of <Ket label="1" /> relative to <Ket label="0" /> is \(-\pi/2\) (\(-90^\circ\)) in both pairs, they look different visually but represent the exact same physical state.
+</p>
+
+<CircleFigure>
+  <div class="phase-eq">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <span class="eq-sign">=</span>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5 - 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</CircleFigure>
+
+<RelativePhaseExplorer mode="global" locale="en" />
+
+<RelativePhaseExplorer mode="relative" locale="en" />
+
+<h2>How Probability and Phase Relate</h2>
+
+<p>
+  In a superposition state, measurement probabilities (\(0\) to \(1\)) and relative phase can be adjusted independently.
+  However, when a state's probability is \(0\%\) (amplitude \(0\)), the needle has zero length, so its phase is undefined.
+</p>
+
+<p>
+  Measuring a qubit as <Ket label="0" /> or <Ket label="1" /> destroys both the prior probability distribution and phase information, leaving the qubit definitely in <Ket label="0" /> or <Ket label="1" />.
+  When you measure 0 or 1 directly, probability determines how likely each outcome is, whereas phase has no direct effect.
+  Then what is phase actually good for?
+</p>
+
+<h2>What Phase Is Used For</h2>
+
+<p>
+  One use is encoding data.
+  Just like the thought experiment of encoding data into probabilities in <a href={href('p_bit', 'en')}>Probabilistic Bits</a>, numbers can be converted into angles and stored in phases.
+  Real hardware has control-precision limits and you cannot read phase directly via measurement, yet phase can still participate in computation through interference without measuring.
+</p>
+
+<p>
+  Another use is indirectly steering probabilities.
+  In a quantum search algorithm introduced later<Sidenote id="grover" numbered>Grover's algorithm. See the 1-million-card search example in <a href={href('', 'en')}>Getting Started</a>.</Sidenote>, the target item is marked by flipping its phase by \(180^\circ\).
+  Right after marking, every item still has the same probability—but repeating amplitude interference (reflection) causes only the marked item's probability to grow.
+</p>
+
+<figure>
+  <AmplificationIllustration locale="en" />
+</figure>
+
+<h2>Manipulate Probability and Phase with QPU Instructions</h2>
+
+<p>
+  Drag and drop QPU instructions from the palette onto the circuit to watch how the probabilities and phases of <Ket label="0" /> and <Ket label="1" /> respond.
+  Start by placing <code>H</code> to create a 50%/50% superposition, then add <code>Z</code> or <code>P(π/2)</code> to see phase rotate without changing probabilities.
+  Compare that with placing <code>X</code>, <code>Ry(π/2)</code>, or <code>X^½</code>.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\",\"Y\",\"Z\",\"P(π/2)\",\"X^½\",\"Rx(π/2)\",\"Ry(π/2)\",\"Rz(π/2)\"]"} circuit={'{"cols":[["|0>"]]}'}></qni-webgpu-circuit>
+
+<p>
+  In the next section, we will bring together the rules of circle notation so you can read probability (area) and phase (needle direction) at a glance.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In Qni's circle notation, what does the clock-hand-like line represent?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/phase/phase_needle.svg"
+    answer="Phase"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which direction is positive for phase rotation, and after how many degrees does the needle return to its starting direction?"
+    answer="Counterclockwise is positive, and it returns after 360° (2π)"
+  ></orbit-prompt>
+  <orbit-prompt cloze="In quantum computing, only the {relative phase} (the phase difference between |0⟩ and |1⟩) matters; changing the {global phase} shared by all amplitudes does not affect measurement outcomes">
+  </orbit-prompt>
+  <orbit-prompt
+    question="If you rotate both the |0⟩ and |1⟩ needles by the same angle, what happens to the relative phase?"
+    answer="It stays unchanged"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens to the prior probabilities and phase when you measure a qubit as 0 or 1?"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/phase/phase_needle.svg"
+    answer="The prior probability distribution and phase information are lost, and the qubit settles into either |0⟩ or |1⟩"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/phase/phase_measured_0_100.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When measuring 0 or 1 directly, does phase directly affect the probability of each outcome?"
+    answer="No, it has no direct effect"
+  ></orbit-prompt>
+  <orbit-prompt cloze="The two main uses of phase are {encoding data} and {indirectly manipulating probabilities}">
+  </orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .flex { display:flex; } .flex-row { flex-direction:row; }
+  .items-center { align-items:center; } .justify-center { justify-content:center; }
+  .space-x-2 { gap:8px; }
+  .phase-eq { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:16px; }
+  .eq-sign { font-weight:600; color:#575653; }
+  .flex :global(qubit-circle), .phase-eq :global(qubit-circle) { margin-right:0; flex:none; }
+  @media (max-width: 360px) {
+    .phase-eq { flex-direction:column; gap:8px; }
+  }
+</style>

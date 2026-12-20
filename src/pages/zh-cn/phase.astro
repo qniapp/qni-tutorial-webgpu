@@ -1,0 +1,154 @@
+---
+import AmplificationIllustration from '../../components/AmplificationIllustration.astro'
+import CircleFigure from '../../components/CircleFigure.astro'
+import RelativePhaseExplorer from '../../components/RelativePhaseExplorer.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="相位" description="量子比特所拥有的角度参数" section="量子比特" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  上一节中对应布洛赫球经度的角度称为<strong>相位</strong>（phase）。
+  本节我们来看看仅凭概率无法察觉的相位究竟起什么作用。
+</p>
+
+<h2>什么是相位</h2>
+
+<p>
+  在 Qni 的圆圈表示中，圆内部画出的像表针一样的线段，就是各个状态所拥有的相位。
+  将鼠标悬停在圆上（手机端点击圆），即可查看振幅、概率与相位的数值。
+</p>
+
+<CircleFigure>
+  <div class="flex justify-center space-x-2">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</CircleFigure>
+
+<p>
+  在 Qni 的圆圈表示中，正上方（12 点钟方向）为 \(0^\circ\)，逆时针方向为正方向旋转。
+  角度是周期量，旋转 \(2\pi\)（\(360^\circ\)）后会回到原来的方向；Qni 的弹窗会在 \(-180^\circ \sim +180^\circ\) 范围内显示相位。
+</p>
+
+<h2>全局相位与相对相位</h2>
+
+<p>
+  在量子计算中真正有意义的，只是 <Ket label="0" /> 与 <Ket label="1" /> 之间的相位差，即<strong>相对相位</strong>。
+  给所有振幅同时加上相同角度的变化称为<strong>全局相位</strong>，改变全局相位并不会改变任何测量结果。
+</p>
+
+<p>
+  例如下面两组状态中，右边是在左边整体的基础上同时加上了 \(+45^\circ\) 的全局相位。
+  以 <Ket label="0" /> 为基准，<Ket label="1" /> 的相位差（相对相位）在两组中都是 \(-\pi/2\)（\(-90^\circ\)），因此虽然外观不同，但在物理上表示完全相同的状态。
+</p>
+
+<CircleFigure>
+  <div class="phase-eq">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <span class="eq-sign">=</span>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5 - 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</CircleFigure>
+
+<RelativePhaseExplorer mode="global" locale="zh-cn" />
+
+<RelativePhaseExplorer mode="relative" locale="zh-cn" />
+
+<h2>概率与相位的关系</h2>
+
+<p>
+  在叠加态中，测量结果的概率（\(0 \sim 1\)）和相对相位是可以独立调节的参数。
+  但当概率为 \(0\%\)（振幅为 \(0\)）时，表针长度为 \(0\)，此时相位没有定义。
+</p>
+
+<p>
+  对量子比特按 <Ket label="0" /> 或 <Ket label="1" /> 进行测量时，测量前的概率分布与相位信息都会消失，状态确定为 <Ket label="0" /> 或 <Ket label="1" /> 之一。
+  直接测量 0 或 1 时，概率直接决定各自出现的可能性，而相位不会产生直接影响。
+  那么相位到底有什么用呢？
+</p>
+
+<h2>相位的用途</h2>
+
+<p>
+  用途之一是数据编码。
+  就像在<a href={href('p_bit', 'zh-cn')}>概率比特</a>一节中“把数据编入概率”的思想实验一样，也可以将数值转换为角度编入相位。
+  尽管现实设备受限于控制精度，也无法通过测量直接读出相位，但在不测量的前提下可以通过干涉等运算来利用这些信息。
+</p>
+
+<p>
+  另一个用途是间接操纵概率。
+  在后续将介绍的量子搜索算法<Sidenote id="grover" numbered>格罗弗算法（Grover's algorithm）。关于其特点请参阅“<a href={href('', 'zh-cn')}>前言</a>”中 100 万张卡片的例子。</Sidenote>中，算法会只把目标项的相位翻转 \(180^\circ\) 以做标记。
+  刚做好标记时所有项的概率依然相同，但随后反复执行振幅干涉（翻转反射操作），只有被标记项的概率会不断凸显出来。
+</p>
+
+<figure>
+  <AmplificationIllustration locale="zh-cn" />
+</figure>
+
+<h2>用 QPU 指令操作概率与相位</h2>
+
+<p>
+  把面板中的 QPU 指令拖放到电路里，观察 <Ket label="0" /> 与 <Ket label="1" /> 的概率和相位如何变化。
+  先放入 <code>H</code> 构造 50%/50% 的叠加态，再接着放上 <code>Z</code> 或 <code>P(π/2)</code>，可以看到概率不变、只有相位在旋转。
+  也可以和放入 <code>X</code>、<code>Ry(π/2)</code>、<code>X^½</code> 时的变化对比看看。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"H\",\"X\",\"Y\",\"Z\",\"P(π/2)\",\"X^½\",\"Rx(π/2)\",\"Ry(π/2)\",\"Rz(π/2)\"]"} circuit={'{"cols":[["|0>"]]}'}></qni-webgpu-circuit>
+
+<p>
+  下一节我们将梳理“圆圈表示”的规则，让你一眼读懂概率（圆面积）与相位（表针方向）。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在 Qni 的圆圈表示中，像表针一样的线段代表什么？"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/phase/phase_needle.svg"
+    answer="相位"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="相位向哪个方向旋转为正，旋转多少度后回到原来的方向？"
+    answer="逆时针为正，旋转 360°（2π）后回到原方向"
+  ></orbit-prompt>
+  <orbit-prompt cloze="量子计算中有意义的是 |0⟩ 与 |1⟩ 的相位差即{相对相位}，改变全体共有的{全局相位}不会影响测量结果">
+  </orbit-prompt>
+  <orbit-prompt
+    question="将 |0⟩ 和 |1⟩ 的表针同时旋转相同角度时，相对相位会怎么变化？"
+    answer="保持不变"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="按 0 或 1 测量量子比特时，测量前的概率分布和相位会怎样？"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/phase/phase_needle.svg"
+    answer="测量前的概率分布和相位信息消失，状态确定为 |0⟩ 或 |1⟩ 之一"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/phase/phase_measured_0_100.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="直接测量 0 或 1 时，相位是否会直接影响各自出现的概率？"
+    answer="不会直接影响"
+  ></orbit-prompt>
+  <orbit-prompt cloze="相位的两大主要用途是{数据编码}和{间接操纵概率}">
+  </orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .flex { display:flex; } .flex-row { flex-direction:row; }
+  .items-center { align-items:center; } .justify-center { justify-content:center; }
+  .space-x-2 { gap:8px; }
+  .phase-eq { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:16px; }
+  .eq-sign { font-weight:600; color:#575653; }
+  .flex :global(qubit-circle), .phase-eq :global(qubit-circle) { margin-right:0; flex:none; }
+  @media (max-width: 360px) {
+    .phase-eq { flex-direction:column; gap:8px; }
+  }
+</style>

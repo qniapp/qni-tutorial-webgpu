@@ -1,0 +1,152 @@
+---
+import ProbabilityLineExplorer from '../../components/ProbabilityLineExplorer.astro'
+import ProbabilisticBitLab from '../../components/ProbabilisticBitLab.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Probabilistic Bits" description="Bits with probabilistic states and how measurement works" section="Qubits" locale="en">
+
+
+<p>
+  When you measure a quantum computer, outcomes appear according to probabilities<Sidenote id="what-qpu-do-faster" numbered>See <a href={href('what_qpu_do_faster', 'en')}>What Are QPUs Good At?</a></Sidenote>.
+  Before moving on to qubits, let's get comfortable with a simpler bit governed purely by probability.
+</p>
+
+<h2>Classical Bits</h2>
+
+<p>
+  The bits in everyday computers (also called <strong>classical bits</strong><Sidenote id="classical-bit" numbered>By analogy with quantum mechanics and classical mechanics, when we call a quantum computer's bit a qubit, we call a conventional computer's bit a classical bit.</Sidenote>) always hold a definite value of either 0 or 1.
+  You can only read 0 or 1 from a classical bit, and even in the middle of a computation its state is always definitely 0 or definitely 1.
+</p>
+
+<h2>Probability</h2>
+
+<p>
+  Probability quantifies how likely an event is to happen—for example, "a 10% chance of snow on New Year's Day" or "an 80% chance of a typhoon making landfall."
+  A certain event has a probability of 100%, and an impossible event has a probability of 0%.
+</p>
+
+<p>
+  As a familiar example, consider a coin toss (assuming the coin always lands either heads or tails).
+  If you flip the coin and cover it with your hand without looking, the hidden coin has two possible outcomes: heads or tails.
+  For a fair coin, both heads and tails have a 50% probability.
+  In theory, there are infinitely many variations—such as a biased coin (60.8% heads, 39.2% tails) or a double-tailed trick coin (0% heads, 100% tails).
+</p>
+
+<p>
+  Because the probabilities of heads and tails always add up to 100%<Sidenote id="probability-100" numbered>In probability theory, the probabilities of mutually exclusive events that cover all possibilities always sum to 100%.</Sidenote>, every possible pair of probabilities lies on the line segment in the graph below.
+  The horizontal axis is the probability of heads (0–100%), and the vertical axis is the probability of tails (0–100%).
+  Any coin's probability distribution corresponds to a single point on this segment.
+</p>
+
+<ProbabilityLineExplorer mode="coin" initial={50} locale="en" />
+
+<h2>Probabilistic Bits</h2>
+
+<p>
+  In this tutorial, we call a model that represents a bit's state by assigning probabilities to 0 and 1 a <strong>probabilistic bit</strong>.
+  During a computation, you can picture a probabilistic bit like a flipped coin hidden under your hand before you peek.
+  Mapping heads to 0 and tails to 1, a probabilistic bit can hold a probabilistic state (a probability distribution) such as "60% chance of 0 and 40% chance of 1."
+</p>
+
+<p>
+  Reading out a value after computation is called <strong>measurement</strong>.
+  Once measured, the probabilities collapse to 100% or 0%, yielding a single definite value—either 0 or 1.
+  In other words, after measurement it is indistinguishable from a classical bit.
+  Because a single measurement cannot reveal the original probabilities, you have to prepare the same state and measure it many times to estimate the underlying percentages.
+</p>
+
+<p>
+  Can we compute with such probabilistic bits?
+  The idea behind probabilistic bits is to carry out calculations while keeping uncertainty represented numerically.
+  For instance, applying a <strong>NOT (flip)</strong> operation that swaps 0 and 1 to a bit in the state "60% for 0, 40% for 1" transforms it into "40% for 0, 60% for 1" without measuring it.
+  Try the simulator below to flip the state and see how the observed counts change as you increase the number of measurements from 1 to 1,000.
+</p>
+
+<ProbabilisticBitLab initial={60} locale="en" />
+
+<h2>Possible States of a Probabilistic Bit</h2>
+
+<p>
+  Relabeling "heads" as 0 and "tails" as 1 on the earlier graph lets us compare the states available to classical bits and probabilistic bits.
+  Because a classical bit can only be definitely 0 or definitely 1, it occupies only the two endpoints of the segment: (100%, 0%) and (0%, 100%).
+</p>
+
+<ProbabilityLineExplorer mode="comparison" initial={60} locale="en" />
+
+<p>
+  A probabilistic bit, by contrast, can occupy any point along the segment—in theory, infinitely many states.
+  The two endpoints correspond to classical bits, while the continuum of points between them represents states unique to probabilistic bits.
+</p>
+
+<p>
+  Let's do a mathematical thought experiment to see how finely a state can be specified.
+  Since probabilities are real numbers, in theory you could specify the probability of 0 as a binary fraction like <code>0.11001001011…</code> to arbitrary precision.
+  On paper, you could even encode the binary data of every Wikipedia article, every YouTube video, and every cat photo on the internet into the digits after the binary point.
+</p>
+
+<figure>
+  <img
+    src={`${base}images/en/p-bit/probability_data_encoding.svg`}
+    alt="Thought experiment packing a huge sequence of 0s and 1s into the binary digits of a probability: all Wikipedia articles, all YouTube videos, and all cat photos mapped to a binary fraction 0.11001001011… as a point on the segment—yet measurement still yields only a single 0 or 1."
+  />
+</figure>
+
+<p>
+  Of course, no real physical device lets you pack and freely manipulate that much data in a single bit.
+  Physical control precision and noise impose strict limits, and measurement still returns only a single bit: 0 or 1.
+  Moreover, having infinitely many continuous states is also true of classical randomized computation and does not by itself make a quantum computer faster.
+  The real keys to quantum speedups—amplitudes and <em>interference</em>—are what we will learn step by step in the sections ahead.
+</p>
+
+<p>
+  Probabilistic bits provide the foundation for understanding qubits.
+  Like a probabilistic bit, measuring a qubit yields 0 or 1 according to probabilities, but before measurement its state is described by <em>amplitudes</em> rather than probabilities directly, giving rise to uniquely quantum phenomena such as <strong>superposition</strong> and interference.
+  In the next section, we will visualize these states using Qni's circle notation.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="By analogy with quantum and classical mechanics, conventional bits are called {classical bits}">
+  </orbit-prompt>
+  <orbit-prompt
+    question="How many states can a single classical bit hold?"
+    answer="2 (0 and 1)"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="A bit that holds a probabilistic state such as 60% chance of 0 and 40% chance of 1 is called a {probabilistic bit}"
+  >
+  </orbit-prompt>
+  <orbit-prompt
+    question="If a probabilistic bit has a 70% probability of yielding 0, what is its probability of yielding 1?"
+    answer="30%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In theory, how many states can a single probabilistic bit hold?"
+    answer="Infinitely many"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What value do you get from a single measurement of one probabilistic bit?"
+    answer="Either 0 or 1"
+  >
+  </orbit-prompt>
+  <orbit-prompt
+    question="Can you determine a probabilistic bit's original probabilities from a single measurement?"
+    answer="No (you only obtain a single 0 or 1)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens to a probabilistic bit with 60% for 0 and 40% for 1 when you apply a NOT (flip) operation?"
+    answer="It becomes 40% for 0 and 60% for 1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If you plot a probabilistic bit's state with the probability of 0 on the horizontal axis and 1 on the vertical axis, what shape do all possible states form?"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/en/p-bit/p_bit_line_01.svg"
+    answer="A downward-sloping line segment connecting (100%, 0%) and (0%, 100%)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

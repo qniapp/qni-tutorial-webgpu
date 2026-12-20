@@ -1,0 +1,168 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import SuperpositionCircleExplorer from '../../components/SuperpositionCircleExplorer.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="叠加态" description="用圆圈表示直观理解叠加态" section="量子比特" locale="zh-cn" hasMath>
+
+
+<p>
+  在 Qni 中，量子比特的叠加态用两个圆圈来表示。
+  本节先掌握概率与符号的读法，下一节再看它与概率比特的区别。
+</p>
+
+<h2>用圆圈表示观察叠加态</h2>
+
+<p>
+  当 1 个量子比特处于 0 和 1 的叠加态时，Qni 会像下面这样并排显示两个圆圈。
+</p>
+
+<div class="my-5 flex flex-row items-center justify-center">
+  <div class="flex flex-row space-x-2">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+  </div>
+</div>
+
+<p>
+  左边的圆对应测得 0 的状态，右边的圆对应测得 1 的状态。
+  将外圈视为 100% 时，<strong>内部蓝色圆的面积占比</strong>表示各自出现的概率。
+  上面的例子中两个内圆面积各占一半，因此测量时得到 0 和 1 的概率各为 50%。
+  将鼠标悬停在圆上（手机端点击圆）即可查看具体概率。
+</p>
+
+<h2>狄拉克右矢（Ket）</h2>
+
+<p>
+  圆下方的 <Ket label="0" /> 和 <Ket label="1" /> 是量子力学和量子计算中常用的符号，称为<strong>狄拉克右矢</strong>（或简称<strong>右矢 / ket</strong>）。
+  它们分别表示“测量时必然得到 0 的状态”和“测量时必然得到 1 的状态”。
+  后续章节会作为向量深入讲解，现在先将它们当作区分确定 0 状态和 1 状态的标签即可。
+</p>
+
+<h2>各种概率组合</h2>
+
+<p>
+  只要 <Ket label="0" /> 和 <Ket label="1" /> 的概率各自在 0%〜100% 之间且总和为 100%，就可以取任意组合。
+  拖动下方滑块，观察两个内圆的面积如何联动变化（在 50% 时因为是面积占一半，半径看起来会大于一半）。
+</p>
+
+<SuperpositionCircleExplorer initial={50} locale="zh-cn" />
+
+<p>下面列出几种典型组合：</p>
+
+<div class="my-5">
+  <table>
+    <thead>
+      <tr>
+        <th>状态（概率）</th>
+        <th>圆圈表示</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 为 100%，<Ket label="1" /> 为 0%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="1.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 为 0%，<Ket label="1" /> 为 100%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.0" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="1.0" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 与 <Ket label="1" /> 各为 50%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="align-middle"><Ket label="0" /> 为 80%，<Ket label="1" /> 为 20%</td>
+        <td>
+          <div class="flex flex-row space-x-2">
+            <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+            <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-hide-phase data-show-popup-probability></qubit-circle>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  表格第 1 行和第 2 行在测量时会像经典比特一样得到确定的 0 或 1。
+  我们将 <Ket label="0" /> 占 100% 的状态简称为“状态 <Ket label="0" />”，将 <Ket label="1" /> 占 100% 的状态简称为“状态 <Ket label="1" />”。
+</p>
+
+<h2>叠加态的测量</h2>
+
+<p>
+  像表格第 3 行和第 4 行那样，同时在 <Ket label="0" /> 和 <Ket label="1" /> 上都具有概率的状态就是<strong>叠加态</strong>。
+  对处于叠加态的量子比特进行测量时，测量前的概率分布会消失，并根据结果确定为状态 <Ket label="0" />（表格第 1 行）或状态 <Ket label="1" />（表格第 2 行）。
+</p>
+
+<p>
+  到这里为止我们只关注了概率大小，看起来或许和上一节的概率比特没什么两样。
+  但在量子比特中，即便测得 0 和 1 的概率完全相同，也可能存在截然不同的叠加态。
+  造成这种差异的，正是内圆的“半径（振幅大小）”与“相位”。从下一节开始，我们将详细探讨量子比特特有的性质。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="在 Qni 的圆圈表示中，以外圈为 100% 时，内圆的{面积}占比代表测得 0 或 1 的概率">
+  </orbit-prompt>
+  <orbit-prompt cloze={String.raw`符号 $|0\rangle$、$|1\rangle$ 等称为狄拉克{右矢}（ket）`}>
+  </orbit-prompt>
+  <orbit-prompt
+    question={String.raw`状态 $|0\rangle$ 与 $|1\rangle$ 的概率之和恒等于多少？`}
+    answer="100%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在 Qni 的圆圈表示中，状态 $|0\rangle$ 呈现什么样子？`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/superposition/superposition_100_0.svg"
+    answer={String.raw`左圆（$|0\rangle$）填满 100%，右圆（$|1\rangle$）为空`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在 Qni 的圆圈表示中，状态 $|1\rangle$ 呈现什么样子？`}
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/superposition/superposition_0_100.svg"
+    answer={String.raw`左圆（$|0\rangle$）为空，右圆（$|1\rangle$）填满 100%`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="测量这个状态时，会以什么概率变成什么状态？"
+    question-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/zh-cn/superposition/superposition_50_50.svg"
+    answer={String.raw`各以 50% 的概率变成 $|0\rangle$ 或 $|1\rangle$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="测量处于叠加态的量子比特会发生什么？"
+    answer={String.raw`测量前的概率分布消失，状态确定为 $|0\rangle$ 或 $|1\rangle$ 之一`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .my-5 { margin-block: 20px; }
+  .flex { display: flex; }
+  .flex-row { flex-direction: row; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .space-x-2 { gap: 8px; }
+  .flex :global(qubit-circle) { margin-right: 0; flex: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; }
+  td { padding: 8px; border-bottom: 1px solid #DAD8CE; }
+  th:first-child, td:first-child { padding-left: 0; }
+  td.align-middle { vertical-align: middle; }
+  @media (min-width:640px) { .my-5 { width: var(--prose-width); margin-right: auto; } }
+</style>
