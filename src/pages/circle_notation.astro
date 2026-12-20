@@ -1,161 +1,195 @@
 ---
-import StatePlot from '../components/StatePlot.astro'
+import ComplexArgumentExplorer from '../components/ComplexArgumentExplorer.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="状態ベクトル表示" description="量子ビットの振幅や確率、位相の円表示" section="量子ビット" hasMath>
 
-
 <p>
-  量子コンピュータが持つ量子ビット全体の状態を状態ベクトルと呼びます。
-  状態ベクトルを使えば、量子コンピュータのある時点での状態をベクトル 1 つで表すことができます。
-  一般にベクトルとは数を並べたものですが、本チュートリアルでは円の並びで状態ベクトルを表現します。
-  ここでは、状態ベクトルの正しい読み方、特に量子ビットが持つ振幅や確率、位相の概念が円としてどう表されるか詳しく見ていきましょう。
+  これまで見てきた面積（確率）・半径（振幅の大きさ）・針（位相）を 1 つに整理します。
+  Qni で円の並びとして表す方法を<strong>状態ベクトル表示</strong>（<strong>円表示</strong>）と呼びます。
 </p>
 
-<h2>振幅</h2>
+<h2>状態ベクトルと振幅</h2>
 
 <p>
-  振幅は、量子ビットの円それぞれの「重み」を表す値です。
-  重みは量子ビットの測定に関わる値で、測定によって <Ket label="0" /> や <Ket label="1" />
-  が出る可能性を表すものです。 たとえば確率は、<Ket label="0" /> または <Ket label="1" />
-  が測定される可能性を直接的に表した値です。 また位相は、<Ket label="0" /> や <Ket label="1" />
-  が測定される確率を間接的に操作できます<Sidenote id="circle_notation-note-1" numbered><a href={`${base}phase/`}>位相</a>を参照。</Sidenote>。 円それぞれに割り当てられた振幅は、確率と位相の両方を 1 つの値で表します。
+  測定の基準（<Ket label="0" /> と <Ket label="1" />）ごとに振幅を並べたものを<strong>状態ベクトル</strong>と呼びます。
+  Qni では、状態ベクトルの各成分を円の並び（円表示）として視覚化します。
 </p>
-
-<h2>振幅と確率の関係</h2>
 
 <p>
-  量子ビットを測定した時に 0 または 1 を得る確率は、 <Ket label="0" /> と <Ket label="1" /> それぞれの振幅の 2
-  乗を計算することによって求められるのでした。 振幅は一般に複素数であるため<Sidenote id="q-bit-1" numbered><a href={`${base}qubit/`}>量子ビット</a>を参照</Sidenote>、より正しくは「確率は振幅の大きさ<Sidenote id="magnitude" numbered>{String.raw`ある振幅 (複素数) \(\alpha = a +
-  bi\) について、その大きさ \(|\alpha|\) は \(\sqrt{a^2 + b^2}\)
-  で計算できます。確率は振幅の大きさの 2 乗なので、\(| \alpha|^2 = a^2 + b^2\) となります。`}</Sidenote> (magnitude) の 2 乗」と言えます。
-  状態ベクトル表示では、青く塗りつぶされた円の半径は振幅の大きさを表すので、その面積 (半径 x 半径 x
-  π) はその確率に正比例します。
-  状態ベクトルの円にマウスオーバーすると、それぞれの振幅と確率をポップアップ表示します。
-  下の円それぞれにマウスオーバーして、たしかに振幅の大きさの 2
-  乗が確率と等しくなっていることを確認しましょう。
+  状態ベクトルの各要素は<strong>振幅</strong>と呼ばれる複素数です。
+  複素数の 1 つの値の中に、測定したときにその状態が得られる<strong>確率</strong>（大きさ）と、干渉などを通じて確率を間接的に変える<strong>位相</strong>（角度）の 2 つの情報が入っています<Sidenote id="circle_notation-note-1" numbered>詳しくは「<a href={href('phase')}>位相</a>」の節を参照。</Sidenote>。
 </p>
 
-<div class="flex flex-col justify-start">
-  <div class="flex flex-row space-x-2"><qubit-circle data-amplitude="1" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div>
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
-</div>
-
-<h2>振幅と位相の関係</h2>
+<h2>振幅の大きさ（円の半径と面積）</h2>
 
 <p>
-  状態ベクトルの円それぞれの位相は、複素数である振幅の偏角を表します。 偏角とは振幅の値 (複素数)
-  \(\alpha = a + bi\) の \(a\) と \(b\) によって決まる次の角度です。
+  振幅 \(\alpha\) の大きさ（絶対値 \(|\alpha|\)）を 2 乗した値 \(|\alpha|^2\) が、測定でその状態が得られる確率になります<Sidenote id="q-bit-1" numbered>詳しくは「<a href={href('qubit')}>量子ビット</a>」の節を参照。複素数 \(a + bi\) の具体的な計算方法は次の節で扱います。</Sidenote>。
+  Qni の円表示では、外側の円を 100% として、内側の青い円の<strong>半径</strong>が振幅の大きさ、<strong>面積</strong>が確率を表します（面積は「半径 × 半径 × \(\pi\)」のため、半径の 2 乗である確率に比例します）。
 </p>
-
-<figure>
-  <StatePlot kind="argument" xLabel="a" yLabel="b" />
-</figure>
 
 <p>
-  たとえば下の π/4 の <Ket label="1" /> のポップアップを見ると、振幅が \(0.5 + 0.5i\) となっています。
-  \(a\) と \(b\) はそれぞれ \(0.5\) と等しいので、上の図で考えると偏角は確かに π/4 (45°)
-  となります。 余裕のある人は、ほかの偏角と振幅も確認してみましょう。
+  それぞれの円にカーソルを合わせる（スマホではタップする）と、振幅・確率・位相を確認できます。
+  振幅が \(0\) のときは位相が定義されないため、針は描かれずポップアップの位相も「—」と表示されます。
 </p>
 
-<div class="my-5 md:mr-auto md:w-7/12">
+<div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>偏角</th>
         <th>円表示</th>
+        <th>振幅の大きさ（<Ket label="0" />, <Ket label="1" />）</th>
+        <th>確率（<Ket label="0" />, <Ket label="1" />）</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td class="align-middle">π/4</td>
-        <td>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">1.00, 0.00</td>
+        <td class="num-cell">100%, 0%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.00, 1.00</td>
+        <td class="num-cell">0%, 100%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.71, 0.71</td>
+        <td class="num-cell">50%, 50%</td>
+      </tr>
+      <tr>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.8944271909999159" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.4472135954999579" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </td>
+        <td class="num-cell">0.89, 0.45</td>
+        <td class="num-cell">80%, 20%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>振幅の偏角（針の向き）</h2>
+
+<p>
+  振幅 \(a + bi\) を横軸（実部 \(a\)）と縦軸（虚部 \(b\)）の<strong>複素平面</strong>に描くと、正の実軸から反時計回りに測った角度が<strong>偏角</strong>（argument）です。
+  この偏角が、円表示の針の向き（位相）に対応します。
+</p>
+
+<p>
+  ここでひとつだけ注意点があります。
+  標準的な複素平面では<strong>右向き（3 時）が \(0^\circ\)</strong>なのに対し、Qni の円表示では正の実軸を真上に向けた<strong>真上（12 時）が \(0^\circ\)</strong>です（どちらも反時計回りが正）。
+  下のスライダーで角度を動かして、複素平面と Qni の針が 90° ずれたまま連動して回る様子を確かめてみましょう。
+</p>
+
+<ComplexArgumentExplorer initialDeg={45} />
+
+<p>
+  代表的な偏角について、<Ket label="1" /> の針の向きとポップアップ表示（\(-180^\circ \sim +180^\circ\)）をまとめると次の表のようになります。
+  角度は \(2\pi\)（\(360^\circ\)）で 1 周するため、\(3\pi/2\)（\(270^\circ\)）はポップアップでは \(-90^\circ\) と表示されます。
+</p>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>偏角</th>
+        <th>Qni 表示</th>
+        <th>円表示（<Ket label="1" /> の偏角）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num-cell">\(\pi/4\)</td>
+        <td class="num-cell">+45°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
         </td>
       </tr>
       <tr>
-        <td class="align-middle">π/2</td>
-        <td>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
+        <td class="num-cell">\(\pi/2\)</td>
+        <td class="num-cell">+90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
         </td>
       </tr>
       <tr>
-        <td class="align-middle">π</td>
-        <td>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
+        <td class="num-cell">\(\pi\)</td>
+        <td class="num-cell">+180°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
         </td>
       </tr>
       <tr>
-        <td class="align-middle">3π/2</td>
-        <td>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="xl" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
+        <td class="num-cell">\(3\pi/2\)</td>
+        <td class="num-cell">-90°</td>
+        <td class="circles-cell">
+          <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="xl" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
         </td>
       </tr>
     </tbody>
   </table>
 </div>
 
-<h2>クイズ</h2>
-
-<orbit-reviewarea color="brown">
-  <orbit-prompt cloze="量子コンピュータが持つ量子ビット全体の状態を{状態ベクトル}と呼ぶ">
-  </orbit-prompt>
-  <orbit-prompt cloze="Qni では{円}を並べることで状態ベクトルを表現する"> </orbit-prompt>
-  <orbit-prompt cloze="振幅は、量子ビットの測定結果に影響する{重み}を表す"> </orbit-prompt>
-  <orbit-prompt cloze="振幅は、状態ベクトルの円それぞれの{確率}と{位相}の両方を 1 つの値で表す">
-  </orbit-prompt>
-  <orbit-prompt cloze="状態ベクトルの円の確率は、振幅の{大きさ}の 2 乗"> </orbit-prompt>
-  <orbit-prompt cloze="振幅の{大きさ}は、状態ベクトルの青い円の{半径}で表される"> </orbit-prompt>
-  <orbit-prompt cloze="状態ベクトルの円の位相は、振幅の{偏角}"> </orbit-prompt>
-  <orbit-prompt
-    question="振幅 $a + bi$ の偏角を図で表すと?"
-    answer=""
-    answer-attachments="https://qniapp.github.io/qni/images/argument_of_complex.png"
-  ></orbit-prompt>
-</orbit-reviewarea>
-
 <h2>まとめ</h2>
 
 <p>
-  状態ベクトル表示から読み取れる振幅と確率、位相の関係を紹介しました。
-  測定結果に影響する「円の重み」が振幅であり、振幅から確率と位相という独立した 2
-  つのプロパティが得られます。
-  状態ベクトル表示は確率を青色の円の半径、位相を時計の針の角度として表示します。
+  Qni の状態ベクトル表示（円表示）では、<strong>振幅の大きさを青い円の半径</strong>（<strong>面積が確率</strong>）、<strong>位相を時計の針の向き</strong>（12 時が \(0^\circ\)・反時計回りが正）として表します。
+  次の節「<a href={href('amplitude_probability')}>複素振幅 1：長さと確率</a>」では、複素数 \(a + bi\) から長さや確率を実際に計算する感覚を身につけましょう。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt cloze="量子ビットの各状態の振幅を並べたものを{状態ベクトル}と呼び、Qni ではそれを円の並び（{円表示}）で表す"></orbit-prompt>
+  <orbit-prompt cloze="振幅は{複素数}で表され、1 つの値の中に{確率}と{位相}の 2 つの情報を持つ"></orbit-prompt>
+  <orbit-prompt
+    question="Qni の円表示で、内側の青い円の半径と面積はそれぞれ何を表す?"
+    answer="半径は振幅の大きさ（絶対値）、面積は確率"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Qni の円表示で、位相の針はどの向きが 0° で、どちら回りが正?"
+    answer="真上（12 時）が 0° で、反時計回りが正"
+  ></orbit-prompt>
+  <orbit-prompt cloze="振幅 $a + bi$ の位相は、複素平面上での{偏角}として決まる"></orbit-prompt>
+  <orbit-prompt
+    question="振幅 $a + bi$ の偏角を図で表すと?"
+    answer="複素平面で正の実軸（横軸）から点 (a, b) までの反時計回りの角度"
+    answer-attachments="https://qniapp.github.io/qni-tutorial-webgpu/images/circle-notation/argument_of_complex.svg"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="偏角が $3\pi/2$（$270^\circ$）のとき、Qni のポップアップの位相表示は何度で、針はどちらを向く?"
+    answer="-90°、針は右（3 時）を向く"
+  ></orbit-prompt>
+</orbit-reviewarea>
 
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .table-wrap { margin: 20px 0; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+  th { text-align: left; padding: 0 8px 8px; border-bottom: 1px solid #DAD8CE; color: #575653; font-weight: 600; white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid #DAD8CE; vertical-align: middle; }
+  th:first-child, td:first-child { padding-left: 0; }
+  .circles-cell { display: flex; align-items: center; gap: 16px; }
+  .circles-cell :global(qubit-circle) { margin-right: 0; flex: none; }
+  .num-cell { font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (min-width: 640px) { .table-wrap { width: var(--prose-width); margin-right: auto; } }
 </style>

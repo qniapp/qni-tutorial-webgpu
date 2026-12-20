@@ -1,0 +1,487 @@
+---
+import { complexArgumentStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+  initialDeg?: number
+}
+
+const { locale = defaultLocale, initialDeg = 45 } = Astro.props
+const t = complexArgumentStrings[locale]
+const patternId = `arg-grid-${locale}`
+---
+
+<complex-argument-explorer
+  data-original-image
+  data-initial={String(initialDeg)}
+>
+  <figure aria-label={t.figureLabel}>
+    <div class="explorer-body">
+      <div class="plane-pane">
+        <p class="pane-title">{t.planeTitle}</p>
+        <svg
+          viewBox="0 0 248 232"
+          role="img"
+          aria-label={t.svgLabel}
+          data-part="svg"
+        >
+          <defs>
+            <pattern id={patternId} width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="1" height="1" fill="#DAD8CE" />
+            </pattern>
+          </defs>
+          <rect x="34" y="26" width="176" height="176" fill={`url(#${patternId})`} />
+
+          <!-- Axes through center (122, 114), radius R = 74 -->
+          <path d="M30 114 H216 M122 206 V18" fill="none" stroke="#6F6E69" stroke-width="1.3" />
+          <path d="M211 110.5 L218 114 L211 117.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M118.5 23 L122 16 L125.5 23" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Axis labels -->
+          <text x="218" y="131" text-anchor="end" class="axis-label">{t.realAxis}</text>
+          <text x="128" y="20" text-anchor="start" class="axis-label">{t.imagAxis}</text>
+
+          <!-- Unit circle (r = 74 represents |α| = 1/√2 ≈ 0.707) -->
+          <circle cx="122" cy="114" r="74" fill="none" stroke="#DAD8CE" stroke-width="1.6" stroke-dasharray="4 3" />
+
+          <!-- Dynamic angle arc, projections, vector, and handle -->
+          <path data-part="arc" d="M 148 114 A 26 26 0 0 0 140.38 95.62" fill="none" stroke="#24837B" stroke-width="2" />
+          <line data-part="proj-x" x1="174.33" y1="61.67" x2="174.33" y2="114" stroke="#878580" stroke-width="1.1" stroke-dasharray="3 3" />
+          <line data-part="proj-y" x1="122" y1="61.67" x2="174.33" y2="61.67" stroke="#878580" stroke-width="1.1" stroke-dasharray="3 3" />
+          <line data-part="vec" x1="122" y1="114" x2="174.33" y2="61.67" stroke="#205EA6" stroke-width="2.2" stroke-linecap="round" />
+
+          <g data-part="handle" class="handle" transform="translate(174.33, 61.67)">
+            <circle r="14" fill="transparent" />
+            <circle r="9.5" fill="rgba(36, 131, 123, 0.16)" class="halo" />
+            <circle r="5.5" fill="#24837B" stroke="#FFFCF0" stroke-width="1.8" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="circle-pane">
+        <p class="pane-title">{t.circleTitle}</p>
+        <div class="circle-wrap">
+          <qubit-circle
+            data-part="circle"
+            data-amplitude="0.5 + 0.5i"
+            data-ket="1"
+            data-size="xl"
+            data-show-popup-amplitude
+            data-show-popup-probability
+            data-show-popup-phase
+          ></qubit-circle>
+        </div>
+
+        <dl class="readout">
+          <div class="stat">
+            <dt>{t.ampLabel}</dt>
+            <dd data-part="amp">+0.50 + 0.50i</dd>
+          </div>
+          <div class="stat">
+            <dt>{t.argLabel}</dt>
+            <dd data-part="rad">π/4 (45°)</dd>
+          </div>
+          <div class="stat stat-accent">
+            <dt>{t.popupLabel}</dt>
+            <dd data-part="deg">+45°</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="range-wrap">
+        <div class="track"><div class="fill" data-part="fill"></div></div>
+        <input
+          type="range"
+          min="0"
+          max="360"
+          step="5"
+          value={String(initialDeg)}
+          disabled
+          aria-label={t.sliderAria}
+          data-part="slider"
+        />
+      </div>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">{t.noscript}</p>
+    </noscript>
+    <figcaption>{t.caption}</figcaption>
+  </figure>
+</complex-argument-explorer>
+
+<script>
+  import './qubit-circle'
+
+  const SQRT1_2 = Math.SQRT1_2
+  const CX = 122
+  const CY = 114
+  const R = 74
+  const ARC_R = 26
+
+  const NICE_RAD: Record<number, string> = {
+    0: '0',
+    45: 'π/4',
+    90: 'π/2',
+    135: '3π/4',
+    180: 'π',
+    225: '5π/4',
+    270: '3π/2',
+    315: '7π/4',
+    360: '2π',
+  }
+
+  function toSignedDeg(deg360: number): number {
+    const d = ((deg360 % 360) + 360) % 360
+    return d > 180 ? d - 360 : d
+  }
+
+  function fmtSignedDeg(deg: number): string {
+    const n = Math.round(deg)
+    return n > 0 ? `+${n}°` : `${n}°`
+  }
+
+  function fmtRad(deg360: number): string {
+    const d = Math.round(deg360)
+    const label = NICE_RAD[d] ?? `${((d * Math.PI) / 180).toFixed(2)}`
+    return `${label} (${d}°)`
+  }
+
+  function fmtAmpDisplay(re: number, im: number): string {
+    const r = Math.abs(re) < 0.005 ? 0 : re
+    const i = Math.abs(im) < 0.005 ? 0 : im
+    const rs = `${r < 0 ? '−' : '+'}${Math.abs(r).toFixed(2)}`
+    const is = `${i < 0 ? '−' : '+'} ${Math.abs(i).toFixed(2)}i`
+    return `${rs} ${is}`
+  }
+
+  function fmtAmpAttr(re: number, im: number): string {
+    const r = Math.abs(re) < 1e-12 ? 0 : re
+    const i = Math.abs(im) < 1e-12 ? 0 : im
+    return `${r.toFixed(6)} ${i >= 0 ? '+' : '-'} ${Math.abs(i).toFixed(6)}i`
+  }
+
+  class ComplexArgumentExplorer extends HTMLElement {
+    private ready = false
+    private deg = 45
+
+    connectedCallback() {
+      if (this.ready) return
+      this.ready = true
+
+      this.deg = Number(this.dataset.initial ?? '45')
+      const svg = this.querySelector<SVGSVGElement>('[data-part="svg"]')
+      const arc = this.querySelector<SVGPathElement>('[data-part="arc"]')
+      const projX = this.querySelector<SVGLineElement>('[data-part="proj-x"]')
+      const projY = this.querySelector<SVGLineElement>('[data-part="proj-y"]')
+      const vec = this.querySelector<SVGLineElement>('[data-part="vec"]')
+      const handle = this.querySelector<SVGGElement>('[data-part="handle"]')
+      const circle = this.querySelector<HTMLElement>('[data-part="circle"]')
+      const ampEl = this.querySelector<HTMLElement>('[data-part="amp"]')
+      const radEl = this.querySelector<HTMLElement>('[data-part="rad"]')
+      const degEl = this.querySelector<HTMLElement>('[data-part="deg"]')
+      const slider = this.querySelector<HTMLInputElement>('[data-part="slider"]')
+      const fill = this.querySelector<HTMLElement>('[data-part="fill"]')
+
+      if (
+        !svg || !arc || !projX || !projY || !vec || !handle ||
+        !circle || !ampEl || !radEl || !degEl || !slider || !fill
+      ) return
+
+      slider.disabled = false
+
+      const render = () => {
+        const d = Math.max(0, Math.min(360, Math.round(this.deg)))
+        const rad = (d * Math.PI) / 180
+        const cos = Math.cos(rad)
+        const sin = Math.sin(rad)
+        const re = SQRT1_2 * cos
+        const im = SQRT1_2 * sin
+        const px = CX + R * cos
+        const py = CY - R * sin
+
+        handle.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`)
+        vec.setAttribute('x2', px.toFixed(2))
+        vec.setAttribute('y2', py.toFixed(2))
+        projX.setAttribute('x1', px.toFixed(2))
+        projX.setAttribute('y1', py.toFixed(2))
+        projX.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y1', py.toFixed(2))
+        projY.setAttribute('x2', px.toFixed(2))
+        projY.setAttribute('y2', py.toFixed(2))
+
+        if (d === 0) {
+          arc.setAttribute('d', '')
+        } else if (d === 360) {
+          arc.setAttribute(
+            'd',
+            `M ${CX + ARC_R} ${CY} A ${ARC_R} ${ARC_R} 0 1 0 ${CX + ARC_R} ${CY + 0.01}`
+          )
+        } else {
+          const ax = CX + ARC_R * cos
+          const ay = CY - ARC_R * sin
+          const largeArc = d > 180 ? 1 : 0
+          arc.setAttribute(
+            'd',
+            `M ${CX + ARC_R} ${CY} A ${ARC_R} ${ARC_R} 0 ${largeArc} 0 ${ax.toFixed(2)} ${ay.toFixed(2)}`
+          )
+        }
+
+        circle.setAttribute('data-amplitude', fmtAmpAttr(re, im))
+        ampEl.textContent = fmtAmpDisplay(re, im)
+        radEl.textContent = fmtRad(d)
+        degEl.textContent = fmtSignedDeg(toSignedDeg(d))
+
+        slider.value = String(d)
+        fill.style.width = `${(d / 360) * 100}%`
+      }
+
+      const setFromPointer = (e: PointerEvent) => {
+        const pt = svg.createSVGPoint()
+        pt.x = e.clientX
+        pt.y = e.clientY
+        const pos = pt.matrixTransform(svg.getScreenCTM()!.inverse())
+        let deg = (Math.atan2(CY - pos.y, pos.x - CX) * 180) / Math.PI
+        if (deg < 0) deg += 360
+        this.deg = Math.round(deg / 5) * 5
+        render()
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        svg.setPointerCapture(e.pointerId)
+        setFromPointer(e)
+      })
+      svg.addEventListener('pointermove', (e) => {
+        if (svg.hasPointerCapture(e.pointerId)) setFromPointer(e)
+      })
+
+      slider.addEventListener('input', () => {
+        this.deg = Number(slider.value)
+        render()
+      })
+
+      render()
+    }
+  }
+
+  if (!customElements.get('complex-argument-explorer')) {
+    customElements.define('complex-argument-explorer', ComplexArgumentExplorer)
+  }
+</script>
+
+<style>
+  complex-argument-explorer {
+    display: block;
+    margin: 24px 0;
+  }
+
+  figure {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #E6E4D9;
+    border-radius: 12px;
+    background: #F2F0E5;
+  }
+
+  .explorer-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .plane-pane,
+  .circle-pane {
+    padding: 12px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pane-title {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #575653;
+    text-align: center;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 248px;
+    height: auto;
+    margin: 0 auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+
+  svg:active {
+    cursor: grabbing;
+  }
+
+  .axis-label {
+    fill: #575653;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-family: system-ui, -apple-system, 'Hiragino Sans', sans-serif;
+  }
+
+  .handle:hover .halo {
+    fill: rgba(36, 131, 123, 0.28);
+  }
+
+  .circle-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .circle-wrap :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .readout {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #F2F0E5;
+    border: 1px solid #E6E4D9;
+  }
+
+  .stat-accent {
+    background: #E9F4F2;
+    border-color: #B7DDD8;
+  }
+
+  .stat dt {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6F6E69;
+  }
+
+  .stat-accent dt {
+    color: #24837B;
+  }
+
+  .stat dd {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #100F0F;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-accent dd {
+    color: #24837B;
+  }
+
+  .controls {
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+  }
+
+  .range-wrap {
+    position: relative;
+    height: 28px;
+  }
+
+  .track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: #E6E4D9;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    background: #24837B;
+  }
+
+  input[type='range'] {
+    position: relative;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #24837B;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFCF0;
+    border: 2.5px solid #24837B;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
+  }
+
+  input[type='range']:focus-visible {
+    outline: 2px solid #24837B;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #575653;
+  }
+
+  .noscript-note {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: #6F6E69;
+  }
+
+  @media (max-width: 560px) {
+    figure {
+      padding: 12px;
+    }
+
+    .explorer-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -147,6 +147,13 @@
     },
     "phase_measured_0_100": {
       "title": "測定後の例（|1⟩ に確定）"
+    },
+    "argument_of_complex": {
+      "realAxis": "a（実部）",
+      "imagAxis": "b（虚部）",
+      "point": "(a, b)",
+      "arg": "偏角",
+      "title": "複素平面における振幅 a + bi の偏角"
     }
   },
   "en": {
@@ -297,6 +304,13 @@
     },
     "phase_measured_0_100": {
       "title": "Example after measurement (collapsed to |1⟩)"
+    },
+    "argument_of_complex": {
+      "realAxis": "a (Re)",
+      "imagAxis": "b (Im)",
+      "point": "(a, b)",
+      "arg": "arg",
+      "title": "Argument of amplitude a + bi on the complex plane"
     }
   },
   "zh-cn": {
@@ -447,6 +461,13 @@
     },
     "phase_measured_0_100": {
       "title": "测量后的示例（坍缩为 |1⟩）"
+    },
+    "argument_of_complex": {
+      "realAxis": "a（实部）",
+      "imagAxis": "b（虚部）",
+      "point": "(a, b)",
+      "arg": "辐角",
+      "title": "复平面上振幅 a + bi 的辐角"
     }
   }
 }
