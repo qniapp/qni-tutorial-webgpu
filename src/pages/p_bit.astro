@@ -3,13 +3,14 @@ import ProbabilityLineExplorer from '../components/ProbabilityLineExplorer.astro
 import ProbabilisticBitLab from '../components/ProbabilisticBitLab.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="確率的ビット" description="確率的な状態を持つビットと測定のしくみ" section="量子ビット">
 
 
 <p>
-  量子コンピュータを測定すると、確率に従って結果が得られます<Sidenote id="what-qpu-do-faster" numbered><a href={`${base}what_qpu_do_faster/`}>QPU は何が得意?</a>
+  量子コンピュータを測定すると、確率に従って結果が得られます<Sidenote id="what-qpu-do-faster" numbered><a href={href('what_qpu_do_faster')}>QPU は何が得意?</a>
   を参照。</Sidenote>。
   量子ビットに進む前に、まず確率だけで動くビットに慣れておきましょう。
 </p>
