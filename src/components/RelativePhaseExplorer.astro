@@ -3,13 +3,15 @@ import { relativePhaseStrings } from '../i18n/explorers'
 import { defaultLocale, type Locale } from '../i18n/routing'
 
 interface Props {
+  mode: 'global' | 'relative'
   locale?: Locale
   initialGlobal?: number
   initialRelative?: number
 }
 
-const { locale = defaultLocale, initialGlobal = 0, initialRelative = -90 } = Astro.props
+const { mode, locale = defaultLocale, initialGlobal = 0, initialRelative = -90 } = Astro.props
 const t = relativePhaseStrings[locale]
+const isGlobal = mode === 'global'
 const S = Math.SQRT1_2
 const amp = (deg: number) => {
   const rad = (deg * Math.PI) / 180
@@ -20,7 +22,7 @@ const amp = (deg: number) => {
   return `${rs.toFixed(6)} ${is >= 0 ? '+' : '-'} ${Math.abs(is).toFixed(6)}i`
 }
 const normDeg = (d: number) => {
-  let x = ((d + 180) % 360 + 360) % 360 - 180
+  let x = (((d + 180) % 360) + 360) % 360 - 180
   if (x <= -180) x += 360
   return Math.round(x)
 }
@@ -30,89 +32,73 @@ const fmtDeg = (d: number) => {
 }
 const phi0 = normDeg(initialGlobal)
 const phi1 = normDeg(initialGlobal + initialRelative)
+const sliderInitial = isGlobal ? initialGlobal : initialRelative
 ---
 
 <relative-phase-explorer
   data-original-image
+  data-mode={mode}
   data-initial-global={String(initialGlobal)}
   data-initial-relative={String(initialRelative)}
 >
-  <figure aria-label={t.figureLabel}>
+  <figure aria-label={isGlobal ? t.globalFigureLabel : t.relativeFigureLabel}>
     <div class="stage">
       <div class="circles">
-        <qubit-circle
-          data-part="c0"
-          data-amplitude={amp(phi0)}
-          data-ket="0"
-          data-size="xl"
-          data-show-popup-amplitude
-          data-show-popup-probability
-          data-show-popup-phase
-        ></qubit-circle>
-        <qubit-circle
-          data-part="c1"
-          data-amplitude={amp(phi1)}
-          data-ket="1"
-          data-size="xl"
-          data-show-popup-amplitude
-          data-show-popup-probability
-          data-show-popup-phase
-        ></qubit-circle>
+        <div class="circle-unit">
+          <span class="angle-tag" data-part="a0">{fmtDeg(phi0)}</span>
+          <qubit-circle
+            data-part="c0"
+            data-amplitude={amp(phi0)}
+            data-ket="0"
+            data-size="xl"
+            data-show-popup-amplitude
+            data-show-popup-probability
+            data-show-popup-phase
+          ></qubit-circle>
+        </div>
+
+        <div class="circle-unit">
+          <span class="angle-tag" data-part="a1">{fmtDeg(phi1)}</span>
+          <qubit-circle
+            data-part="c1"
+            data-amplitude={amp(phi1)}
+            data-ket="1"
+            data-size="xl"
+            data-show-popup-amplitude
+            data-show-popup-probability
+            data-show-popup-phase
+          ></qubit-circle>
+        </div>
       </div>
 
-      <dl class="readout">
-        <div class="stat">
-          <dt>|0⟩</dt>
-          <dd data-part="a0">{fmtDeg(phi0)}</dd>
-        </div>
-        <div class="stat">
-          <dt>|1⟩</dt>
-          <dd data-part="a1">{fmtDeg(phi1)}</dd>
-        </div>
-        <div class="stat stat-diff">
-          <dt>{t.diffLabel}</dt>
-          <dd data-part="diff">{fmtDeg(initialRelative)}</dd>
-        </div>
-      </dl>
+      <div class="diff-pill">
+        <span class="diff-label">{t.diffLabel}</span>
+        <strong class="diff-val" data-part="diff">{fmtDeg(initialRelative)}</strong>
+      </div>
     </div>
 
     <div class="controls">
       <label class="slider-row">
         <span class="slider-head">
-          <span class="slider-name">{t.globalLabel}</span>
-          <strong class="slider-val" data-part="global-val">{fmtDeg(initialGlobal)}</strong>
+          <span class="slider-name">{isGlobal ? t.globalLabel : t.relativeLabel}</span>
+          <strong class={`slider-val ${isGlobal ? '' : 'slider-val-rel'}`} data-part="slider-val">
+            {fmtDeg(sliderInitial)}
+          </strong>
         </span>
         <span class="range-wrap">
-          <span class="track"><span class="fill fill-global" data-part="global-fill"></span></span>
+          <span class="track">
+            <span class={`fill ${isGlobal ? 'fill-global' : 'fill-rel'}`} data-part="slider-fill"></span>
+          </span>
           <input
             type="range"
             min="-180"
             max="180"
             step="5"
-            value={String(initialGlobal)}
+            value={String(sliderInitial)}
             disabled
-            aria-label={t.globalSliderAria}
-            data-part="global-slider"
-          />
-        </span>
-      </label>
-
-      <label class="slider-row">
-        <span class="slider-head">
-          <span class="slider-name">{t.relativeLabel}</span>
-          <strong class="slider-val slider-val-rel" data-part="rel-val">{fmtDeg(initialRelative)}</strong>
-        </span>
-        <span class="range-wrap">
-          <span class="track"><span class="fill fill-rel" data-part="rel-fill"></span></span>
-          <input
-            type="range"
-            min="-180"
-            max="180"
-            step="5"
-            value={String(initialRelative)}
-            disabled
-            aria-label={t.relativeSliderAria}
-            data-part="rel-slider"
+            aria-label={isGlobal ? t.globalSliderAria : t.relativeSliderAria}
+            data-part="slider"
+            data-accent={isGlobal ? 'global' : 'relative'}
           />
         </span>
       </label>
@@ -121,7 +107,6 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     <noscript>
       <p class="noscript-note">{t.noscript}</p>
     </noscript>
-    <figcaption>{t.caption}</figcaption>
   </figure>
 </relative-phase-explorer>
 
@@ -159,6 +144,7 @@ const phi1 = normDeg(initialGlobal + initialRelative)
       if (this.ready) return
       this.ready = true
 
+      const isGlobal = this.dataset.mode === 'global'
       this.globalDeg = Number(this.dataset.initialGlobal ?? '0')
       this.relativeDeg = Number(this.dataset.initialRelative ?? '-90')
 
@@ -167,21 +153,13 @@ const phi1 = normDeg(initialGlobal + initialRelative)
       const a0El = this.querySelector<HTMLElement>('[data-part="a0"]')
       const a1El = this.querySelector<HTMLElement>('[data-part="a1"]')
       const diffEl = this.querySelector<HTMLElement>('[data-part="diff"]')
-      const globalSlider = this.querySelector<HTMLInputElement>('[data-part="global-slider"]')
-      const relSlider = this.querySelector<HTMLInputElement>('[data-part="rel-slider"]')
-      const globalVal = this.querySelector<HTMLElement>('[data-part="global-val"]')
-      const relVal = this.querySelector<HTMLElement>('[data-part="rel-val"]')
-      const globalFill = this.querySelector<HTMLElement>('[data-part="global-fill"]')
-      const relFill = this.querySelector<HTMLElement>('[data-part="rel-fill"]')
+      const slider = this.querySelector<HTMLInputElement>('[data-part="slider"]')
+      const sliderVal = this.querySelector<HTMLElement>('[data-part="slider-val"]')
+      const sliderFill = this.querySelector<HTMLElement>('[data-part="slider-fill"]')
 
-      if (
-        !c0 || !c1 || !a0El || !a1El || !diffEl ||
-        !globalSlider || !relSlider || !globalVal || !relVal ||
-        !globalFill || !relFill
-      ) return
+      if (!c0 || !c1 || !a0El || !a1El || !diffEl || !slider || !sliderVal || !sliderFill) return
 
-      globalSlider.disabled = false
-      relSlider.disabled = false
+      slider.disabled = false
 
       const setBar = (el: HTMLElement, deg: number) => {
         const pct = ((deg + 180) / 360) * 100
@@ -198,6 +176,7 @@ const phi1 = normDeg(initialGlobal + initialRelative)
         const phi0 = normDeg(this.globalDeg)
         const phi1 = normDeg(this.globalDeg + this.relativeDeg)
         const diff = normDeg(this.relativeDeg)
+        const activeDeg = isGlobal ? this.globalDeg : this.relativeDeg
 
         c0.setAttribute('data-amplitude', formatAmplitude(phi0))
         c1.setAttribute('data-amplitude', formatAmplitude(phi1))
@@ -206,20 +185,14 @@ const phi1 = normDeg(initialGlobal + initialRelative)
         a1El.textContent = fmtDeg(phi1)
         diffEl.textContent = fmtDeg(diff)
 
-        globalVal.textContent = fmtDeg(this.globalDeg)
-        relVal.textContent = fmtDeg(this.relativeDeg)
-
-        setBar(globalFill, this.globalDeg)
-        setBar(relFill, this.relativeDeg)
+        sliderVal.textContent = fmtDeg(activeDeg)
+        setBar(sliderFill, activeDeg)
       }
 
-      globalSlider.addEventListener('input', () => {
-        this.globalDeg = Number(globalSlider.value)
-        render()
-      })
-
-      relSlider.addEventListener('input', () => {
-        this.relativeDeg = Number(relSlider.value)
+      slider.addEventListener('input', () => {
+        const val = Number(slider.value)
+        if (isGlobal) this.globalDeg = val
+        else this.relativeDeg = val
         render()
       })
 
@@ -235,12 +208,12 @@ const phi1 = normDeg(initialGlobal + initialRelative)
 <style>
   relative-phase-explorer {
     display: block;
-    margin: 24px 0;
+    margin: 20px 0;
   }
 
   figure {
     margin: 0;
-    padding: 16px;
+    padding: 14px;
     border: 1px solid #E6E4D9;
     border-radius: 12px;
     background: #F2F0E5;
@@ -251,8 +224,8 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 16px;
+    gap: 14px;
+    padding: 14px 18px;
     border-radius: 10px;
     background: #FFFCF0;
     border: 1px solid #DAD8CE;
@@ -260,10 +233,26 @@ const phi1 = normDeg(initialGlobal + initialRelative)
 
   .circles {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    gap: 16px;
-    flex: 1 1 170px;
+    gap: 24px;
+    flex: 1 1 180px;
+  }
+
+  .circle-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .angle-tag {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #100F0F;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
   }
 
   .circles :global(qubit-circle) {
@@ -271,60 +260,40 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     flex: none;
   }
 
-  .readout {
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    flex: 1 1 210px;
-  }
-
-  .stat {
-    padding: 8px 6px;
+  .diff-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    padding: 8px 14px;
     border-radius: 8px;
-    background: #F2F0E5;
-    border: 1px solid #E6E4D9;
-    text-align: center;
-  }
-
-  .stat-diff {
     background: #E9F4F2;
-    border-color: #B7DDD8;
+    border: 1px solid #B7DDD8;
+    margin-inline: auto;
   }
 
-  .stat dt {
+  .diff-label {
     font-size: 11px;
     font-weight: 600;
-    color: #6F6E69;
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-  }
-
-  .stat-diff dt {
     color: #24837B;
-    font-family: inherit;
   }
 
-  .stat dd {
-    margin: 2px 0 0;
+  .diff-val {
+    margin-top: 2px;
     font-size: 15px;
     font-weight: 700;
-    color: #100F0F;
+    color: #24837B;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
 
-  .stat-diff dd {
-    color: #24837B;
-  }
-
   .controls {
-    margin-top: 12px;
-    padding: 12px 14px;
+    margin-top: 10px;
+    padding: 10px 14px;
     border-radius: 10px;
     background: #FFFCF0;
     border: 1px solid #DAD8CE;
-    display: grid;
-    gap: 12px;
   }
 
   .slider-row {
@@ -415,7 +384,7 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
   }
 
-  input[data-part='rel-slider']::-webkit-slider-thumb {
+  input[data-accent='relative']::-webkit-slider-thumb {
     border-color: #24837B;
   }
 
@@ -428,7 +397,7 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
   }
 
-  input[data-part='rel-slider']::-moz-range-thumb {
+  input[data-accent='relative']::-moz-range-thumb {
     border-color: #24837B;
   }
 
@@ -436,13 +405,6 @@ const phi1 = normDeg(initialGlobal + initialRelative)
     outline: 2px solid #24837B;
     outline-offset: 2px;
     border-radius: 6px;
-  }
-
-  figcaption {
-    margin-top: 10px;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #575653;
   }
 
   .noscript-note {
