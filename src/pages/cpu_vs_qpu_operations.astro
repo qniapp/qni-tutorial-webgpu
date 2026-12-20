@@ -7,7 +7,7 @@ import { href } from '../data/navigation'
 <TutorialLayout title="CPU 命令との違い" description="古典論理演算と量子ゲートの違い" section="QPU 命令その 1">
 
 <p>
-  前の章では、量子ビットの状態を円表示で表す方法を見ました。
+  前の章では量子ビットの状態を円表示で表す方法を見ました。
   量子ビットを操作する QPU 命令と、古典の CPU 命令との 2 つの違いを確認します。
 </p>
 
@@ -21,9 +21,9 @@ import { href } from '../data/navigation'
 <LogicIllustration />
 
 <p>
-  一方で QPU 命令は、0 と 1 の重ね合わせ状態にある量子ビットをそのまま入力・出力できます。
+  一方で QPU 命令は 0 と 1 の重ね合わせ状態にある量子ビットをそのまま入力・出力できます。
   量子ビットは <span class="ket-inline">|0⟩</span> と <span class="ket-inline">|1⟩</span> の振幅（面積が確率、針の向きが位相）を持っており、量子ゲートは振幅を変換することで確率や位相を変えます（両方変える命令も、位相だけを変える命令もあります）。
-  下の図は、次の節で学ぶ <code>X</code> ゲートによる変換の一例です。
+  下の図は次の節で学ぶ <code>X</code> ゲートによる変換の一例です。
 </p>
 
 <div class="qpu-flow">
@@ -99,7 +99,7 @@ import { href } from '../data/navigation'
 <h2>まとめ</h2>
 
 <p>
-  QPU の量子ゲートは、①<strong>重ね合わせ状態（振幅）にそのまま作用できる</strong>こと、②<strong>すべて可逆で逆演算を持つ</strong>こと（測定・初期化は例外）の 2 点が古典の CPU 命令との大きな違いです。
+  QPU の量子ゲートは①<strong>重ね合わせ状態（振幅）にそのまま作用できる</strong>こと、②<strong>すべて可逆で逆演算を持つ</strong>こと（測定・初期化は例外）の 2 点が古典の CPU 命令との大きな違いです。
   次の節「<a href={href('x_gate')}>X ゲート (量子 NOT)</a>」では、古典の <code>NOT</code> に対応する <code>X</code> ゲートを使って、重ね合わせへの作用と逆演算を実際に試しましょう。
 </p>
 

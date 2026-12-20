@@ -169,9 +169,9 @@ const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 <h2>ハンズオン</h2>
 
 <p>
-  下の回路には、あらかじめ H ゲートで作った重ね合わせ状態 <Ket label="+" /> が用意されています。
+  下の回路にはあらかじめ H ゲートで作った重ね合わせ状態 <Ket label="+" /> が用意されています。
   パレットの <code>P(π/2)</code> を回路に置いて、次の 4 つを確かめてみましょう。
-  角度を変えるには、<strong>回路上に置いたゲートの上部に表示された角度（<code>π/2</code> など）をクリック</strong>して書き換え、Enter キーで確定します。
+  角度を変えるときは<strong>回路上に置いたゲートの上部に表示された角度（<code>π/2</code> など）をクリック</strong>して書き換え、Enter キーで確定します。
 </p>
 
 <ul>
@@ -186,7 +186,7 @@ const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 <h2>まとめ</h2>
 
 <p>
-  PHASE ゲート <phase-gate></phase-gate> は、① <Ket label="0" /> を変えず <Ket label="1" /> の位相だけを反時計回りに \(\varphi\) 回転する（測定確率は不変）、② 逆演算は <span class="nowrap">PHASE(\(-\varphi\))</span>（\(2\pi\) 周期で <span class="nowrap">PHASE(\(2\pi - \varphi\))</span> と同じ）、③ 特別な角度 \(\pi, \pi/2, \pi/4\) はそれぞれ <strong>Z・S・T ゲート</strong>と呼ばれる、の 3 点がポイントです。
+  PHASE ゲート <phase-gate></phase-gate> は① <Ket label="0" /> を変えず <Ket label="1" /> の位相だけを反時計回りに \(\varphi\) 回転する（測定確率は不変）、② 逆演算は <span class="nowrap">PHASE(\(-\varphi\))</span>（\(2\pi\) 周期で <span class="nowrap">PHASE(\(2\pi - \varphi\))</span> と同じ）、③ 特別な角度 \(\pi, \pi/2, \pi/4\) はそれぞれ <strong>Z・S・T ゲート</strong>と呼ばれる、の 3 点がポイントです。
   ここまで学んだ X・H・PHASE ゲートはいずれも元に戻せる可逆な操作でしたが、次の節「<a href={href('write_operation')}>WRITE 命令</a>」では逆演算を持たない初期化操作を学びます。
 </p>
 
