@@ -14,7 +14,7 @@ for (const width of [1280, 390, 320]) {
     await coin.locator('[data-part="slider"]').fill('70')
     await expect(coin.locator('[data-part="val-x"]')).toHaveText('70%')
     await expect(coin.locator('[data-part="val-y"]')).toHaveText('30%')
-    await expect(coin.locator('figcaption')).toContainText('100%')
+    await expect(coin.locator('figcaption')).toHaveCount(0)
 
     // Measurement & NOT flip lab (2-slider UI)
     const lab = page.locator('probabilistic-bit-lab')
