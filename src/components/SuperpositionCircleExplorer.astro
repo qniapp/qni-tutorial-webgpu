@@ -1,0 +1,206 @@
+---
+import { superpositionCircleStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+  initial?: number
+}
+
+const { locale = defaultLocale, initial = 50 } = Astro.props
+const t = superpositionCircleStrings[locale]
+const R = 48
+const initR0 = (R * Math.sqrt(initial / 100)).toFixed(2)
+const initR1 = (R * Math.sqrt((100 - initial) / 100)).toFixed(2)
+---
+
+<superposition-circle-explorer
+  data-initial={String(initial)}
+  data-value-template={t.valueTemplate}
+>
+  <figure aria-label={t.figureLabel}>
+    <div class="circles-stage">
+      <svg viewBox="0 0 320 144" role="img" aria-label={t.svgLabel}>
+        <!-- |0> circle -->
+        <circle cx="96" cy="58" r={R} fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+        <circle data-part="disc-0" cx="96" cy="58" r={initR0} fill="#4385BE" />
+        <text x="96" y="128" text-anchor="middle" class="ket-label">|0⟩</text>
+        <text x="96" y="143" text-anchor="middle" class="pct-label" data-part="pct-0">{initial}%</text>
+
+        <!-- |1> circle -->
+        <circle cx="224" cy="58" r={R} fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
+        <circle data-part="disc-1" cx="224" cy="58" r={initR1} fill="#4385BE" />
+        <text x="224" y="128" text-anchor="middle" class="ket-label">|1⟩</text>
+        <text x="224" y="143" text-anchor="middle" class="pct-label" data-part="pct-1">{100 - initial}%</text>
+      </svg>
+    </div>
+
+    <div class="range-wrap">
+      <div class="track"><div class="fill" data-part="slider-fill" style={`width: ${initial}%`}></div></div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={String(initial)}
+        disabled
+        aria-label={t.sliderAria}
+        data-part="slider"
+      />
+    </div>
+
+    <figcaption>{t.caption}</figcaption>
+  </figure>
+  <noscript><p>{t.noscript}</p></noscript>
+</superposition-circle-explorer>
+
+<script>
+const MAX_R = 48
+
+class SuperpositionCircleExplorer extends HTMLElement {
+  private cleanup: (() => void) | null = null
+
+  connectedCallback() {
+    if (this.cleanup) return
+    const q = <T extends Element = HTMLElement>(part: string) =>
+      this.querySelector<T>(`[data-part="${part}"]`)!
+
+    const disc0 = q<SVGCircleElement>('disc-0')
+    const disc1 = q<SVGCircleElement>('disc-1')
+    const pct0El = q<SVGTextElement>('pct-0')
+    const pct1El = q<SVGTextElement>('pct-1')
+    const slider = q<HTMLInputElement>('slider')
+    const sliderFill = q('slider-fill')
+
+    const valueTemplate = this.dataset.valueTemplate || '|0⟩ {p0}%、|1⟩ {p1}%'
+    let p0 = Number(this.dataset.initial ?? '50')
+
+    const render = () => {
+      p0 = Math.max(0, Math.min(100, Math.round(p0)))
+      const p1 = 100 - p0
+      disc0.setAttribute('r', (MAX_R * Math.sqrt(p0 / 100)).toFixed(2))
+      disc1.setAttribute('r', (MAX_R * Math.sqrt(p1 / 100)).toFixed(2))
+      pct0El.textContent = `${p0}%`
+      pct1El.textContent = `${p1}%`
+      slider.value = String(p0)
+      sliderFill.style.width = `${p0}%`
+      slider.setAttribute(
+        'aria-valuetext',
+        valueTemplate.replace('{p0}', String(p0)).replace('{p1}', String(p1)),
+      )
+    }
+
+    const onInput = () => {
+      p0 = Number(slider.value)
+      render()
+    }
+
+    slider.disabled = false
+    slider.addEventListener('input', onInput)
+    render()
+
+    this.cleanup = () => {
+      slider.removeEventListener('input', onInput)
+    }
+  }
+
+  disconnectedCallback() {
+    this.cleanup?.()
+    this.cleanup = null
+  }
+}
+
+if (!customElements.get('superposition-circle-explorer')) {
+  customElements.define('superposition-circle-explorer', SuperpositionCircleExplorer)
+}
+</script>
+
+<style>
+  superposition-circle-explorer {
+    display: block;
+    width: var(--prose-width, 100%);
+    margin: 24px 0 28px;
+    --paper: #FFFCF0;
+    --ink: #100F0F;
+    --muted: #6F6E69;
+    --blue: #205EA6;
+    --blue-mid: #4385BE;
+    --line: #DAD8CE;
+    --thumb-size: 22px;
+    color: var(--ink);
+  }
+  superposition-circle-explorer, superposition-circle-explorer * { box-sizing: border-box; }
+  figure {
+    margin: 0;
+    border-block: 1px solid var(--line);
+    padding: 20px 0 16px;
+  }
+  .circles-stage svg {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin-inline: auto;
+  }
+  .ket-label {
+    fill: var(--ink);
+    font: 600 13.5px ui-monospace, Menlo, monospace;
+  }
+  .pct-label {
+    fill: var(--muted);
+    font: 600 12.5px ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .range-wrap { position: relative; margin-top: 10px; }
+  .track {
+    position: absolute;
+    inset-inline: calc(var(--thumb-size) / 2);
+    height: 3px;
+    top: 18.5px;
+    background: var(--line);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .fill { height: 100%; background: var(--blue-mid); border-radius: 3px; }
+  input[type="range"] {
+    display: block;
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    background: var(--paper);
+    margin-top: calc((3px - var(--thumb-size)) / 2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-size);
+    height: var(--thumb-size);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  input[type="range"]:focus-visible { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+  input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+</style>

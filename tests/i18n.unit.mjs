@@ -16,6 +16,7 @@ import {
   probabilisticBitLabStrings,
   probabilityLineStrings,
   quantumBitStrings,
+  superpositionCircleStrings,
 } from '../src/i18n/explorers.ts'
 
 test('locales and metadata cover ja, en, zh-cn', () => {
@@ -86,15 +87,17 @@ test('explorer strings and intro diagram dictionary cover all locales with match
   const jaMatKeys = Object.keys(matrixMultiplicationStrings.ja).sort()
   const jaProbLineKeys = Object.keys(probabilityLineStrings.ja).sort()
   const jaProbLabKeys = Object.keys(probabilisticBitLabStrings.ja).sort()
+  const jaSupCircleKeys = Object.keys(superpositionCircleStrings.ja).sort()
   const diagrams = JSON.parse(readFileSync('src/i18n/diagrams.json', 'utf8'))
   const jaDiagNames = Object.keys(diagrams.ja).sort()
-  assert.equal(jaDiagNames.length, 15)
+  assert.equal(jaDiagNames.length, 18)
   for (const locale of locales) {
     assert.deepEqual(Object.keys(capacitorBitStrings[locale]).sort(), jaCapKeys)
     assert.deepEqual(Object.keys(quantumBitStrings[locale]).sort(), jaQubKeys)
     assert.deepEqual(Object.keys(matrixMultiplicationStrings[locale]).sort(), jaMatKeys)
     assert.deepEqual(Object.keys(probabilityLineStrings[locale]).sort(), jaProbLineKeys)
     assert.deepEqual(Object.keys(probabilisticBitLabStrings[locale]).sort(), jaProbLabKeys)
+    assert.deepEqual(Object.keys(superpositionCircleStrings[locale]).sort(), jaSupCircleKeys)
     assert.deepEqual(Object.keys(diagrams[locale]).sort(), jaDiagNames)
     for (const name of jaDiagNames) {
       assert.deepEqual(Object.keys(diagrams[locale][name]).sort(), Object.keys(diagrams.ja[name]).sort())
