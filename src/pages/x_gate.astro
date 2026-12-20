@@ -17,7 +17,7 @@ import { href } from '../data/navigation'
 <h2>X ゲートと古典 NOT</h2>
 
 <p>
-  古典の <code>NOT</code> 演算は、0 に適用すると 1 に、1 に適用すると 0 に反転します。
+  古典の <code>NOT</code> 演算は 0 に適用すると 1 に、1 に適用すると 0 に反転します。
   つまり「0 と 1 を入れ替える」操作です。
 </p>
 
@@ -167,7 +167,7 @@ import { href } from '../data/navigation'
 
 <p>
   <a href={href('qubit')}>量子ビット</a>の節でも見たように、1 量子ビットのゲート操作はブロッホ球上の回転として表せます。
-  X ゲート <x-gate></x-gate> は、ブロッホ球上で <strong>x 軸まわりに 180°（\(\pi\)）回転</strong>する操作に対応します<Sidenote id="x-gate" numbered>「X ゲート」という名前はパウリ行列 \(X\)（\(\sigma_x\)）に由来します。厳密には x 軸まわりの \(\pi\) 回転 \(R_x(\pi)\) は \(-iX\) であり全体位相だけ異なりますが、ブロッホ球上や測定確率では同じ操作として見えます。</Sidenote>。
+  X ゲート <x-gate></x-gate> はブロッホ球上で <strong>x 軸まわりに 180°（\(\pi\)）回転</strong>させる操作です<Sidenote id="x-gate" numbered>「X ゲート」という名前はパウリ行列 \(X\)（\(\sigma_x\)）に由来します。厳密には x 軸まわりの \(\pi\) 回転 \(R_x(\pi)\) は \(-iX\) であり全体位相だけ異なりますが、ブロッホ球上や測定確率では同じ操作として見えます。</Sidenote>。
 </p>
 
 <figure>
@@ -181,8 +181,8 @@ import { href } from '../data/navigation'
 <h2>まとめ</h2>
 
 <p>
-  X ゲート <x-gate></x-gate> は、① <Ket label="0" /> と <Ket label="1" /> の<strong>振幅（確率と位相）を入れ替える</strong>、② 2 回続けると元に戻る<strong>自分自身の逆演算</strong>である、③ ブロッホ球では <strong>x 軸まわりの 180°（\(\pi\)）回転</strong>にあたる、の 3 点がポイントです。
-  次の節「<a href={href('h_gate')}>H ゲート</a>」では、確定した状態から重ね合わせ状態を作り出す代表的なゲートを学びます。
+  X ゲート <x-gate></x-gate> は① <Ket label="0" /> と <Ket label="1" /> の<strong>振幅（確率と位相）を入れ替える</strong>、② 2 回続けると元に戻る<strong>自分自身の逆演算</strong>である、③ ブロッホ球では <strong>x 軸まわりの 180°（\(\pi\)）回転</strong>にあたる、の 3 点がポイントです。
+  次の節「<a href={href('h_gate')}>H ゲート</a>」では確定した状態から重ね合わせ状態を作り出す代表的なゲートを学びます。
 </p>
 
 <h2>クイズ</h2>

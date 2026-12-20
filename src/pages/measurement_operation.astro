@@ -13,8 +13,8 @@ const amp1 = `${s3Over4} - 0.75i`
 <TutorialLayout title="MEASUREMENT 命令" description="量子ビットから確率的に 0 または 1 を読み出す非可逆な命令" section="QPU 命令その 1" hasMath hasCircuit>
 
 <p>
-  <a href={href('write_operation')}>前の節</a>では、量子ビットを強制的に初期化する非可逆な WRITE 命令を学びました。
-  この節では、もう 1 つの非可逆な QPU 命令として、量子ビットから古典ビットの <code>0</code> または <code>1</code> を確率的に読み出す <strong>MEASUREMENT 命令</strong> <measurement-gate></measurement-gate>（<strong>測定</strong><Sidenote id="measurement" numbered>Measurement は「測定」または「観測」と訳されます。本チュートリアルでは「測定」を使います。</Sidenote>）を学びます。
+  <a href={href('write_operation')}>前の節</a>では量子ビットを強制的に初期化する非可逆な WRITE 命令を学びました。
+  この節でもう 1 つの非可逆な QPU 命令として取り上げるのが、量子ビットから古典ビットの <code>0</code> または <code>1</code> を確率的に読み出す <strong>MEASUREMENT 命令</strong> <measurement-gate></measurement-gate>（<strong>測定</strong><Sidenote id="measurement" numbered>Measurement は「測定」または「観測」と訳されます。本チュートリアルでは「測定」を使います。</Sidenote>）です。
 </p>
 
 <h2>確定状態の測定</h2>
@@ -61,7 +61,7 @@ const amp1 = `${s3Over4} - 0.75i`
 <p>
   重ね合わせ状態にある量子ビットに <measurement-gate></measurement-gate> を実行すると、古典ビットの <code>0</code> または <code>1</code> が確率的に得られます。
   どちらが出るかの確率は、それぞれの振幅の大きさの 2 乗（青い円の面積）で決まります（このルールを<strong>ボルンの規則</strong>と呼びます）。
-  下の例では、25% の確率で <code>0</code>、75% の確率で <code>1</code> が得られます。
+  下の例では 25% の確率で <code>0</code>、75% の確率で <code>1</code> が得られます。
 </p>
 
 <p>
@@ -149,8 +149,8 @@ const amp1 = `${s3Over4} - 0.75i`
 <h2>まとめ</h2>
 
 <p>
-  MEASUREMENT 命令 <measurement-gate></measurement-gate> は、① 振幅の大きさの 2 乗（ボルンの規則）に従って古典ビット <code>0</code> または <code>1</code> を得る、② 量子ビットは結果に対応する <Ket label="0" />・<Ket label="1" /> に収縮し、直後の再測定では必ず同じ値が返る、③ 元の重ね合わせを復元できない<strong>非可逆な QPU 命令</strong>である、の 3 点がポイントです。
-  1 回の測定で状態が壊れてしまうなら「測る前に量子ビットをコピーしておけばよいのでは？」と思うかもしれません。次の節「<a href={href('no_cloning_theorem')}>CLONE 命令!?</a>」で、それがなぜ不可能なのかを見ていきましょう。
+  MEASUREMENT 命令 <measurement-gate></measurement-gate> は① 振幅の大きさの 2 乗（ボルンの規則）に従って古典ビット <code>0</code> または <code>1</code> を得る、② 量子ビットは結果に対応する <Ket label="0" />・<Ket label="1" /> に収縮し、直後の再測定では必ず同じ値が返る、③ 元の重ね合わせを復元できない<strong>非可逆な QPU 命令</strong>である、の 3 点がポイントです。
+  1 回の測定で状態が壊れてしまうなら「測る前に量子ビットをコピーしておけばよいのでは？」と思うかもしれません。次の節「<a href={href('no_cloning_theorem')}>CLONE 命令!?</a>」で、それがなぜ不可能なのかを確かめます。
 </p>
 
 <h2>クイズ</h2>
