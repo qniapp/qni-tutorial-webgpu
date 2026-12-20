@@ -21,11 +21,11 @@ import { href } from '../data/navigation'
     どの角度でも円の半径は変わらず、そのまま測る確率は 50% ずつ、<code>H</code> の後に測る確率も 0 が 100% のままです。
     このようにすべての振幅を同じ角度 \(\varphi\)（ラジアン）だけ回す操作は、大きさ 1 の複素数 {String.raw`\(e^{i\varphi}\)`} を掛けることに対応します。
   </p>
-  <p class="math-scroll">{String.raw`\[ \begin{gathered} e^{i\varphi}=\cos\varphi+i\sin\varphi \\ |e^{i\varphi}|=1 \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} e^{i\varphi}=\cos\varphi+i\sin\varphi \\ |e^{i\varphi}|=1 \end{gathered} \]`}</p>
   <p>
     2 つの振幅を \(\alpha, \beta\) とすると、<strong>全体位相</strong>の変更は次のように書けます。
   </p>
-  <p class="math-scroll">{String.raw`\[ \begin{gathered} (\alpha,\beta) \\ \downarrow \\ (e^{i\varphi}\alpha,\, e^{i\varphi}\beta) \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} (\alpha,\beta) \\ \downarrow \\ (e^{i\varphi}\alpha,\, e^{i\varphi}\beta) \end{gathered} \]`}</p>
   <p>
     量子ゲートは振幅を線形に組み合わせるため、どのゲートを通しても共通の係数 {String.raw`\(e^{i\varphi}\)`} が全体にそのまま残ります。
     {String.raw`\(|e^{i\varphi}| = 1\)`} なので大きさの 2 乗は変わらず、全体位相だけが異なる状態はどの測定でも区別できません。
@@ -48,13 +48,13 @@ import { href } from '../data/navigation'
     なぜ <code>H</code> がこの違いを作るのでしょうか。<code>H</code> の前の振幅は <Ket label="0" /> が {String.raw`\(1/\sqrt{2}\)`}、<Ket label="1" /> が {String.raw`\(e^{i\varphi}/\sqrt{2}\)`} です。
     <code>H</code> は 2 つの振幅の和と差を取り、それぞれを {String.raw`\(\sqrt{2}\)`} で割ります。
   </p>
-  <p class="math-scroll">{String.raw`\[ \begin{gathered} \alpha'=\frac{1+e^{i\varphi}}{2} \\ \beta'=\frac{1-e^{i\varphi}}{2} \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} \alpha'=\frac{1+e^{i\varphi}}{2} \\ \beta'=\frac{1-e^{i\varphi}}{2} \end{gathered} \]`}</p>
   <p>
     \(\varphi = 0\) なら引き算の側が 0 になり、\(\varphi = \pi\) なら {String.raw`\(e^{i\pi} = -1\)`} なので足し算の側が 0 になります。
     向きを持つ振幅どうしを足し合わせて強め合ったり打ち消し合ったりする現象を<strong>干渉</strong>と呼びます。
     それぞれの大きさの 2 乗を計算すると、図の「<code>H</code> の後に測る」の確率と一致します。
   </p>
-  <p class="math-scroll">{String.raw`\[ \begin{gathered} P(0)=\cos^2(\varphi/2) \\ P(1)=\sin^2(\varphi/2) \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} P(0)=\cos^2(\varphi/2) \\ P(1)=\sin^2(\varphi/2) \end{gathered} \]`}</p>
   <p>
     上の 2 つの図で、全体位相と相対位相をどちらも 180°（\(\pi\)）に合わせると、<code>H</code> の後の結果が「0 が 100%」と「1 が 100%」で真逆になることが確かめられます。
   </p>
@@ -123,7 +123,6 @@ import { href } from '../data/navigation'
   <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .math-scroll { overflow-x: auto; }
   ol { max-width: 76ch; padding-left: 24px; }
   li + li { margin-top: 14px; }
   @media (min-width: 640px) { ol { width: var(--prose-width); margin-right: auto; } }
