@@ -7,7 +7,7 @@ import ComplexPlaneExplorer from '../components/ComplexPlaneExplorer.astro'
 import RyExplorer from '../components/RyExplorer.astro'
 import { href } from '../data/navigation'
 ---
-<TutorialLayout title="複素振幅の読み方 1: 振幅の長さと確率" description="円の半径から、測定で 0 と 1 が出る確率を求める" section="1 量子ビットの数学" hasMath hasCircuit>
+<TutorialLayout title="振幅の長さと確率" description="円の半径から、測定で 0 と 1 が出る確率を求める" section="1 量子ビットの数学" hasMath hasCircuit>
   <p>
     <a href={href('circle_notation')}>状態ベクトル表示</a>では円の半径が振幅の大きさ、面積が確率に対応します。
     \(0.5i\) のような複素数から、長さと確率を計算する感覚を身につけます。
@@ -100,7 +100,7 @@ import { href } from '../data/navigation'
   <h2>まとめ</h2>
   <p>
     複素振幅 \(a + bi\) の長さは {String.raw`\(\sqrt{a^2 + b^2}\)`}、測定でその状態が出る確率は大きさの 2 乗 \(a^2 + b^2\) で求まり、2 つの確率の合計は常に 1（正規化）になります。
-    <code>P(π/2)</code> のようにその場の確率を変えずに位相だけを変える操作の意味は、次の節「<a href={href('global_relative_phase')}>複素振幅 2: 全体位相と相対位相</a>」で詳しく見ていきましょう。
+    <code>P(π/2)</code> のようにその場の確率を変えずに位相だけを変える操作の意味は、次の節「<a href={href('global_relative_phase')}>全体位相と相対位相</a>」で詳しく見ていきましょう。
   </p>
 
   <h2>クイズ</h2>

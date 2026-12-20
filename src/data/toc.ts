@@ -60,11 +60,11 @@ export const toc: TocChapter[] = [
   {
     title: '1 量子ビットの数学',
     pages: [
-      { title: '複素振幅の読み方 1: 振幅の長さと確率', label: '複素振幅 1: 長さと確率', slug: 'amplitude_probability' },
-      { title: '複素振幅の読み方 2: 全体位相と相対位相', label: '複素振幅 2: 全体位相と相対位相', slug: 'global_relative_phase' },
-      { title: '回路のための線形代数 1: 基底と内積', label: '線形代数 1: 基底と内積', slug: 'basis_inner_product' },
-      { title: '回路のための線形代数 2: 行列と随伴', label: '線形代数 2: 行列と随伴', slug: 'matrix_adjoint' },
-      { title: '回路のための線形代数 3: ユニタリと観測量', label: '線形代数 3: ユニタリと観測量', slug: 'unitary_observable' },
+      { title: '振幅の長さと確率', slug: 'amplitude_probability' },
+      { title: '全体位相と相対位相', slug: 'global_relative_phase' },
+      { title: '基底と内積', slug: 'basis_inner_product' },
+      { title: '行列と随伴', slug: 'matrix_adjoint' },
+      { title: 'ユニタリと観測量', slug: 'unitary_observable' },
     ],
   },
   {
@@ -100,8 +100,8 @@ export const toc: TocChapter[] = [
   {
     title: '複数量子ビットの数学',
     pages: [
-      { title: 'テンソル積と部分系 1: 積状態の振幅表', label: 'テンソル積 1: 積状態の振幅表', slug: 'tensor_product_state' },
-      { title: 'テンソル積と部分系 2: 積に分けられない状態', label: 'テンソル積 2: 分けられない状態', slug: 'entangled_state' },
+      { title: '積状態の振幅表', slug: 'tensor_product_state' },
+      { title: '積に分けられない状態', slug: 'entangled_state' },
     ],
   },
   {

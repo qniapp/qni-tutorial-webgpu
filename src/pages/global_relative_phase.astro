@@ -5,7 +5,7 @@ import Sidenote from '../components/Sidenote.astro'
 import PhaseComparisonExplorer from '../components/PhaseComparisonExplorer.astro'
 import { href } from '../data/navigation'
 ---
-<TutorialLayout title="複素振幅の読み方 2: 全体位相と相対位相" description="一緒に回る針と、片方だけ回る針を比べ、H で位相差を確率に変える" section="1 量子ビットの数学" hasMath hasCircuit>
+<TutorialLayout title="全体位相と相対位相" description="一緒に回る針と、片方だけ回る針を比べ、H で位相差を確率に変える" section="1 量子ビットの数学" hasMath hasCircuit>
   <p>
     <a href={href('amplitude_probability')}>前の節</a>では、<code>P(π/2)</code> が確率を変えずに位相だけを回す様子を見ました。
     <a href={href('phase')}>位相</a>で学んだ全体位相と相対位相の違いを、式と <code>H</code> ゲートの干渉で確かめます。
@@ -89,7 +89,7 @@ import { href } from '../data/navigation'
   <h2>まとめ</h2>
   <p>
     すべての振幅に共通する<strong>全体位相</strong> {String.raw`\(e^{i\varphi}\)`} は測定結果に影響しませんが、<Ket label="0" /> と <Ket label="1" /> の位相差である<strong>相対位相</strong>は <code>H</code> による<strong>干渉</strong>で確率の違いとして現れます。
-    実は <code>H</code> を置いてから測る操作は、元の状態を「+/−」という別の軸から読み取ることと同じです。次の節「<a href={href('basis_inner_product')}>回路のための線形代数 1: 基底と内積</a>」で、その見方を整理しましょう。
+    実は <code>H</code> を置いてから測る操作は、元の状態を「+/−」という別の軸から読み取ることと同じです。次の節「<a href={href('basis_inner_product')}>基底と内積</a>」で、その見方を整理しましょう。
   </p>
 
   <h2>クイズ</h2>
