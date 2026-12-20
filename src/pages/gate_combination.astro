@@ -5,6 +5,7 @@ import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
 import { href } from '../data/navigation'
 
 const s = Math.SQRT1_2
+const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="組み合わせゲート" description="基本ゲートを組み合わせて別のゲートを作る方法と回路の変形" section="QPU 命令その 1" hasMath hasCircuit>
 
@@ -21,6 +22,15 @@ const s = Math.SQRT1_2
   ボブには型落ちの QStation 5 mini しかありません。
   それでもボブは手元にある基本ゲートだけでイブに負けない量子回路をいつも作り上げてしまいます。
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_and_eve_qstation.jpg`}
+    alt="型落ちの QStation 5 mini を楽しそうに工夫して使うボブと、最新機 QStation 7 を得意げに見せびらかすイブのイラスト"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <p>
   たとえば、ボブの QStation 5 mini には <code>PHASE(π)</code>（<a href={href('phase_gate')}>Z ゲート</a>）がありません。
@@ -230,6 +240,15 @@ const s = Math.SQRT1_2
   組み合わせゲートの考え方はまったく新しいゲートを作り出すのにも役立ちます。
   別の例として、多くの量子コンピュータが備えている <code>H</code> ゲートと <code>PHASE(π/2)</code>（<a href={href('phase_gate')}>S ゲート</a>）を組み合わせると、<strong>平方根 X ゲート</strong>（<code>√X</code>、Qni のパレットでは <code>X^½</code>）が作れます。
 </p>
+
+<figure class="story-figure">
+  <img
+    src={`${base}images/gate-combination/bob_sqrt_x_discovery.jpg`}
+    alt="QStation 5 mini の前で H・P(π/2)・H から平方根 X ゲート（√X）をひらめくボブのイラスト"
+    width="1120"
+    height="630"
+  />
+</figure>
 
 <div class="qc-figure eq-figure">
   <div class="eq-row">
@@ -535,6 +554,19 @@ const s = Math.SQRT1_2
 </TutorialLayout>
 
 <style>
+  .story-figure {
+    margin: 20px 0;
+    max-width: var(--prose-width, 560px);
+  }
+
+  .story-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #DAD8CE;
+  }
+
   .qc-figure {
     display: flex;
     flex-direction: column;
