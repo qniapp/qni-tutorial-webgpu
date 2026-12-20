@@ -1,156 +1,79 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Ket from '../components/Ket.astro'
 import UnitaryMatrixTester from '../components/UnitaryMatrixTester.astro'
 import ObservableExpectationExplorer from '../components/ObservableExpectationExplorer.astro'
-const base = import.meta.env.BASE_URL
+import Ket from '../components/Ket.astro'
+import Sidenote from '../components/Sidenote.astro'
+import { href } from '../data/navigation'
 ---
-<TutorialLayout title="ユニタリと観測量" description="確率の合計を保つ行列と、測定結果に数を割り当てる行列を図と回路で読み分ける" section="1 量子ビットの数学" hasMath hasCircuit>
+<TutorialLayout title="ユニタリと観測量" description="確率の合計を保つユニタリ行列と、測定値と期待値を表すエルミート観測量の違い" section="1 量子ビットの数学" hasMath hasCircuit>
   <p>
-    <a href={`${base}matrix_adjoint/`}>行列と随伴</a>では、ゲートを行列で表し、行と列を交換して複素共役を取ると随伴になるのでした。
-    では、どんな行列でもゲートとして使えるでしょうか?
-    今回は、確率の合計を保つ条件を調べます。その後、測定結果に +1 と −1 を割り当て、確率から平均を読む方法を見ていきましょう。
+    <a href={href('matrix_adjoint')}>前の節</a>では量子ゲートを行列で表し、随伴 \(U^\dagger\) で逆操作を作れることを見ました。
+    この節では同じ 2×2 行列でも「状態を動かす<strong>ユニタリ行列</strong>」と「測定で読む値を表す<strong>エルミート行列（観測量）</strong>」という 2 つの役割を整理します。
   </p>
 
-  <h2>円の上の入力は、どこへ行く?</h2>
+  <h2>なぜ量子ゲートはユニタリ行列でなければならないのか</h2>
   <p>
-    振幅の大きさを 2 乗して足すと、確率の合計になるのでした。
-    まず、実数の振幅だけを考えます。横に <Ket label="0" /> の振幅 α、縦に <Ket label="1" /> の振幅 β を取ると、正規化された状態は半径 1 の円の上にあります。
-    この図は 2 個の実数の振幅を並べた座標で、1 個の複素数の実部・虚部を描く複素平面や、ブロッホ球とは別の図です。
+    量子ビットの状態は常に確率の合計が 1（{String.raw`\(|\alpha|^2 + |\beta|^2 = 1\)`}）でなければなりません。
+    閉じた量子系の量子ゲートは、<strong>どの入力に対しても状態ベクトルの長さを 1 のまま保つ行列</strong>であり、これを<strong>ユニタリ行列</strong>と呼びます。
   </p>
+  <p>{String.raw`\[ U^\dagger U = I \]`}</p>
   <p>
-    H で入力の角度を変えると、出力の長さはどうなるでしょうか?
-    予想してから「調べる行列」スライダーを H にし、「入力の角度 t」スライダーを動かして、円の上にあるか確認しましょう。次に「調べる行列」スライダーを 0.5I にし、青い出力と確率の合計を比べましょう。
+    正方行列では \(U^\dagger U = I\) が成り立てば \(U U^\dagger = I\) も自動的に成り立ちます。
+    内積を使って確かめると、{String.raw`\((U|\psi\rangle)^\dagger = \langle\psi|U^\dagger\)`} より、出力の長さの 2 乗は次のように入力と一致します。
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \langle U\psi|U\psi\rangle = \langle\psi|U^\dagger U|\psi\rangle \\ = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1 \end{gathered} \]`}</p>
+  <p>
+    下の図で、ユニタリな行列（<code>H</code>・<code>Z</code>・<code>S</code>）と非ユニタリな行列（対角行列 {String.raw`\(\operatorname{diag}(1, 0.5) = \bigl(\begin{smallmatrix}1&0\\0&0.5\end{smallmatrix}\bigr)\)`}、<code>1.5 I</code>、せん断行列）を切り替えて、出力が単位円の上に留まるかを確かめましょう。
+    入力の角度 \(t\) は実数平面の角 \((\cos t, \sin t)\) です。
   </p>
   <UnitaryMatrixTester />
   <p>
-    H では、出力も半径 1 の円の上にあります。2 個の確率の配分は変わっても、合計は 100% のままです。
-    一方、0.5I は両方の振幅を半分にするので、長さは 0.5、2 乗の合計は 0.25 になります。
-    図ではこの値を「確率の合計候補」として表示していますが、25% のままでは正規化された状態として扱えません。
-    勝手に残りの 75% の測定結果が生まれるわけではないことに注意してください。
-  </p>
-  <p>
-    次に「調べる行列」スライダーを diag(1, 0.5) にし、「入力の角度 t」スライダーを 0 度にしてみましょう。今度は長さが 1 になります。
-    では、90 度へ動かすとどうなるでしょうか? 予想してから「入力の角度 t」スライダーを動かし、円から外れることを確認しましょう。1 個の入力を試すだけでは十分ではありません。
+    <code>H</code>・<code>Z</code>・<code>S</code> はどの角度 \(t\) でも出力の {String.raw`\(|\alpha'|^2 + |\beta'|^2\)`} が 1.000 のままです。
+    一方、非ユニタリ行列では出力が単位円から外れて確率の合計が 1 でなくなるため、そのまま閉じた量子系のゲートにはできません。
   </p>
 
-  <h2>すべての入力で長さを保つ条件</h2>
+  <h2>エルミート行列と観測量・固有値</h2>
   <p>
-    つまり、どの状態を入れても長さを保つ行列を、ユニタリ行列と呼びます。
-    図で試した実数の振幅だけでなく、複素数の振幅についても長さを保つ必要があります。
-    その条件は、随伴を使うと次のように書けます。I は状態を変えない単位行列です。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} U^\dagger U=I \\ I=\begin{pmatrix}1&0\\0&1\end{pmatrix} \end{gathered} \]`}</p>
-  <p>
-    U の後に U† を適用すると元に戻る、という関係にもなっています。
-    U†U の表示はどうなるでしょうか? 予想してから「調べる行列」スライダーを H と diag(1, 0.5) の間で動かし、比べましょう。
-    前者は I ですが、後者は右下が 0.25 になり、I ではありません。
+    自分の随伴と一致する行列 \(A^\dagger = A\) を<strong>エルミート行列</strong>と呼びます。
+    量子力学では、測定で読み取る物理量（<strong>観測量</strong>）をエルミート行列で表します。
   </p>
   <p>
-    状態を ψ と書くと、内積を使って長さの 2 乗を確かめられます。
-    ユニタリなら、変換後も次のように 1 が保たれます。
+    ある状態 <Ket label="v" /> に行列 \(A\) を掛けたとき、方向が変わらず数倍 \(\lambda\) になるだけなら、
   </p>
-  <p class="math-display">{String.raw`\[ \begin{aligned}
-    \langle U\psi|U\psi\rangle&=\langle\psi|U^\dagger U|\psi\rangle \\
-    &=\langle\psi|\psi\rangle \\
-    &=1
-  \end{aligned} \]`}</p>
+  <p>{String.raw`\[ A|v\rangle = \lambda|v\rangle \]`}</p>
   <p>
-    X、H、Ry など、閉じた量子系の状態を変換する量子ゲートはすべてユニタリです。
-    ただし、回路に置ける命令がすべてユニタリという意味ではありません。測定や状態の初期化は別の操作で、Amps1 や Probability はシミュレータの表示命令です。
-    ユニタリでない行列を、正規化の確認なしにそのまま量子ゲートの代わりに使うことはできません。
+    <Ket label="v" /> を<strong>固有状態</strong>、\(\lambda\) を<strong>固有値</strong>と呼びます。
+    一般の行列の固有値は複素数になり得ますが、<strong>エルミート行列の固有値は必ず実数</strong>になり、異なる固有値に対応する固有状態同士は直交します。
+    そのため測定結果として記録する実数値（+1 や −1 など）を安全に割り当てられます。
   </p>
+  <p>
+    たとえば行列 \(Z\) と \(X\) は、ユニタリ行列（ゲート）であると同時にエルミート行列（観測量）でもあります。
+    一方、<code>S = P(π/2)</code> はユニタリですが \(S^\dagger \neq S\) なのでエルミートではなく、{String.raw`\(\operatorname{diag}(1, 0.5)\)`} はエルミートですが非ユニタリです。
+  </p>
+  <ul>
+    <li><strong>観測量 \(Z\)</strong>：固有状態 <Ket label="0" />（固有値 +1）と <Ket label="1" />（固有値 −1）</li>
+    <li><strong>観測量 \(X\)</strong>：固有状態 <Ket label="+" />（固有値 +1）と <Ket label="−" />（固有値 −1）</li>
+  </ul>
 
-  <h2>測定結果を +1 と −1 で読む</h2>
+  <h2>期待値と測定確率の関係</h2>
   <p>
-    ここからは、状態を変える行列ではなく、測る値を表す行列を考えます。
-    0 が出たら +1、1 が出たら −1 を記録することにしましょう。
-    両方が同じ確率なら、何度も同じ状態を準備して測った値の平均は、どうなるでしょうか?
-    下の図は最初に Z が選ばれています。予想してから「状態を用意する角度 θ」スライダーを 90 度にし、2 本の確率の棒と、数直線の平均の印を確認しましょう。
+    観測量 \(A\) の正規直交固有基底を <Ket label="v_k" />（固有値 \(\lambda_k\)）とすると、状態 <Ket label="\psi" /> を測定して \(\lambda_k\) を得る確率は前の節の内積で {String.raw`\(p_k = |\langle v_k|\psi\rangle|^2\)`} です。
+    同じ状態を何度も準備して測定したときの平均値を<strong>期待値</strong> {String.raw`\(\langle A\rangle\)`} と呼び、ブラ・ケットと行列積で次のように書けます。
+  </p>
+  <p>{String.raw`\[ \langle A\rangle = \langle\psi|A|\psi\rangle = \sum_k \lambda_k\, p_k \]`}</p>
+  <p>
+    具体的な 1 量子ビットの状態 {String.raw`\(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\)`} について計算すると、\(Z\) と \(X\) の期待値は次の式になります。
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \langle Z\rangle = |\alpha|^2 - |\beta|^2 = P(0) - P(1) \\[6pt] \langle X\rangle = 2\operatorname{Re}(\overline{\alpha}\beta) = P(+) - P(-) \end{gathered} \]`}</p>
+  <p>
+    特に <code>Ry(θ)</code> で準備した状態 {String.raw`\(\cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`} では {String.raw`\(\langle Z\rangle = \cos\theta\)`}、{String.raw`\(\langle X\rangle = \sin\theta\)`} となり、ブロッホ球の極角 \(\theta\) における \(z\) 座標・\(x\) 座標とそのまま一致します<Sidenote id="obs-single-shot" numbered>期待値はあくまで多数回測定したときの平均値です。たとえば ⟨Z⟩ = 0.5 でも、1 回の測定で 0.5 が直接出るわけではなく、毎回 +1 か −1 のどちらかが出ます。</Sidenote>。
   </p>
   <ObservableExpectationExplorer />
-  <p>
-    確率が半分ずつなら、理論上の平均は 0 です。
-    このように、各結果の値にその確率を掛けて足した平均を期待値と呼びます。
-    Z の期待値を ⟨Z⟩ と書くと、次のようになります。P(0) と P(1) は、それぞれ 0 と 1 が出る確率です。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{aligned}
-    \langle Z\rangle&=(+1)P(0)+(-1)P(1) \\
-    &=P(0)-P(1)
-  \end{aligned} \]`}</p>
-  <p>
-    θ を 60 度にすると、どうなるでしょうか? 予想してから「状態を用意する角度 θ」スライダーを動かし、確率と期待値を確認しましょう。確率は 75% と 25%、期待値は 0.75 − 0.25 = 0.5 です。
-    パーセントの数値をそのまま引いた 50 は期待値ではありません。
-    また、1 回の測定で 0.5 が出るわけでもありません。1 回で記録する値は +1 か −1 で、期待値は同じ準備を繰り返すときの理論上の平均です。
-  </p>
 
-  <h2>観測量とエルミート行列</h2>
+  <h2>ハンズオン：回路の確率から期待値を求める</h2>
   <p>
-    今の +1 と −1 の割り当てを、行列で表してみましょう。
-    Z は <Ket label="0" /> に +1、<Ket label="1" /> に −1 を掛ける行列なのでした。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \\
-    Z|0\rangle=+|0\rangle \\
-    Z|1\rangle=-|1\rangle
-  \end{gathered} \]`}</p>
-  <p>
-    行列を掛けても、ある状態が数倍になるだけのとき、その状態を固有状態、掛かる数を固有値と呼びます。
-    Z の場合、上の 2 個の状態が固有状態で、固有値は +1 と −1 です。
-    測る値とその固有状態の対応を表すものを観測量と呼びます。ここでは Z を観測量として使い、その固有値を測定で記録する値にしました。
-  </p>
-  <p>
-    観測量は、随伴を取っても自分自身になる行列で表します。このような行列をエルミート行列と呼びます。
-    エルミート行列の固有値は実数なので、測る値を実数として扱えます。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    A^\dagger=A\quad\text{（エルミート）} \\
-    U^\dagger U=I\quad\text{（ユニタリ）}
-  \end{gathered} \]`}</p>
-  <p>
-    この 2 個の条件は役割が違います。Z は両方を満たしますが、一般には同じ条件ではありません。
-    たとえば、最初の図の diag(1, 0.5) は随伴を取っても変わらないのでエルミートですが、ユニタリではありません。
-    反対に、S ゲートはユニタリですが、右下の i が随伴で −i になるのでエルミートではありません。
-    Z ゲートを適用することと、観測量 Z を測定することも別の操作です。
-  </p>
-
-  <h2>X を測るには、読む基準を変える</h2>
-  <p>
-    θ が 90 度のとき、X を測る平均の印はどうなるでしょうか?
-    予想してから「状態を用意する角度 θ」スライダーを 90 度にし、「測定方法」スライダーを X に動かして、平均の印を確認しましょう。
-    X を読むときの棒は、元の状態をそのまま 0/1 で測る確率ではありません。
-    元の状態に H を加えてから 0/1 を測る確率です。図の見出しと期待値の変化を確認しましょう。
-  </p>
-  <p>
-    <Ket label="+" /> は 2 個の振幅がともに {String.raw`\(1/\sqrt{2}\)`}、
-    <Ket label="−" /> は下の振幅だけが {String.raw`\(-1/\sqrt{2}\)`} の状態です。
-    X は振幅を交換するので、次の関係になります。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    X=\begin{pmatrix}0&1\\1&0\end{pmatrix} \\
-    X|+\rangle=+|+\rangle \\
-    X|-\rangle=-|-\rangle
-  \end{gathered} \]`}</p>
-  <p>
-    つまり X を観測量とすると、<Ket label="+" /> に +1、<Ket label="−" /> に −1 を割り当てます。
-    H はこの 2 個の状態をそれぞれ <Ket label="0" /> と <Ket label="1" /> に変えるので、H の後の Probability から X の期待値を読めます。
-    θ を −90 度にすると、どうなるでしょうか? 予想してから「状態を用意する角度 θ」スライダーを −90 度に動かし、 <Ket label="−" /> になり、X の期待値が −1 になることも確認しましょう。
-  </p>
-  <p>
-    図の状態は、<Ket label="0" /> に Ry を適用したものです。
-    この状態について、Z と X の期待値は次のようになります。今は公式を覚えるより、θ が同じでも、読む観測量によって平均が違うことを図で確かめてください。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    \begin{aligned} |\psi\rangle={}&\cos(\theta/2)|0\rangle \\ &+\sin(\theta/2)|1\rangle \end{aligned} \\
-    \langle Z\rangle=\cos\theta \\
-    \langle X\rangle=\sin\theta
-  \end{gathered} \]`}</p>
-
-  <h2>ハンズオン</h2>
-  <p>
-    Qni で、Probability の値から期待値を読みましょう。
-    最初の回路は Ry(π/3) で状態を準備しています。Amps1 は振幅、Probability は 0/1 の確率を表示し、どちらも測定はしません。
-    下の状態パネルは、最初は Ry の直後を選んでいます。編集した後は、最後の表示命令の少し下をクリックして、その位置の状態を確認してください。
+    最初の回路は <code>Ry(π/3)</code>（\(\theta = 60^\circ\)）の状態をそのまま 0/1（Z 基底）で調べます。
   </p>
   <qni-webgpu-circuit
     max-wire-count="1" selected-step="1" show-state-panel="true"
@@ -158,14 +81,11 @@ const base = import.meta.env.BASE_URL
     circuit={'{"cols":[["|0>"],["Ry(π/3)"],["Amps1"],["Probability"]]}'}
   ></qni-webgpu-circuit>
   <ol>
-    <li>編集する前に、Z の期待値を予想しましょう。Probability の 0 と 1 の値を読み、小数に直して引いてください。（ヒント: 0.75 − 0.25 = 0.5 です）</li>
-    <li>Ry(π/3) を外し、パレットの Ry(π/2) を同じ場所に置くとどうなるでしょうか? 50% ずつになり、Z の期待値が 0 になることを確認しましょう。</li>
-    <li>次に Ry(π) に置き換えましょう。確率の合計は 100% のまま、Z の期待値が −1 になることを確認してください。</li>
+    <li><code>Probability</code> は 0 が 75%、1 が 25% なので、期待値は {String.raw`\(\langle Z\rangle = 0.75 - 0.25 = 0.5\)`}（\(\cos 60^\circ\)）です。</li>
+    <li><code>Ry(π/3)</code> を <code>Ry(π/2)</code> に置き換えると 50% ずつになり \(\langle Z\rangle = 0\)、<code>Ry(π)</code> に置き換えると 1 が 100% になり \(\langle Z\rangle = -1\) になることを確かめましょう。</li>
   </ol>
   <p>
-    次の回路は、同じ Ry(π/3) の後に H を加えたものです。
-    H の直後の状態を選んであります。この回路の Probability から読めるのは、H を加える前の状態の X の期待値です。
-    最初の回路の 75% と 25% は、どうなるでしょうか? 図を X、θ = 60 度にして予想してから、回路と比べてみましょう。
+    次の回路は、同じ <code>Ry(π/3)</code> の後に <code>H</code> を加えて X 基底（+/− 基底）の確率を 0/1 で読み出します。
   </p>
   <qni-webgpu-circuit
     max-wire-count="1" selected-step="2" show-state-panel="true"
@@ -173,40 +93,54 @@ const base = import.meta.env.BASE_URL
     circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
   ></qni-webgpu-circuit>
   <ol>
-    <li>Probability は約 93.3% と 6.7% になります。差は約 0.866 で、これが元の状態の X の期待値です。表示の丸めによって末尾が少し違う場合があります。</li>
-    <li>Ry を Ry(π/2) に置き換えてください。H の前は <Ket label="+" /> なので、H の後は 0 が確実に出て、X の期待値は +1 になります。</li>
-    <li>余裕のある人は、その Ry(π/2) と H の間に Z を置いてみましょう。H の前が <Ket label="−" /> になり、H の後は 1 が確実に出ます。X の期待値が −1 になることを確認してください。</li>
+    <li><code>Probability</code> は約 93.3% と 6.7% になり、差は約 0.866（\(\sin 60^\circ\)）で元の状態の \(\langle X\rangle\) に一致します。</li>
+    <li><code>Ry(π/3)</code> を <code>Ry(π/2)</code> に置き換えると <code>H</code> の前が <Ket label="+" /> になり、\(\langle X\rangle = +1\) になります。さらに <code>Ry(π/2)</code> と <code>H</code> の間に <code>Z</code> を挟むと <Ket label="−" /> になり、\(\langle X\rangle = -1\) になることも確認しましょう。</li>
   </ol>
-  <p>
-    振幅や確率を直接見られるのはシミュレータの機能です。実機では同じ準備と測定を繰り返し、0 と 1 の出た割合から期待値を見積もります。
-    回数が少なければ、見積もりは理論上の期待値からずれることがあります。
-  </p>
-
-  <h2>クイズ</h2>
-  <p>
-    最初の図の「調べる行列」スライダーを diag(1, 0.5) にし、「入力の角度 t」スライダーが 0 度のときだけを見て「ユニタリです」と言ってよいでしょうか?
-    予想してから「入力の角度 t」スライダーを 90 度へ動かし、二乗和を確認して答えましょう。
-    また、Probability が 0 に 35%、1 に 65% を示したとき、Z の期待値はどうなるでしょうか? 符号にも注意して計算してください。
-  </p>
-  <orbit-reviewarea color="brown">
-    <orbit-prompt question="すべての入力で状態の長さを保つ、ユニタリ行列の条件は?" answer="U†U = I です。"></orbit-prompt>
-    <orbit-prompt question="観測量を表すエルミート行列 A の条件は?" answer="A† = A です。"></orbit-prompt>
-    <orbit-prompt question="P(0) = 35%、P(1) = 65% のとき、Z の期待値は?" answer="0.35 − 0.65 = −0.30 です。"></orbit-prompt>
-    <orbit-prompt question="行列がユニタリかを調べるとき、1 個の正規化された入力で出力の長さが 1 だっただけでは不十分なのはなぜ?" answer="ユニタリは、すべての入力で長さを保つ必要があるからです。"></orbit-prompt>
-    <orbit-prompt question="元の状態の X の期待値を、0/1 の確率から読むには?" answer="H を加えてから 0/1 の確率を読み、P(0) − P(1) を計算します。"></orbit-prompt>
-  </orbit-reviewarea>
 
   <h2>まとめ</h2>
   <p>
-    ユニタリは状態の長さ、つまり確率の合計 100% を保つ条件でした。
-    一方、観測量は測る値を表すエルミート行列です。
-    Z なら 0/1 に +1/−1 を割り当て、X なら +/− の状態に同じ値を割り当てます。
-    回路で確率を読んだら、どの状態を準備し、どの観測量の平均を求めているかも確かめてみましょう。
+    閉じた量子系のゲートは確率の合計を 1 に保つ<strong>ユニタリ行列</strong>（\(U^\dagger U = I\)）、測定で得る物理量は実数の固有値を持つ<strong>エルミート行列</strong>（\(A^\dagger = A\)）で表します。
+    期待値 {String.raw`\(\langle A\rangle = \langle\psi|A|\psi\rangle\)`} は、固有値に測定確率を掛けて足した平均値です。
+    ここまでで 1 量子ビットの数学が一通り揃いました。
+    <a href={href('quantum_key_distribution')}>次の章「量子暗号通信」</a>では、まさにこの Z 基底（0/1）と X 基底（+/−）の切り替えを活かした盗聴検知の仕組み（BB84 プロトコル）を学びます。
   </p>
+
+  <h2>クイズ</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="行列 U がユニタリ行列であるための条件式は?"
+      answer="U†U = I（正方行列では UU† = I と同値）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="量子ゲートがユニタリ行列でなければならない理由は?"
+      answer="どの入力に対しても状態ベクトルの長さ（確率の合計 = 1）を保つため"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="観測量を表すエルミート行列の条件式と、固有値の性質は?"
+      answer="条件は A† = A。固有値は必ず実数になる"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="ユニタリだがエルミートではない行列と、エルミートだがユニタリではない行列の例を 1 つずつ挙げると?"
+      answer="ユニタリだが非エルミート：S = P(π/2)。エルミートだが非ユニタリ：diag(1, 0.5) や 0.5 I"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="観測量 Z の |0⟩ と |1⟩ に対する固有値はそれぞれいくつ?"
+      answer="|0⟩ が +1、|1⟩ が −1"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="⟨Z⟩ = 0.5 の状態を 1 回だけ Z 測定したとき、測定結果として 0.5 は出る?"
+      answer="出ない。1 回の測定では +1 か −1 のどちらかが出て、多数回測った平均が 0.5 になる"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="状態 |ψ⟩ の観測量 A の期待値 ⟨A⟩ は、ブラ・ケットと行列積でどう表せる?"
+      answer="⟨A⟩ = ⟨ψ|A|ψ⟩（固有値 λ_k と測定確率 p_k の加重平均 ∑ λ_k p_k）"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
   <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
+
 <style>
-  ol { max-width:76ch; padding-left:24px; }
-  li + li { margin-top:16px; }
-  @media (min-width:640px) { ol { width:var(--prose-width); margin-right:auto; } }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
 </style>

@@ -1,0 +1,125 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import AmplitudeRadiusExplorer from '../../components/AmplitudeRadiusExplorer.astro'
+import ComplexPlaneExplorer from '../../components/ComplexPlaneExplorer.astro'
+import RyExplorer from '../../components/RyExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Amplitude Magnitude and Probability" description="Computing 0 and 1 measurement probabilities from circle radii" section="1-Qubit Math" locale="en" hasMath hasCircuit>
+  <p>
+    In <a href={href('circle_notation', 'en')}>State Vector Notation</a>, each circle's radius represents the magnitude of its amplitude and its area represents probability.
+    Here we build intuition for computing magnitude and probability from complex amplitudes such as \(0.5i\).
+  </p>
+
+  <h2>Half the Radius Means One Quarter the Probability</h2>
+  <p>
+    In the figure below, the left circle is <Ket label="0" /> and the right circle is <Ket label="1" />.
+    The inner blue circle on the right has half the radius of the outer circle. Predict whether the probability of measuring 1 is also half, then move the slider and compare the probability bars.
+  </p>
+  <AmplitudeRadiusExplorer locale="en" />
+  <p>
+    Because a circle's area is proportional to the square of its radius, halving the radius (\(0.5\)) makes the probability \(0.5^2 = 0.25\) (25%) — one quarter.
+    The left circle then has probability 75% and amplitude magnitude {String.raw`\(\sqrt{0.75}\)`} (about 0.866).
+    The magnitudes themselves do not add to 1, but their squares do: \(0.75 + 0.25 = 1\).
+  </p>
+
+  <h2>Magnitude and Probability of a Complex Number \(a + bi\)</h2>
+  <p>
+    An amplitude is written as \(a + bi\), where \(a\) is the real part, \(b\) is the imaginary part (\(a, b\) real, \(i^2 = -1\)).
+    Explore the point at \((0.3, 0.4)\) on the complex plane (argument about 53°, magnitude 0.5) and see how probability responds to magnitude and argument (0° points right on the complex plane, whereas 0° points straight up in Qni's circle notation).
+  </p>
+  <ComplexPlaneExplorer locale="en" />
+  <p>
+    The distance from the origin to \((a, b)\) is the magnitude (absolute value) \(|a + bi|\), given by the Pythagorean theorem:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} |a + bi| = \sqrt{a^2 + b^2} \\ |a + bi|^2 = a^2 + b^2 \end{gathered} \]`}</p>
+  <p>
+    When you only need probability, the lower formula avoids square roots altogether.
+    For \(0.3 + 0.4i\), the probability is \(0.3^2 + 0.4^2 = 0.25\) (25%).
+    Note that this is different from squaring the complex number itself, \((a + bi)^2\)<Sidenote id="amplitude-probability-conjugate" numbered>\(a - bi\) is called the complex conjugate of \(a + bi\). The squared magnitude also equals the product \((a + bi)(a - bi) = a^2 + b^2\).</Sidenote>.
+  </p>
+  <p>
+    Returning to \(0.5i\): keeping magnitude 0.5 while sweeping the argument through \(0^\circ\), \(90^\circ\), and \(180^\circ\) gives \(0.5\), \(0.5i\), and \(-0.5\), all with probability 25%.
+    Regardless of sign or phase angle, identical magnitudes produce identical probabilities under direct measurement.
+  </p>
+
+  <h2>Changing Probability with the Ry Rotation Angle \(\theta\)</h2>
+  <p>
+    While changing a complex number's <strong>argument</strong> left probabilities unchanged, applying an <code>Ry</code> gate to <Ket label="0" /> and varying its <strong>rotation angle \(\theta\)</strong> around the Bloch sphere's \(y\)-axis directly shifts probability:
+  </p>
+  <RyExplorer locale="en" />
+  <p>
+    Here the amplitude of <Ket label="0" /> is {String.raw`\(\cos(\theta/2)\)`} and that of <Ket label="1" /> is {String.raw`\(\sin(\theta/2)\)`}.
+    At \(\theta = \pi/3\), the amplitudes are about 0.866 and 0.500 (75% and 25%), and for every angle the two probabilities sum to 100%.
+  </p>
+
+  <h2>Probabilities Sum to 1 (Normalization)</h2>
+  <p>
+    If the amplitudes of <Ket label="0" /> and <Ket label="1" /> are \(\alpha\) and \(\beta\), total probability is always 1:
+  </p>
+  <p>\[ |\alpha|^2 + |\beta|^2 = 1 \]</p>
+  <p>
+    This requirement is called <strong>normalization</strong>.
+    Two amplitudes both equal to \(0.5\) give \(0.25 + 0.25 = 0.5 \neq 1\), so they cannot form a valid normalized 1-qubit state.
+  </p>
+
+  <h2>Hands-On: Check Amplitudes and Probabilities in Qni</h2>
+  <p>
+    The circuit below applies <code>Ry(π/3)</code> to <Ket label="0" /> to prepare the 75%/25% state.
+    <code>Amps1</code> displays amplitudes and <code>Probability</code> displays probabilities; neither performs a measurement.
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="1"
+    show-state-panel="true"
+    palette={'["H","X","P(π/2)","Ry(π/3)","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>First confirm that the magnitudes are about 0.866 and 0.500, and the probabilities are 75% and 25%.</li>
+    <li>Replace <code>Ry(π/3)</code> with <code>H</code>. When probabilities are 50%/50%, verify that each radius is {String.raw`\(\sqrt{0.5}\)`} (about 0.707), not 0.5.</li>
+    <li>Restore <code>Ry(π/3)</code> and insert <code>P(π/2)</code> before <code>Amps1</code>. The <Ket label="1" /> amplitude becomes \(0.5i\) and its needle rotates, while radius and probability stay unchanged.</li>
+    <li>Insert <code>X</code> after <code>P(π/2)</code> to see the two circles and probabilities swap.</li>
+  </ol>
+
+  <h2>Summary</h2>
+  <p>
+    A complex amplitude \(a + bi\) has magnitude {String.raw`\(\sqrt{a^2 + b^2}\)`} and measurement probability \(a^2 + b^2\), and all probabilities sum to 1 (normalization).
+    In the next section, <a href={href('global_relative_phase', 'en')}>Global and Relative Phase</a>, we explore why phase rotations like <code>P(π/2)</code> matter even when they leave immediate probabilities unchanged.
+  </p>
+
+  <h2>Quiz</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt cloze="The probability of measuring a basis outcome equals the {squared magnitude} of its amplitude"></orbit-prompt>
+    <orbit-prompt
+      question="If you halve an amplitude's radius, how does its measurement probability change?"
+      answer="It becomes 1/4 as large (e.g., 100% → 25%)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the measurement probability formula for a complex amplitude $a + bi$ ($a, b$ real)?"
+      answer="$a^2 + b^2$ (the square of its magnitude $\\sqrt{a^2 + b^2}$)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What are the measurement probabilities for amplitudes $0.5$, $0.5i$, and $-0.5$?"
+      answer="All three give 25%, since they share the same magnitude 0.5"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the probability for amplitude $0.3 + 0.4i$?"
+      answer="25% ($0.3^2 + 0.4^2 = 0.09 + 0.16 = 0.25$)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Why is $(0.8i)^2 = -0.64$ wrong for the probability of amplitude $0.8i$?"
+      answer="Probability is the squared magnitude $|0.8i|^2 = 0^2 + 0.8^2 = 0.64$ (64%), not the square of the complex number itself"
+    ></orbit-prompt>
+    <orbit-prompt cloze="For any valid 1-qubit state, its amplitudes $\\alpha, \\beta$ satisfy {$|\\alpha|^2 + |\\beta|^2 = 1$} ({normalization})"></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  ol { max-width: 76ch; padding-left: 24px; }
+  li + li { margin-top: 14px; }
+  @media (min-width: 640px) { ol { width: var(--prose-width); margin-right: auto; } }
+</style>

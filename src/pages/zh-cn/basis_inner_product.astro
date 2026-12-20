@@ -1,0 +1,137 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import BasisProjectionExplorer from '../../components/BasisProjectionExplorer.astro'
+import InnerProductExplorer from '../../components/InnerProductExplorer.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="基与内积" description="用正交基切换与复内积理解状态分量的读取" section="单量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+  <p>
+    在<a href={href('global_relative_phase', 'zh-cn')}>上一节</a>中，我们先施加 <code>H</code> 门再测量，把相对相位转化为了概率。
+    本节将这一操作整理为“切换<strong>基</strong>并用<strong>内积</strong>读取分量”。
+  </p>
+
+  <h2>换一组坐标轴（基）读取同一个状态</h2>
+  <p>
+    任意单量子比特态都可以唯一地表示为两个参考态的线性组合。
+    这组相互垂直且长度为 1 的参考向量称为<strong>标准正交基</strong>。
+    常规测量使用的 <Ket label="0" /> 和 <Ket label="1" /> 是 <strong>0/1 基（Z 基）</strong>，<Ket label="+" /> 和 <Ket label="−" /> 是 <strong>+/− 基（X 基）</strong>。
+  </p>
+  <p>
+    下图把仅含实数振幅的状态画成平面上长度为 1 的箭头（角度 \(t\)，分量 \((\cos t, \sin t)\)）<Sidenote id="basis-real-plane" numbered>这是二维实振幅平面，不是三维布洛赫球：<Ket label="0" /> 在 0°，<Ket label="+" /> 在 45°，<Ket label="1" /> 在 90°。</Sidenote>。
+    在 0/1 基和 +/− 基之间切换时，箭头本身不动，改变的只是它在所选坐标轴上的投影（分量）。
+  </p>
+  <BasisProjectionExplorer locale="zh-cn" />
+  <p>
+    例如 \(t = 30^\circ\) 时，在 0/1 基下分量约为 0.866 和 0.500（平方为 75% 和 25%）；切换到 +/− 基后分量变为约 0.966 和 0.259（平方为 93.3% 和 6.7%）。
+    无论选哪组基，两个分量的平方和恒为 1（100%）。
+  </p>
+
+  <h2>状态向量与标准正交基</h2>
+  <p>
+    把 <Ket label="0" /> 和 <Ket label="1" /> 写成列向量，任意单量子比特态就是一个二维列向量（<strong>右矢 / ket</strong>）：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} |0\rangle=\begin{pmatrix}1\\0\end{pmatrix},\quad |1\rangle=\begin{pmatrix}0\\1\end{pmatrix} \\[6pt] |\psi\rangle=\alpha|0\rangle+\beta|1\rangle=\begin{pmatrix}\alpha\\\beta\end{pmatrix} \end{gathered} \]`}</p>
+  <p>+/− 基（X 基）的两个基态写作：</p>
+  <p>{String.raw`\[ |+\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix},\quad |-\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix} \]`}</p>
+
+  <h2>左矢（bra）与复内积</h2>
+  <p>
+    衡量两个状态 <Ket label="a" /> 与 <Ket label="b" /> 重叠程度的运算称为<strong>内积</strong> {String.raw`\(\langle a|b\rangle\)`}。
+    把左侧右矢 <Ket label="a" /> 的各分量取复共轭并排成行向量，得到<strong>左矢（bra）</strong> {String.raw`\(\langle a| = (\overline{a_0},\, \overline{a_1})\)`}，再与右侧右矢 <Ket label="b" /> 逐项相乘求和：
+  </p>
+  <p>{String.raw`\[ \langle a|b\rangle=\overline{a_0}\,b_0+\overline{a_1}\,b_1 \]`}</p>
+  <p>
+    对左侧取复共轭，是为了保证任何归一化态与自身的内积恒为实数 1。
+  </p>
+  <p>{String.raw`\[ \langle a|a\rangle = |a_0|^2 + |a_1|^2 = 1 \]`}</p>
+  <p>
+    如果不取共轭，虚数分量 \(0.707i\) 自乘会得到 \((0.707i)^2 = -0.5\)。
+  </p>
+  <p>
+    标准正交基中不同基态的内积为 0（<strong>正交</strong>），即 {String.raw`\(\langle +|-\rangle = \tfrac{1}{2} - \tfrac{1}{2} = 0\)`}，而 {String.raw`\(\langle +|+\rangle = \langle -|-\rangle = 1\)`}。
+  </p>
+  <p>
+    在下方复平面中观察两个状态 {String.raw`\((\cos(\theta/2),\, e^{i\varphi}\sin(\theta/2))\)`} 的内积如何由第 1 项与第 2 项首尾相加得到<Sidenote id="inner-complex-plane" numbered>本图采用数学标准复平面（实轴向右、虚轴向上），与 Qni 圆表示指针（0° 向上）相差 90°。</Sidenote>。
+  </p>
+  <InnerProductExplorer locale="zh-cn" />
+  <p>
+    选择“相同状态（\(\varphi = 90^\circ\)）”时，左侧共轭会反转虚部符号，使第 2 项变为 \(+0.5\)，总和仍为 1（100%）。
+    选择“正交（<Ket label="+" /> 与 <Ket label="−" />）”时，\(+0.5\) 与 \(-0.5\) 相互抵消，总和回到原点 0（0%）。
+  </p>
+
+  <h2>内积模平方与测量概率</h2>
+  <p>
+    将归一化状态 <Ket label="b" /> 在包含 <Ket label="a" /> 的标准正交基下测量，得到 <Ket label="a" /> 的概率为 {String.raw`\(|\langle a|b\rangle|^2\)`}。
+    在 +/− 基下读取 <Ket label="\psi" /> 的分量为：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} c_+=\langle +|\psi\rangle=\frac{\alpha+\beta}{\sqrt{2}} \\[6pt] c_-=\langle -|\psi\rangle=\frac{\alpha-\beta}{\sqrt{2}} \end{gathered} \]`}</p>
+  <p>
+    施加一次 <code>H</code> 门后，<Ket label="0" /> 和 <Ket label="1" /> 的振幅恰好就是 \(c_+\) 和 \(c_-\)<Sidenote id="basis-vs-h" numbered>图中切换基是不改状态只换坐标轴；电路中施加 <code>H</code> 门则是变换状态本身，使常规 0/1 测量能够读出 +/− 分量。</Sidenote>。
+    因此先施加 <code>H</code> 再按 0/1 测量，与直接按 X 基（+/− 基）测量的概率完全相同。
+  </p>
+
+  <h2>动手实验：在电路中验证基变换</h2>
+  <p>
+    用 <code>Ry(π/3)</code>（\(\theta = 60^\circ = 2t\)）制备第一幅图中的 \(t = 30^\circ\) 状态，并确认施加 <code>H</code> 后的概率。
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="2"
+    show-state-panel="true"
+    palette={'["H","Ry(π/3)","Ry(π/2)","Ry(-π/2)","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>不编辑电路直接观察 <code>H</code> 之后：0 约 93.3%，1 约 6.7%，与第一幅图 +/− 基的读数一致。</li>
+    <li>点击 <code>Ry(π/3)</code> 下方，确认 <code>H</code> 之前为 75% 和 25%（0/1 基读数）。</li>
+    <li>将 <code>Ry(π/3)</code> 换成 <code>Ry(π/2)</code> 得到 <Ket label="+" />（<code>H</code> 后 0 为 100%），换成 <code>Ry(-π/2)</code> 得到 <Ket label="−" />（<code>H</code> 后 1 为 100%）。</li>
+  </ol>
+
+  <h2>小结</h2>
+  <p>
+    同一量子态在 Z 基（0/1）和 X 基（+/−）下有不同的分量。
+    将右矢共轭转置为左矢后计算内积 {String.raw`\(\langle a|b\rangle\)`}，其模平方给出测量概率。
+    下一节<a href={href('matrix_adjoint', 'zh-cn')}>矩阵与伴随</a>将把这种“共轭转置”推广到矩阵，用来构造量子门的逆操作。
+  </p>
+
+  <h2>测验</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="状态向量 $|\\psi\\rangle = (\\alpha, \\beta)^T$ 的上下两个分量分别对应哪个基态？"
+      answer="$\\alpha$ 对应 $|0\\rangle$ 的振幅，$\\beta$ 对应 $|1\\rangle$ 的振幅"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="如何从右矢 $|a\\rangle = (a_0, a_1)^T$ 构造对应的左矢 $\\langle a|$？"
+      answer="对各分量取复共轭并转置为行向量 $(\\overline{a_0}, \\overline{a_1})$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="为什么计算内积 $\\langle a|b\\rangle$ 时要对左侧取复共轭？"
+      answer="为了使归一化态与自身的内积 $\\langle a|a\\rangle = |a_0|^2 + |a_1|^2$ 恒为实数 1"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="两个正交状态的内积是多少？"
+      answer="$0$（例如 $\\langle +|-\\rangle = 0$）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="在包含 $|a\\rangle$ 的标准正交基下测量 $|b\\rangle$，测出 $|a\\rangle$ 的概率如何用内积表示？"
+      answer="$|\\langle a|b\\rangle|^2$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="若 $\\langle +|\\psi\\rangle = 0.5 + 0.5i$，在 $+/$− 基下测出 $+$ 的概率是多少？"
+      answer="$0.5^2 + 0.5^2 = 0.5$（50%）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="想在 X 基（+/− 基）下测量时，应在常规 0/1 测量前施加哪个门？"
+      answer="$H$ 门"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>

@@ -1,123 +1,80 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Ket from '../components/Ket.astro'
-import Sidenote from '../components/Sidenote.astro'
 import BasisProjectionExplorer from '../components/BasisProjectionExplorer.astro'
 import InnerProductExplorer from '../components/InnerProductExplorer.astro'
-const base = import.meta.env.BASE_URL
+import Ket from '../components/Ket.astro'
+import Sidenote from '../components/Sidenote.astro'
+import { href } from '../data/navigation'
 ---
-<TutorialLayout title="基底と内積" description="読む軸を選び、内積から量子回路の測定確率を求める" section="1 量子ビットの数学" hasMath hasCircuit>
+<TutorialLayout title="基底と内積" description="基底の切り替えと複素内積で、状態を読む計算を整理する" section="1 量子ビットの数学" hasMath hasCircuit>
   <p>
-    <a href={`${base}amplitude_probability/`}>振幅の長さと確率</a>では、振幅の大きさの 2 乗が測定確率になるのでした。
-    また、<a href={`${base}global_relative_phase/`}>全体位相と相対位相</a>では、相対位相の違いをゲートの後の確率で見分けました。
-    今回は、同じ状態を別の軸から読む方法を見ていきましょう。目的は、H を置いてから測る回路が、何を読み出しているのかを説明できるようになることです。
+    <a href={href('global_relative_phase')}>前の節</a>では <code>H</code> ゲートを掛けてから測定することで相対位相の違いを確率に変えました。
+    この節では <code>H</code> を挟んで測定する操作を「<strong>基底</strong>を切り替えて<strong>内積</strong>で読む計算」として整理します。
   </p>
 
-  <h2>状態は同じでも、読む軸が変わる</h2>
+  <h2>同じ状態を別の軸（基底）で読む</h2>
   <p>
-    まずは、振幅がどちらも実数の場合だけを図にします。横方向を <Ket label="0" />、縦方向を <Ket label="1" /> として、2 個の振幅を 1 本の矢印の座標にしてみましょう。
-    最初の矢印の成分は約 0.866 と 0.500 です。0/1 を測る確率は 75% と 25% になります。
-    では、読む軸だけを斜めにすると、成分はどうなるでしょうか?
-    予想してから、下の図の「射影する基底」スライダーを「+/− 基底」に動かしましょう。矢印は動かないのに、破線の先と成分の数値が変わることを確認しましょう。
+    1 量子ビットの状態は基準となる 2 つの状態の組み合わせ（線形結合）で一意に表せます。
+    この「ものさし」となる互いに垂直で長さ 1 のベクトルの組を<strong>正規直交基底</strong>と呼びます。
+    通常の測定で使う <Ket label="0" /> と <Ket label="1" /> の組が <strong>0/1 基底（Z 基底）</strong>、<Ket label="+" /> と <Ket label="−" /> の組が <strong>+/− 基底（X 基底）</strong>です。
+  </p>
+  <p>
+    下の図は実数振幅だけを持つ状態を平面上の長さ 1 の矢印（角度 \(t\)、成分 \((\cos t, \sin t)\)）で描いたものです<Sidenote id="basis-real-plane" numbered>実数の振幅だけを描いた 2 次元平面であり、3 次元のブロッホ球ではありません。この平面では <Ket label="0" /> が 0°、<Ket label="+" /> が 45°、<Ket label="1" /> が 90° に対応します。</Sidenote>。
+    「0/1 基底」と「+/− 基底」を切り替えると、矢印そのものは動かずに、破線で示した各軸への射影（成分）だけが変わります。
   </p>
   <BasisProjectionExplorer />
   <p>
-    状態を表すための、ものさしになるベクトルの組を基底と呼びます。
-    ここで使う基底は、互いに直交する長さ 1 の矢印の組です。このような組を正規直交基底と呼びます。
-    図では、矢印から軸へ垂直に下ろした点を射影と呼びます。原点からその点までの符号付きの長さが、その軸の成分です。
-    反対向きの成分は負になりますが、2 乗した確率は負にはなりません。
-  </p>
-  <p>
-    状態が <Ket label="+" /> のとき、読む軸を変えると成分はどうなるでしょうか?
-    予想してから、「矢印の角度 t」スライダーを 45 度に合わせ、「射影する基底」スライダーで 0/1 基底と +/− 基底を比べましょう。
-    0/1 基底で読むと、成分の大きさはどちらも約 0.707 です。
-    +/− 基底で読むと、+ 方向の成分が 1、− 方向の成分が 0 になることを確認しましょう。状態を変えずに、どの軸に沿って読むかを変えたのでした。
+    たとえば \(t = 30^\circ\) の矢印は、0/1 基底では成分が約 0.866 と 0.500（2 乗すると 75% と 25%）ですが、+/− 基底に切り替えると成分は約 0.966 と 0.259（2 乗すると 93.3% と 6.7%）になります。
+    どちらの基底で読んでも、2 つの成分の 2 乗の和は 1（100%）のまま変わりません。
   </p>
 
-  <h2>2 個の複素数を縦に並べる</h2>
+  <h2>状態ベクトルと正規直交基底</h2>
   <p>
-    回路の状態ベクトル表示では、<Ket label="0" /> と <Ket label="1" /> にそれぞれ複素数の振幅がありました。
-    この振幅を順に縦に並べると、2 成分の複素ベクトルになります。状態を表す文字として \(\psi\)（プサイ）を使い、次のように書きます。
+    <Ket label="0" /> と <Ket label="1" /> を縦ベクトルで表すと、任意の 1 量子ビットの状態は 2 成分の縦ベクトル（<strong>ケット</strong>）で書けます。
   </p>
-  <p class="math-display">{String.raw`\[ \begin{aligned} |\psi\rangle &= \alpha|0\rangle + \beta|1\rangle \\ &= \begin{pmatrix}\alpha\\\beta\end{pmatrix} \end{aligned} \]`}</p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} |0\rangle=\begin{pmatrix}1\\0\end{pmatrix} \\ |1\rangle=\begin{pmatrix}0\\1\end{pmatrix} \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} |0\rangle=\begin{pmatrix}1\\0\end{pmatrix},\quad |1\rangle=\begin{pmatrix}0\\1\end{pmatrix} \\[6pt] |\psi\rangle=\alpha|0\rangle+\beta|1\rangle=\begin{pmatrix}\alpha\\\beta\end{pmatrix} \end{gathered} \]`}</p>
   <p>
-    上の段は <Ket label="0" />、下の段は <Ket label="1" /> の振幅です。
-    たとえば {String.raw`\(\alpha=\sqrt{3}/2\)`}、{String.raw`\(\beta=i/2\)`} なら、0/1 の確率は 75% と 25% です。
-    下の段が複素数なので、この状態は先ほどの実数平面の矢印だけでは表せません。
-    それでも、{String.raw`\(|\alpha|^2+|\beta|^2=1\)`} という正規化の条件は同じです。
+    同じ記法で +/− 基底（X 基底）の 2 つの状態を書くと次の通りです。
   </p>
-  <p>
-    図の斜めの軸も、0/1 基底の成分で書けます。右上が <Ket label="+" />、右下が <Ket label="−" /> です。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} |+\rangle=\frac{|0\rangle+|1\rangle}{\sqrt{2}} \\ |-\rangle=\frac{|0\rangle-|1\rangle}{\sqrt{2}} \end{gathered} \]`}</p>
-  <p>
-    つまり、どちらも 2 個の振幅の大きさは同じで、下の段の符号が違います。
-    この 2 本を新しい基底にすると、同じ状態を {String.raw`\(|\psi\rangle=c_+|+\rangle+c_-|-\rangle\)`} と書けます。
-    では、複素数の振幅も含めて、この成分をどう求めればよいでしょうか?
-  </p>
+  <p>{String.raw`\[ |+\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\1\end{pmatrix},\quad |-\rangle=\frac{1}{\sqrt{2}}\begin{pmatrix}1\\-1\end{pmatrix} \]`}</p>
 
-  <h2>内積で、ある向きの成分を読む</h2>
+  <h2>ブラと複素内積</h2>
   <p>
-    ここでは、長さ 1 の状態 <Ket label="a" /> に沿って、状態 <Ket label="b" /> がどれだけ向いているかを調べます。
-    実数の図なら符号付きの射影の長さ、複素数まで含めると複素数の成分を求める計算です。
-    この計算を内積と呼び、{String.raw`\(\langle a|b\rangle\)`} と書きます。
-    次の図では、同じ段どうしの積を 2 個作り、足す様子を見られます。
-    最初は a も b も <Ket label="+" /> です。b の相対位相だけを 180 度にすると、和の矢印はどうなるでしょうか?
-    予想してから、右の状態 b の「相対位相 φ」スライダーを 180 度に動かし、2 個の積が打ち消し合うか確認しましょう。
+    2 つの状態 <Ket label="a" /> と <Ket label="b" /> がどれくらい重なっているかを測る計算が<strong>内積</strong> {String.raw`\(\langle a|b\rangle\)`} です。
+    左側のケット <Ket label="a" /> の各成分を複素共役にして横ベクトルに並べたものを<strong>ブラ</strong> {String.raw`\(\langle a| = (\overline{a_0},\, \overline{a_1})\)`} と呼び、右側のケット <Ket label="b" /> と対応する成分を掛けて足します。
+  </p>
+  <p>{String.raw`\[ \langle a|b\rangle=\overline{a_0}\,b_0+\overline{a_1}\,b_1 \]`}</p>
+  <p>
+    左側に複素共役を取る理由は、自分自身との内積 {String.raw`\(\langle a|a\rangle = |a_0|^2 + |a_1|^2\)`} を常に実数の 1 にするためです。
+    もし共役を取らずに掛けてしまうと、たとえば虚数成分 \(0.707i\) 同士の積が \((0.707i)^2 = -0.5\) になり、同じ状態なのに内積が 1 になりません。
+  </p>
+  <p>
+    また、正規直交基底の異なる状態同士は内積が 0（<strong>直交</strong>）になります。
+    たとえば {String.raw`\(\langle +|-\rangle = \tfrac{1}{2} - \tfrac{1}{2} = 0\)`}、{String.raw`\(\langle +|+\rangle = \langle -|-\rangle = 1\)`} です。
+  </p>
+  <p>
+    下の図では、2 つの状態 {String.raw`\((\cos(\theta/2),\, e^{i\varphi}\sin(\theta/2))\)`} を角度 \(\theta\)（<code>Ry</code> の回転角に対応）と相対位相 \(\varphi\) で選び、複素平面上で第 1 項と第 2 項の矢印をつないだ和として内積を確かめられます<Sidenote id="inner-complex-plane" numbered>この図は数学の標準的な複素平面（実部が右、虚部が上）で描いています。Qni の円表示の針（0° が真上）とは基準の向きが 90° 異なります。</Sidenote>。
   </p>
   <InnerProductExplorer />
   <p>
-    b の相対位相を 180 度にすると <Ket label="−" /> になり、<Ket label="+" /> 方向の成分は 0 になります。
-    このように内積が 0 になる関係を直交と呼びます。
-    図の 2 本の積の矢印は、状態そのものではなく、内積を計算する途中の複素数を表しています。
-  </p>
-  <p>
-    複素数で計算するときには、左側の状態 a の振幅を複素共役にしてから掛けることに注意してください。
-    複素共役は、虚部の符号だけを反転する操作です。たとえば \(0.4+0.3i\) の共役は \(0.4-0.3i\) です。
-    共役を上線で表すと、図の計算は次の式になります。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} |a\rangle=\begin{pmatrix}a_0\\a_1\end{pmatrix} \\ |b\rangle=\begin{pmatrix}b_0\\b_1\end{pmatrix} \end{gathered} \]`}</p>
-  <p class="math-display">{String.raw`\[ \langle a|b\rangle=\overline{a_0}b_0+\overline{a_1}b_1 \]`}</p>
-  <p>
-    <Ket label="a" /> を共役にして横に並べたものを、ブラ {String.raw`\(\langle a|\)`} と呼びます。
-    a と b が同じ相対位相を持つとき、内積はどうなるでしょうか?
-    予想してから、図の「状態の組み合わせの例」スライダーを「同じ状態・位相 90°」に動かしましょう。左の下の成分が約 0.707i から −0.707i へ変わることを確認しましょう。
-    その積は正の 0.5 になり、上の段の積 0.5 と足して 1 になります。
-    共役を忘れると、下の段の積が −0.5 になってしまいます。
-    正規化した状態と自分自身の内積は、いつも 1 です。
+    「同じ状態（\(\varphi = 90^\circ\)）」を選ぶと、左側の複素共役が虚部の符号を反転させるため、第 2 項が正の 0.5 になり和は 1（確率 100%）に戻ります。
+    「直交（<Ket label="+" /> と <Ket label="−" />）」では、第 1 項 +0.5 と第 2 項 −0.5 が打ち消し合い、和は原点 0（確率 0%）になります。
   </p>
 
-  <h2>内積の大きさの 2 乗が、測定確率</h2>
+  <h2>内積の絶対値の 2 乗と測定確率</h2>
   <p>
-    0/1 基底で、<Ket label="0" /> に沿う成分を求めるとどうなるでしょうか?
-    <Ket label="0" /> の成分は上が 1、下が 0 なので、内積は元の上の振幅をそのまま取り出します。
+    正規化された状態 <Ket label="b" /> を、<Ket label="a" /> を含む正規直交基底で測定したとき、<Ket label="a" /> に対応する結果が得られる確率は、内積の絶対値の 2 乗 {String.raw`\(|\langle a|b\rangle|^2\)`} です。
+    +/− 基底で状態 <Ket label="\psi" /> の成分を読むと次のようになります。
   </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} \langle0|\psi\rangle=1\alpha+0\beta=\alpha \\ P(0)=|\langle0|\psi\rangle|^2 \end{gathered} \]`}</p>
+  <p>{String.raw`\[ \begin{gathered} c_+=\langle +|\psi\rangle=\frac{\alpha+\beta}{\sqrt{2}} \\[6pt] c_-=\langle -|\psi\rangle=\frac{\alpha-\beta}{\sqrt{2}} \end{gathered} \]`}</p>
   <p>
-    +/− 基底でも同じです。<Ket label="+" /> に沿う成分を求め、その大きさを 2 乗すると、+ が出る確率になります。
-    同じ計算を <Ket label="−" /> にも行えます。
-  </p>
-  <p class="math-display">{String.raw`\[ c_+=\langle+|\psi\rangle=\frac{\alpha+\beta}{\sqrt{2}} \]`}</p>
-  <p class="math-display">{String.raw`\[ c_-=\langle-|\psi\rangle=\frac{\alpha-\beta}{\sqrt{2}} \]`}</p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} P(+)=|\langle+|\psi\rangle|^2 \\ P(-)=|\langle-|\psi\rangle|^2 \end{gathered} \]`}</p>
-  <p>
-    ここで確率にするのは成分の大きさの 2 乗です。内積そのものは負にも複素数にもなるので、確率とは区別しましょう。
-    たとえば <Ket label="+" /> と <Ket label="−" /> は、0/1 を直接測るとどちらも半々ですが、+ が出る確率はそれぞれ 100% と 0% になります。
+    実は <code>H</code> ゲートを 1 回掛けた後の <Ket label="0" />・<Ket label="1" /> の振幅は、まさにこの \(c_+\) と \(c_-\) に一致します<Sidenote id="basis-vs-h" numbered>図の基底切り替えは「状態を変えずに読む軸を変える」操作ですが、回路上の <code>H</code> ゲートは「状態そのものを変換して 0/1 測定で +/− の成分を取り出せるようにする」操作です。</Sidenote>。
+    したがって、<code>H</code> を掛けてから 0/1 で測定することは、元の状態を +/− 基底（X 基底）で測定することと同じ確率を与えます。
   </p>
 
-  <h2>ハンズオン: H を置いてから読む</h2>
+  <h2>ハンズオン：回路で基底変換を確かめる</h2>
   <p>
-    回路では、H を適用してから 0/1 を測ると、H の前の状態を +/− 基底で測ったことになります。
-    H は <Ket label="+" /> を <Ket label="0" /> に、<Ket label="−" /> を <Ket label="1" /> に移すのでした。
-    一般の状態でも、H の後の上の振幅が {String.raw`\((\alpha+\beta)/\sqrt{2}\)`}、下が {String.raw`\((\alpha-\beta)/\sqrt{2}\)`} になります。
-    つまり、出力の 0 を +、1 を − の結果として読みます<Sidenote id="basis-inner-product-passive" numbered>図の基底切り替えは状態を変えずに成分を読み直す操作です。一方、回路の H は実際に状態を変えます。H の後に通常の 0/1 測定をすることで、H の前の +/− 成分を読み出せます。</Sidenote>。
-  </p>
-  <p>
-    次の回路は <Ket label="0" /> から Ry(π/3) で準備し、H で読み出す向きを変えます。
-    H の直前では、振幅は約 0.866 と 0.500 です。H の後の 0 の確率はどうなるでしょうか?
-    内積の図で a を角度 90 度・位相 0 度、b を角度 60 度・位相 0 度にして予想し、回路と比べましょう。
-    図の状態を設定する角度は Ry の角度 θ に対応します。最初の実数平面の矢印の角度 t は、その半分の θ/2 です。
+    最初の図で見た \(t = 30^\circ\) の状態（\(\alpha \approx 0.866, \beta = 0.5\)）を、回路上で <code>Ry(π/3)</code>（\(\theta = 60^\circ = 2t\)）を使って準備し、<code>H</code> を掛けた後の確率を確かめましょう。
   </p>
   <qni-webgpu-circuit
     max-wire-count="1"
@@ -126,42 +83,55 @@ const base = import.meta.env.BASE_URL
     palette={'["H","Ry(π/3)","Ry(π/2)","Ry(-π/2)","Amps1","Probability"]'}
     circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
   ></qni-webgpu-circuit>
-  <p>
-    Amps1 は 1 量子ビットの振幅、Probability は 0/1 の理論上の確率を表示します。どちらも測定ではありません。
-    最初は H の直後を選択しています。
-    編集後は、最後の表示命令の少し下をクリックして、その位置の状態を確認しましょう。
-  </p>
   <ol>
-    <li>まずはそのまま、0 が約 93.3%、1 が約 6.7% になることを確認しましょう。これは H の前の状態について、+ と − が出る確率です。振幅は約 0.966 と 0.259 になります。</li>
-    <li>H を回路の外へドラッグしてください。0/1 の確率はどうなるでしょうか? 75% と 25% に戻ることを確認し、先ほどは違う基底で読んでいたことを見比べましょう。</li>
-    <li>H を元の位置に戻し、Ry(π/3) を Ry(π/2) に置き換えてください。準備される状態は <Ket label="+" /> です。H の後が 0 だけになるか、予想してから確認しましょう。</li>
-    <li>余裕のある人は、Ry を Ry(-π/2) に置き換えてください。今度は <Ket label="−" /> が準備されます。H の後が 1 だけになることを、図の内積とも照らし合わせてください。</li>
+    <li>編集せずに <code>H</code> の直後の確率を見ると、0 が約 93.3%、1 が約 6.7% になっており、最初の図の +/− 基底の読み取り値と一致します。</li>
+    <li><code>Ry(π/3)</code> の直後をクリックして状態を確認すると、<code>H</code> を掛ける前は 0 が 75%、1 が 25%（0/1 基底の読み取り値）です。</li>
+    <li><code>Ry(π/3)</code> を <code>Ry(π/2)</code> に置き換えると <Ket label="+" /> が作られ、<code>H</code> の後は 0 が 100% になります。<code>Ry(-π/2)</code> なら <Ket label="−" /> が作られ、1 が 100% になることも確認しましょう。</li>
   </ol>
-  <p>ここで表示するのは、同じ準備と測定を繰り返すときの理論上の確率です。実機の 1 回の測定で内積の数値が読めるわけではなく、結果は 0 か 1 のどちらかです。</p>
-
-  <h2>クイズ</h2>
-  <p>
-    状態が {String.raw`\((|0\rangle+i|1\rangle)/\sqrt{2}\)`} のとき、+ が出る確率はどうなるでしょうか?
-    予想してから、内積の図の「状態の組み合わせの例」スライダーで「a と b が |+⟩」を選び、右の状態 b の「相対位相 φ」スライダーを 90 度に動かしましょう。和と確率の数値で確かめましょう。
-    （ヒント: 内積は 0.5+0.5i です。実部と虚部の 2 乗を足します）
-  </p>
-  <orbit-reviewarea color="brown">
-    <orbit-prompt question="0/1 基底で書いた 2 成分の列ベクトルの、上と下は何を表す?" answer="上は |0⟩、下は |1⟩ の複素振幅です。"></orbit-prompt>
-    <orbit-prompt question="|a⟩ の成分が a0, a1、|b⟩ の成分が b0, b1 のとき、内積 ⟨a|b⟩ をどう計算しますか?" answer="a0 の複素共役 × b0 + a1 の複素共役 × b1 です。"></orbit-prompt>
-    <orbit-prompt question="H の前の状態を +/− 基底で書いたとき、H の後に 0/1 を測って 0 が出る確率は、どの成分から求められる?" answer="+ 成分の大きさの 2 乗です。"></orbit-prompt>
-    <orbit-prompt question="⟨+|ψ⟩ = 0.5+0.5i のとき、+ が出る確率は?" answer="50% です。0.5² + 0.5² = 0.5 になります。"></orbit-prompt>
-  </orbit-reviewarea>
 
   <h2>まとめ</h2>
   <p>
-    1 量子ビットの状態は、基底を決めると 2 個の複素振幅で表せます。
-    内積は、ある基底の向きの成分を読む道具です。左の振幅を共役にしてから掛けて足し、その大きさの 2 乗を測定確率にします。
-    回路に H を置いてから 0/1 を測るときは、「H の前の +/− 成分を読んでいる」と考えてみましょう。
+    同じ量子状態でも、どの正規直交基底（0/1 の Z 基底か、+/− の X 基底か）で読むかによって成分が変わります。
+    左を複素共役にして横ベクトル（ブラ）にした内積 {String.raw`\(\langle a|b\rangle\)`} の絶対値の 2 乗が測定確率を与え、回路で <code>H</code> を掛けてから測る操作は X 基底での測定に対応します。
+    <a href={href('matrix_adjoint')}>次の節「行列と随伴」</a>では、ケットからブラを作った「複素共役＋転置」の操作を行列へ広げ、ゲートとその逆操作を整理します。
   </p>
+
+  <h2>クイズ</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="状態ベクトル |ψ⟩ = (α, β)ᵀ の上の成分 α と下の成分 β は、それぞれどの基底状態の振幅を表す?"
+      answer="α が |0⟩ の振幅、β が |1⟩ の振幅"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="ケット |a⟩ = (a₀, a₁)ᵀ から対応するブラ ⟨a| を作るには、どんな操作をする?"
+      answer="各成分の複素共役を取り、縦ベクトルを横ベクトルに転置して (ā₀, ā₁) とする"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="内積 ⟨a|b⟩ の計算で左側に複素共役を取る理由は?"
+      answer="自分自身との内積 ⟨a|a⟩ = |a₀|² + |a₁|² を常に実数の 1（非負）にするため"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="2 つの状態ベクトルが直交しているとき、その内積はいくつ?"
+      answer="0（例：⟨+|−⟩ = 0）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="状態 |b⟩ を |a⟩ を含む正規直交基底で測定したとき、|a⟩ が出る確率は内積でどう表せる?"
+      answer="|⟨a|b⟩|²（内積の絶対値の 2 乗）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="内積 ⟨+|ψ⟩ = 0.5 + 0.5i のとき、+/− 基底で測って + が出る確率は?"
+      answer="0.5² + 0.5² = 0.5（50%）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="X 基底（+/− 基底）で測定したいとき、通常の 0/1 測定の直前にどのゲートを適用する?"
+      answer="H ゲート"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
   <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
+
 <style>
-  ol { max-width:76ch; padding-left:24px; }
-  li + li { margin-top:16px; }
-  @media (min-width:640px) { ol { width:var(--prose-width); margin-right:auto; } }
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
 </style>

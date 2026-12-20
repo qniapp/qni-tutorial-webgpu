@@ -1,0 +1,143 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import UnitaryMatrixTester from '../../components/UnitaryMatrixTester.astro'
+import ObservableExpectationExplorer from '../../components/ObservableExpectationExplorer.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Unitaries and Observables" description="Unitary matrices that preserve total probability vs. Hermitian observables that define measurement values and expectations" section="1-Qubit Math" locale="en" hasMath hasCircuit>
+  <p>
+    In the <a href={href('matrix_adjoint', 'en')}>previous section</a>, we represented quantum gates as matrices and inverted them with the adjoint \(U^\dagger\).
+    Here we separate two distinct roles of 2×2 matrices: <strong>unitary matrices</strong> that evolve states, and <strong>Hermitian matrices (observables)</strong> that represent measurable quantities.
+  </p>
+
+  <h2>Why Quantum Gates Must Be Unitary</h2>
+  <p>
+    Every valid qubit state must keep total probability equal to 1 ({String.raw`\(|\alpha|^2 + |\beta|^2 = 1\)`}).
+    A closed-system quantum gate must preserve the length of every input state vector, which defines a <strong>unitary matrix</strong>:
+  </p>
+  <p>{String.raw`\[ U^\dagger U = I \]`}</p>
+  <p>
+    For square matrices, \(U^\dagger U = I\) automatically implies \(U U^\dagger = I\).
+    Using {String.raw`\((U|\psi\rangle)^\dagger = \langle\psi|U^\dagger\)`}, the squared length after applying \(U\) stays 1:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \langle U\psi|U\psi\rangle = \langle\psi|U^\dagger U|\psi\rangle \\ = \langle\psi|I|\psi\rangle = \langle\psi|\psi\rangle = 1 \end{gathered} \]`}</p>
+  <p>
+    Compare unitary matrices (<code>H</code>, <code>Z</code>, <code>S</code>) with non-unitary matrices (the diagonal matrix {String.raw`\(\operatorname{diag}(1, 0.5) = \bigl(\begin{smallmatrix}1&0\\0&0.5\end{smallmatrix}\bigr)\)`}, <code>1.5 I</code>, and a shear matrix) below as the real-plane input angle \(t\) varies:
+  </p>
+  <UnitaryMatrixTester locale="en" />
+  <p>
+    For <code>H</code>, <code>Z</code>, and <code>S</code>, the output stays on the unit circle ({String.raw`\(|\alpha'|^2 + |\beta'|^2 = 1.000\)`}) for every angle \(t\).
+    Non-unitary matrices push the output off the unit circle, so they cannot serve as closed-system quantum gates.
+  </p>
+
+  <h2>Hermitian Matrices, Observables, and Eigenvalues</h2>
+  <p>
+    A matrix equal to its own adjoint, \(A^\dagger = A\), is called a <strong>Hermitian matrix</strong>.
+    In quantum mechanics, measurable physical quantities (<strong>observables</strong>) are represented by Hermitian matrices.
+  </p>
+  <p>
+    If applying \(A\) to a nonzero state <Ket label="v" /> only scales it by a number \(\lambda\):
+  </p>
+  <p>{String.raw`\[ A|v\rangle = \lambda|v\rangle \]`}</p>
+  <p>
+    then <Ket label="v" /> is an <strong>eigenstate</strong> and \(\lambda\) is its <strong>eigenvalue</strong>.
+    While general matrices can have complex eigenvalues, <strong>every eigenvalue of a Hermitian matrix is real</strong>, and eigenstates with distinct eigenvalues are orthogonal — guaranteeing real-valued measurement outcomes (such as +1 and −1).
+  </p>
+  <p>
+    Matrices \(Z\) and \(X\) happen to be both unitary (gates) and Hermitian (observables).
+    By contrast, <code>S = P(π/2)</code> is unitary but not Hermitian (\(S^\dagger \neq S\)), while {String.raw`\(\operatorname{diag}(1, 0.5)\)`} is Hermitian but not unitary.
+  </p>
+  <ul>
+    <li><strong>Observable \(Z\)</strong>: eigenstates <Ket label="0" /> (eigenvalue +1) and <Ket label="1" /> (eigenvalue −1)</li>
+    <li><strong>Observable \(X\)</strong>: eigenstates <Ket label="+" /> (eigenvalue +1) and <Ket label="−" /> (eigenvalue −1)</li>
+  </ul>
+
+  <h2>Expectation Values and Measurement Probabilities</h2>
+  <p>
+    If an observable \(A\) has orthonormal eigenstates <Ket label="v_k" /> with eigenvalues \(\lambda_k\), measuring <Ket label="\psi" /> yields \(\lambda_k\) with probability {String.raw`\(p_k = |\langle v_k|\psi\rangle|^2\)`}.
+    The average over many repeated preparations and measurements is the <strong>expectation value</strong> {String.raw`\(\langle A\rangle\)`}:
+  </p>
+  <p>{String.raw`\[ \langle A\rangle = \langle\psi|A|\psi\rangle = \sum_k \lambda_k\, p_k \]`}</p>
+  <p>
+    For a general 1-qubit state {String.raw`\(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\)`}:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \langle Z\rangle = |\alpha|^2 - |\beta|^2 = P(0) - P(1) \\[6pt] \langle X\rangle = 2\operatorname{Re}(\overline{\alpha}\beta) = P(+) - P(-) \end{gathered} \]`}</p>
+  <p>
+    For the state prepared by <code>Ry(θ)</code>, {String.raw`\(\cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`}, this simplifies to {String.raw`\(\langle Z\rangle = \cos\theta\)`} and {String.raw`\(\langle X\rangle = \sin\theta\)`} — the exact \(z\) and \(x\) coordinates on the Bloch sphere<Sidenote id="obs-single-shot" numbered>An expectation value is a long-run average: even when ⟨Z⟩ = 0.5, any single measurement returns either +1 or −1, never 0.5.</Sidenote>.
+  </p>
+  <ObservableExpectationExplorer locale="en" />
+
+  <h2>Hands-On: Compute Expectation Values from Circuit Probabilities</h2>
+  <p>
+    The first circuit measures <code>Ry(π/3)</code> (\(\theta = 60^\circ\)) directly in the 0/1 (Z) basis.
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1" selected-step="1" show-state-panel="true"
+    palette={'["Ry(π/3)","Ry(π/2)","Ry(π)","H","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li><code>Probability</code> shows 75% for 0 and 25% for 1, giving {String.raw`\(\langle Z\rangle = 0.75 - 0.25 = 0.5\)`} (\(\cos 60^\circ\)).</li>
+    <li>Replace <code>Ry(π/3)</code> with <code>Ry(π/2)</code> to get 50%/50% (\(\langle Z\rangle = 0\)), and with <code>Ry(π)</code> to get 100% for 1 (\(\langle Z\rangle = -1\)).</li>
+  </ol>
+  <p>
+    The second circuit adds <code>H</code> after <code>Ry(π/3)</code> so 0/1 probabilities read out the X (+/−) basis.
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1" selected-step="2" show-state-panel="true"
+    palette={'["Ry(π/3)","Ry(π/2)","H","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li><code>Probability</code> shows about 93.3% and 6.7%, whose difference is about 0.866 (\(\sin 60^\circ = \langle X\rangle\)).</li>
+    <li>Replace <code>Ry(π/3)</code> with <code>Ry(π/2)</code> to get \(\langle X\rangle = +1\), then insert <code>Z</code> between <code>Ry(π/2)</code> and <code>H</code> to prepare <Ket label="−" /> and verify \(\langle X\rangle = -1\).</li>
+  </ol>
+
+  <h2>Summary</h2>
+  <p>
+    Closed-system quantum gates are <strong>unitary matrices</strong> (\(U^\dagger U = I\)) that preserve total probability, whereas measurable quantities are <strong>Hermitian matrices</strong> (\(A^\dagger = A\)) with real eigenvalues.
+    The expectation value {String.raw`\(\langle A\rangle = \langle\psi|A|\psi\rangle\)`} is the probability-weighted average of those eigenvalues.
+    That completes 1-qubit math! Next, we move on to Quantum Cryptography (BB84), which uses Z-basis and X-basis switching to detect eavesdroppers.
+  </p>
+
+  <h2>Quiz</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="What equation defines a unitary matrix $U$?"
+      answer="$U^\\dagger U = I$ (equivalent to $UU^\\dagger = I$ for square matrices)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Why must closed-system quantum gates be unitary?"
+      answer="To preserve the length of every state vector (total probability = 1)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What defines a Hermitian matrix $A$, and what is special about its eigenvalues?"
+      answer="$A^\\dagger = A$, and all of its eigenvalues are real numbers"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Give one example of a unitary non-Hermitian matrix and one Hermitian non-unitary matrix."
+      answer="Unitary non-Hermitian: $S = P(\\pi/2)$. Hermitian non-unitary: $\\operatorname{diag}(1, 0.5)$ or $0.5 I$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What are the eigenvalues of observable $Z$ for $|0\\rangle$ and $|1\\rangle$?"
+      answer="$+1$ for $|0\\rangle$ and $-1$ for $|1\\rangle$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="If $\\langle Z\\rangle = 0.5$, can a single Z measurement return $0.5$?"
+      answer="No — every single shot returns $+1$ or $-1$; $0.5$ is only the average over many measurements"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="How is the expectation value $\\langle A\\rangle$ written using bra-ket notation?"
+      answer="$\\langle A\\rangle = \\langle\\psi|A|\\psi\\rangle = \\sum_k \\lambda_k p_k$"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>

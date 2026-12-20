@@ -45,14 +45,22 @@ export class MatrixMath {
   }
 }
 
-/** Update a pair of amplitude discs. Positive phase points counterclockwise. */
+/** Update a pair of amplitude discs. Matches Qni's convention: 0° points up (12 o'clock), +90° points left (counterclockwise). */
 export function paintState(svg: SVGSVGElement, state: StateVector, label: string): void {
-  svg.setAttribute('aria-label', `${label}：α ≈ ${C.format(state[0])}、β ≈ ${C.format(state[1])}。半径は振幅の大きさ、針は右向きから反時計回りの位相です。`)
+  svg.setAttribute('aria-label', `${label}: α ≈ ${C.format(state[0])}, β ≈ ${C.format(state[1])}`)
   state.forEach((z, i) => {
     const group = svg.querySelectorAll('g')[i]
-    group.querySelector('[data-disc]')!.setAttribute('r', String(42 * Math.sqrt(C.abs2(z))))
+    const mag = Math.sqrt(C.abs2(z))
+    group.querySelector('[data-disc]')!.setAttribute('r', String(42 * mag))
     const needle = group.querySelector('line')!
-    needle.setAttribute('x2', String(42 * z[0]))
-    needle.setAttribute('y2', String(-42 * z[1]))
+    if (mag < 1e-10) {
+      needle.style.visibility = 'hidden'
+      needle.setAttribute('x2', '0')
+      needle.setAttribute('y2', '0')
+    } else {
+      needle.style.visibility = 'visible'
+      needle.setAttribute('x2', String(-42 * z[1]))
+      needle.setAttribute('y2', String(-42 * z[0]))
+    }
   })
 }

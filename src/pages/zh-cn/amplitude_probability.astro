@@ -1,0 +1,124 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import AmplitudeRadiusExplorer from '../../components/AmplitudeRadiusExplorer.astro'
+import ComplexPlaneExplorer from '../../components/ComplexPlaneExplorer.astro'
+import RyExplorer from '../../components/RyExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="振幅长度与概率" description="从圆的半径计算测量得到 0 和 1 的概率" section="单量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+  <p>
+    在<a href={href('circle_notation', 'zh-cn')}>状态向量表示</a>中，圆的半径对应振幅的大小，面积对应概率。
+    本节培养从 \(0.5i\) 等复数振幅直接计算长度与概率的直觉。
+  </p>
+
+  <h2>半径减半，概率变为 1/4</h2>
+  <p>
+    下方左圆代表 <Ket label="0" />，右圆代表 <Ket label="1" />。
+    右侧蓝色圆的半径是外圆的一半。先预测测出 1 的概率是不是也减半，再拖动滑块对比面积条。
+  </p>
+  <AmplitudeRadiusExplorer locale="zh-cn" />
+  <p>
+    圆的面积与半径的平方成正比，因此半径减半（\(0.5\)）时概率变为 \(0.5^2 = 0.25\)（25%），即四分之一。
+    此时左圆的概率为 75%，振幅大小为 {String.raw`\(\sqrt{0.75}\)`}（约 0.866）。
+    振幅大小本身相加并不等于 1，但平方后相加必等于 \(0.75 + 0.25 = 1\)。
+  </p>
+
+  <h2>复数 \(a + bi\) 的长度与概率</h2>
+  <p>
+    振幅可以写作 \(a + bi\)（\(a, b\) 为实数，\(i^2 = -1\)）。
+    在复平面上观察点 \((0.3, 0.4)\)（幅角约 53°，长度 0.5），并拖动长度和幅角看看概率如何变化（复平面以正右为 \(0^\circ\)，Qni 圆表示以正上为 \(0^\circ\)）。
+  </p>
+  <ComplexPlaneExplorer locale="zh-cn" />
+  <p>
+    原点到 \((a, b)\) 的距离就是复数的大小（模）\(|a + bi|\)，由勾股定理可得：
+  </p>
+  <p>{String.raw`\[ \begin{gathered} |a + bi| = \sqrt{a^2 + b^2} \\ |a + bi|^2 = a^2 + b^2 \end{gathered} \]`}</p>
+  <p>
+    只求概率时直接用下式，无需开方。
+    例如振幅 \(0.3 + 0.4i\) 的概率为 \(0.3^2 + 0.4^2 = 0.25\)（25%）。
+    注意它与复数本身的平方 \((a + bi)^2\) 不同<Sidenote id="amplitude-probability-conjugate" numbered>\(a - bi\) 称为 \(a + bi\) 的复共轭。模的平方也等于与共轭的乘积 \((a + bi)(a - bi) = a^2 + b^2\)。</Sidenote>。
+  </p>
+  <p>
+    回到 \(0.5i\)：保持长度 0.5，把幅角扫过 \(0^\circ\)、\(90^\circ\)、\(180^\circ\)，振幅依次为 \(0.5\)、\(0.5i\)、\(-0.5\)，但直接测量时的概率都是 25%。
+    只要长度相同，符号或幅角不同不会改变直接测量的概率。
+  </p>
+
+  <h2>用 Ry 门的旋转角 \(\theta\) 改变概率</h2>
+  <p>
+    改变复数的<strong>幅角</strong>不会改变概率，而对 <Ket label="0" /> 施加 <code>Ry</code> 门并改变绕布洛赫球 \(y\) 轴的<strong>旋转角 \(\theta\)</strong> 则会直接改变概率：
+  </p>
+  <RyExplorer locale="zh-cn" />
+  <p>
+    此时 <Ket label="0" /> 的振幅为 {String.raw`\(\cos(\theta/2)\)`}，<Ket label="1" /> 的振幅为 {String.raw`\(\sin(\theta/2)\)`}。
+    当 \(\theta = \pi/3\) 时，振幅约 0.866 与 0.500（75% 与 25%），无论角度如何，两者概率之和恒为 100%。
+  </p>
+
+  <h2>概率之和恒为 1（归一化）</h2>
+  <p>
+    设 <Ket label="0" /> 与 <Ket label="1" /> 的振幅为 \(\alpha\) 和 \(\beta\)，所有结果概率之和必须为 1：
+  </p>
+  <p>\[ |\alpha|^2 + |\beta|^2 = 1 \]</p>
+  <p>
+    这一条件称为<strong>归一化</strong>。若两个振幅都是 \(0.5\)，概率之和仅为 \(0.25 + 0.25 = 0.5 \neq 1\)，因此不是合法的归一化单量子比特态。
+  </p>
+
+  <h2>动手实验：在 Qni 中验证振幅与概率</h2>
+  <p>
+    下方电路对 <Ket label="0" /> 施加 <code>Ry(π/3)</code> 制备出 75%/25% 的状态。
+    <code>Amps1</code> 与 <code>Probability</code> 分别显示振幅和理论概率，不会执行测量。
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="1"
+    show-state-panel="true"
+    palette={'["H","X","P(π/2)","Ry(π/3)","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["Ry(π/3)"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>先确认振幅大小约 0.866 和 0.500，概率为 75% 和 25%。</li>
+    <li>把 <code>Ry(π/3)</code> 换成 <code>H</code>，确认概率各 50% 时半径是 {String.raw`\(\sqrt{0.5}\)`}（约 0.707）而不是 0.5。</li>
+    <li>换回 <code>Ry(π/3)</code> 并在 <code>Amps1</code> 前插入 <code>P(π/2)</code>，确认 <Ket label="1" /> 的振幅变为 \(0.5i\)、指针旋转但半径与概率不变。</li>
+    <li>在 <code>P(π/2)</code> 后插入 <code>X</code>，观察两个圆和概率互换。</li>
+  </ol>
+
+  <h2>小结</h2>
+  <p>
+    复振幅 \(a + bi\) 的模为 {String.raw`\(\sqrt{a^2 + b^2}\)`}，测量概率为模的平方 \(a^2 + b^2\)，且总概率恒为 1（归一化）。
+    下一节<a href={href('global_relative_phase', 'zh-cn')}>全局相位与相对相位</a>将解释为何像 <code>P(π/2)</code> 这样不改当下概率的相位旋转至关重要。
+  </p>
+
+  <h2>测验</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt cloze="测量得到某一基态的概率等于该振幅{模的平方}"></orbit-prompt>
+    <orbit-prompt
+      question="振幅的半径减半时，测量概率变为原来的几倍？"
+      answer="1/4 倍（例如 100% → 25%）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="复数振幅 $a + bi$（$a, b$ 为实数）对应的测量概率公式是什么？"
+      answer="$a^2 + b^2$（模 $\\sqrt{a^2 + b^2}$ 的平方）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="振幅为 $0.5$、$0.5i$、$-0.5$ 时，各自的测量概率是多少？"
+      answer="均为 25%（模都是 0.5）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="振幅为 $0.3 + 0.4i$ 时的概率是多少？"
+      answer="25%（$0.3^2 + 0.4^2 = 0.09 + 0.16 = 0.25$）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="计算振幅 $0.8i$ 的概率时，为什么不能写成 $(0.8i)^2 = -0.64$？"
+      answer="因为概率是模的平方 $|0.8i|^2 = 0^2 + 0.8^2 = 0.64$（64%），而不是复数本身的平方"
+    ></orbit-prompt>
+    <orbit-prompt cloze="单量子比特的两个振幅 $\\alpha, \\beta$ 满足概率之和为 1 的条件 {$|\\alpha|^2 + |\\beta|^2 = 1$}（{归一化}）"></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  ol { max-width: 76ch; padding-left: 24px; }
+  li + li { margin-top: 14px; }
+  @media (min-width: 640px) { ol { width: var(--prose-width); margin-right: auto; } }
+</style>

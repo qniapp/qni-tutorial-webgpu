@@ -1,0 +1,110 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import PhaseComparisonExplorer from '../../components/PhaseComparisonExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Global and Relative Phase" description="Comparing needles that rotate together vs. separately, and turning relative phase into probability with H" section="1-Qubit Math" locale="en" hasMath hasCircuit>
+  <p>
+    In the <a href={href('amplitude_probability', 'en')}>previous section</a>, we saw <code>P(π/2)</code> rotate phase without changing immediate probabilities.
+    Here we verify the difference between global phase and relative phase using equations and interference through the <code>H</code> gate.
+  </p>
+
+  <h2>Rotating Both Needles Together (Global Phase)</h2>
+  <p>
+    The figure below starts with both <Ket label="0" /> and <Ket label="1" /> at amplitude {String.raw`\(1/\sqrt{2}\)`} (about 0.707).
+    Sweep the slider to rotate both needles together by 90° (\(\pi/2\)) and 180° (\(\pi\)), and watch both "Measure directly" and "Measure after H".
+  </p>
+  <PhaseComparisonExplorer mode="global" locale="en" />
+  <p>
+    At every angle, the direct probabilities stay 50%/50% and the probabilities after <code>H</code> stay 100% for 0.
+    Rotating every amplitude by the same angle \(\varphi\) corresponds to multiplying the entire state by the unit complex factor {String.raw`\(e^{i\varphi}\)`}:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} e^{i\varphi}=\cos\varphi+i\sin\varphi,\qquad |e^{i\varphi}|=1 \\ (\alpha,\beta) \longrightarrow (e^{i\varphi}\alpha,\, e^{i\varphi}\beta) \end{gathered} \]`}</p>
+  <p>
+    Because quantum gates are linear, a common factor {String.raw`\(e^{i\varphi}\)`} simply rides along through any subsequent gate and disappears when taking {String.raw`\(|e^{i\varphi}z|^2 = |z|^2\)`}.
+    Thus <strong>global phase</strong> cannot be detected by any measurement.
+  </p>
+
+  <h2>Rotating Only One Needle (Relative Phase)</h2>
+  <p>
+    Now keep <Ket label="0" /> fixed and rotate only the needle of <Ket label="1" /> by \(\varphi\) (using a <code>PHASE</code> gate):
+  </p>
+  <PhaseComparisonExplorer mode="relative" locale="en" />
+  <p>
+    Direct measurement still gives 50%/50% at every angle, yet measuring after <code>H</code> swings all the way from 100% <code>0</code> (at \(\varphi = 0^\circ\)) to 50%/50% (at \(\varphi = 90^\circ\)) and 100% <code>1</code> (at \(\varphi = 180^\circ\)).
+    The angle difference between the two needles is the <strong>relative phase</strong>.
+  </p>
+  <p>
+    Why does <code>H</code> produce this difference? Before <code>H</code>, the state is {String.raw`\((1/\sqrt{2},\, e^{i\varphi}/\sqrt{2})\)`}. Applying <code>H</code> adds and subtracts the two amplitudes:
+  </p>
+  <p>{String.raw`\[ \alpha' = \frac{1 + e^{i\varphi}}{2},\qquad \beta' = \frac{1 - e^{i\varphi}}{2} \]`}</p>
+  <p>
+    When \(\varphi = 0\), \(1 + 1 = 2\) (constructive interference on <Ket label="0" />) and \(1 - 1 = 0\) (destructive interference on <Ket label="1" />).
+    When \(\varphi = \pi\), {String.raw`\(e^{i\pi} = -1\)`}, so the interference reverses and <Ket label="1" /> appears with 100% probability<Sidenote id="grp-z-basis" numbered>Measuring directly in 0/1 is called measuring in the <strong>Z basis</strong>; applying <code>H</code> before measuring reads the <strong>+/− (X) basis</strong>, which we formalize in the next section.</Sidenote>.
+  </p>
+
+  <h2>Hands-On: Turn Relative Phase into Probability with H</h2>
+  <p>
+    In the circuit below, <code>H → P(π/2) → H</code> starts from <Ket label="0" />. Click below each step to watch the amplitudes and probabilities evolve.
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="3"
+    show-state-panel="true"
+    palette={'["H","P(π/2)","P(π)","Z","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["H"],["P(π/2)"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>With <code>P(π/2)</code> in the middle, the output probabilities are 50%/50%.</li>
+    <li>Replace <code>P(π/2)</code> with <code>P(π)</code> (or <code>Z</code>) and confirm that the probability flips to 100% for <code>1</code>.</li>
+    <li>Remove the middle phase gate altogether to see <code>H → H</code> return 100% to <code>0</code>.</li>
+  </ol>
+
+  <h2>Summary</h2>
+  <p>
+    A common phase factor {String.raw`\(e^{i\varphi}\)`} on every amplitude (<strong>global phase</strong>) never affects measurement outcomes.
+    By contrast, a phase difference between amplitudes (<strong>relative phase</strong>) changes interference after gates like <code>H</code> and directly alters probabilities.
+    In the next section, <a href={href('basis_inner_product', 'en')}>Bases and Inner Products</a>, we formalize applying <code>H</code> before measurement as reading a state in a different basis.
+  </p>
+
+  <h2>Quiz</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="What happens to measurement probabilities if you multiply every amplitude of a state by $e^{i\\varphi}$ (global phase)?"
+      answer="Nothing changes, even after applying further quantum gates"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the difference between global phase and relative phase?"
+      answer="Global phase rotates all amplitudes by the same angle (unobservable); relative phase is the angle difference between amplitudes (observable through interference)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Why does changing relative phase not change probabilities under direct 0/1 measurement?"
+      answer="Because direct measurement depends only on each amplitude's squared magnitude $|e^{i\\varphi}\\beta|^2 = |\\beta|^2$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Starting from $|0\\rangle$, what are the 0/1 probabilities after $H \\to P(\\pi) \\to H$?"
+      answer="0% for 0 and 100% for 1"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Starting from $|0\\rangle$, what are the 0/1 probabilities after $H \\to P(\\pi/2) \\to H$?"
+      answer="50% for 0 and 50% for 1"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the value of $e^{i\\pi}$?"
+      answer="$-1$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Why does $H$ turn relative phase into a probability difference?"
+      answer="Because $H$ adds and subtracts the two amplitudes, causing constructive or destructive interference depending on their phase difference"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  ol { max-width: 76ch; padding-left: 24px; }
+  li + li { margin-top: 14px; }
+  @media (min-width: 640px) { ol { width: var(--prose-width); margin-right: auto; } }
+</style>

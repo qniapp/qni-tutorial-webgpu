@@ -1,123 +1,75 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Ket from '../components/Ket.astro'
 import MatrixVectorExplorer from '../components/MatrixVectorExplorer.astro'
 import AdjointBuilder from '../components/AdjointBuilder.astro'
-const base = import.meta.env.BASE_URL
+import Ket from '../components/Ket.astro'
+import Sidenote from '../components/Sidenote.astro'
+import { href } from '../data/navigation'
 ---
-<TutorialLayout title="行列と随伴" description="ゲートの行列を列と行から読み、随伴で元の振幅に戻す" section="1 量子ビットの数学" hasMath hasCircuit>
+<TutorialLayout title="行列と随伴" description="1 量子ビットゲートを行列で表し、随伴で逆操作を作る" section="1 量子ビットの数学" hasMath hasCircuit>
   <p>
-    <a href={`${base}basis_inner_product/`}>基底と内積</a>では、状態を <Ket label="0" /> と <Ket label="1" /> の振幅を縦に並べて表すのでした。
-    今回は、その振幅をゲートがどう変えるかを、2 行 2 列の数の表で見ていきましょう。
-    表の列からゲートの働きを読み、行から計算し、最後に操作を取り消す行列を作るのが目的です。
+    <a href={href('basis_inner_product')}>前の節</a>ではケットを複素共役にして横に並べる（転置する）ことでブラを作りました。
+    この節では 1 量子ビットゲートを 2×2 行列で表し、同じ「転置＋複素共役」の操作（<strong>随伴</strong>）でゲートの逆操作を作れることを確かめます。
   </p>
 
-  <h2>円の変化を、数の表で追う</h2>
+  <h2>ゲートを行列とベクトルの積で表す</h2>
   <p>
-    X は 2 個の振幅を交換するのでした。入力が <Ket label="0" /> なら、出力はどうなるでしょうか?
-    下の図の「ゲート」スライダーを X に、「入力の例」スライダーを「入力 |0⟩」に動かしてみましょう。次に「入力の例」を「入力 |1⟩」に動かし、青い円がどちらへ移るかを確認しましょう。
-    入力と出力の間の表も見比べてみましょう。円の半径は振幅の大きさ、針は位相を表します。
+    1 量子ビットゲートは、入力の縦ベクトル \((\alpha, \beta)^T\) に 2×2 行列を左から掛けて出力の縦ベクトル \((\alpha', \beta')^T\) を作る計算として表せます。
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \begin{pmatrix} u_{00} & u_{01} \\ u_{10} & u_{11} \end{pmatrix} \begin{pmatrix} \alpha \\ \beta \end{pmatrix} \\[4pt] = \begin{pmatrix} u_{00}\alpha + u_{01}\beta \\ u_{10}\alpha + u_{11}\beta \end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    行列には 2 つの便利な読み方があります。
+    <strong>行</strong>で見ると「出力の各成分を作る積和のレシピ」、<strong>列</strong>で見ると「1 列目が <Ket label="0" /> の行き先、2 列目が <Ket label="1" /> の行き先」です。
+    下の図でゲートや入力状態（角度 \(\theta\)、相対位相 \(\varphi\)）を切り替えて確かめましょう<Sidenote id="matrix-circle-dir" numbered>円表示の針の向きは Qni 本体と同じ規約（位相 0° が真上、+90° が左）です。</Sidenote>。
   </p>
   <MatrixVectorExplorer />
   <p>
-    数を長方形に並べた表を行列と呼びます。横の並びが行、縦の並びが列です。
-    この図では、上が <Ket label="0" />、下が <Ket label="1" /> の振幅です。
-    行列の左の列には、入力が <Ket label="0" /> のときの出力が入ります。
-    右の列には、入力が <Ket label="1" /> のときの出力が入ります。
-    つまり X の左の列は「上が 0、下が 1」、右の列は「上が 1、下が 0」です。
+    よく使う 1 量子ビットゲートの行列を並べると次のようになります（<code>S</code> は <code>P(π/2)</code>、<code>S†</code> は <code>P(-π/2)</code> です）。
   </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    X=\begin{pmatrix}0&1\\1&0\end{pmatrix} \\
-    X\begin{pmatrix}1\\0\end{pmatrix}=\begin{pmatrix}0\\1\end{pmatrix} \\
-    X\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}1\\0\end{pmatrix}
-  \end{gathered} \]`}</p>
-
-  <h2>出力を 1 行ずつ計算する</h2>
+  <p>{String.raw`\[ \begin{gathered} X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \\[6pt] H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad S=\begin{pmatrix}1&0\\0&i\end{pmatrix} \\[6pt] R_y(\theta)=\begin{pmatrix}\cos\tfrac{\theta}{2}&-\sin\tfrac{\theta}{2}\\\sin\tfrac{\theta}{2}&\cos\tfrac{\theta}{2}\end{pmatrix} \end{gathered} \]`}</p>
   <p>
-    では、両方の振幅が 0 ではないとき、出力はどうなるでしょうか?
-    図の「入力の例」スライダーを「初期の入力」に戻し、X のまま「注目する行」スライダーで 1 行目と 2 行目を順に選びましょう。
-    色のついた行の数と、入力の同じ位置の振幅を掛け、2 個の積を足してみましょう。
-    X なら上の出力に元の下の振幅、下の出力に元の上の振幅が現れます。
-  </p>
-  <p>
-    この計算を行列とベクトルの積と呼びます。
-    上の行が新しい <Ket label="0" /> の振幅、下の行が新しい <Ket label="1" /> の振幅を作ります。
-    一般の数を使って書くと、次のようになります。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{aligned}
-    U\begin{pmatrix}\alpha\\\beta\end{pmatrix}&=\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}\alpha\\\beta\end{pmatrix} \\
-    &=\begin{pmatrix}a\alpha+b\beta\\c\alpha+d\beta\end{pmatrix}
-  \end{aligned} \]`}</p>
-  <p>
-    確率を先に足すのではなく、複素数の振幅を掛けて足すことに注意してください。
-    図の数値は丸めて表示していますが、円は丸める前の振幅から描いています。
+    なお、入力を <Ket label="1" /> にしたとき <code>Z</code> や <code>S</code> は <Ket label="1" /> の針だけを回しますが、振幅があるのが <Ket label="1" /> だけなのでこれは全体位相の変化になり、測定確率は変わりません。
   </p>
 
-  <h2>X、Z、H、S を読み比べる</h2>
+  <h2>行列同士の積と適用の順序</h2>
   <p>
-    入力が <Ket label="1" /> のとき、Z と S で針と半径はどうなるでしょうか?
-    「入力の例」スライダーを「入力 |1⟩」にし、「ゲート」スライダーで Z と S を順に選んで予想を確かめましょう。それから次の表を読んでください。
-    Z は下の振幅に −1 を掛け、S は下の振幅に i を掛けます。どちらも上の振幅は変えません。
-    下の針はそれぞれ半回転、反時計回りに 4 分の 1 回転しますが、半径は変わりません。
+    回路でゲート <code>B</code> の次にゲート <code>A</code> を並べたとき、状態 <Ket label="\psi" /> には右から順に掛けて {String.raw`\(A(B|\psi\rangle) = (AB)|\psi\rangle\)`} となります。
+    <strong>回路図の左から右の順序が、行列の積では右から左の順序になる</strong>点に注意してください。
   </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \\ S=\begin{pmatrix}1&0\\0&i\end{pmatrix} \end{gathered} \]`}</p>
   <p>
-    H に切り替えるとどうなるでしょうか? 「ゲート」スライダーを H にし、「入力の例」スライダーで「入力 |0⟩」、次に「入力 |1⟩」を選んで確かめましょう。
-    どちらも半径は同じになりますが、後者では下の針が反対を向きます。
-    H の左の列は正の振幅 2 個、右の列は下だけが負の振幅です。
+    行列同士の積 \(AB\) は、左の行列 \(A\) の各行と右の行列 \(B\) の各列の内積のような積和を取って計算します。
+    たとえば先に <code>Ry(π/3)</code>、次に <code>S</code> を掛ける合成ゲート \(S R_y(\pi/3)\) は次のように 1 つの行列にまとまります。
   </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix} \\ H\begin{pmatrix}\alpha\\\beta\end{pmatrix}=\frac{1}{\sqrt{2}}\begin{pmatrix}\alpha+\beta\\\alpha-\beta\end{pmatrix} \end{gathered} \]`}</p>
-  <p>
-    H では、振幅の足し算と引き算が出力を決めます。
-    余裕のある人は、図で入力の分布角 t を 90 度、相対位相 φ を 0 度にし、H の下の行で 2 個の積が打ち消し合うことを確認しましょう。
-    Ry も選べます。回転角を変えると、行列の数と出力の円が一緒に変わります。
-  </p>
+  <p>{String.raw`\[ \begin{gathered} S\,R_y(\pi/3)=\begin{pmatrix}1&0\\0&i\end{pmatrix}\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{1}{2}&\tfrac{\sqrt{3}}{2}\end{pmatrix} \\[6pt] =\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{i}{2}&\tfrac{i\sqrt{3}}{2}\end{pmatrix} \end{gathered} \]`}</p>
 
-  <h2>戻す行列を作る</h2>
+  <h2>随伴行列（共役転置）と逆操作</h2>
   <p>
-    S で回した針を戻すには、どうすればよいでしょうか?
-    次の図の「調べるユニタリ行列 U」スライダーを S にし、「随伴を作る手順」スライダーを「転置後」「複素共役後（U†）」の順に動かしましょう。
-    入力、U の後、戻す操作の後の円を見比べ、最初と最後の針と半径を確認しましょう。
-    次に「調べるユニタリ行列 U」スライダーで S Ry(π/3) を選び、同じ手順をたどると、対角線以外の数の移動も見えます。
+    行列 \(U\) の行と列を入れ替え（<strong>転置</strong> \(U^T\)）、さらに各成分の複素共役を取った行列を<strong>随伴行列</strong>（共役転置）と呼び、\(U^\dagger\) と書きます。
+    転置と複素共役はどちらを先に行っても同じ結果になります。
+    前の節でケット <Ket label="\psi" /> からブラ {String.raw`\(\langle\psi|\)`} を作った操作も、列ベクトルに対する随伴 {String.raw`\((|\psi\rangle)^\dagger = \langle\psi|\)`} そのものです。
+  </p>
+  <p>
+    量子ゲートの行列（<strong>ユニタリ行列</strong>）では、元の行列 \(U\) に続けて随伴 \(U^\dagger\) を掛けると単位行列 \(I\) に戻り、元の状態を復元できます。
+  </p>
+  <p>{String.raw`\[ \begin{gathered} U^\dagger U = U U^\dagger = I = \begin{pmatrix}1&0\\0&1\end{pmatrix} \\[6pt] U^\dagger(U|\psi\rangle)=|\psi\rangle \end{gathered} \]`}</p>
+  <p>
+    下の図で、<code>S</code>（虚部の符号反転だけ）、<code>Ry(π/3)</code>（転置だけ）、<code>S Ry(π/3)</code>（転置と複素共役の両方）の 3 パターンをステップごとに確かめましょう。
   </p>
   <AdjointBuilder />
   <p>
-    行と列を交換する操作を転置と呼びます。左上と右下の数はそのままで、右上と左下の数を交換します。
-    続いて、各成分の複素共役を取ります。複素共役は、たとえば 0.2 + 0.7i を 0.2 − 0.7i にする操作でした。
-    つまり実部はそのままで、虚部の符号を反転させます。
-    この 2 つの操作で作る行列を随伴と呼び、\(U^\dagger\) と書きます。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered}
-    U=\begin{pmatrix}a&b\\c&d\end{pmatrix} \\
-    \longrightarrow\quad U^{\mathsf T}=\begin{pmatrix}a&c\\b&d\end{pmatrix} \\
-    \longrightarrow\quad U^\dagger=\begin{pmatrix}\overline a&\overline c\\\overline b&\overline d\end{pmatrix}
-  \end{gathered} \]`}</p>
-  <p>
-    S は対角線以外が 0 なので、転置だけでは変わりません。複素共役を取ると i が −i になります。
-    S† は下の振幅に −i を掛けるので、S が掛けた i と合わせて \((-i)i=1\) となり、元に戻ります。
-  </p>
-  <p class="math-display">{String.raw`\[ \begin{gathered} S^\dagger=\begin{pmatrix}1&0\\0&-i\end{pmatrix} \\ S^\dagger S=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I \end{gathered} \]`}</p>
-
-  <h2>随伴なら、いつでも戻せる?</h2>
-  <p>
-    図で Ry や U = S Ry(π/3) に切り替えても、最後の円はどうなるでしょうか?
-    「随伴を作る手順」スライダーを「複素共役後（U†）」にし、「入力の分布角 t」スライダーも動かして、積が I になり、元の振幅に戻ることを確認しましょう。
-    I を単位行列と呼びます。どんな振幅ベクトルに掛けても、その振幅を変えません。
+    <code>X</code>・<code>Z</code>・<code>H</code> のように \(U^\dagger = U\) となるゲートは自分自身が逆操作ですが、<code>S</code> のように複素成分や非対称成分を持つゲートでは \(S^\dagger = P(-\pi/2) \neq S\) となります。
+    また、2 つのゲートを続けて掛けた積 \(AB\) の随伴は順序が逆になり、{String.raw`\((AB)^\dagger = B^\dagger A^\dagger\)`}（後から掛けた <code>A</code> を先に <code>A†</code> で戻し、次に <code>B†</code> で戻す）となります。
   </p>
   <p>
-    実は、すべての行列が随伴で元に戻せるわけではありません。
-    \(U^\dagger U=UU^\dagger=I\) を満たす行列をユニタリ行列と呼びます。
-    今回の X、Z、H、S、Ry のような、測定を含まない量子ゲートはユニタリ行列で表されます。
-    そのため、先に U、後に U† を使うと、掛け算は右から作用して \(U^\dagger(U\psi)=\psi\) となります。
-    随伴を作る手順と、それが逆操作になる条件を区別しておきましょう。
+    すべての行列で随伴が逆行列になるわけではありません。
+    たとえば {String.raw`\(A = \tfrac{1}{2}I\)`} は随伴が {String.raw`\(A^\dagger = \tfrac{1}{2}I\)`} なので {String.raw`\(A^\dagger A = \tfrac{1}{4}I \neq I\)`} であり、逆行列は \(A^{-1} = 2I\) です。
+    \(U^\dagger = U^{-1}\) が成り立つのは、次の節で詳しく見るユニタリ行列の特別な性質です。
   </p>
 
-  <h2>ハンズオン</h2>
+  <h2>ハンズオン：回路で S と S† の打ち消しを確かめる</h2>
   <p>
-    Qni で試してみましょう! 下の回路は <Ket label="0" /> から始め、H、S、S†、H の順に適用します。
-    最後はどうなるでしょうか? S と S† が打ち消し合った後に、H が 2 回分残ると予想してみてください。
-    初期表示では最後の H の直後を選んであります。
-    Amps1 は振幅、Probability は確率を表示し、測定はしません。
+    下の回路は <code>H → S → S† → H</code> の順に並んでいます。
+    <code>S</code> は <code>P(π/2)</code>、<code>S†</code> は <code>P(-π/2)</code> に対応します。
   </p>
   <qni-webgpu-circuit
     max-wire-count="1"
@@ -127,42 +79,54 @@ const base = import.meta.env.BASE_URL
     circuit={'{"cols":[["|0>"],["H"],["S"],["S†"],["H"],["Amps1"],["Probability"]]}'}
   ></qni-webgpu-circuit>
   <ol>
-    <li>まずは編集せずに、最終状態の振幅が上は 1、下は 0、確率が 0 に対して 100% になっていることを確認しましょう。</li>
-    <li>各ゲートの少し下をクリックし、状態ベクトル表示を見てください。最初の H の後は振幅が両方とも約 0.707、S の後は下が約 0.707i、S† の後は下が約 0.707 に戻ります。</li>
-    <li>S† だけを回路の外へドラッグすると、最後の確率はどうなるでしょうか? 最後の表示命令の少し下をクリックして確認してください。（ヒント: 0 と 1 はそれぞれ 50% です）</li>
-    <li>パレットの S† を S と最後の H の間に戻し、再び 0 が 100% になることを確認しましょう。余裕のある人は S† を S に置き換えてみてください。S を 2 回使うと Z になり、最後は <Ket label="1" /> になります。</li>
+    <li>まずは編集せずに最終状態を見ると、0 が出る確率が 100%（<Ket label="0" />）に戻っていることを確認しましょう。</li>
+    <li>各ゲートの直下を順にクリックして、<code>H</code> → <code>S</code>（<Ket label="1" /> の針が左に 90° 回転）→ <code>S†</code>（真上に戻る）→ <code>H</code>（<Ket label="0" /> に戻る）の変化を追ってみましょう。</li>
+    <li><code>S†</code> を回路の外へドラッグして外すと、最終的な 0 と 1 の確率がどう変わるか予想してから確かめてみましょう。</li>
   </ol>
-  <p>
-    ここでの振幅表示は、シミュレータが計算した状態です。実機の 1 回の測定で振幅全体を読めるわけではありません。
-    また、測定で得た結果を随伴で取り消せる、と考えないように注意してください。
-  </p>
-
-  <h2>クイズ</h2>
-  <p>
-    S† の右の列は何になるでしょうか? また、実数だけの Ry では、随伴を作る 2 段階のうちどちらで数が変わるでしょうか?
-    予想してから、上の図の「ゲート」スライダーで S† を、下の図の「調べるユニタリ行列 U」スライダーで Ry(π/3) を選び、「随伴を作る手順」スライダーで変化を確かめましょう。
-  </p>
-  <orbit-reviewarea color="brown">
-    <orbit-prompt question="0/1 基底で書いた 1 量子ビットのゲート行列の左の列は何を表す?" answer="入力が |0⟩ のときの出力の振幅ベクトルです。"></orbit-prompt>
-    <orbit-prompt cloze="行列の随伴は、転置してから各成分の{複素共役}を取って作ります。"></orbit-prompt>
-    <orbit-prompt question="S† の右の列は?" answer="上が 0、下が −i です。"></orbit-prompt>
-    <orbit-prompt question="実数だけの Ry の随伴を、転置だけで作れるのはなぜ?" answer="実数は複素共役を取っても変わらないからです。"></orbit-prompt>
-    <orbit-prompt question="ゲート行列の上の行が (a, b)、入力の振幅が上から α, β のとき、出力の上の振幅は?" answer="aα + bβ です。"></orbit-prompt>
-    <orbit-prompt question="U の後に U† を使って元に戻せる条件は?" answer="U がユニタリ行列であることです。U†U = UU† = I を満たします。"></orbit-prompt>
-  </orbit-reviewarea>
 
   <h2>まとめ</h2>
   <p>
-    ゲート行列の列は基底状態の行き先を、行は出力の各振幅の計算を表します。
-    まず円で変化を予想し、行ごとの積と和を追ってみましょう。
-    随伴は転置と複素共役で作り、ユニタリなゲートでは元に戻す操作になります。
-    S と S† の組では、針が進んだ分だけ戻る様子を確かめられるのでした。
+    1 量子ビットゲートは 2×2 行列で表され、回路で左から右に並べた操作は行列の積では右から左に作用します。
+    転置と複素共役を合わせた随伴行列 \(U^\dagger\) は、ユニタリゲートに対して逆操作（\(U^\dagger U = I\)）を与え、積の随伴は逆順 \((AB)^\dagger = B^\dagger A^\dagger\) になります。
+    <a href={href('unitary_observable')}>次の節「ユニタリと観測量」</a>では、ゲートを表すユニタリ行列と、測定量を表すエルミート行列の違いを整理します。
   </p>
+
+  <h2>クイズ</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="ゲート行列の 1 列目と 2 列目は、それぞれ何を表している?"
+      answer="1 列目が |0⟩ に適用した結果、2 列目が |1⟩ に適用した結果"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="回路でゲート B の次にゲート A を並べたとき、状態 |ψ⟩ への作用は行列の積でどう書く?"
+      answer="AB|ψ⟩（右から左の順に作用する）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="行列 U の随伴行列 U† を作る 2 つの操作は?"
+      answer="行と列を入れ替える（転置）と、各成分の複素共役を取る"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="行列 A = [[1, i], [2, 0]] の随伴行列 A† は?"
+      answer="[[1, 2], [−i, 0]]（転置して虚部の符号を反転する）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="S = P(π/2) の随伴 S† はどのゲートと同じ?"
+      answer="P(−π/2)（|1⟩ の位相を −90° 戻すゲート）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="2 つの行列の積 AB の随伴 (AB)† はどう展開される?"
+      answer="B†A†（順序が逆になる）"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="任意の行列 A について、随伴 A† は必ず逆行列 A⁻¹ と一致する?"
+      answer="一致しない（例：A = 0.5 I は A† = 0.5 I だが A⁻¹ = 2I）。一致するのはユニタリ行列の場合"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
   <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
+
 <style>
-  @media (max-width:420px) { .math-display { font-size:0.85rem; } }
-  ol { max-width:76ch; padding-left:24px; }
-  li + li { margin-top:16px; }
-  @media (min-width:640px) { ol { width:var(--prose-width); margin-right:auto; } }
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
 </style>

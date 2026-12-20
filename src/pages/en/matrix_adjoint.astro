@@ -1,0 +1,128 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import MatrixVectorExplorer from '../../components/MatrixVectorExplorer.astro'
+import AdjointBuilder from '../../components/AdjointBuilder.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Matrices and Adjoints" description="Representing 1-qubit gates as 2×2 matrices and inverting them with the adjoint" section="1-Qubit Math" locale="en" hasMath hasCircuit>
+  <p>
+    In the <a href={href('basis_inner_product', 'en')}>previous section</a>, we formed a bra by taking the complex conjugate and transposing a ket.
+    Here we represent 1-qubit gates as 2×2 matrices and use the same conjugate-transpose operation (the <strong>adjoint</strong>) to build inverse gates.
+  </p>
+
+  <h2>Gates as Matrix-Vector Multiplication</h2>
+  <p>
+    A 1-qubit gate multiplies an input column vector \((\alpha, \beta)^T\) on the left by a 2×2 matrix to produce the output vector \((\alpha', \beta')^T\):
+  </p>
+  <p>{String.raw`\[ \begin{gathered} \begin{pmatrix} u_{00} & u_{01} \\ u_{10} & u_{11} \end{pmatrix} \begin{pmatrix} \alpha \\ \beta \end{pmatrix} \\[4pt] = \begin{pmatrix} u_{00}\alpha + u_{01}\beta \\ u_{10}\alpha + u_{11}\beta \end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    Read a gate matrix in two complementary ways: each <strong>row</strong> is the weighted sum that computes one output component, while each <strong>column</strong> shows where a basis state goes (column 1 is the image of <Ket label="0" />, column 2 is the image of <Ket label="1" />).
+    Explore different gates and input states below<Sidenote id="matrix-circle-dir" numbered>The phase needles follow Qni's convention: 0° points straight up and +90° points left.</Sidenote>.
+  </p>
+  <MatrixVectorExplorer locale="en" />
+  <p>
+    Common 1-qubit gate matrices (where <code>S = P(π/2)</code> and <code>S† = P(-π/2)</code>):
+  </p>
+  <p>{String.raw`\[ \begin{gathered} X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \\[6pt] H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad S=\begin{pmatrix}1&0\\0&i\end{pmatrix} \\[6pt] R_y(\theta)=\begin{pmatrix}\cos\tfrac{\theta}{2}&-\sin\tfrac{\theta}{2}\\\sin\tfrac{\theta}{2}&\cos\tfrac{\theta}{2}\end{pmatrix} \end{gathered} \]`}</p>
+  <p>
+    When the input is <Ket label="1" />, <code>Z</code> and <code>S</code> rotate only <Ket label="1" />'s needle; because <Ket label="0" /> has zero amplitude, this is a global phase change and leaves probabilities untouched.
+  </p>
+
+  <h2>Matrix Multiplication and Gate Order</h2>
+  <p>
+    Applying gate <code>B</code> followed by gate <code>A</code> in a circuit corresponds to {String.raw`\(A(B|\psi\rangle) = (AB)|\psi\rangle\)`}.
+    Notice that <strong>left-to-right circuit order becomes right-to-left matrix multiplication order</strong>.
+  </p>
+  <p>
+    Each entry of the matrix product \(AB\) pairs a row of \(A\) with a column of \(B\).
+    For example, applying <code>Ry(π/3)</code> then <code>S</code> combines into a single matrix:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} S\,R_y(\pi/3)=\begin{pmatrix}1&0\\0&i\end{pmatrix}\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{1}{2}&\tfrac{\sqrt{3}}{2}\end{pmatrix} \\[6pt] =\begin{pmatrix}\tfrac{\sqrt{3}}{2}&-\tfrac{1}{2}\\\tfrac{i}{2}&\tfrac{i\sqrt{3}}{2}\end{pmatrix} \end{gathered} \]`}</p>
+
+  <h2>Adjoint Matrices (Conjugate Transpose) and Inverses</h2>
+  <p>
+    Swapping rows and columns of \(U\) (the <strong>transpose</strong> \(U^T\)) and taking the complex conjugate of every entry produces the <strong>adjoint matrix</strong> \(U^\dagger\).
+    The two steps commute, and for a column vector the adjoint is simply the bra: {String.raw`\((|\psi\rangle)^\dagger = \langle\psi|\)`}.
+  </p>
+  <p>
+    For quantum gate matrices (<strong>unitary matrices</strong>), following \(U\) with \(U^\dagger\) gives the identity matrix \(I\) and restores the original state:
+  </p>
+  <p>{String.raw`\[ \begin{gathered} U^\dagger U = U U^\dagger = I = \begin{pmatrix}1&0\\0&1\end{pmatrix} \\[6pt] U^\dagger(U|\psi\rangle)=|\psi\rangle \end{gathered} \]`}</p>
+  <p>
+    Step through the transpose and complex conjugate for <code>S</code>, <code>Ry(π/3)</code>, and <code>S Ry(π/3)</code> below:
+  </p>
+  <AdjointBuilder locale="en" />
+  <p>
+    Self-adjoint gates like <code>X</code>, <code>Z</code>, and <code>H</code> satisfy \(U^\dagger = U\), whereas <code>S</code> has \(S^\dagger = P(-\pi/2) \neq S\).
+    For a product of two matrices, taking the adjoint reverses the order: {String.raw`\((AB)^\dagger = B^\dagger A^\dagger\)`} (undo the last gate <code>A</code> first, then undo <code>B</code>).
+  </p>
+  <p>
+    Note that the adjoint is not the inverse for arbitrary matrices: for {String.raw`\(A = \tfrac{1}{2}I\)`}, {String.raw`\(A^\dagger A = \tfrac{1}{4}I \neq I\)`} while \(A^{-1} = 2I\).
+    The property {String.raw`\(U^\dagger = U^{-1}\)`} is the defining feature of unitary matrices, which we examine next.
+  </p>
+
+  <h2>Hands-On: Verify S and S† Cancel in a Circuit</h2>
+  <p>
+    The circuit below runs <code>H → S → S† → H</code> (where <code>S = P(π/2)</code> and <code>S† = P(-π/2)</code>).
+  </p>
+  <qni-webgpu-circuit
+    max-wire-count="1"
+    selected-step="4"
+    show-state-panel="true"
+    palette={'["H","S","S†","Amps1","Probability"]'}
+    circuit={'{"cols":[["|0>"],["H"],["S"],["S†"],["H"],["Amps1"],["Probability"]]}'}
+  ></qni-webgpu-circuit>
+  <ol>
+    <li>Without editing, confirm that the final state returns to <Ket label="0" /> with 100% probability.</li>
+    <li>Click below each gate in order to watch <code>S</code> rotate <Ket label="1" />'s needle 90° left and <code>S†</code> rotate it straight back up.</li>
+    <li>Drag <code>S†</code> out of the circuit and predict the resulting 0/1 probabilities before checking.</li>
+  </ol>
+
+  <h2>Summary</h2>
+  <p>
+    A 1-qubit gate is a 2×2 matrix, and left-to-right circuit composition corresponds to right-to-left matrix multiplication.
+    The adjoint \(U^\dagger\) (conjugate transpose) inverts any unitary gate (\(U^\dagger U = I\)) and reverses product order (\((AB)^\dagger = B^\dagger A^\dagger\)).
+    In the next section, <a href={href('unitary_observable', 'en')}>Unitaries and Observables</a>, we contrast unitary gate matrices with Hermitian observable matrices.
+  </p>
+
+  <h2>Quiz</h2>
+  <orbit-reviewarea color="brown">
+    <orbit-prompt
+      question="What do the first and second columns of a 1-qubit gate matrix represent?"
+      answer="Column 1 is the output on $|0\\rangle$; column 2 is the output on $|1\\rangle$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="If gate $B$ is followed by gate $A$ in a circuit, how is their combined action on $|\\psi\\rangle$ written?"
+      answer="$AB|\\psi\\rangle$ (matrices act from right to left)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Which two operations form the adjoint $U^\\dagger$ of a matrix $U$?"
+      answer="Transpose (swap rows and columns) and complex conjugate every entry"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="What is the adjoint $A^\\dagger$ of $A = \\begin{pmatrix}1 & i \\\\ 2 & 0\\end{pmatrix}$?"
+      answer="$\\begin{pmatrix}1 & 2 \\\\ -i & 0\\end{pmatrix}$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Which phase gate equals $S^\\dagger$ (where $S = P(\\pi/2)$)?"
+      answer="$P(-\\pi/2)$"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="How does the adjoint of a product $(AB)^\\dagger$ expand?"
+      answer="$B^\\dagger A^\\dagger$ (order reverses)"
+    ></orbit-prompt>
+    <orbit-prompt
+      question="Does $A^\\dagger = A^{-1}$ hold for every invertible matrix $A$?"
+      answer="No (e.g., for $A = 0.5 I$, $A^\\dagger = 0.5 I$ but $A^{-1} = 2I$). It holds specifically for unitary matrices"
+    ></orbit-prompt>
+  </orbit-reviewarea>
+
+  <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  ol { padding-left: 1.4rem; }
+  li { margin: 0.45rem 0; line-height: 1.75; }
+</style>
