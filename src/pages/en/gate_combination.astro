@@ -1,0 +1,685 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const s = Math.SQRT1_2
+---
+<TutorialLayout title="Combining Gates" description="Building new gates from basic ones and rewriting equivalent circuits" section="QPU Operations 1" locale="en" hasMath hasCircuit>
+
+<p>
+  Up through the <a href={href('no_cloning_theorem', 'en')}>previous section</a>, we learned the basic single-qubit gates, the irreversible operations, and the impossibility of cloning an unknown quantum state.
+  In this section we learn how to combine a limited set of basic gates to build other gates, and how to rewrite circuits into equivalent forms.
+</p>
+
+<h2>Building PHASE(π) (Z Gate) from H and X</h2>
+
+<p>
+  Bob is a born tinkerer.
+  His classmate Eve loves bragging about her brand-new QStation 7 quantum computer, while Bob only has an outdated QStation 5 mini.
+  Even so, Bob always manages to build quantum circuits just as capable as Eve's using only the basic gates on hand.
+</p>
+
+<p>
+  For example, Bob's QStation 5 mini does not have a <code>PHASE(π)</code> (<a href={href('phase_gate', 'en')}>Z gate</a>).
+  Yet Bob discovered that combining <code>H</code> and <code>X</code> (NOT) gates as shown below produces the exact same effect as <code>PHASE(π)</code>.
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  Why does <code>H → X → H</code> equal <code>PHASE(π)</code> (Z)?
+  Tracing its action on the superposition <Ket label="+" /> step by step: the first <code>H</code> brings it back to <Ket label="0" />, <code>X</code> flips it to <Ket label="1" />, and the final <code>H</code> turns it into <Ket label="-" />.
+  That matches <code>PHASE(π)</code>, which rotates only <Ket label="1" />'s phase by π (180°).
+</p>
+
+<div class="qc-figure trace-figure">
+  <div class="trace-steps">
+    <div class="trace-step">
+      <span class="state-pair">
+        <qubit-circle data-amplitude={s} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude={s} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+    <div class="trace-step">
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><x-gate></x-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude={s} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude={-s} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+  </div>
+</div>
+
+<p>
+  Note that <strong>gate order matters</strong> (gates are non-commutative): <code>H → X → H</code> and <code>X → H → H</code> produce different results.
+  Try it in the circuit below. We start by applying <code>H</code> to <Ket label="0" /> to prepare <Ket label="+" />, because in <Ket label="0" /> the amplitude of <Ket label="1" /> is zero and a phase flip would not be visible.
+</p>
+
+<ul>
+  <li>Place <code>H</code>, <code>X</code>, and <code>H</code> in that order from the palette and confirm that the <Ket label="1" /> needle points straight down (180°), yielding <Ket label="-" />.</li>
+  <li>Try changing the order to <code>X</code>, <code>H</code>, <code>H</code> and confirm that the adjacent <code>H</code> gates cancel out, producing a different result.</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" palette='["H","X"]' circuit={"{\"cols\":[[\"{Superposition\"],[\"|0>\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<h2>Sandwiching with H to Build an X Gate</h2>
+
+<p>
+  From <code>PHASE(π) = H - X - H</code>, we can also derive the reverse identity for building an <code>X</code> gate from <code>H</code> and <code>PHASE(π)</code>.
+  Since both sides have the exact same effect, sandwiching each side with <code>H</code> gates on the left and right preserves equality.
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  Because the <a href={href('h_gate', 'en')}>H gate</a> is its own inverse, two adjacent <code>H - H</code> gates cancel out and do nothing (note that two <code>H</code> gates separated by another gate do <em>not</em> cancel).
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum></circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  Canceling the two <code>H - H</code> pairs on the right shows that an <code>X</code> gate can be built solely from <code>H</code> and <code>PHASE(π)</code> (Z).
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<h2>Decomposing the √X (Square-Root-of-X) Gate</h2>
+
+<p>
+  Combining gates also lets us invent brand-new operations.
+  As another example, combining <code>H</code> and <code>PHASE(π/2)</code> (<a href={href('phase_gate', 'en')}>S gate</a>)—both available on many quantum computers—creates the <strong>square-root-of-X gate</strong> (<code>√X</code>, labeled <code>X^½</code> in Qni's palette).
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  Just as its name suggests, applying the square-root-of-X gate twice in a row equals an <code>X</code> gate (bit flip).
+  Unlike <code>X</code> and <code>H</code>, it is not its own inverse—it takes 4 applications to return to the original state.
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  Applying <code>√X</code> to <Ket label="0" /> one step at a time: the first application produces a 50%/50% superposition with phases +45° and -45° (distinct from <Ket label="+" />, whose phases are both 0°), and the second flips it to <Ket label="1" />.
+</p>
+
+<div class="qc-figure trace-figure">
+  <div class="trace-steps">
+    <div class="trace-step">
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><rnot-gate></rnot-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0.5 - 0.5i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+    <div class="trace-step">
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><rnot-gate></rnot-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+  </div>
+</div>
+
+<p>Try it below using <code>X^½</code> (the square-root-of-X gate <code>√X</code>) from the palette:</p>
+
+<ul>
+  <li>Place one <code>X^½</code> gate and confirm that it creates a 50%/50% superposition with phases +45° and -45°.</li>
+  <li>Place a second <code>X^½</code> gate and confirm that <Ket label="0" /> flips to <Ket label="1" /> (the same effect as <code>X</code>).</li>
+  <li>Optionally, place 4 <code>X^½</code> gates in a row and confirm that the qubit returns to <Ket label="0" />.</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" palette='["X^½"]' circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  Let's verify purely by circuit rewriting why applying <code>H - PHASE(π/2) - H</code> twice equals <code>X</code>.
+  First, repeat both sides of <code>H - PHASE(π/2) - H = √X</code> twice.
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>The two adjacent <code>H</code> gates in the middle cancel out:</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>Two consecutive <code>PHASE(π/2)</code> (S) gates rotate phase by π/2 twice—a total of π—which is <code>PHASE(π)</code> (Z):</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  As we derived just above, the left-hand side equals <code>X</code>.
+  Substituting it proves purely by circuit rewriting that two square-root-of-X gates equal an <code>X</code> gate.
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<h2>Summary</h2>
+
+<p>
+  By combining a small set of basic gates, you can build other gates and even new ones (<code>H - X - H = PHASE(π) (Z)</code>, <code>H - PHASE(π) - H = X</code>, <code>H - PHASE(π/2) - H = √X</code>).
+  Gate order matters (non-commutativity), and circuits can be simplified by canceling adjacent inverse pairs such as <code>H - H</code>.
+  That wraps up the core single-qubit QPU operations; in the following chapters, we will formalize these operations with complex numbers and linear algebra.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How do you build PHASE(π) (Z gate) using only H and X gates?"
+    answer="H - X - H"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you build an X gate using only H and PHASE(π) (Z gate)?"
+    answer="H - PHASE(π) - H (or H - Z - H)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why do two adjacent H gates cancel out to 'do nothing'?"
+    answer="Because H is its own inverse, so applying it twice in a row restores the original state"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What gate is equivalent to applying PHASE(π/2) (S gate) twice in a row?"
+    answer="PHASE(π) (Z gate)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the square-root-of-X gate (√X / X^½), and how many applications return a qubit to its original state?"
+    answer="Applying it twice equals X, and applying it 4 times returns the qubit to its original state"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you build √X using only H and PHASE(π/2) (S gate)?"
+    answer="H - PHASE(π/2) - H (or H - S - H)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .eq-figure {
+    padding-top: 24px;
+    padding-bottom: 18px;
+  }
+
+  .eq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 12px;
+  }
+
+  .eq-side {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .eq-sign {
+    font: 600 18px/1 system-ui, -apple-system, sans-serif;
+    color: #6F6E69;
+    padding: 0 2px;
+  }
+
+  .eq-side :global(circuit-step.no-rotation) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  .eq-side :global(circuit-dropzone) {
+    width: 44px;
+    height: 32px;
+  }
+
+  .eq-side :global(circuit-dropzone > :not(.circuit-wires)) {
+    left: 6px;
+    top: 0;
+    font-size: 32px;
+  }
+
+  .eq-side :global(circuit-dropzone > .circuit-wires) {
+    transform: none;
+  }
+
+  .eq-side :global(.circuit-wires [part='wire-input']),
+  .eq-side :global(.circuit-wires [part='wire-output']) {
+    transform: none;
+  }
+
+  .trace-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .trace-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 12px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(h-gate),
+  .qc-operation :global(x-gate),
+  .qc-operation :global(rnot-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  @media (max-width: 420px) {
+    .qc-figure {
+      padding: 14px 8px;
+    }
+
+    .eq-figure {
+      padding-top: 22px;
+      padding-bottom: 16px;
+    }
+
+    .eq-side :global(circuit-dropzone) {
+      width: 36px;
+      height: 28px;
+    }
+
+    .eq-side :global(circuit-dropzone > :not(.circuit-wires)) {
+      left: 4px;
+      top: 0;
+      font-size: 28px;
+    }
+
+    .state-pair {
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .qc-operation {
+      width: 44px;
+    }
+  }
+</style>

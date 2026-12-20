@@ -1,0 +1,685 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const s = Math.SQRT1_2
+---
+<TutorialLayout title="组合门" description="用基本门组合构造新量子门与电路等价变形" section="QPU 指令（一）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  截至<a href={href('no_cloning_theorem', 'zh-cn')}>上一节</a>，我们学习了单量子比特的基本门、不可逆指令以及未知量子态无法复制的限制。
+  本节学习如何用手头有限的基本门组合出其他门，以及如何对电路进行等价变形。
+</p>
+
+<h2>用 H 和 X 构造 PHASE(π)（Z 门）</h2>
+
+<p>
+  鲍勃天生就有极客精神。
+  同校的伊芙总爱炫耀她弄到的最新量子计算机 QStation 7，而鲍勃只有一台老旧的 QStation 5 mini。
+  即便如此，鲍勃总能仅凭手头的基本门搭出毫不逊色于伊芙的量子电路。
+</p>
+
+<p>
+  比如鲍勃的 QStation 5 mini 没有 <code>PHASE(π)</code>（<a href={href('phase_gate', 'zh-cn')}>Z 门</a>）。
+  但鲍勃发现，只要像下面这样组合 <code>H</code> 门和 <code>X</code> 门（NOT 门），就能做出与 <code>PHASE(π)</code> 完全相同的效果。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  为什么 <code>H → X → H</code> 等于 <code>PHASE(π)</code>（Z 门）？
+  把它一步步作用到叠加态 <Ket label="+" /> 上：第一个 <code>H</code> 把它变回 <Ket label="0" />，<code>X</code> 把它翻转为 <Ket label="1" />，最后的 <code>H</code> 把它变成 <Ket label="-" />。
+  这与仅把 <Ket label="1" /> 的相位旋转 π（180°）的 <code>PHASE(π)</code> 完全一致。
+</p>
+
+<div class="qc-figure trace-figure">
+  <div class="trace-steps">
+    <div class="trace-step">
+      <span class="state-pair">
+        <qubit-circle data-amplitude={s} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude={s} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+    <div class="trace-step">
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><x-gate></x-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude={s} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude={-s} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+  </div>
+</div>
+
+<p>
+  注意，量子门的<strong>排列顺序很重要</strong>（不可交换）：<code>H → X → H</code> 和 <code>X → H → H</code> 的结果不同。
+  在下面的电路中亲自试试看。开头先对 <Ket label="0" /> 施加 <code>H</code> 构造叠加态 <Ket label="+" />，是因为在 <Ket label="0" /> 状态下 <Ket label="1" /> 的振幅为 0，看不到相位翻转。
+</p>
+
+<ul>
+  <li>从工具栏按顺序放置 <code>H</code>、<code>X</code>、<code>H</code>，确认 <Ket label="1" /> 的指针朝正下方（180°），变为 <Ket label="-" />。</li>
+  <li>试着把顺序改成 <code>X</code>、<code>H</code>、<code>H</code>，确认相邻的两个 <code>H</code> 相互抵消，得到不同结果。</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" palette='["H","X"]' circuit={"{\"cols\":[[\"{叠加态\"],[\"|0>\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<h2>两侧夹上 H 门构造 X 门</h2>
+
+<p>
+  利用刚才验证的 <code>PHASE(π) = H - X - H</code>，反过来也能推导出用 <code>H</code> 和 <code>PHASE(π)</code> 构造 <code>X</code> 门的关系。
+  既然左右两侧效果完全相同，在两侧前后各夹一个 <code>H</code> 门，结果仍然相等。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  <a href={href('h_gate', 'zh-cn')}>H 门</a>是它自身的逆运算，因此相邻连续的两个 <code>H - H</code> 等价于“什么都不做”（中间隔着其他门的两个 <code>H</code> 不会相互抵消）。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum></circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  消去右侧两端的 <code>H - H</code>，就说明仅用 <code>H</code> 和 <code>PHASE(π)</code>（Z 门）也能表示 <code>X</code> 门。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<h2>分解 √X（平方根 X）门</h2>
+
+<p>
+  组合门的思路还能用来创造全新的门。
+  再举一个例子：把许多量子计算机都内置的 <code>H</code> 门和 <code>PHASE(π/2)</code>（<a href={href('phase_gate', 'zh-cn')}>S 门</a>）组合起来，就能得到<strong>平方根 X 门</strong>（<code>√X</code>，在 Qni 工具栏中写作 <code>X^½</code>）。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  顾名思义，平方根 X 门连续施加 2 次就等于 <code>X</code> 门（比特翻转）。
+  它不像 <code>X</code> 或 <code>H</code> 那样 2 次就复原（不是自身的逆运算），需要连续施加 4 次才会回到原来的状态。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  对 <Ket label="0" /> 逐次施加平方根 X 门：第 1 次会得到概率各 50%、相位分别为 +45° 和 -45° 的叠加态（与相位均为 0° 的 <Ket label="+" /> 不同），第 2 次则翻转为 <Ket label="1" />。
+</p>
+
+<div class="qc-figure trace-figure">
+  <div class="trace-steps">
+    <div class="trace-step">
+      <span class="state-pair">
+        <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><rnot-gate></rnot-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="0.5 - 0.5i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+    <div class="trace-step">
+      <span class="qc-operation"><Fragment set:html={transitionArrow} /><rnot-gate></rnot-gate></span>
+      <span class="state-pair">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </span>
+    </div>
+  </div>
+</div>
+
+<p>在下面的电路中，用工具栏里的 <code>X^½</code>（平方根 X 门 <code>√X</code>）试一试：</p>
+
+<ul>
+  <li>先放 1 个 <code>X^½</code>，确认得到概率 50%/50%、相位为 +45° 和 -45° 的叠加态。</li>
+  <li>再放第 2 个 <code>X^½</code>，确认 <Ket label="0" /> 翻转为 <Ket label="1" />（与 <code>X</code> 门等效）。</li>
+  <li>有余力的话可以连续放 4 个 <code>X^½</code>，确认重新回到 <Ket label="0" />。</li>
+</ul>
+
+<div data-original-image>
+  <qni-webgpu-circuit max-wire-count="1" palette='["X^½"]' circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  为什么把 <code>H - PHASE(π/2) - H</code> 施加 2 次会等于 <code>X</code> 门？我们仅用电路变形就能证明。
+  先把 <code>H - PHASE(π/2) - H = √X</code> 的左右两边各重复 2 次：
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>中间相邻的两个 <code>H</code> 会相互抵消：</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π/2"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>连续两个 <code>PHASE(π/2)</code>（S 门）共旋转相位 π，等价于 <code>PHASE(π)</code>（Z 门），替换后得：</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <phase-gate data-angle="π"></phase-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <h-gate></h-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<p>
+  左侧正如前面所推导的，等价于 <code>X</code> 门。
+  因此可以改写如下，仅凭电路变形就证明了两个平方根 X 门等于一个 <code>X</code> 门。
+</p>
+
+<div class="qc-figure eq-figure">
+  <div class="eq-row">
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <x-gate></x-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+    <span class="eq-sign">=</span>
+    <div class="eq-side">
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+      <circuit-step class="no-rotation">
+        <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+          <rnot-gate></rnot-gate>
+        </circuit-dropzone>
+      </circuit-step>
+    </div>
+  </div>
+</div>
+
+<h2>小结</h2>
+
+<p>
+  组合有限的基本门可以构造出其他门甚至全新的门（<code>H - X - H = PHASE(π) (Z)</code>、<code>H - PHASE(π) - H = X</code>、<code>H - PHASE(π/2) - H = √X</code>）。
+  量子门的排列顺序很重要（不可交换），只有相邻的互逆门（如 <code>H - H</code>）才能相互抵消以化简电路。
+  至此我们学完了单量子比特的主要 QPU 指令；在后续章节中，我们将用复数与线性代数系统整理这些操作。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="仅用 H 门和 X 门如何构造 PHASE(π)（Z 门）？"
+    answer="H - X - H"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="仅用 H 门和 PHASE(π)（Z 门）如何构造 X 门？"
+    answer="H - PHASE(π) - H（或 H - Z - H）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么相邻的两个 H 门会抵消并等价于“什么都不做”？"
+    answer="因为 H 门是它自身的逆运算，连续施加两次就会恢复到原状态"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="连续施加两次 PHASE(π/2)（S 门）等价于哪个门？"
+    answer="PHASE(π)（Z 门）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="平方根 X 门（√X / X^½）是什么门？连续施加几次会回到原状态？"
+    answer="连续施加 2 次等于 X 门，连续施加 4 次会回到原状态"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="仅用 H 门和 PHASE(π/2)（S 门）如何构造平方根 X 门（√X）？"
+    answer="H - PHASE(π/2) - H（或 H - S - H）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .eq-figure {
+    padding-top: 24px;
+    padding-bottom: 18px;
+  }
+
+  .eq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 12px;
+  }
+
+  .eq-side {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .eq-sign {
+    font: 600 18px/1 system-ui, -apple-system, sans-serif;
+    color: #6F6E69;
+    padding: 0 2px;
+  }
+
+  .eq-side :global(circuit-step.no-rotation) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  .eq-side :global(circuit-dropzone) {
+    width: 44px;
+    height: 32px;
+  }
+
+  .eq-side :global(circuit-dropzone > :not(.circuit-wires)) {
+    left: 6px;
+    top: 0;
+    font-size: 32px;
+  }
+
+  .eq-side :global(circuit-dropzone > .circuit-wires) {
+    transform: none;
+  }
+
+  .eq-side :global(.circuit-wires [part='wire-input']),
+  .eq-side :global(.circuit-wires [part='wire-output']) {
+    transform: none;
+  }
+
+  .trace-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .trace-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 12px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+
+  .qc-operation :global(h-gate),
+  .qc-operation :global(x-gate),
+  .qc-operation :global(rnot-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+  }
+
+  @media (max-width: 420px) {
+    .qc-figure {
+      padding: 14px 8px;
+    }
+
+    .eq-figure {
+      padding-top: 22px;
+      padding-bottom: 16px;
+    }
+
+    .eq-side :global(circuit-dropzone) {
+      width: 36px;
+      height: 28px;
+    }
+
+    .eq-side :global(circuit-dropzone > :not(.circuit-wires)) {
+      left: 4px;
+      top: 0;
+      font-size: 28px;
+    }
+
+    .state-pair {
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .qc-operation {
+      width: 44px;
+    }
+  }
+</style>

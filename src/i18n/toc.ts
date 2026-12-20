@@ -23,6 +23,19 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'State Vector Notation', slug: 'circle_notation' },
       ],
     },
+    {
+      title: 'QPU Operations 1',
+      pages: [
+        { title: 'CPU vs. QPU Operations', slug: 'cpu_vs_qpu_operations' },
+        { title: 'X Gate (Quantum NOT)', slug: 'x_gate' },
+        { title: 'H Gate', slug: 'h_gate' },
+        { title: 'PHASE Gate', slug: 'phase_gate' },
+        { title: 'WRITE Operation', slug: 'write_operation' },
+        { title: 'MEASUREMENT Operation', slug: 'measurement_operation' },
+        { title: 'CLONE Operation!?', slug: 'no_cloning_theorem' },
+        { title: 'Combining Gates', slug: 'gate_combination' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -43,6 +56,19 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '量子比特', slug: 'qubit' },
         { title: '相位', slug: 'phase' },
         { title: '状态向量表示', slug: 'circle_notation' },
+      ],
+    },
+    {
+      title: 'QPU 指令（一）',
+      pages: [
+        { title: '与 CPU 指令的区别', slug: 'cpu_vs_qpu_operations' },
+        { title: 'X 门（量子 NOT）', slug: 'x_gate' },
+        { title: 'H 门', slug: 'h_gate' },
+        { title: 'PHASE 门', slug: 'phase_gate' },
+        { title: 'WRITE 指令', slug: 'write_operation' },
+        { title: 'MEASUREMENT 指令', slug: 'measurement_operation' },
+        { title: 'CLONE 指令！？', slug: 'no_cloning_theorem' },
+        { title: '组合门', slug: 'gate_combination' },
       ],
     },
   ],

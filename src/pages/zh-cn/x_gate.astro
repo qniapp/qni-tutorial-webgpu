@@ -1,0 +1,367 @@
+---
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+import BlochIllustration from '../../components/BlochIllustration.astro'
+import arrowSvg from '../../assets/cpu-arrow-right.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="X 门（量子 NOT）" description="互换 |0⟩ 和 |1⟩ 振幅的量子 NOT 门" section="QPU 指令（一）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <a href={href('cpu_vs_qpu_operations', 'zh-cn')}>上一节</a>中出现的“QPU 指令”正是 <strong>X 门</strong>（<strong>量子 NOT</strong>）<x-gate></x-gate>。
+  本节我们来看看它与经典 <code>NOT</code> 的异同，以及它在叠加态和布洛赫球上的表现。
+</p>
+
+<h2>X 门与经典 NOT</h2>
+
+<p>
+  经典 <code>NOT</code> 运算会把 0 翻转为 1，把 1 翻转为 0，也就是“互换 0 和 1”的操作。
+</p>
+
+<div class="not-box">
+  <ul class="not-list">
+    <li><span><code>NOT</code> 0</span><span class="not-arrow" aria-hidden="true" set:html={arrowSvg}></span><span>1</span></li>
+    <li><span><code>NOT</code> 1</span><span class="not-arrow" aria-hidden="true" set:html={arrowSvg}></span><span>0</span></li>
+  </ul>
+</div>
+
+<p>
+  X 门 <x-gate></x-gate> 是经典 <code>NOT</code> 的量子版本，它会互换状态 <Ket label="0" /> 和 <Ket label="1" />。
+  在圆表示法中，就是把两个圆里的内容（振幅）直接对调。
+</p>
+
+<div class="x-flow-stack">
+  <div class="x-flow">
+    <div class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="x-transition relative h-8 w-16">
+      <div class="x-transition-bg">
+        <Fragment set:html={transitionSvg} />
+      </div>
+      <x-gate class="qpu-operation-sm"></x-gate>
+    </div>
+
+    <div class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+
+  <div class="x-flow">
+    <div class="state-pair">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="x-transition relative h-8 w-16">
+      <div class="x-transition-bg">
+        <Fragment set:html={transitionSvg} />
+      </div>
+      <x-gate class="qpu-operation-sm"></x-gate>
+    </div>
+
+    <div class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  在下面的电路中放 1 个 <x-gate></x-gate>，确认 <Ket label="0" /> → <Ket label="1" />；再放第 2 个，确认它变回 <Ket label="0" />。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"|0>\"]]}"}></qni-webgpu-circuit>
+
+<h2>对叠加态的作用</h2>
+
+<p>
+  X 门 <x-gate></x-gate> 与经典 <code>NOT</code> 最大的不同在于，它可以直接作用于叠加态。
+  例如上一节中出现过的这个叠加态（<Ket label="0" /> 约 24%，<Ket label="1" /> 约 76%）：
+</p>
+
+<div class="single-state">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  对这个状态施加 <x-gate></x-gate>，<Ket label="0" /> 和 <Ket label="1" /> 的<strong>振幅</strong>（代表概率的面积与代表相位的指针方向）会整体互换。
+</p>
+
+<div class="x-flow x-flow-card">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>X 门的逆运算</h2>
+
+<p>
+  连续施加两次 <x-gate></x-gate>，<Ket label="0" /> 和 <Ket label="1" /> 的振幅互换两次，就会回到原来的状态。
+  也就是说，<strong>X 门就是它自己的逆运算</strong>。
+</p>
+
+<div class="x-flow x-flow-card x-flow-three">
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+
+  <div class="x-transition relative h-8 w-16">
+    <div class="x-transition-bg">
+      <Fragment set:html={transitionSvg} />
+    </div>
+    <x-gate class="qpu-operation-sm"></x-gate>
+  </div>
+
+  <div class="state-pair">
+    <qubit-circle data-amplitude="-0.20015 + 0.44444i" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.67819 - 0.54997i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>下面的电路已经准备好了与上图相同的叠加态。把 <x-gate></x-gate> 放到准备块（<code>{'{准备叠加态 ... }'}</code>）的<strong>右侧</strong>试一试：</p>
+
+<ul>
+  <li>放 1 个 <x-gate></x-gate>，确认 <Ket label="0" /> 和 <Ket label="1" /> 的概率（面积）与相位（指针方向）发生互换。</li>
+  <li>连续放 2 个 <x-gate></x-gate>，确认恢复到原始状态。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"{准备叠加态\"],[\"|0>\"],[\"Ry(23π_34)\"],[\"Rz(41π_15)\"],[\"P(5π_12)\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>布洛赫球上的旋转</h2>
+
+<p>
+  如《<a href={href('qubit', 'zh-cn')}>量子比特</a>》一节所述，单量子比特门可以表示为布洛赫球上的旋转。
+  X 门 <x-gate></x-gate> 对应布洛赫球上<strong>绕 x 轴旋转 180°（\(\pi\)）</strong>的操作<Sidenote id="x-gate" numbered>“X 门”之名源自泡利矩阵 \(X\)（\(\sigma_x\)）。严格来说，绕 x 轴旋转 \(\pi\) 的 \(R_x(\pi)\) 等于 \(-iX\)，仅相差一个全局相位，在布洛赫球和测量概率上完全等效。</Sidenote>。
+</p>
+
+<figure>
+  <BlochIllustration rotation axis="x" caption="绕 x 轴（黑色箭头）旋转 180°。红弧表示 |0⟩ → |1⟩，蓝弧表示 |1⟩ → |0⟩（可拖动或使用方向键旋转视角）。" />
+</figure>
+
+<p>
+  类似地，还有绕 y 轴旋转 180°（\(\pi\)）的 Y 门 <y-gate></y-gate>，以及绕 z 轴旋转 180°（\(\pi\)）的 Z 门 <z-gate></z-gate>。
+</p>
+
+<h2>小结</h2>
+
+<p>
+  X 门 <x-gate></x-gate> 的三个要点：① <strong>互换 <Ket label="0" /> 和 <Ket label="1" /> 的振幅（概率与相位）</strong>，② 连续施加两次即复原，是<strong>自身的逆运算</strong>，③ 在布洛赫球上对应<strong>绕 x 轴旋转 180°（\(\pi\)）</strong>。
+  下一节《<a href={href('h_gate', 'zh-cn')}>H 门</a>》将学习从确定状态生成叠加态的代表性量子门。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="经典 NOT 运算对 0 和 1 有什么作用？"
+    answer="将 0 翻转为 1，将 1 翻转为 0（互换 0 和 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="X 门会互换量子比特 |0⟩ 和 |1⟩ 的{振幅}（概率与相位）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对状态 |0⟩ 施加一次 X 门会得到什么状态？"
+    answer="状态 |1⟩（对 |1⟩ 施加则得到 |0⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对叠加态施加 X 门时，概率和相位会如何变化？"
+    answer="|0⟩ 和 |1⟩ 的概率（面积）与相位（指针方向）会直接互换"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对任意量子比特连续施加两次 X 门会怎样？这一性质叫什么？"
+    answer="恢复到原来的状态（X 门是它自身的逆运算）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在布洛赫球上，X 门对应绕哪条轴旋转多少度？"
+    answer="绕 x 轴旋转 180°（π）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .not-box {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+  }
+
+  .not-list {
+    list-style: none;
+    margin: 0;
+    padding: 12px 24px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  .not-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .not-arrow {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: #6F6E69;
+  }
+
+  .not-arrow :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .single-state {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+  }
+
+  .x-flow-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .x-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .x-flow-card {
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    box-sizing: border-box;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 14px;
+    flex: none;
+  }
+
+  .state-pair :global(qubit-circle) {
+    margin-right: 0;
+    flex: none;
+  }
+
+  .relative { position: relative; }
+  .h-8 { height: 32px; }
+  .w-16 { width: 64px; }
+
+  .x-transition {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .x-transition-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    color: #DAD8CE;
+  }
+
+  .x-transition-bg :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .relative.h-8 :global(x-gate.qpu-operation-sm) {
+    position: relative;
+    z-index: 1;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .x-flow-three {
+    gap: 6px;
+    padding: 16px 10px;
+  }
+
+  .x-flow-three .w-16 {
+    width: 52px;
+  }
+
+  @media (max-width: 520px) {
+    .x-flow-three {
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 12px;
+    }
+
+    .x-flow-three .x-transition {
+      transform: rotate(90deg);
+      margin: 6px 0;
+    }
+
+    .x-flow-three .relative.h-8 :global(x-gate.qpu-operation-sm) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>
