@@ -34,7 +34,7 @@ const patternId = `pbit-grid-${mode}-${locale}`
     <div class="explorer-body">
       <div class="plot-pane">
         <svg
-          viewBox="0 0 280 250"
+          viewBox="0 0 264 250"
           role="img"
           aria-label={svgLabel}
           data-part="svg"
@@ -44,46 +44,46 @@ const patternId = `pbit-grid-${mode}-${locale}`
               <rect width="1" height="1" fill="#DAD8CE" />
             </pattern>
           </defs>
-          <rect x="48" y="34" width="200" height="180" fill={`url(#${patternId})`} />
+          <rect x="48" y="34" width="180" height="180" fill={`url(#${patternId})`} />
 
-          <!-- Subtle 50% guide lines -->
-          <line x1="148" y1="34" x2="148" y2="214" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
-          <line x1="48" y1="124" x2="248" y2="124" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+          <!-- Subtle 50% guide lines (exact 1:1 square: dx=dy=180 -> 45 deg) -->
+          <line x1="138" y1="34" x2="138" y2="214" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="48" y1="124" x2="228" y2="124" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
 
           <!-- Axes -->
-          <path d="M48 214 H260 M48 214 V22" fill="none" stroke="#6F6E69" stroke-width="1.3" />
-          <path d="M255 210.5 L262 214 L255 217.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M48 214 H240 M48 214 V22" fill="none" stroke="#6F6E69" stroke-width="1.3" />
+          <path d="M235 210.5 L242 214 L235 217.5" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M44.5 27 L48 20 L51.5 27" fill="none" stroke="#6F6E69" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
 
           <!-- Ticks -->
           <text x="41" y="38" text-anchor="end" class="tick">100%</text>
           <text x="41" y="128" text-anchor="end" class="tick">50%</text>
           <text x="41" y="218" text-anchor="end" class="tick">0%</text>
-          <text x="148" y="229" text-anchor="middle" class="tick">50%</text>
-          <text x="248" y="229" text-anchor="middle" class="tick">100%</text>
+          <text x="138" y="229" text-anchor="middle" class="tick">50%</text>
+          <text x="228" y="229" text-anchor="middle" class="tick">100%</text>
 
           <!-- Axis labels -->
           <text x="48" y="13" text-anchor="start" class="axis-label">{yLabel}</text>
-          <text x="262" y="246" text-anchor="end" class="axis-label">{xLabel}</text>
+          <text x="242" y="246" text-anchor="end" class="axis-label">{xLabel}</text>
 
-          <!-- Probability line segment: (0%, 100%)=(48,34) to (100%, 0%)=(248,214) -->
-          <line x1="48" y1="34" x2="248" y2="214" stroke="#4385BE" stroke-width="3" stroke-linecap="round" />
+          <!-- Probability line segment: (0%, 100%)=(48,34) to (100%, 0%)=(228,214) -->
+          <line x1="48" y1="34" x2="228" y2="214" stroke="#4385BE" stroke-width="3" stroke-linecap="round" />
 
           <!-- Dynamic projection lines -->
-          <line data-part="proj-x" x1="148" y1="124" x2="148" y2="214" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
-          <line data-part="proj-y" x1="48" y1="124" x2="148" y2="124" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line data-part="proj-x" x1="138" y1="124" x2="138" y2="214" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line data-part="proj-y" x1="48" y1="124" x2="138" y2="124" stroke="#24837B" stroke-width="1.2" stroke-dasharray="3 3" />
 
           {isComp && (
             <g class="classical-endpoints">
               <circle cx="48" cy="34" r="5.5" fill="#AF3029" stroke="#FFFCF0" stroke-width="1.5" />
-              <circle cx="248" cy="214" r="5.5" fill="#AF3029" stroke="#FFFCF0" stroke-width="1.5" />
+              <circle cx="228" cy="214" r="5.5" fill="#AF3029" stroke="#FFFCF0" stroke-width="1.5" />
               <text x="59" y="38" class="endpoint-label">1</text>
-              <text x="248" y="202" text-anchor="middle" class="endpoint-label">0</text>
+              <text x="228" y="202" text-anchor="middle" class="endpoint-label">0</text>
             </g>
           )}
 
           <!-- Interactive handle -->
-          <g data-part="handle" class="handle" transform="translate(148, 124)">
+          <g data-part="handle" class="handle" transform="translate(138, 124)">
             <circle r="15" fill="transparent" />
             <circle r="10.5" fill="rgba(36, 131, 123, 0.16)" class="halo" />
             <circle r="6.5" fill="#24837B" stroke="#FFFCF0" stroke-width="2" />
@@ -169,7 +169,7 @@ class ProbabilityLineExplorer extends HTMLElement {
       pct = Math.max(0, Math.min(100, Math.round(pct)))
       const yPct = 100 - pct
       const ratio = pct / 100
-      const px = 48 + 200 * ratio
+      const px = 48 + 180 * ratio
       const py = 214 - 180 * (1 - ratio)
 
       handle.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`)
@@ -204,7 +204,7 @@ class ProbabilityLineExplorer extends HTMLElement {
       pt.x = e.clientX
       pt.y = e.clientY
       const pos = pt.matrixTransform(svg.getScreenCTM()!.inverse())
-      const dx = 200, dy = 180
+      const dx = 180, dy = 180
       const t = ((pos.x - 48) * dx + (pos.y - 34) * dy) / (dx * dx + dy * dy)
       pct = Math.max(0, Math.min(100, t * 100))
       render()
