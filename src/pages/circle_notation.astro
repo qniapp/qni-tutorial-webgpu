@@ -16,7 +16,7 @@ import { href } from '../data/navigation'
 
 <p>
   測定の基準（<Ket label="0" /> と <Ket label="1" />）ごとに振幅を並べたものを<strong>状態ベクトル</strong>と呼びます。
-  Qni では、状態ベクトルの各成分を円の並び（円表示）として視覚化します。
+  Qni では状態ベクトルの各成分を円の並び（円表示）として視覚化します。
 </p>
 
 <p>
@@ -27,8 +27,8 @@ import { href } from '../data/navigation'
 <h2>振幅の大きさ（円の半径と面積）</h2>
 
 <p>
-  振幅 \(\alpha\) の大きさ（絶対値 \(|\alpha|\)）を 2 乗した値 \(|\alpha|^2\) が、測定でその状態が得られる確率になります<Sidenote id="q-bit-1" numbered>詳しくは「<a href={href('qubit')}>量子ビット</a>」の節を参照。複素数 \(a + bi\) の具体的な計算方法は次の節で扱います。</Sidenote>。
-  Qni の円表示では、外側の円を 100% として、内側の青い円の<strong>半径</strong>が振幅の大きさ、<strong>面積</strong>が確率を表します（面積は「半径 × 半径 × \(\pi\)」のため、半径の 2 乗である確率に比例します）。
+  振幅 \(\alpha\) の大きさ（絶対値 \(|\alpha|\)）を 2 乗した値 \(|\alpha|^2\) が、測定でその状態が得られる確率になります<Sidenote id="q-bit-1" numbered>詳しくは「<a href={href('qubit')}>量子ビット</a>」の節を参照。複素数 \(a + bi\) の具体的な計算方法は「<a href={href('amplitude_probability')}>複素振幅の読み方 1: 振幅の長さと確率</a>」で扱います。</Sidenote>。
+  Qni の円表示では外側の円を 100% として、内側の青い円の<strong>半径</strong>が振幅の大きさ、<strong>面積</strong>が確率を表します（面積は「半径 × 半径 × \(\pi\)」のため、半径の 2 乗である確率に比例します）。
 </p>
 
 <p>
@@ -86,7 +86,7 @@ import { href } from '../data/navigation'
 
 <p>
   振幅 \(a + bi\) を横軸（実部 \(a\)）と縦軸（虚部 \(b\)）の<strong>複素平面</strong>に描くと、正の実軸から反時計回りに測った角度が<strong>偏角</strong>（argument）です。
-  この偏角が、円表示の針の向き（位相）に対応します。
+  この偏角が円表示の針の向き（位相）に対応します。
 </p>
 
 <p>
@@ -152,7 +152,7 @@ import { href } from '../data/navigation'
 
 <p>
   Qni の状態ベクトル表示（円表示）では、<strong>振幅の大きさを青い円の半径</strong>（<strong>面積が確率</strong>）、<strong>位相を時計の針の向き</strong>（12 時が \(0^\circ\)・反時計回りが正）として表します。
-  次の章「<a href={href('cpu_vs_qpu_operations')}>QPU 命令その 1</a>」では、量子ビットを操作する具体的なゲートや命令を見ていきましょう。
+  次の章「<a href={href('cpu_vs_qpu_operations')}>QPU 命令その 1</a>」では量子ビットを操作する具体的なゲートや命令を見ていきます。
 </p>
 
 <h2>クイズ</h2>
