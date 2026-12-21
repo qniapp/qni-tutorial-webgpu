@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import GateTensorExplorer from '../../components/GateTensorExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Tensor Product of Gates" description="Seeing how 4×4 matrices correspond to operation pairs" section="Multi-Qubit Math" locale="en" hasMath>
+
+<p>
+  In the <a href={href('tensor_product_state', 'en')}>previous section</a> we multiplied two state vectors using the tensor product.
+  Here we extend the tensor product to gates and connect 4×4 matrices with <a href={href('operator_pair', 'en')}>operation pairs</a>.
+</p>
+
+<h2>Building a 4×4 Matrix from Two 2×2 Matrices</h2>
+
+<p>
+  Applying gate \(A\) to the upper bit and gate \(B\) to the lower bit simultaneously is described by the 4×4 tensor product \(A \otimes B\), obtained by multiplying each entry of \(A\) by the entire matrix \(B\):
+</p>
+
+<p class="formula">
+  {String.raw`\[ A \otimes B = \begin{pmatrix} a_{00} B & a_{01} B \\ a_{10} B & a_{11} B \end{pmatrix} \]`}
+</p>
+
+<h2>4×4 Matrix Blocks and Operation Pairs</h2>
+
+<p>
+  Switch between <code>I ⊗ X</code>, <code>H ⊗ I</code>, and <code>CNOT</code> below to compare each 4×4 block structure with the pairs it mixes on the 2×2 amplitude table.
+</p>
+
+<GateTensorExplorer locale="en" />
+
+<p>
+  Unlike <code>I ⊗ X</code> and <code>H ⊗ I</code>, <code>CNOT</code> has \(I\) in its top block and \(X\) in its bottom block, so it cannot be written as any \(A \otimes B\).
+  That is why <code>CNOT</code> can create the entangled states we analyze next in <a href={href('entangled_state', 'en')}>Non-Factorable States</a>.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`How is the 4×4 matrix written when gate $A$ acts on the upper bit and gate $B$ acts on the lower bit simultaneously?`}
+    answer={String.raw`$A \otimes B$ (the tensor product of $A$ and $B$).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What two 2×2 blocks appear along the diagonal of the 4×4 matrix I ⊗ X?"
+    answer="Two X matrices (flipping the lower bit regardless of whether the upper bit is 0 or 1)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Can the 4×4 CNOT matrix be factored as A ⊗ B of two single-qubit gates?"
+    answer="No—its top block is I while its bottom block is X, which is why CNOT can generate entanglement."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="On the 2×2 amplitude table, I ⊗ X mixes {horizontal pairs (same row)} while H ⊗ I mixes {vertical pairs (same column)}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import EntangledStateExplorer from '../../components/EntangledStateExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="不可分解的状态" description="用振幅表交叉乘积与约化态理解量子纠缠" section="多量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <a href={href('tensor_product_state', 'zh-cn')}>积态的振幅表</a>中，我们通过行因子与列因子相乘构造了 4 个振幅。
+  本节学习判定不可分解的<strong>纠缠态</strong>的代数条件，并查看单独观察其中一个量子比特时的状态。
+</p>
+
+<h2>比较两条对角线的乘积</h2>
+
+<p>
+  将滑块 <code>t</code> 从 0（积态）拖到 π/2（贝尔态 {String.raw`\(|\Phi^+\rangle = (|00\rangle+|11\rangle)/\sqrt{2}\)`}），观察两条对角线乘积之差从 0 增长到 0.5。
+</p>
+
+<EntangledStateExplorer view="table" locale="zh-cn" />
+
+<h2>差为 0 时才可分解为积态</h2>
+
+<p>
+  对于振幅为 {String.raw`\(a_{00}, a_{01}, a_{10}, a_{11}\)`} 的归一化 2 量子比特纯态，它能写成积态的充要条件是<Sidenote id="entangled-state-factorization" numbered>等价地说，2×2 振幅矩阵的秩为 1，即两列之间成复数倍关系。</Sidenote>：
+</p>
+
+<p class="math-display">{String.raw`\[ D = a_{00}a_{11} - a_{01}a_{10} = 0 \]`}</p>
+
+<p>
+  贝尔态的 \(D = 0.5 \neq 0\)，这从数学上证明了它无法写成两个单量子比特纯态的张量积。
+</p>
+
+<h2>只看 q0 时会剩下什么？</h2>
+
+<p>
+  无论 <code>t</code> 取何值，q0 测得 0 和 1 的概率都是 50%，但随着 <code>t</code> 趋向 π/2，q0 的布洛赫向量会从球面缩向球心（长度 \(\cos t \to 0\)）。
+</p>
+
+<EntangledStateExplorer view="reduced" locale="zh-cn" />
+
+<p>
+  纠缠纯态中的单个子系统处于<strong>混合态</strong>，用约化密度矩阵 {String.raw`\(\rho_0 = \tfrac{1}{2}\begin{pmatrix}1 & \cos t \\ \cos t & 1\end{pmatrix}\)`} 描述。
+  对 q0 施加 H 门后再测量即可看出区别：\(t=0\) 时必得 0，而贝尔态（\(t=\pi/2\)）仍为 50%/50%。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  在下方 Qni 电路中用 <code>Amps2</code>、<code>Probability</code>、<code>Bloch</code>、<code>Density</code> 观察贝尔态，再移走 CNOT 的 <code>X</code> 对比积态。
+</p>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  selected-step="2"
+  show-state-panel="true"
+  palette={'["H","Ry(π/3)","Ry(π/2)","•","X"]'}
+  circuit={'{"cols":[["|0>","|0>"],["H"],["•","X"],["Amps2"],["Probability","Probability"],["Bloch","Bloch"],["Density","Density"]]}'}
+></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="判断归一化 2 量子比特纯态能否分解为积态的振幅表条件是什么？"
+    answer="a00 × a11 − a01 × a10 = 0（使用振幅本身，而非概率）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="贝尔态 (|00⟩ + |11⟩)/√2 的交叉乘积差 a00 × a11 − a01 × a10 等于多少？"
+    answer="1/2（0.5），不为 0，因此它是纠缠态。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在贝尔态 (|00⟩ + |11⟩)/√2 中，单独看 q0 的布洛赫向量长度是多少？"
+    answer="0（q0 自身处于最大混合态）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对纯态 |+⟩ 与贝尔态 (|00⟩ + |11⟩)/√2 中的 q0 分别施加 H 门后测量，测得 0 的概率各是多少？"
+    answer="纯态 |+⟩ 为 100%，而贝尔态中的 q0 仍为 50%。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

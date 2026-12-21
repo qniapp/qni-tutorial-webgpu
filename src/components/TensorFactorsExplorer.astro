@@ -1,17 +1,61 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props
+const copy = {
+  ja: {
+    intro: 'q1 = (0.8, 0.6)、q0 = (0.6, 0.8) の積を見ていきましょう。「振幅セル」スライダーを動かして、掛け合わせる行と列を確認しましょう。',
+    colTitle: '列：q0 = (a0, a1)',
+    rowTitle: '行：q1',
+    formula: '振幅 = b行 × a列',
+    sliderLabel: '振幅セル',
+    sliderRange: '（|00⟩, |01⟩, |10⟩, |11⟩）',
+    ampWord: '振幅',
+    probWord: '確率',
+    rowWord: '行因子',
+    colWord: '列因子',
+    hint: '塗った円の半径は振幅の大きさ、面積は確率を表します。',
+  },
+  en: {
+    intro: 'Inspect the product of q1 = (0.8, 0.6) and q0 = (0.6, 0.8). Move the cell slider to trace which row and column factors multiply.',
+    colTitle: 'Column: q0 = (a0, a1)',
+    rowTitle: 'Row: q1',
+    formula: 'Amplitude = b_row × a_col',
+    sliderLabel: 'Amplitude cell',
+    sliderRange: ' (|00⟩, |01⟩, |10⟩, |11⟩)',
+    ampWord: 'Amp',
+    probWord: 'Prob',
+    rowWord: 'row factor',
+    colWord: 'col factor',
+    hint: 'Shaded circle radius = amplitude magnitude; area = probability.',
+  },
+  'zh-cn': {
+    intro: '观察 q1 = (0.8, 0.6) 与 q0 = (0.6, 0.8) 的张量积。拖动滑块查看每个格由哪一行与哪一列相乘得到。',
+    colTitle: '列：q0 = (a0, a1)',
+    rowTitle: '行：q1',
+    formula: '振幅 = b行 × a列',
+    sliderLabel: '振幅格',
+    sliderRange: '（|00⟩, |01⟩, |10⟩, |11⟩）',
+    ampWord: '振幅',
+    probWord: '概率',
+    rowWord: '行因子',
+    colWord: '列因子',
+    hint: '填充圆半径表示振幅大小，面积表示概率。',
+  },
+}[locale]
 const rows = [0.8, 0.6]
 const cols = [0.6, 0.8]
 const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, key: `${r}${c}` })))
 ---
-<tensor-factors-explorer data-original-image>
-  <p>q1 = (0.8, 0.6)、q0 = (0.6, 0.8) の積を見ていきましょう。|01⟩ と |10⟩ の振幅はどうなるでしょうか? 「振幅セル」スライダーを動かして、掛け合わせる行と列を確認しましょう。</p>
-  <svg viewBox="0 0 420 390" role="img" aria-label="行は q1 の b0 = 0.8、b1 = 0.6。列は q0 の a0 = 0.6、a1 = 0.8。各セルの振幅は行の因子と列の因子の積です。">
-    <text x="270" y="22" text-anchor="middle">列：q0 = (a0, a1)</text>
+<tensor-factors-explorer data-original-image data-copy={JSON.stringify(copy)}>
+  <p>{copy.intro}</p>
+  <svg viewBox="0 0 420 390" role="img" aria-label={copy.formula}>
+    <text x="270" y="22" text-anchor="middle">{copy.colTitle}</text>
     {cols.map((a, c) => <g data-col={c} data-selected={c === 1 ? 'true' : 'false'}>
       <rect class="factor" x={150 + c * 130} y="38" width="120" height="48" rx="6" />
       <text x={210 + c * 130} y="68" text-anchor="middle">a{c} = {a.toFixed(1)}</text>
     </g>)}
-    <text x="66" y="112" text-anchor="middle">行：q1</text>
+    <text x="66" y="112" text-anchor="middle">{copy.rowTitle}</text>
     {rows.map((b, r) => <g data-row={r} data-selected={r === 0 ? 'true' : 'false'}>
       <rect class="factor" x="5" y={145 + r * 130} width="122" height="48" rx="6" />
       <text x="66" y={175 + r * 130} text-anchor="middle">b{r} = {b.toFixed(1)}</text>
@@ -24,13 +68,13 @@ const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, k
     </g>)}
     <path data-row-line class="connector" d="M127 169 H306" />
     <path data-col-line class="connector" d="M340 86 V127" />
-    <text x="270" y="382" text-anchor="middle">振幅 = b行 × a列</text>
+    <text x="270" y="382" text-anchor="middle">{copy.formula}</text>
   </svg>
-  <label>振幅セル：<span data-choice>|01⟩</span>（左から |00⟩、|01⟩、|10⟩、|11⟩）
-    <input data-select type="range" min="0" max="3" step="1" value="1" aria-valuetext="|01⟩、q1 = 0、q0 = 1" />
+  <label>{copy.sliderLabel}：<span data-choice>|01⟩</span>{copy.sliderRange}
+    <input data-select type="range" min="0" max="3" step="1" value="1" aria-valuetext="|01⟩, q1 = 0, q0 = 1" />
   </label>
-  <output aria-live="polite" aria-atomic="true">|01⟩：q1 = 0 の行因子 b0 = 0.8 × q0 = 1 の列因子 a1 = 0.8。振幅 = 0.8 × 0.8 = 0.64、確率 = 0.64² = 40.96%</output>
-  <p class="hint">塗った円の半径は振幅の大きさ、面積は確率を表します。「振幅セル」スライダーの各位置は、表を上の行から読んだ順に対応します。</p>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <p class="hint">{copy.hint}</p>
 </tensor-factors-explorer>
 
 <script>
@@ -38,6 +82,7 @@ const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, k
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = 'true'
+      const copy = JSON.parse(this.dataset.copy || '{}')
       const rows = [0.8, 0.6], cols = [0.6, 0.8]
       const input = this.querySelector<HTMLInputElement>('[data-select]')!
       const select = () => {
@@ -47,11 +92,11 @@ const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, k
         this.querySelectorAll<SVGElement>('[data-row]').forEach(node => node.dataset.selected = String(node.dataset.row === String(r)))
         this.querySelectorAll<SVGElement>('[data-col]').forEach(node => node.dataset.selected = String(node.dataset.col === String(c)))
         this.querySelectorAll<SVGElement>('[data-cell]').forEach(node => node.dataset.selected = String(node.dataset.cell === key))
-        input.setAttribute('aria-valuetext', `|${key}⟩、q1 = ${r}、q0 = ${c}`)
+        input.setAttribute('aria-valuetext', `|${key}⟩, q1 = ${r}, q0 = ${c}`)
         this.querySelector('[data-choice]')!.textContent = `|${key}⟩`
         this.querySelector('[data-row-line]')!.setAttribute('d', `M127 ${169 + r * 130} H${176 + c * 130}`)
         this.querySelector('[data-col-line]')!.setAttribute('d', `M${210 + c * 130} 86 V${127 + r * 130}`)
-        this.querySelector('output')!.textContent = `|${key}⟩：q1 = ${r} の行因子 b${r} = ${b} × q0 = ${c} の列因子 a${c} = ${a}。振幅 = ${b} × ${a} = ${amplitude.toFixed(2)}、確率 = ${amplitude.toFixed(2)}² = ${(100 * amplitude ** 2).toFixed(2)}%`
+        this.querySelector('output')!.textContent = `|${key}⟩: ${copy.rowWord} b${r} = ${b} × ${copy.colWord} a${c} = ${a} → ${copy.ampWord} = ${amplitude.toFixed(2)}, ${copy.probWord} = ${(100 * amplitude ** 2).toFixed(2)}%`
       }
       input.addEventListener('input', select)
       select()
@@ -61,13 +106,13 @@ const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, k
 </script>
 
 <style>
-  tensor-factors-explorer { display:block; box-sizing:border-box; width:100%; max-width:540px; margin:1.5rem auto; margin-inline:0 auto; padding:1rem; color:#100F0F; background:#FFFCF0; border:1px solid #4385BE; border-radius:8px; font:inherit; }
+  tensor-factors-explorer { display:block; box-sizing:border-box; width:100%; max-width:var(--prose-width, 560px); margin:1.5rem auto; margin-inline:0 auto; padding:1rem; color:#100F0F; background:#FFFCF0; border:1px solid #DAD8CE; border-radius:10px; font:inherit; }
   p { line-height:1.6; }
   svg { display:block; width:100%; height:auto; }
   text { fill:#100F0F; font:16px system-ui,sans-serif; }
-  .factor, .cell { fill:#FFFCF0; stroke:#4385BE; }
+  .factor, .cell { fill:#FFFCF0; stroke:#205EA6; }
   [data-selected=true] .factor, [data-selected=true] .cell { fill:#DDF1EF; stroke:#24837B; stroke-width:3; }
-  .rim { fill:none; stroke:#4385BE; }
+  .rim { fill:none; stroke:#205EA6; }
   .disc { fill:#92BFDB; }
   [data-selected=true] .disc { fill:#24837B; }
   .connector { fill:none; stroke:#24837B; stroke-width:3; stroke-dasharray:5 3; }
@@ -76,6 +121,6 @@ const cells = rows.flatMap((b, r) => cols.map((a, c) => ({ r, c, value: b * a, k
   input[type="range"]:focus, input[type="range"]:focus-visible { outline:none; }
   input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px #24837B; }
   input[type="range"]:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px #24837B; }
-  output { display:block; margin:1rem 0; padding:0.75rem; border-radius:6px; background:#F2F0E5; line-height:1.7; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-  .hint { color:#6F6E69; font-size:0.9em; }
+  output { display:block; margin:1rem 0; padding:0.75rem; border-radius:6px; background:#F2F0E5; line-height:1.7; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:0.9em; }
+  .hint { color:#6F6E69; font-size:0.9em; margin-bottom:0; }
 </style>

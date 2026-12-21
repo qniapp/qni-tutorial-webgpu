@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import GateTensorExplorer from '../../components/GateTensorExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="门的张量积" description="理解 4×4 门矩阵与运算对的对应关系" section="多量子比特的数学" locale="zh-cn" hasMath>
+
+<p>
+  <a href={href('tensor_product_state', 'zh-cn')}>上一节</a>我们学习了将两个状态向量相乘的张量积。
+  本节将张量积推广到量子门，查看 4×4 矩阵与<a href={href('operator_pair', 'zh-cn')}>运算对</a>的对应关系。
+</p>
+
+<h2>由两个 2×2 矩阵构造 4×4 矩阵</h2>
+
+<p>
+  同时对高位施加门 \(A\)、对低位施加门 \(B\) 的操作由 4×4 张量积矩阵 \(A \otimes B\) 表示，方法是用 \(A\) 的每个元素乘以整个矩阵 \(B\)：
+</p>
+
+<p class="formula">
+  {String.raw`\[ A \otimes B = \begin{pmatrix} a_{00} B & a_{01} B \\ a_{10} B & a_{11} B \end{pmatrix} \]`}
+</p>
+
+<h2>4×4 矩阵分块与运算对</h2>
+
+<p>
+  在下方切换 <code>I ⊗ X</code>、<code>H ⊗ I</code> 与 <code>CNOT</code>，对比 4×4 矩阵的分块结构与 2×2 振幅表上混合的运算对。
+</p>
+
+<GateTensorExplorer locale="zh-cn" />
+
+<p>
+  与 <code>I ⊗ X</code> 和 <code>H ⊗ I</code> 不同，<code>CNOT</code> 的上块是 \(I\)、下块是 \(X\)，无法分解为任何 \(A \otimes B\)。
+  正因如此，<code>CNOT</code> 才能产生下一节《<a href={href('entangled_state', 'zh-cn')}>不可分解的状态</a>》中的量子纠缠。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`同时对高位施加 2×2 矩阵 $A$、对低位施加 2×2 矩阵 $B$ 时，对应的 4×4 矩阵写作什么？`}
+    answer={String.raw`$A \otimes B$（$A$ 与 $B$ 的张量积）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4×4 矩阵 I ⊗ X 主对角线上的两个 2×2 子块分别是什么矩阵？"
+    answer="都是 X 矩阵（无论高位是 0 还是 1，都翻转低位）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CNOT 门的 4×4 矩阵能否分解为两个单量子比特门的张量积 A ⊗ B？"
+    answer="不能（上块为 I 而下块为 X，正因如此 CNOT 才能产生纠缠）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在 2×2 振幅表中，I ⊗ X 混合{水平配对（同一行）}，而 H ⊗ I 混合{竖直配对（同一列）}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

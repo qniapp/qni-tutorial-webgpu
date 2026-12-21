@@ -16,7 +16,6 @@ const EXTRA_ENFORCED_JA = [
   'bit_flip_code.astro',
   'phase_flip_code.astro',
   'uncompute.astro',
-  'tensor_product_gates.astro',
   'bell_inequality_e91.astro',
   'complexity_classes.astro',
 ]
@@ -102,7 +101,9 @@ test('all enforced tutorial pages have a concise 1-2 sentence opening intro foll
   assert.deepEqual(failures, [], `Editorial intro violations:\n${failures.join('\n')}`)
 })
 
-test('all enforced tutorial pages include an Orbit quiz with semantic heading and script', () => {
+const MIN_ORBIT_PROMPTS = 4
+
+test('all enforced tutorial pages include a rich Orbit quiz (>= 4 prompts) with semantic heading and script', () => {
   const failures = []
   for (const page of collectEnforcedPages()) {
     const src = readFileSync(page.path, 'utf8')
@@ -119,6 +120,18 @@ test('all enforced tutorial pages include an Orbit quiz with semantic heading an
     }
     if (!expectedHeading.test(src)) {
       failures.push(`${page.rel}: missing semantic quiz <h2> heading`)
+    }
+    const prompts = [...src.matchAll(/<orbit-prompt\b([\s\S]*?)(?:\/>|>\s*<\/orbit-prompt>)/g)]
+    if (prompts.length < MIN_ORBIT_PROMPTS) {
+      failures.push(`${page.rel}: has ${prompts.length} <orbit-prompt> items (min ${MIN_ORBIT_PROMPTS})`)
+    }
+    for (let i = 0; i < prompts.length; i++) {
+      const attrs = prompts[i][1]
+      const hasQA = /\bquestion=/.test(attrs) && /\banswer=/.test(attrs)
+      const hasCloze = /\bcloze=/.test(attrs)
+      if (!hasQA && !hasCloze) {
+        failures.push(`${page.rel}: <orbit-prompt> #${i + 1} must have question+answer or cloze`)
+      }
     }
   }
   assert.deepEqual(failures, [], `Orbit quiz violations:\n${failures.join('\n')}`)

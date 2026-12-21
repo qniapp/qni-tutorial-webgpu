@@ -9,10 +9,10 @@ These rules are enforced by `tests/editorial-lint.unit.mjs` (`pnpm run test:unit
   - EN: **≤ 2 sentences**, **≤ 250 characters**.
 - Briefly connect from the previous section and state what this section covers.
 
-## 2. Orbit Quizzes (Mandatory on Every Section)
+## 2. Orbit Quizzes (Mandatory & Rich on Every Section)
 - Every modernized, newly added, or localized section MUST include an Orbit quiz at the end:
-  - Semantic heading: `<h2>クイズ</h2>` (JA), `<h2>Quiz</h2>` (EN), `<h2>测验</h2>` (ZH-CN).
-  - `<orbit-reviewarea color="brown">` with `<orbit-prompt>` items.
+  - Semantic heading: `<h2>クイズ</h2>` (JA), `<h2>Quiz</h2>` (EN), `<h2>测验</h2>` (ZH-CN) (or `<h3>` for per-subsection quizzes).
+  - `<orbit-reviewarea color="brown">` with **at least 4 `<orbit-prompt>` items** (each having either `question` + `answer`, or `cloze`).
   - Explicit `<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>` (not loaded by `TutorialLayout.astro`).
 - Always wrap `<orbit-prompt>` attributes containing `\` in `{String.raw`...`}` so Astro does not interpret `\v`, `\r`, `\f`, `\b`, `\t`, `\n` as JS escapes.
 
