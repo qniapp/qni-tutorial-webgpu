@@ -363,7 +363,6 @@ const base = import.meta.env.BASE_URL
     display: flex;
     flex-direction: column;
     gap: 14px;
-    overflow-x: auto;
   }
   .encode-group {
     display: grid;
@@ -463,9 +462,30 @@ const base = import.meta.env.BASE_URL
     border-bottom: 1px solid #24837B;
   }
   @media (max-width: 600px) {
+    .encode-figure {
+      padding: 12px 8px;
+    }
     .encode-group {
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+    .qc-transition {
+      gap: 4px;
+      justify-content: center;
+    }
+    .state-pair {
+      gap: 2px;
+    }
+    .qc-operation {
+      min-width: 44px;
+    }
+    .op-tag {
+      font-size: 10px;
+      padding: 2px 4px;
+    }
+    .state-ket {
+      margin-left: 2px;
+      font-size: 12.5px;
     }
   }
 </style>
