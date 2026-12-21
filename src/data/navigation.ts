@@ -3,10 +3,9 @@ import { defaultLocale, isLocalePageAvailable, localeHref, type Locale } from '.
 
 const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 const base = import.meta.env.BASE_URL
-// These additions have no page in the legacy tutorial navigation.
+// These additions are not yet synced into the legacy tutorial navigation.
 const newOnly = new Set([
-  'amplitude_probability', 'global_relative_phase', 'basis_inner_product',
-  'matrix_adjoint', 'unitary_observable', 'tensor_product_state', 'entangled_state',
+  'tensor_product_state', 'entangled_state',
 ])
 
 export const isAvailable = (slug: string, locale: Locale = defaultLocale): boolean => {
