@@ -14,7 +14,7 @@ import { href } from '../data/navigation'
   <h2>2 本の針を一緒に回す（全体位相）</h2>
   <p>
     下の図は <Ket label="0" /> と <Ket label="1" /> の振幅がどちらも {String.raw`\(1/\sqrt{2}\)`}（約 0.707）の状態から始まります。
-    スライダーで 2 本の針を 90°（\(\pi/2\)）、180°（\(\pi\)）と一緒に回したとき、「そのまま測る」と「<code>H</code> の後に測る」の確率がどうなるか見てみましょう。
+    スライダーで 2 本の針を 90°（\(\pi/2\)）、180°（\(\pi\)）と一緒に回したとき、<code>H</code> の前と <code>H</code> の後の円と確率がどうなるか見てみましょう。
   </p>
   <PhaseComparisonExplorer mode="global" />
   <p>
@@ -34,7 +34,7 @@ import { href } from '../data/navigation'
   <h2>片方の針だけ回す（相対位相）</h2>
   <p>
     今度は <Ket label="0" /> の針を真上（0°）に固定し、<Ket label="1" /> の針だけを回して<strong>相対位相</strong>（<Ket label="0" /> を基準とした <Ket label="1" /> の位相差 \(\varphi\)）を変えてみましょう。
-    0°、90°（\(\pi/2\)）、180°（\(\pi\)）と動かして、「そのまま測る」と「<code>H</code> の後に測る」の棒を比べてください。
+    0°、90°（\(\pi/2\)）、180°（\(\pi\)）と動かして、<code>H</code> の前と <code>H</code> の後の円と確率を比べてください。
   </p>
   <PhaseComparisonExplorer mode="relative" />
   <p>
@@ -52,7 +52,7 @@ import { href } from '../data/navigation'
   <p>
     \(\varphi = 0\) なら引き算の側が 0 になり、\(\varphi = \pi\) なら {String.raw`\(e^{i\pi} = -1\)`} なので足し算の側が 0 になります。
     向きを持つ振幅どうしを足し合わせて強め合ったり打ち消し合ったりする現象を<strong>干渉</strong>と呼びます。
-    それぞれの大きさの 2 乗を計算すると、図の「<code>H</code> の後に測る」の確率と一致します。
+    それぞれの大きさの 2 乗を計算すると、図の「<code>H</code> の後」の円の大きさと確率に一致します。
   </p>
   <p>{String.raw`\[ \begin{gathered} P(0)=\cos^2(\varphi/2) \\ P(1)=\sin^2(\varphi/2) \end{gathered} \]`}</p>
   <p>
