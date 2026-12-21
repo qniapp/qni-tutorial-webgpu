@@ -1,0 +1,92 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import DeutschOracleExplorer from '../../components/DeutschOracleExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="多伊奇算法" description="只需查询 1 次即可判断函数全局性质的最小量子算法" section="初识量子算法" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('sat', 'zh-cn')}>上一章</a>我们学习了如何用相位给满足条件的输入打上标记。
+  本节通过最小的量子算法——<strong>多伊奇算法</strong>，来看只需 1 次查询就能完成判定的原理。
+</p>
+
+<h2>问题：常数还是均衡？</h2>
+
+<p>
+  假设有一个输入 1 比特、输出 1 比特的黑盒函数 \(f(x)\)，共有 4 种可能：
+</p>
+
+<ul>
+  <li><strong>常数（Constant）</strong>：\(f(0)=f(1)=0\) 或 \(f(0)=f(1)=1\)（输出恒定不变）</li>
+  <li><strong>均衡（Balanced）</strong>：\(f(0)=0, f(1)=1\) 或 \(f(0)=1, f(1)=0\)（0 和 1 各占一半）</li>
+</ul>
+
+<p>
+  在不查看内部实现的前提下，我们要判断 \(f\) 是常数函数还是均衡函数。
+  经典计算机只查 \(f(0)\) 无法得出结论，必须同时查询 \(f(0)\) 和 \(f(1)\)（共 <strong>2 次</strong>）；而量子计算机只需<strong>查询 1 次</strong>就能 100% 判别。
+</p>
+
+<h2>相位回踢＋干涉的原理</h2>
+
+<p>
+  关键在于提前将输出用的辅助比特准备在 <Ket label="-" /> 态。
+  由于对 <Ket label="-" /> 施加 <x-gate></x-gate> 只会翻转符号（{String.raw`\(X|-\rangle = -|-\rangle\)`}），经过受控非门后辅助比特保持 <Ket label="-" /> 不变，负号却“弹回”到了输入比特上（<strong>相位回踢</strong>）。
+  于是只需调用 1 次预言机（黑盒电路），就能仅给满足 \(f(x)=1\) 的输入 <Ket label="x" /> 乘上负号（与<a href={href('phase_logic', 'zh-cn')}>相位逻辑运算</a>相同的相位标记）。
+</p>
+
+<p>
+  在下方交互面板切换 4 种函数，观察通过预言机后的符号以及最后一个 <h-gate></h-gate> 之后的测量结果。
+</p>
+
+<DeutschOracleExplorer locale="zh-cn" />
+
+<p>
+  若是常数函数，<Ket label="0" /> 与 <Ket label="1" /> 符号一致，经最后一个 <h-gate></h-gate> 在 <Ket label="0" /> 处相长干涉，100% 测得 <Ket label="0" />；若是均衡函数，两者符号相反，100% 测得 <Ket label="1" />。
+</p>
+
+<h2>动手体验</h2>
+
+<p>
+  下方电路将均衡函数 \(f(x)=x\)（中间的 CNOT）作为预言机嵌入多伊奇算法中，请关注上方导线（输入比特）：
+</p>
+
+<ul>
+  <li>直接运行，确认上方比特在最后一步 100% 为 <Ket label="1" />（均衡）。</li>
+  <li>删掉中间的 CNOT（常数函数 \(f(x)=0\)），确认上方比特 100% 回到 <Ket label="0" />（常数）。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],[1,"X"],["H","H"],["•","X"],["H",1]]}'
+  palette='["H","X","•"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  1 比特输入时只是“2 次 vs 1 次”，但当输入扩展到 \(n\) 比特时差距会急剧拉开。下一节《<a href={href('deutsch_jozsa_algorithm', 'zh-cn')}>多伊奇-约萨算法</a>》将看到 \(n\) 比特版本。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="经典计算机要确定性地判断 1 比特黑盒函数是常数还是均衡，最少需要查询几次?"
+    answer="2 次（必须同时查询 f(0) 和 f(1)）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在多伊奇算法中，为什么要提前把辅助比特准备在 |-⟩ 态?"
+    answer="利用相位回踢，只需调用 1 次预言机就能给 f(x)=1 的输入态加上负号（相位翻转）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在多伊奇算法最后对输入比特施加 H 门并测量，常数函数会以 100% 概率得到 {|0⟩}，均衡函数会得到 {|1⟩}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="常数函数 f(x)=1 会同时给 |0⟩ 和 |1⟩ 加上 −1，为什么测量结果依然和 f(x)=0 一样是 |0⟩?"
+    answer="两项同乘 −1 只是全局相位，两个振幅的相对符号依然一致。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

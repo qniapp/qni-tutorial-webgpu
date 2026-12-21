@@ -1,26 +1,89 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+
+const copy: Record<Locale, {
+  groupAria: string
+  secretPrefix: string
+  measureBtn: string
+  resetBtn: string
+  logLabel: string
+  emptyLog: string
+  candLabel: string
+  statusIdle: string
+  statusFound: string
+  statusZero: string
+  sep: string
+}> = {
+  ja: {
+    groupAria: '隠れた周期 s を選択',
+    secretPrefix: '秘密 s = ',
+    measureBtn: '1 回測定する',
+    resetBtn: 'リセット',
+    logLabel: '得られた測定結果 y（必ず y · s = 0 mod 2 を満たす）',
+    emptyLog: 'まだ測定していません',
+    candLabel: '残っている秘密 s の候補（00 以外）',
+    statusIdle: '「1 回測定する」を押すと、条件 y · s = 0 (mod 2) を満たさない候補が自動で消えます。',
+    statusFound: '候補が 1 つに絞られました！隠れた周期は s = {s} です。',
+    statusZero: 'y = 00 はすべての候補と直交するため絞り込めません。もう一度測定してみてください。',
+    sep: ' ／ ',
+  },
+  en: {
+    groupAria: 'Choose hidden period s',
+    secretPrefix: 'Secret s = ',
+    measureBtn: 'Measure once',
+    resetBtn: 'Reset',
+    logLabel: 'Observed outputs y (always satisfying y · s = 0 mod 2)',
+    emptyLog: 'No measurements yet',
+    candLabel: 'Remaining candidates for secret s (excluding 00)',
+    statusIdle: 'Click "Measure once" to eliminate every candidate that violates y · s = 0 (mod 2).',
+    statusFound: 'Down to a single candidate! The hidden period is s = {s}.',
+    statusZero: 'y = 00 is orthogonal to every candidate, so it eliminates none—try measuring again.',
+    sep: ' / ',
+  },
+  'zh-cn': {
+    groupAria: '选择隐藏周期 s',
+    secretPrefix: '秘密 s = ',
+    measureBtn: '测量一次',
+    resetBtn: '重置',
+    logLabel: '测得的结果 y（恒满足 y · s = 0 mod 2）',
+    emptyLog: '尚未测量',
+    candLabel: '剩余的秘密 s 候选（不含 00）',
+    statusIdle: '点击“测量一次”，会自动筛除不满足 y · s = 0 (mod 2) 的候选。',
+    statusFound: '只剩唯一候选！隐藏周期为 s = {s}。',
+    statusZero: 'y = 00 与所有候选正交，无法缩小范围，请再测一次。',
+    sep: ' / ',
+  },
+}
+
+const t = copy[locale]
 ---
-<simon-sieve-explorer data-original-image>
+<simon-sieve-explorer data-original-image data-strings={JSON.stringify(t)}>
   <div class="controls">
-    <div class="seg-row" role="group" aria-label="隠れた周期 s を選択">
-      <button type="button" data-secret="01" aria-pressed="false">秘密 s = 01</button>
-      <button type="button" data-secret="10" aria-pressed="false">秘密 s = 10</button>
-      <button type="button" data-secret="11" aria-pressed="true">秘密 s = 11</button>
+    <div class="seg-row" role="group" aria-label={t.groupAria}>
+      <button type="button" data-secret="01" aria-pressed="false">{t.secretPrefix}01</button>
+      <button type="button" data-secret="10" aria-pressed="false">{t.secretPrefix}10</button>
+      <button type="button" data-secret="11" aria-pressed="true">{t.secretPrefix}11</button>
     </div>
     <div class="actions">
-      <button type="button" class="action-btn primary" data-measure>1 回測定する</button>
-      <button type="button" class="action-btn" data-reset>リセット</button>
+      <button type="button" class="action-btn primary" data-measure>{t.measureBtn}</button>
+      <button type="button" class="action-btn" data-reset>{t.resetBtn}</button>
     </div>
   </div>
 
   <div class="card">
     <div class="section">
-      <p class="section-label">得られた測定結果 y（必ず y · s = 0 mod 2 を満たす）</p>
-      <div class="log" data-log>まだ測定していません</div>
+      <p class="section-label">{t.logLabel}</p>
+      <div class="log" data-log>{t.emptyLog}</div>
     </div>
 
     <div class="section">
-      <p class="section-label">残っている秘密 s の候補（00 以外）</p>
+      <p class="section-label">{t.candLabel}</p>
       <div class="candidates">
         <span class="cand" data-cand="01">s = 01</span>
         <span class="cand" data-cand="10">s = 10</span>
@@ -28,9 +91,7 @@
       </div>
     </div>
 
-    <p class="status" data-status>
-      「1 回測定する」を押すと、条件 y · s = 0 (mod 2) を満たさない候補が自動で消えます。
-    </p>
+    <p class="status" data-status>{t.statusIdle}</p>
   </div>
 </simon-sieve-explorer>
 
@@ -51,6 +112,7 @@
       if (this.dataset.ready) return
       this.dataset.ready = '1'
 
+      const t = JSON.parse(this.dataset.strings || '{}')
       let secret: Secret = '11'
       let samples: string[] = []
       let stepIndex = 0
@@ -66,7 +128,7 @@
         for (const b of secretBtns) {
           b.setAttribute('aria-pressed', String(b.dataset.secret === secret))
         }
-        logEl.textContent = samples.length === 0 ? 'まだ測定していません' : samples.map(y => `y = ${y}`).join(' ／ ')
+        logEl.textContent = samples.length === 0 ? t.emptyLog : samples.map(y => `y = ${y}`).join(t.sep)
 
         const remaining: string[] = []
         for (const el of candEls) {
@@ -77,11 +139,11 @@
         }
 
         if (samples.length === 0) {
-          statusEl.textContent = '「1 回測定する」を押すと、条件 y · s = 0 (mod 2) を満たさない候補が自動で消えます。'
+          statusEl.textContent = t.statusIdle
         } else if (remaining.length === 1) {
-          statusEl.textContent = `候補が 1 つに絞られました！隠れた周期は s = ${remaining[0]} です。`
+          statusEl.textContent = t.statusFound.replace('{s}', remaining[0])
         } else {
-          statusEl.textContent = `y = 00 はすべての候補と直交するため絞り込めません。もう一度測定してみてください。`
+          statusEl.textContent = t.statusZero
         }
       }
 
@@ -96,7 +158,6 @@
 
       this.querySelector('[data-measure]')!.addEventListener('click', () => {
         const ys = validYs(secret)
-        // Guarantee learners see both 00 and the informative non-zero y cleanly.
         const picked = stepIndex === 0 ? ys.find(y => y !== '00')! : ys[Math.floor(Math.random() * ys.length)]
         stepIndex += 1
         samples = [...samples.slice(-5), picked]

@@ -1,0 +1,95 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import DeutschOracleExplorer from '../../components/DeutschOracleExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Deutsch's Algorithm" description="The minimal quantum algorithm that distinguishes a function's global property in a single query" section="First Quantum Algorithms" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('sat', 'en')}>previous chapter</a>, we learned how to mark inputs satisfying a condition using phase.
+  Here we explore <strong>Deutsch's algorithm</strong>, the minimal quantum algorithm that answers a global question in a single query.
+</p>
+
+<h2>Problem: Constant or Balanced?</h2>
+
+<p>
+  Suppose you are given a black-box function \(f(x)\) that maps 1 bit to 1 bit.
+  There are only four possible functions:
+</p>
+
+<ul>
+  <li><strong>Constant</strong>: \(f(0)=f(1)=0\) or \(f(0)=f(1)=1\) (always returns the same output)</li>
+  <li><strong>Balanced</strong>: \(f(0)=0, f(1)=1\) or \(f(0)=1, f(1)=0\) (returns 0 and 1 equally often)</li>
+</ul>
+
+<p>
+  Without peeking inside, we want to decide whether \(f\) is constant or balanced.
+  Classically, checking \(f(0)\) alone tells you nothing—you must query both \(f(0)\) and \(f(1)\) (<strong>2 queries</strong>).
+  A quantum computer decides with 100% certainty in <strong>just 1 query</strong>.
+</p>
+
+<h2>Phase Kickback + Interference</h2>
+
+<p>
+  The key is preparing the output (ancilla) qubit in <Ket label="-" /> beforehand.
+  Because applying <x-gate></x-gate> to <Ket label="-" /> flips only its sign ({String.raw`\(X|-\rangle = -|-\rangle\)`}), a controlled-NOT leaves the ancilla in <Ket label="-" /> and kicks the minus sign back onto the input qubit (<strong>phase kickback</strong>).
+  Thus, a single call to the oracle flips the phase of every input <Ket label="x" /> where \(f(x)=1\)—the same phase marking seen in <a href={href('phase_logic', 'en')}>Phase Logic</a>.
+</p>
+
+<p>
+  Switch between the four functions below to compare the signs right after the oracle and the measurement outcome after the final <h-gate></h-gate>.
+</p>
+
+<DeutschOracleExplorer locale="en" />
+
+<p>
+  For a constant function, <Ket label="0" /> and <Ket label="1" /> share the same sign, so the final <h-gate></h-gate> interferes constructively to <Ket label="0" /> with 100% probability.
+  For a balanced function, their signs are opposite, so the final <h-gate></h-gate> interferes constructively to <Ket label="1" /> with 100% probability.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  The circuit below runs Deutsch's algorithm with the balanced oracle \(f(x)=x\) (the middle CNOT). Watch the top (input) qubit:
+</p>
+
+<ul>
+  <li>Run as-is and verify the top qubit ends in <Ket label="1" /> (balanced) with 100% probability.</li>
+  <li>Remove the middle CNOT (constant function \(f(x)=0\)) and verify the top qubit returns to <Ket label="0" /> (constant) with 100% probability.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],[1,"X"],["H","H"],["•","X"],["H",1]]}'
+  palette='["H","X","•"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  For 1 bit the gap is 2 queries vs. 1, but for \(n\) bits the gap becomes exponential—let's see the \(n\)-bit generalization in <a href={href('deutsch_jozsa_algorithm', 'en')}>Deutsch–Jozsa Algorithm</a>.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How many queries does a classical computer need to decide with certainty whether a 1-bit black-box function is constant or balanced?"
+    answer="2 queries (it must evaluate both f(0) and f(1))."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does Deutsch's algorithm prepare the ancilla qubit in |-⟩?"
+    answer="So phase kickback flips the sign of any input |x⟩ with f(x)=1 in a single oracle call."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="After the final H gate in Deutsch's algorithm, measuring the input qubit yields {|0⟩} with 100% probability for a constant function and {|1⟩} for a balanced function."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="For the constant function f(x)=1, both |0⟩ and |1⟩ get a −1 sign—why does it still measure |0⟩ just like f(x)=0?"
+    answer="Because −1 on both amplitudes is a global phase; their relative sign remains identical."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

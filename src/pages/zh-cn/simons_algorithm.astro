@@ -1,0 +1,99 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import SimonSieveExplorer from '../../components/SimonSieveExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="西蒙算法" description="以指数级更少的查询次数找出隐藏周期 s" section="初识量子算法" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  继<a href={href('deutsch_jozsa_algorithm', 'zh-cn')}>上一节</a>之后，本节学习即使相比经典随机算法也能实现指数级加速的<strong>西蒙算法</strong>。
+  我们来看看量子干涉如何提取出函数中隐藏的周期 \(s\)。
+</p>
+
+<h2>问题：寻找隐藏周期 s</h2>
+
+<p>
+  给定一个将 \(n\) 比特映射到 \(n\) 比特的黑盒函数 \(f(x)\)，其中隐藏着秘密比特串 \(s\)，满足对所有输入 \(x\) 均有：
+</p>
+
+<p class="formula">
+  {String.raw`\[ f(x \oplus s) = f(x) \]`}
+</p>
+
+<p>
+  其中 \(\oplus\) 为按位异或（XOR），即每对 \(x\) 与 \(x \oplus s\) 都返回相同输出。
+  经典计算机即使利用生日悖论，寻找相同输出的碰撞对也需约 {String.raw`\(2^{n/2}\)`} 次查询。
+</p>
+
+<h2>用干涉只留下与秘密 s 正交的比特串</h2>
+
+<p>
+  西蒙电路先对 \(n\) 个输入比特施加 <h-gate></h-gate> 制造叠加态，经预言机将 \(f(x)\) 算入 \(n\) 个输出比特，再对输入比特施加一次 <h-gate></h-gate> 后测量。
+</p>
+
+<p>
+  共享同一输出 \(f(x)\) 的配对 <Ket label="x" /> 与 <Ket label="x⊕s" /> 会发生干涉，使测得的输入串 \(y\) 必然满足：
+  （在《<a href={href('uncompute', 'zh-cn')}>垃圾比特与反计算</a>》中我们学过与输出纠缠会破坏不同输出间的干涉，但这里每个 \(f(x)\) 恰好对应唯一一对 <Ket label="x" />、<Ket label="x⊕s" />，因此配对内部的干涉正好被保留下来。）
+</p>
+
+<p class="formula">
+  {String.raw`\[ y \cdot s = y_0 s_0 \oplus \cdots \oplus y_{n-1} s_{n-1} = 0 \pmod 2 \]`}
+</p>
+
+<p>
+  每次测量都会给出一条线性约束，把不符合条件的候选减半。在下方交互面板中体验逐步筛出 \(s\) 的过程。
+</p>
+
+<SimonSieveExplorer locale="zh-cn" />
+
+<p>
+  对一般 \(n\) 比特，只需重复约 \(n\) 次测量收集线性方程，即可在经典端唯一解出 \(s\)——查询次数从 {String.raw`\(O(2^{n/2})\)`} 指数级缩减至 \(O(n)\)。
+</p>
+
+<h2>动手体验</h2>
+
+<p>
+  下方 4 量子比特电路是 2 比特西蒙电路（上 2 根为输入，下 2 根为输出），中间两个 CNOT 实现了隐藏周期为 <code>s = 11</code> 的函数（<code>00</code> 与 <code>11</code> 输出相同，<code>01</code> 与 <code>10</code> 输出相同）：
+</p>
+
+<ul>
+  <li>查看最后一步的状态向量：输入 2 比特只会出现 <code>00</code> 和 <code>11</code>，<code>01</code> 与 <code>10</code> 的概率为 0%。</li>
+  <li>测得 <code>y = 11</code> 即表示 \(1\cdot s_0 \oplus 1\cdot s_1 = 0\)，从 <code>01, 10, 11</code> 中一步即可锁定 <code>s = 11</code>。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="4"
+  circuit='{"cols":[["|0>","|0>","|0>","|0>"],["H","H",1,1],["•",1,1,"X"],[1,"•",1,"X"],["H","H",1,1]]}'
+  palette='["H","•","X"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  至此我们见识了单次干涉判定（多伊奇-约萨）与周期提取（西蒙）。
+  下一章《格罗弗搜索》将介绍在毫无隐藏结构的搜索问题中，如何通过反复干涉放大正确答案的振幅。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在西蒙问题中，黑盒函数 f(x) 对秘密比特串 s 满足什么性质?"
+    answer="对任意输入 x 都有 f(x ⊕ s) = f(x)（x 与 x ⊕ s 成对返回相同输出）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`西蒙算法测量输入比特得到的比特串 $y$ 必然满足什么条件?`}
+    answer={String.raw`$y \cdot s = 0 \pmod 2$（与秘密 $s$ 的按位内积为偶数）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="求解 n 比特西蒙问题时，经典随机算法约需 2^(n/2) 次查询，而量子算法只需约 {n} 次（多项式次）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="西蒙算法“利用干涉提取隐藏周期”的思想，后来发展成了哪一个著名的量子算法?"
+    answer="肖尔质因数分解算法（将周期寻找推广到量子傅里叶变换）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

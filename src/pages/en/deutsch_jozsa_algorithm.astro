@@ -1,0 +1,89 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Deutsch–Jozsa Algorithm" description="Deciding constant vs. balanced in a single query even for n-bit inputs" section="First Quantum Algorithms" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('deutsch_algorithm', 'en')}>previous section</a>, Deutsch's algorithm solved the 1-bit problem in a single query.
+  Here we extend it to \(n\)-bit inputs with the <strong>Deutsch–Jozsa algorithm</strong>.
+</p>
+
+<h2>What Happens with n-Bit Inputs?</h2>
+
+<p>
+  Now consider a function \(f(x)\) that maps \(n\)-bit inputs \(x\) to 0 or 1, promised to be either:
+</p>
+
+<ul>
+  <li><strong>Constant</strong>: returns 0 for all {String.raw`\(2^n\)`} inputs, or 1 for all inputs</li>
+  <li><strong>Balanced</strong>: returns 0 for exactly half of the {String.raw`\(2^n\)`} inputs and 1 for the other half</li>
+</ul>
+
+<p>
+  In the worst case, a deterministic classical algorithm needs {String.raw`\(2^{n-1} + 1\)`} queries (over half a million for \(n=20\)).
+  A quantum computer still needs <strong>only 1 query</strong>, no matter how large \(n\) is.
+</p>
+
+<h2>Parallel H Gates and Interference</h2>
+
+<p>
+  The circuit follows the exact same recipe: apply <h-gate></h-gate> to all \(n\) input qubits to form a uniform superposition over all {String.raw`\(2^n\)`} inputs, prepare the ancilla in <Ket label="-" />, call the oracle once, and apply <h-gate></h-gate> to all input qubits again.
+</p>
+
+<ul>
+  <li><strong>Constant</strong>: all {String.raw`\(2^n\)`} amplitudes share the same sign, so the final <h-gate></h-gate> layer interferes constructively at <Ket label="00...0" /> with <strong>100% probability</strong>.</li>
+  <li><strong>Balanced</strong>: half are positive and half are negative, so all paths into <Ket label="00...0" /> cancel completely, giving <strong>0% probability</strong> for <Ket label="00...0" />.</li>
+</ul>
+
+<p>
+  Thus a single measurement decides with certainty: all zeros means constant; any 1 means balanced.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  Below is the 2-bit Deutsch–Jozsa circuit (top 2 input wires + bottom ancilla) with the balanced oracle \(f(x_0, x_1) = x_0 \oplus x_1\) built from two CNOTs:
+</p>
+
+<ul>
+  <li>Inspect the final step as-is: the input qubits end in <Ket label="11" /> (not all zeros → balanced).</li>
+  <li>Remove both CNOTs (constant \(f=0\)): the input qubits return to <Ket label="00" /> (100% → constant).</li>
+  <li>Leave just one CNOT (\(f(x_0, x_1) = x_0\), also balanced): confirm <Ket label="00" /> still has 0% probability.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],[1,1,"X"],["H","H","H"],["•",1,"X"],[1,"•","X"],["H","H",1]]}'
+  palette='["H","X","•"]'
+  selected-step="5"
+></qni-webgpu-circuit>
+
+<p>
+  Next, in <a href={href('simons_algorithm', 'en')}>Simon's Algorithm</a>, we find a hidden period exponentially faster than even randomized classical algorithms—laying the groundwork for Shor's factoring algorithm.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`In the worst case, how many queries does a deterministic classical algorithm need to decide whether an $n$-bit function is constant or balanced?`}
+    answer={String.raw`$2^{n-1} + 1$ queries (even if the first half all match, one more query is needed to be certain).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many oracle queries does the Deutsch–Jozsa algorithm need as the input size n grows?"
+    answer="Always 1 query."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Measuring the input qubits in Deutsch–Jozsa yields all zeros (|00...0⟩) for a {constant function} and at least one 1 for a {balanced function}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why is the probability of measuring |00...0⟩ exactly 0% for any balanced function?"
+    answer="Because half of the amplitudes contributing to |00...0⟩ are positive and half are negative, so they cancel out completely."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

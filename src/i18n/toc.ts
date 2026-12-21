@@ -125,6 +125,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Satisfiability Problem (SAT)', slug: 'sat' },
       ],
     },
+    {
+      title: 'First Quantum Algorithms',
+      pages: [
+        { title: "Deutsch's Algorithm", slug: 'deutsch_algorithm' },
+        { title: 'Deutsch–Jozsa Algorithm', slug: 'deutsch_jozsa_algorithm' },
+        { title: "Simon's Algorithm", slug: 'simons_algorithm' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -247,6 +255,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '相位逻辑运算', slug: 'phase_logic' },
         { title: '相位逻辑运算的组合', slug: 'phase_logic_combination' },
         { title: '可满足性问题（SAT）', slug: 'sat' },
+      ],
+    },
+    {
+      title: '初识量子算法',
+      pages: [
+        { title: '多伊奇算法', slug: 'deutsch_algorithm' },
+        { title: '多伊奇-约萨算法', slug: 'deutsch_jozsa_algorithm' },
+        { title: '西蒙算法', slug: 'simons_algorithm' },
       ],
     },
   ],
