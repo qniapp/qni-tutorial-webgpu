@@ -3,7 +3,39 @@ import TutorialLayout from '../../layouts/TutorialLayout.astro'
 import Sidenote from '../../components/Sidenote.astro'
 import QuantumBitExplorer from '../../components/QuantumBitExplorer.astro'
 import CapacitorBitExplorer from '../../components/CapacitorBitExplorer.astro'
+import { buildQniAppUrl, QNI_APP_BASE_URL } from '../../components/qni-webgpu-app-url'
 const base = import.meta.env.BASE_URL
+const groverCircuit = JSON.stringify({
+  cols: [
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['H', 1, 1, 1, 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    [1, 'Rx(0)', 1, 'Rx(0)', 'Rx(0)', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+    ['•', '•', '•', '•', '•', '•'],
+    [1, 'X', 'X', 'X', 'X', 1],
+    ['X', 1, 1, 1, 1, 'X'],
+    ['H', 1, 1, 1, 1, 'H'],
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 1, 1],
+    [1, 1, 1, 1, 'H', 'H'],
+    [1, 1, 1, 1, 'X', 'X'],
+    ['X', 'X', 'X', 'X', 1, 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['X', 'Ry(-π/2)', 'Ry(-π/2)', 'X', 'Ry(-π/2)', 'X'],
+    ['H', 1, 1, 'H', 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+  ],
+})
+const groverAppUrl = buildQniAppUrl(groverCircuit)
 ---
 <TutorialLayout title="Getting Started" description="Learn quantum computer programming hands-on" section="Introduction" locale="en" hasCircuit>
 
@@ -24,7 +56,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  Quantum computers and conventional computers (<strong>classical computers</strong>) build bits in fundamentally different ways. In principle, the simplest bit in a classical computer can be implemented as a capacitor governed by <strong>electromagnetism</strong><Sidenote id="semiconductor" numbered>Modern computers implement bits with semiconductor devices such as transistors. Explaining how semiconductors work actually requires quantum mechanics.</Sidenote>. Depending on the amount of electric charge stored in the capacitor, the bit takes the value 0 or 1.
+  Quantum computers and conventional computers (<strong>classical computers</strong>) build bits in fundamentally different ways. In principle, a classical computer can implement its simplest bit as a capacitor governed by <strong>electromagnetism</strong><Sidenote id="semiconductor" numbered>Modern computers implement bits with semiconductor devices such as transistors. Explaining how semiconductors work requires quantum mechanics, but the principles of computation (representing bits and logic gates) follow classical physics (electromagnetism) alone.</Sidenote>. Depending on the amount of electric charge stored in the capacitor, the bit takes the value 0 or 1.
 </p>
 
 <CapacitorBitExplorer locale="en" />
@@ -40,12 +72,12 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  That idea sparked a search for quantum algorithms that could speed up other computations as well. In the 1990s, two of the most promising and famous quantum algorithms were discovered: quantum search<Sidenote id="grover" numbered>Also known as Grover's algorithm, named after computer scientist Lov Grover. Lov
+  That idea sparked a search for quantum algorithms that could speed up other computations as well. No working quantum hardware existed yet, so researchers pioneered quantum algorithms on paper long before building real machines. In the 1990s, two of the most promising and famous quantum algorithms emerged: quantum search<Sidenote id="grover" numbered>People also call this Grover's algorithm, after computer scientist Lov Grover. Lov
   K. Grover,
   <a href="https://arxiv.org/abs/quant-ph/9605043" class="italic"
     >A fast quantum mechanical algorithm for database search</a
   >
-  (1996)</Sidenote> and quantum factoring<Sidenote id="shor" numbered>Also known as Shor's algorithm, named after mathematician Peter Shor. Peter
+  (1996)</Sidenote> and quantum factoring<Sidenote id="shor" numbered>People also call this Shor's algorithm, after mathematician Peter Shor. Peter
   W. Shor,
   <a href="https://arxiv.org/abs/quant-ph/9508027" class="italic"
     >Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum
@@ -63,6 +95,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/search_linear.svg`}
     alt="Linear search. One million emoji cards are lined up in a row and checked one by one from the first card. The target star card is last, so in the worst case all 1,000,000 cards must be checked."
   />
+  <figcaption>Linear search</figcaption>
 </figure>
 
 <p>
@@ -74,6 +107,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/search_quantum.svg`}
     alt="Quantum search. One million emoji cards are stacked into a single pile, and after about 1,000 checks the star card rises out of the pile."
   />
+  <figcaption>Quantum search</figcaption>
 </figure>
 
 <p>
@@ -85,10 +119,11 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/public_key_crypto.svg`}
     alt="Factoring a number hundreds of digits long, which public-key cryptography relies on. A 617-digit number (RSA-2048) is split into two unknown factors ? × ?."
   />
+  <figcaption>Factoring a number hundreds of digits long, which public-key cryptography relies on</figcaption>
 </figure>
 
 <p>
-  Because the quantum algorithm can perform this task orders of magnitude faster than the best-known classical algorithms, once a sufficiently large fault-tolerant quantum computer<Sidenote id="ftqc" numbered>A quantum computer that detects and corrects errors in real time during computation. Today's hardware has not yet reached this stage.</Sidenote> is built, the public-key cryptography widely used today will be broken.
+  Because the quantum algorithm can perform this task orders of magnitude faster than the best-known classical algorithms, a sufficiently large fault-tolerant quantum computer<Sidenote id="ftqc" numbered>A quantum computer that detects and corrects errors in real time during computation. Today's hardware has not yet reached this stage.</Sidenote> will break the public-key cryptography we rely on today.
 </p>
 
 <figure>
@@ -96,6 +131,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/factoring_time.svg`}
     alt="A graph of computation time for factoring. The horizontal axis shows the number of digits and the vertical axis shows computation time. The best-known classical algorithm rises steeply before reaching hundreds of digits and becomes practically infeasible, while the quantum algorithm stays low even at hundreds of digits."
   />
+  <figcaption>Computation time for factoring</figcaption>
 </figure>
 
 <h2>Why Does It Seem So Hard?</h2>
@@ -124,14 +160,16 @@ const base = import.meta.env.BASE_URL
 
 <p>
   You can test what you learn right away in Qni. Throughout this tutorial, we embed our open-source quantum computer simulator Qni (pronounced "cue-nee")<Sidenote id="qni">
-  <img
-    src={`${base}images/introduction/qni_screenshot_grover.png`}
-    alt="Screenshot of the Qni quantum computer simulator running Grover's search algorithm."
-    class="my-2 border border-neutral-300"
-  />
-  Qni is a web-based quantum programming environment, free for anyone to use at <a href="https://qniapp.net/"
-    >https://qniapp.net</a
-  >.</Sidenote>, as in the example below. Try dragging and dropping gates in the simulator below to play with a quantum program yourself.
+  <a href={groverAppUrl} target="_blank" rel="noopener noreferrer" aria-label="Open this Grover's search circuit in Qni WebGPU">
+    <img
+      src={`${base}images/introduction/qni_screenshot_grover.png`}
+      alt="Screenshot of the Qni WebGPU quantum computer simulator running a 6-qubit Grover's search circuit (click to open in Qni)."
+      class="my-2 border border-neutral-300"
+    />
+  </a>
+  Qni is a web-based quantum programming environment, free for anyone to use on <a href={QNI_APP_BASE_URL} target="_blank" rel="noopener noreferrer"
+    >Qni WebGPU</a
+  > (click the image above to open this circuit in Qni).</Sidenote>, as in the example below. Try dragging and dropping gates in the simulator below to play with a quantum program yourself.
 </p>
 
 <qni-webgpu-circuit selected-step="2" max-wire-count="2" palette={"[\"H\",\"•\",\"X\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Entanglement\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>

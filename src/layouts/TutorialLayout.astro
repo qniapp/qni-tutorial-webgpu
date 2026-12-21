@@ -307,7 +307,7 @@ const next = index < 0 ? undefined : pages.slice(index + 1).find(page => isAvail
   figure img { display: block; width: 100%; height: auto; }
   /* Diagrams with small labels span the note column too, up to their 960px design size. */
   .content-with-margin > figure.figure-wide { clear: both; width: 100%; max-width: 960px; }
-  figcaption { color: var(--muted); font-size: 14px; line-height: 20px; }
+  figcaption { color: var(--muted); font-size: 14px; line-height: 20px; margin-top: 8px; text-align: center; }
   /* Orbit's shadow iframe is 100% wide; size its host like the prose,
      not the full content area that also reserves space for margin notes. */
   orbit-reviewarea { display: block; max-width: 76ch; margin: 32px 0; }

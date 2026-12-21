@@ -3,7 +3,39 @@ import TutorialLayout from '../../layouts/TutorialLayout.astro'
 import Sidenote from '../../components/Sidenote.astro'
 import QuantumBitExplorer from '../../components/QuantumBitExplorer.astro'
 import CapacitorBitExplorer from '../../components/CapacitorBitExplorer.astro'
+import { buildQniAppUrl, QNI_APP_BASE_URL } from '../../components/qni-webgpu-app-url'
 const base = import.meta.env.BASE_URL
+const groverCircuit = JSON.stringify({
+  cols: [
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['H', 1, 1, 1, 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    [1, 'Rx(0)', 1, 'Rx(0)', 'Rx(0)', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+    ['•', '•', '•', '•', '•', '•'],
+    [1, 'X', 'X', 'X', 'X', 1],
+    ['X', 1, 1, 1, 1, 'X'],
+    ['H', 1, 1, 1, 1, 'H'],
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 1, 1],
+    [1, 1, 1, 1, 'H', 'H'],
+    [1, 1, 1, 1, 'X', 'X'],
+    ['X', 'X', 'X', 'X', 1, 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['X', 'Ry(-π/2)', 'Ry(-π/2)', 'X', 'Ry(-π/2)', 'X'],
+    ['H', 1, 1, 'H', 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+  ],
+})
+const groverAppUrl = buildQniAppUrl(groverCircuit)
 ---
 <TutorialLayout title="前言" description="动手实践学习量子计算机编程" section="简介" locale="zh-cn" hasCircuit>
 
@@ -24,7 +56,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子计算机与传统计算机（<strong>经典计算机</strong>）构造比特的方式截然不同。传统计算机中最简单的比特，在原理上可以用<strong>基于电磁学</strong>的电容器来实现<Sidenote id="semiconductor" numbered>现代计算机使用晶体管等半导体器件来实现比特，而解释半导体的工作原理其实需要用到量子力学。</Sidenote>。根据电容器中储存的电荷量，比特的值被判定为 0 或 1。
+  量子计算机与传统计算机（<strong>经典计算机</strong>）构造比特的方式截然不同。传统计算机中最简单的比特，在原理上可以用<strong>基于电磁学</strong>的电容器来实现<Sidenote id="semiconductor" numbered>现代计算机使用晶体管等半导体器件来实现比特。解释半导体本身的工作原理需要量子力学，但计算的原理（比特的表示与逻辑运算）仅靠经典物理学（电磁学）就能完全说明。</Sidenote>。根据电容器中储存的电荷量，比特取值 0 或 1。
 </p>
 
 <CapacitorBitExplorer locale="zh-cn" />
@@ -40,7 +72,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  这一构想激发了人们寻找各种量子算法的热潮，以期加速更多传统计算任务。1990 年代，最具代表性、也最受期待的两大算法相继问世：量子搜索<Sidenote id="grover" numbered>以提出者、计算机科学家洛夫·格罗弗（Lov Grover）的名字命名，也称格罗弗算法。Lov
+  这一构想激发了人们寻找各种量子算法的热潮，以期加速更多传统计算任务。当时尚未造出真正的量子计算机硬件，研究者们在实机诞生之前就率先展开了理论与算法探索。1990 年代，最具代表性、也最受期待的两大算法相继问世：量子搜索<Sidenote id="grover" numbered>以提出者、计算机科学家洛夫·格罗弗（Lov Grover）的名字命名，也称格罗弗算法。Lov
   K. Grover,
   <a href="https://arxiv.org/abs/quant-ph/9605043" class="italic"
     >A fast quantum mechanical algorithm for database search</a
@@ -63,6 +95,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/search_linear.svg`}
     alt="线性搜索。100 万张印有表情符号的卡片排成一列，从第 1 张起逐张检查。目标星星卡片在最后的 100 万张，最坏情况下需要检查全部 100 万张。"
   />
+  <figcaption>线性搜索</figcaption>
 </figure>
 
 <p>
@@ -74,6 +107,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/search_quantum.svg`}
     alt="量子搜索。将 100 万张表情卡片叠成一叠，经过约 1,000 次判定后，星星卡片会从牌堆中浮现出来。"
   />
+  <figcaption>量子搜索</figcaption>
 </figure>
 
 <p>
@@ -85,10 +119,11 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/public_key_crypto.svg`}
     alt="公钥密码所依赖的数百位大数因数分解。将 617 位数字（RSA-2048）拆分为两个未知因数 ? × ?。"
   />
+  <figcaption>公钥密码所依赖的数百位大数因数分解</figcaption>
 </figure>
 
 <p>
-  由于量子算法完成这一任务的速度比目前已知最快的经典算法快上几个数量级，一旦足够规模的容错量子计算机<Sidenote id="ftqc" numbered>能够在计算过程中实时检测并纠正错误的量子计算机。目前的真实硬件尚未达到这一阶段。</Sidenote>得以实现，如今广泛使用的公钥密码就会被攻破。
+  由于量子算法完成这一任务的速度比目前已知最快的经典算法快上几个数量级，一旦足够规模的容错量子计算机<Sidenote id="ftqc" numbered>能够在计算过程中实时检测并纠正错误的量子计算机。目前的真实硬件尚未达到这一阶段。</Sidenote>实现，就能攻破如今广泛使用的公钥密码。
 </p>
 
 <figure>
@@ -96,6 +131,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/factoring_time.svg`}
     alt="因数分解计算时间曲线图。横轴为数字位数，纵轴为计算时间。已知最快的经典算法曲线在到达数百位之前便急剧攀升、实际上无法求解；量子算法曲线即便在数百位时依然保持在低位。"
   />
+  <figcaption>因数分解所需的计算时间</figcaption>
 </figure>
 
 <h2>为什么大家觉得它很难？</h2>
@@ -124,14 +160,16 @@ const base = import.meta.env.BASE_URL
 
 <p>
   学到的内容可以立刻在 Qni 中验证。本教程在各处都嵌入了我们开发的开源量子计算机模拟器 Qni（读作“Q-ni”）<Sidenote id="qni">
-  <img
-    src={`${base}images/introduction/qni_screenshot_grover.png`}
-    alt="量子计算机模拟器 Qni 运行格罗弗搜索算法的界面截图。"
-    class="my-2 border border-neutral-300"
-  />
-  Qni 是一款基于 Web 的量子编程环境，任何人都可以在 <a href="https://qniapp.net/"
-    >https://qniapp.net</a
-  > 免费使用。</Sidenote>，就像下面这样。试着用拖放操作随意摆弄下方的量子程序吧。
+  <a href={groverAppUrl} target="_blank" rel="noopener noreferrer" aria-label="在 Qni WebGPU 中打开此格罗弗搜索电路">
+    <img
+      src={`${base}images/introduction/qni_screenshot_grover.png`}
+      alt="量子计算机模拟器 Qni WebGPU 运行 6 量子比特格罗弗搜索算法的界面截图（点击在 Qni 中打开）。"
+      class="my-2 border border-neutral-300"
+    />
+  </a>
+  Qni 是一款基于 Web 的量子编程环境，任何人都可以在 <a href={QNI_APP_BASE_URL} target="_blank" rel="noopener noreferrer"
+    >Qni WebGPU</a
+  > 免费使用（点击上方截图即可在 Qni 中打开该电路）。</Sidenote>，就像下面这样。试着用拖放操作随意摆弄下方的量子程序吧。
 </p>
 
 <qni-webgpu-circuit selected-step="2" max-wire-count="2" palette={"[\"H\",\"•\",\"X\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{量子纠缠\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
