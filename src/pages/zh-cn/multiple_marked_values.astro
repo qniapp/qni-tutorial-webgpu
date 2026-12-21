@@ -1,0 +1,77 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="放大多个振幅" description="存在多个反相答案时的格罗弗迭代" section="格罗弗搜索" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  前面我们只讨论了只有一个反相答案的情况。
+  本节学习当存在多个满足条件的答案时，<strong>格罗弗迭代</strong>与最佳迭代次数会发生什么变化。
+</p>
+
+<h2>同时放大多个答案</h2>
+
+<p>
+  在可满足性问题（SAT）等应用中，满足条件的解往往不止一个。
+  下面我们同时翻转 <Ket label="0111" /> 和 <Ket label="1111" /> 两个状态的相位，再执行一次均值翻折变换：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{翻转 |0111> 与 |1111>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{翻折变换\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  可以看到，即便有多个反相状态，格罗弗搜索依然正常工作。
+  执行一次翻折变换后，<Ket label="0111" /> 和 <Ket label="1111" /> 的概率各自放大到约 39%，其余状态降至约 1.6%。
+  而且翻折变换电路本身完全不需要改动，与单个答案时一模一样。
+</p>
+
+<h2>多个反相答案时的最佳迭代次数</h2>
+
+<p>{String.raw`
+  设量子比特数为 \(n\)、反相答案个数为 \(m\)，则最佳迭代次数 \(N_{iter}\) 为：
+`}</p>
+
+<p class="flex justify-center">{String.raw`\(N_{iter} = \lfloor\frac{\pi}{4}\sqrt{\frac{2^n}{m}}\rfloor\)`}</p>
+
+<p>{String.raw`
+  在上面的例子中 \(n = 4\)、\(m = 2\)，因此最佳迭代次数为 2：
+`}</p>
+
+<p class="flex justify-center">{String.raw`
+  \(N_{iter} = \lfloor\frac{\pi}{4}\sqrt{\frac{2^4}{2}}\rfloor = \lfloor\frac{\pi}{\sqrt{2}}\rfloor = 2\)
+`}</p>
+
+<p>
+  在下面的电路中验证到第 3 次迭代。
+  第 2 次迭代后，<Ket label="0111" /> 和 <Ket label="1111" /> 的概率从约 39% 提升到各约 47%（合计约 94%）。
+  由于 {String.raw`\(N_{iter} = 2\)`}，再做第 3 次迭代就会过头，各自衰减到 16.5%。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{翻转 |0111> 与 |1111>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{翻折变换 1\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"•\",\"•\",\"•\"],[\"{翻折变换 2\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"•\",\"•\",\"•\"],[\"{翻折变换 3\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="当满足条件的答案有多个时，需要修改均值翻折变换的电路结构吗？"
+    answer="不需要，直接使用与单个答案完全相同的翻折变换电路即可。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(n\) 量子比特、存在 \(m\) 个反相答案时，最佳格罗弗迭代次数 \(N_{iter}\) 的公式是什么？`}
+    answer={String.raw`\(N_{iter} = \lfloor \frac{\pi}{4}\sqrt{\frac{2^n}{m}} \rfloor\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="答案个数 m 越多，最佳格罗弗迭代次数会变多还是变少？"
+    answer="变少（m 在平方根的分母中，答案越多越快达到概率峰值）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子比特中有 2 个答案（|0111⟩ 与 |1111⟩）时，最佳迭代次数是多少？如果迭代 3 次会怎样？"
+    answer="最佳迭代次数是 2 次（各约 47%）。迭代 3 次会过头，各自降至 16.5%。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .flex { display:flex; } .justify-center { justify-content:center; }
+</style>

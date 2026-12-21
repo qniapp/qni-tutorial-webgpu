@@ -1,23 +1,75 @@
 ---
-interface Props { stage: 0 | 1 | 2 | 3 | 4 }
-const {stage} = Astro.props
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  stage: 0 | 1 | 2 | 3 | 4
+  locale?: Locale
+}
+
+const { stage, locale = defaultLocale } = Astro.props
 const annotated = stage < 2
 const cy = annotated ? 132 : 72
 const marker = `reflection-arrow-${stage}`
+
+const copy = {
+  ja: {
+    ariaStages: ['初期振幅と座標', '4点の平均座標', '平均を中心とする反射', '反射後の振幅と位相', '最終状態'],
+    meanLabel: '4 点の平均 = [0, 0.25]',
+    stateAria: (bits: string) => `状態${bits}の座標と振幅を表示する`,
+    stateTitle: (bits: string, initial: number, reflected: number, amplitude: number) =>
+      `状態${bits} - ` +
+      (stage === 1
+        ? `元の座標 [0, ${initial}]、平均 [0, 0.25]`
+        : stage === 2
+          ? `元の座標 [0, ${initial}]、反射後 [0, ${reflected}]`
+          : `振幅 ${amplitude}、確率 ${amplitude * amplitude * 100}%`),
+  },
+  en: {
+    ariaStages: [
+      'Initial amplitudes and coordinates',
+      'Mean coordinate of the 4 points',
+      'Reflection about the mean',
+      'Amplitudes and phases after reflection',
+      'Final state',
+    ],
+    meanLabel: 'Mean of 4 points = [0, 0.25]',
+    stateAria: (bits: string) => `Show coordinates and amplitude for state ${bits}`,
+    stateTitle: (bits: string, initial: number, reflected: number, amplitude: number) =>
+      `State ${bits} - ` +
+      (stage === 1
+        ? `original [0, ${initial}], mean [0, 0.25]`
+        : stage === 2
+          ? `original [0, ${initial}], reflected [0, ${reflected}]`
+          : `amplitude ${amplitude}, probability ${amplitude * amplitude * 100}%`),
+  },
+  'zh-cn': {
+    ariaStages: ['初始振幅与坐标', '4 个点的平均坐标', '关于平均值的翻折', '翻折后的振幅与相位', '最终状态'],
+    meanLabel: '4 个点的平均值 = [0, 0.25]',
+    stateAria: (bits: string) => `显示状态 ${bits} 的坐标和振幅`,
+    stateTitle: (bits: string, initial: number, reflected: number, amplitude: number) =>
+      `状态 ${bits} - ` +
+      (stage === 1
+        ? `原坐标 [0, ${initial}]，平均值 [0, 0.25]`
+        : stage === 2
+          ? `原坐标 [0, ${initial}]，翻折后 [0, ${reflected}]`
+          : `振幅 ${amplitude}，概率 ${amplitude * amplitude * 100}%`),
+  },
+}[locale]
 ---
-<div data-grover-reflection data-original-image data-stage={stage} data-marked="3">
-  <svg viewBox={`0 0 640 ${annotated ? 204 : 144}`} aria-label={['初期振幅と座標','4点の平均座標','平均を中心とする反射','反射後の振幅と位相','最終状態'][stage]}>
+<div data-grover-reflection data-original-image data-stage={stage} data-marked="3" data-locale={locale}>
+  <svg viewBox={`0 0 640 ${annotated ? 204 : 144}`} aria-label={copy.ariaStages[stage]}>
     <defs><marker id={marker} markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L6 3.5 L0 7" fill="none" stroke="#17252c" stroke-width="1.3" /></marker></defs>
     {stage === 0 && <>
       <text data-positive-label x="240" y="24" text-anchor="middle">[0, 0.5]</text>
       <text data-negative-label x="560" y="24" text-anchor="middle">[0, −0.5]</text>
     </>}
-    {stage === 1 && <text x="320" y="24" text-anchor="middle">4 点の平均 = [0, 0.25]</text>}
+    {stage === 1 && <text x="320" y="24" text-anchor="middle">{copy.meanLabel}</text>}
     {Array.from({length:4},(_,i)=>{
       const x=80+160*i, initial=i===3?-.5:.5, reflected=i===3?1:0, amplitude=stage<3?initial:reflected
       const point=cy-56*initial, after=cy-56*reflected
-      return <g data-state={i} data-initial={initial} data-average="0.25" data-reflected={reflected} data-amplitude={amplitude} tabindex="0" role="button" aria-label={`状態${i.toString(2).padStart(2,'0')}の座標と振幅を表示する`}>
-        <title>{`状態${i.toString(2).padStart(2,'0')} - ` + (stage===1?`元の座標 [0, ${initial}]、平均 [0, 0.25]`:stage===2?`元の座標 [0, ${initial}]、反射後 [0, ${reflected}]`:`振幅 ${amplitude}、確率 ${amplitude*amplitude*100}%`)}</title>
+      const bits=i.toString(2).padStart(2,'0')
+      return <g data-state={i} data-initial={initial} data-average="0.25" data-reflected={reflected} data-amplitude={amplitude} tabindex="0" role="button" aria-label={copy.stateAria(bits)}>
+        <title>{copy.stateTitle(bits, initial, reflected, amplitude)}</title>
         <circle class="unit" cx={x} cy={cy} r="56" fill={stage===4?'#f4f4f5':'#fff'} stroke="#64748b" stroke-width="4" opacity={stage===1||stage===2?'.35':'1'} />
         <circle data-disc cx={x} cy={cy} r={56*Math.abs(amplitude)} fill="#00a8e9" opacity={stage===1||stage===2?'.35':'1'} />
         <line data-phase x1={x} x2={x} y1={cy} y2={cy-56*amplitude} stroke="#17252c" stroke-width="2.5" opacity={stage===1||stage===2?'.35':'1'} />

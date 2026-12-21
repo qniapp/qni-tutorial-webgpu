@@ -1,0 +1,94 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import GroverReflectionIllustration from '../../components/GroverReflectionIllustration.astro'
+---
+<TutorialLayout title="How Reflection Works" description="A geometric explanation of inversion about the mean" section="Grover's Search" locale="en" hasMath>
+
+<p>
+  Until now we have treated inversion about the mean as a black box—so why does it amplify only the phase-flipped amplitude?
+  Here we use the geometry of circle notation to understand <strong>inversion about the mean</strong> intuitively.
+</p>
+
+<h2>Initial State</h2>
+
+<p>
+  Consider a 2-qubit state vector right before reflection: all four amplitudes have equal probability (25%), and one has its phase flipped.
+  Mark the tip coordinate of each amplitude arrow on its circle as shown below.
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={0} locale="en" />
+</figure>
+
+<h2>Compute the Mean</h2>
+
+<p>
+  Next, find the average coordinate of all four points.
+  Every \(x\)-coordinate is 0, so the mean \(x\) is 0.
+  The mean \(y\)-coordinate is \((0.5 + 0.5 + 0.5 - 0.5) / 4 = 0.25\), drawn as a red dot in each circle.
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={1} locale="en" />
+</figure>
+
+<h2>Reflect About the Mean</h2>
+
+<p>
+  Now reflect each original point (white dot) symmetrically across the mean (red dot)—this is where the name "inversion about the mean" comes from.
+  The three upward-pointing amplitudes sit close to the mean, so their reflected points land near zero.
+  The single downward-pointing amplitude sits far from the mean, so reflecting it flings it far in the opposite direction.
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={2} locale="en" />
+</figure>
+
+<p>
+  Redrawing each circle's magnitude and phase from the reflected point shrinks the first three amplitudes to 0 and stretches the rightmost amplitude to 1 (pointing upward).
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={3} locale="en" />
+</figure>
+
+<p>
+  Thus, applying inversion about the mean to a 2-qubit state with one phase-flipped amplitude produces the final state below: the marked amplitude alone reaches 100% probability.
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={4} locale="en" />
+</figure>
+
+<h2>Summary</h2>
+
+<p>
+  Inversion about the mean literally means "take the average and reflect across it."
+  Because the phase-flipped amplitude lies far from the mean, reflecting across the mean dramatically amplifies it while shrinking the rest.
+  Repeating this step the right number of times converts a phase difference into a large difference in probability.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In geometric terms, what does inversion about the mean do to the amplitude points?"
+    answer="It computes the average coordinate of all amplitudes and reflects each amplitude symmetrically across that mean."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If three amplitudes are at [0, 0.5] and one is at [0, -0.5], what is their mean coordinate?"
+    answer="[0, 0.25], since (0.5 + 0.5 + 0.5 - 0.5) / 4 = 0.25."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When reflected across the mean [0, 0.25], where do [0, 0.5] and [0, -0.5] land?"
+    answer="[0, 0.5] lands at [0, 0] (0% probability), and [0, -0.5] lands at [0, 1] (100% probability)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does only the phase-flipped amplitude grow large under reflection?"
+    answer="Because it is the only point far from the mean, so reflecting across the mean sends it far to the opposite side."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

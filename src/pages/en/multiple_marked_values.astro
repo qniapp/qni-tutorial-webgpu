@@ -1,0 +1,77 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="Multiple Marked Values" description="Grover iteration when more than one state has its phase flipped" section="Grover's Search" locale="en" hasMath hasCircuit>
+
+<p>
+  So far we have only looked at cases with a single phase-flipped answer.
+  In this section, we see how <strong>Grover iteration</strong> and its optimal iteration count behave when multiple answers satisfy the condition.
+</p>
+
+<h2>Amplifying Multiple Answers Together</h2>
+
+<p>
+  In applications like Boolean satisfiability (SAT), two or more assignments may satisfy the formula.
+  Let's flip the phase of both <Ket label="0111" /> and <Ket label="1111" /> and apply inversion about the mean once:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Flip |0111> & |1111>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Grover's search works just as well when multiple phases are flipped.
+  After one reflection, both <Ket label="0111" /> and <Ket label="1111" /> rise to about 39% probability each, while every other state drops to about 1.6%.
+  Notably, the reflection circuit itself does not change at all—it is identical to the single-answer case.
+</p>
+
+<h2>Optimal Iteration Count for Multiple Solutions</h2>
+
+<p>{String.raw`
+  With \(n\) qubits and \(m\) phase-flipped solutions, the optimal number of Grover iterations \(N_{iter}\) is:
+`}</p>
+
+<p class="flex justify-center">{String.raw`\(N_{iter} = \lfloor\frac{\pi}{4}\sqrt{\frac{2^n}{m}}\rfloor\)`}</p>
+
+<p>{String.raw`
+  In our example, \(n = 4\) and \(m = 2\), so the optimal iteration count is 2:
+`}</p>
+
+<p class="flex justify-center">{String.raw`
+  \(N_{iter} = \lfloor\frac{\pi}{4}\sqrt{\frac{2^4}{2}}\rfloor = \lfloor\frac{\pi}{\sqrt{2}}\rfloor = 2\)
+`}</p>
+
+<p>
+  Let's verify up to 3 iterations in the circuit below.
+  After 2 iterations, <Ket label="0111" /> and <Ket label="1111" /> each climb from about 39% to about 47% (about 94% combined).
+  Because {String.raw`\(N_{iter} = 2\)`}, a 3rd iteration overshoots and drops each to 16.5%.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Flip |0111> & |1111>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection 1\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"•\",\"•\",\"•\"],[\"{Reflection 2\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"•\",\"•\",\"•\"],[\"{Reflection 3\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="When multiple states satisfy the search condition, do you need to modify the reflection circuit?"
+    answer="No—the exact same inversion-about-the-mean circuit works for both single and multiple solutions."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What is the optimal Grover iteration count \(N_{iter}\) for \(n\) qubits with \(m\) marked solutions?`}
+    answer={String.raw`\(N_{iter} = \lfloor \frac{\pi}{4}\sqrt{\frac{2^n}{m}} \rfloor\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="As the number of marked solutions m increases, does the optimal iteration count increase or decrease?"
+    answer="It decreases, because m appears in the denominator inside the square root—more answers require fewer iterations to peak."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="For 4 qubits with 2 marked solutions (|0111⟩ and |1111⟩), what is the optimal iteration count and what happens at iteration 3?"
+    answer="Optimal is 2 iterations (~47% each). A 3rd iteration overshoots and drops each probability to 16.5%."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .flex { display:flex; } .justify-center { justify-content:center; }
+</style>

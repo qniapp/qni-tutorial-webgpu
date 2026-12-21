@@ -4,15 +4,9 @@ import GroverReflectionIllustration from '../components/GroverReflectionIllustra
 ---
 <TutorialLayout title="折り返しの仕組み" description="折り返し変換の幾何学的説明" section="グローバー探索" hasMath>
 
-
 <p>
-  これまでは折り返し変換をブラックボックスとして使ってきました。
-  折り返し変換は回路の形が決まっているので、実際に中身を知らなくてもグローバー探索を実装できます。
-</p>
-
-<p>
-  しかし一体なぜ「折り返し」と呼ばれるのか、知っていても損はありません。
-  ここでは、位相反転した振幅の大きさがなぜ増幅するのか、折り返し変換を幾何学的に捉えることで直感的に説明します。
+  これまでブラックボックスとして使ってきた折り返し変換は、なぜ位相反転した振幅だけを増幅できるのでしょうか。
+  この節では、円表示の幾何学を使って<strong>折り返し変換</strong>の仕組みを直感的に確かめます。
 </p>
 
 <h2>初期状態</h2>
@@ -81,5 +75,27 @@ import GroverReflectionIllustration from '../components/GroverReflectionIllustra
   この操作を適切な回数繰り返すことで、位相の違いを振幅の大きさの違いにうまく変換できます。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="折り返し変換（平均についての反転）を一言で表すとどのような幾何学的操作ですか？"
+    answer="すべての振幅の平均座標を求め、その平均を中心として各振幅の点を対称な位置へ折り返す操作"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 量子ビットの振幅が [0, 0.5] が 3 つ、[0, -0.5] が 1 つのとき、4 点の平均座標はいくつになりますか？"
+    answer="[0, 0.25]（(0.5 + 0.5 + 0.5 - 0.5) / 4 = 0.25）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="平均 [0, 0.25] を中心に [0, 0.5] と [0, -0.5] をそれぞれ折り返すと、どの座標に移りますか？"
+    answer="[0, 0.5] は [0, 0]（確率 0%）に、[0, -0.5] は [0, 1]（確率 100%）に移る"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="なぜ位相が反転した振幅だけが折り返し変換で大きく増幅されるのですか？"
+    answer="反転した振幅だけが平均から大きく離れているため、平均を中心に対称に折り返したとき反対側へ大きく跳ね返るから"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>

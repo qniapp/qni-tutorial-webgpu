@@ -4,16 +4,21 @@ import downSvg from '../assets/diagram-down.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="グローバー反復" description="確率をさらに高めるのに最適な反復回数" section="グローバー探索" hasMath hasCircuit>
 
+<p>
+  <a href={href('grover_iam')}>前の節</a>では、4 量子ビットの折り返し変換を 1 回行うと答えの <Ket label="1111" /> の確率が約 47.3% に増えました。
+  この節では、振幅増幅を繰り返す<strong>グローバー反復</strong>と最適な反復回数を学びます。
+</p>
+
+<h2>振幅増幅を繰り返す</h2>
 
 <p>
-  前回学んだ折り返し変換を 4 量子ビット回路で行うと、答の <Ket label="1111" /> は確率が約 47.3%
-  に上昇しましたが、さらに上昇させることはできるでしょうか? 答でない <Ket label="0000" />
-  などの確率はそれぞれ約 3.5% 残っていますから、これらの分を <Ket label="1111" />
-  の確率にさらに上積みできそうです。
+  折り返し変換を 1 回行ったあとでも、答でない <Ket label="0000" /> などの確率はそれぞれ約 3.5% 残っています。
+  これらの分を <Ket label="1111" /> の確率にさらに上積みすることはできるでしょうか？
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{重ね合わせ\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{折り返し変換\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
@@ -81,6 +86,28 @@ const base = import.meta.env.BASE_URL
   5,000\) 回の繰り返しで目的の番号を見つけられます。
 `}</p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="4 量子ビットで 1 つの答えを探すとき、グローバー反復を 3 回より多く（例えば 4 回）続けると答えの確率はどうなりますか？"
+    answer="かえって低下する（確率は反復回数に対して振動するため、最適な回数で止める必要がある）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(n\) 量子ビットで 1 つの答えを探すとき、最初に確率が最大になる最適なグローバー反復回数 \(N_{iter}\) の式は何ですか？`}
+    answer={String.raw`\(N_{iter} = \lfloor \frac{\pi}{4}\sqrt{2^n} \rfloor\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="要素数 n の未整列データに対する古典の線形探索とグローバー探索の計算量はそれぞれ何ですか？"
+    answer={String.raw`線形探索は \(O(n)\)、グローバー探索は \(O(\sqrt{n})\)（二次の加速）`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビット（16 通り）で 1 つの答えを探すとき、最適な反復回数と得られる確率はおよそいくつですか？"
+    answer="反復回数 3 回で、確率は約 96.1%"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
