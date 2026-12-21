@@ -8,11 +8,16 @@ import { href } from '../../data/navigation'
 <TutorialLayout title="Entanglement" description="Creating links between qubits" section="QPU Operations 2" locale="en" hasMath hasCircuit>
 
 <p>
-  The circuit from the <a href={href('cnot_gate', 'en')}>CNOT section</a><Sidenote id="entanglement-note-1"><BellCircuitIllustration locale="en" />Circuit that creates an entangled state</Sidenote> produces a special state called <strong>quantum entanglement</strong>.
+  The circuit from the <a href={href('cnot_gate', 'en')}>CNOT section</a><Sidenote id="entanglement-note-1">The 2-qubit H + CNOT circuit (Bell circuit) that creates an entangled state.</Sidenote> produces a special state called <strong>quantum entanglement</strong>.
   Alongside superposition, entanglement is a uniquely quantum resource essential to quantum algorithms.
 </p>
 
 <h2>Measuring One Determines the Other</h2>
+
+<figure class="bell-figure">
+  <BellCircuitIllustration locale="en" />
+  <figcaption>Circuit that creates an entangled state (click each step to inspect the state)</figcaption>
+</figure>
 
 <div class="circle-row">
   <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
@@ -63,6 +68,8 @@ import { href } from '../../data/navigation'
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
+  .bell-figure { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; padding: 16px; background: #FFFCF0; border: 1px solid #DAD8CE; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .bell-figure figcaption { font-size: 13px; line-height: 1.5; color: #575653; text-align: center; }
   .circle-row { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
 </style>
