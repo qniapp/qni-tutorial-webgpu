@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 
 test('Introduction quiz has a plain heading and blue instruction note', async ({ page }) => {
   await page.route('https://js.withorbit.com/**', route => route.abort())
@@ -100,3 +101,41 @@ for (const width of [390, 639, 640, 767, 768, 1280]) {
     }
   })
 }
+
+test('built orbit-prompt attributes have no JS-escaped control chars, raw double backslashes, or unmatched $', () => {
+  const distDir = path.resolve('dist')
+  const htmlFiles: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name.endsWith('.html')) htmlFiles.push(full)
+    }
+  }
+  walk(distDir)
+  expect(htmlFiles.length).toBeGreaterThan(0)
+
+  const unescape = (s: string) =>
+    s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+  const problems: string[] = []
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, 'utf8')
+    for (const m of html.matchAll(/<orbit-prompt\b([^>]*)>/g)) {
+      for (const am of m[1].matchAll(/(question|answer|cloze)="([^"]*)"/g)) {
+        const attr = am[1]
+        const val = unescape(am[2])
+        if (/[\u0000-\u001f]/.test(val)) {
+          problems.push(`${path.relative(distDir, file)} [${attr}] control char: ${JSON.stringify(val)}`)
+        }
+        if (/\\\\[a-zA-Z]+/.test(val)) {
+          problems.push(`${path.relative(distDir, file)} [${attr}] double backslash: ${JSON.stringify(val)}`)
+        }
+        if ((val.match(/\$/g)?.length ?? 0) % 2 !== 0) {
+          problems.push(`${path.relative(distDir, file)} [${attr}] unmatched $: ${JSON.stringify(val)}`)
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([])
+})

@@ -95,25 +95,25 @@ import { href } from '../data/navigation'
   <h2>クイズ</h2>
   <orbit-reviewarea color="brown">
     <orbit-prompt
-      question="すべての振幅に同じ位相因子 $e^{i\varphi}$ を掛けても、測定結果の確率が変わらない理由は?"
-      answer="$|e^{i\varphi}| = 1$ でどの振幅の大きさも変わらず、その後の線形なゲートを通しても全体に残るため"
+      question={String.raw`すべての振幅に同じ位相因子 $e^{i\varphi}$ を掛けても、測定結果の確率が変わらない理由は?`}
+      answer={String.raw`$|e^{i\varphi}| = 1$ でどの振幅の大きさも変わらず、その後の線形なゲートを通しても全体に残るため`}
     ></orbit-prompt>
     <orbit-prompt cloze="向きを持つ振幅どうしを足し合わせた結果、強め合ったり打ち消し合ったりする現象を{干渉}と呼ぶ"></orbit-prompt>
     <orbit-prompt
-      question="等しい正の実振幅 $(|0\rangle + |1\rangle)/\sqrt{2}$ から、2 本の針を一緒に 180° 回す場合と $|1\rangle$ だけ 180° 回す場合で、H の後の測定結果はどう違う?"
+      question={String.raw`等しい正の実振幅 $(|0\rangle + |1\rangle)/\sqrt{2}$ から、2 本の針を一緒に 180° 回す場合と $|1\rangle$ だけ 180° 回す場合で、H の後の測定結果はどう違う?`}
       answer="前者は 0 が 100%、後者は 1 が 100% になる"
     ></orbit-prompt>
     <orbit-prompt
-      question="等しい振幅で相対位相 $\varphi$ をもつ状態に H を掛けたとき、0 が測定される確率は?"
-      answer="$\cos^2(\varphi/2)$（1 が出る確率は $\sin^2(\varphi/2)$）"
+      question={String.raw`等しい振幅で相対位相 $\varphi$ をもつ状態に H を掛けたとき、0 が測定される確率は?`}
+      answer={String.raw`$\cos^2(\varphi/2)$（1 が出る確率は $\sin^2(\varphi/2)$）`}
     ></orbit-prompt>
     <orbit-prompt
-      question="P($\varphi$) ゲートは、全体位相と相対位相のどちらを変える?"
-      answer="相対位相（$|1\rangle$ の振幅だけに $e^{i\varphi}$ を掛けるため）"
+      question={String.raw`P($\varphi$) ゲートは、全体位相と相対位相のどちらを変える?`}
+      answer={String.raw`相対位相（$|1\rangle$ の振幅だけに $e^{i\varphi}$ を掛けるため）`}
     ></orbit-prompt>
     <orbit-prompt
-      question="回路 H → Z → H を $|0\rangle$ に適用したとき、最後に測定される結果は?"
-      answer="1 が 100%（$Z = P(\pi)$ が $|1\rangle$ の符号を反転し、2 つ目の H で打ち消しと強め合いが入れ替わるため）"
+      question={String.raw`回路 H → Z → H を $|0\rangle$ に適用したとき、最後に測定される結果は?`}
+      answer={String.raw`1 が 100%（$Z = P(\pi)$ が $|1\rangle$ の符号を反転し、2 つ目の H で打ち消しと強め合いが入れ替わるため）`}
     ></orbit-prompt>
     <orbit-prompt
       question="相対位相はそのまま Z 基底で測ると見えないのに、なぜ計算上重要なのか?"
