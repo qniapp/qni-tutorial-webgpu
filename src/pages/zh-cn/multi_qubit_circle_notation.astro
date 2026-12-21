@@ -1,0 +1,82 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="状态向量表示" description="多量子比特的可视化表示" section="多量子比特" locale="zh-cn" hasMath>
+
+<p>
+  在<a href={href('circle_notation', 'zh-cn')}>单量子比特的状态向量表示</a>中我们使用了 2 个圆。
+  本节看看将量子比特增加到 2 个、3 个时，状态圆的数量会如何增长。
+</p>
+
+<p>
+  2 个量子比特各自可取 <Ket label="0" /> 或 <Ket label="1" />，共有 4 种组合：
+</p>
+
+<ul>
+  <li><Ket label="0" /> 与 <Ket label="0" /> → <Ket label="00" />（二进制）→ <Ket label="0" />（十进制）</li>
+  <li><Ket label="0" /> 与 <Ket label="1" /> → <Ket label="01" />（二进制）→ <Ket label="1" />（十进制）</li>
+  <li><Ket label="1" /> 与 <Ket label="0" /> → <Ket label="10" />（二进制）→ <Ket label="2" />（十进制）</li>
+  <li><Ket label="1" /> 与 <Ket label="1" /> → <Ket label="11" />（二进制）→ <Ket label="3" />（十进制）</li>
+</ul>
+
+<p>
+  在 Qni 中，<strong>电路最上方的导线（第 1 比特）对应二进制最右侧（最低位）</strong>。
+  2 个量子比特用 <Ket label="0" />〜<Ket label="3" /> 共 4 个圆表示，确定态时其中 1 个圆被填满。
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  增加到 3 个量子比特时，3 位二进制可表示从 <Ket label="0" />（<Ket label="000" />）到 <Ket label="7" />（<Ket label="111" />）共 8 种状态。
+  一般地，\(n\) 个量子比特需要 {String.raw`\(2^n\)`} 个圆。
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  经典比特的状态数同样随比特数翻倍，但下一节《<a href={href('multi_qubit_superposition', 'zh-cn')}>叠加态</a>》将展示，多量子比特可以同时处于全部 {String.raw`\(2^n\)`} 种状态的叠加之中。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="3 个量子比特的状态向量表示中共有几个圆？"
+    answer="8 个（2³ = 8 种状态，|0⟩〜|7⟩）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 个量子比特的状态向量表示中共有几个圆？"
+    answer="16 个（2⁴ = 16 种状态，|0⟩〜|15⟩）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="二进制态 |101⟩ 写成十进制右矢记号是什么？"
+    answer="|5⟩（4 + 0 + 1 = 5）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在 Qni 中，电路最上方的导线（第 1 比特）对应二进制表示的{最右侧（最低位）}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .circle-row { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+</style>

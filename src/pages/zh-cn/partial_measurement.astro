@@ -1,0 +1,116 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="单比特测量" description="只测量多量子比特中的某一个量子比特" section="多量子比特" locale="zh-cn" hasMath>
+
+<p>
+  <a href={href('measurement_operation', 'zh-cn')}>MEASUREMENT 指令</a>也可以只作用在多量子比特中的 1 个比特上。
+  本节借助<a href={href('operator_pair', 'zh-cn')}>运算对</a>规则，确认测量概率与剩余状态的变化。
+</p>
+
+<p>以 <Ket label="0" />, <Ket label="1" />, <Ket label="3" /> 各占 1/3（约 33.3%）的 2 量子比特态为例，仅测量第 1 比特（最上方导线 / 二进制最右位）。</p>
+
+<div class="prob-figure">
+  <div class="prob-labels">
+    <span>33.3%</span>
+    <span>33.3%</span>
+    <span>0%</span>
+    <span>33.3%</span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<ul>
+  <li><strong>测得 0 的概率：</strong>各运算对左侧圆（<Ket label="0" /> 与 <Ket label="2" />）概率相加 ＝ <strong>约 33.3%（1/3）</strong></li>
+  <li><strong>测得 1 的概率：</strong>各运算对右侧圆（<Ket label="1" /> 与 <Ket label="3" />）概率相加 ＝ <strong>约 66.7%（2/3）</strong></li>
+</ul>
+
+<p>
+  若第 1 比特测得 0（1/3 概率），与结果矛盾的 <Ket label="1" /> 和 <Ket label="3" /> 变为 0%，剩下的 <Ket label="0" /> 归一化为 100%。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>测量第 1 比特得到 0</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="1" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  若第 1 比特测得 1（2/3 概率），<Ket label="0" /> 和 <Ket label="2" /> 变为 0%，剩下的 <Ket label="1" /> 与 <Ket label="3" /> 各自归一化为 50%。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.577349980514419" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>测量第 1 比特得到 1</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在多量子比特中只测量第 1 比特时，如何计算测得 0 的概率？"
+    answer="将第 1 比特运算对中所有左侧圆（第 1 比特为 0 的状态）的概率相加。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="若第 1 比特测得 1，第 1 比特为 0 的圆会发生什么变化？"
+    answer="与测量结果矛盾，概率全部变为 0%。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="单比特测量后，保留下来的圆会进行{归一化}，使剩余概率之和重新等于 100%。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 |0⟩, |1⟩, |3⟩ 各占 1/3 的状态中，若第 1 比特测得 1，剩余的 |1⟩ 与 |3⟩ 概率各是多少？"
+    answer="各 50%（振幅 1/√2）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .prob-figure { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .prob-labels { display: grid; grid-template-columns: repeat(4, 50px); gap: 8px; text-align: center; font-size: 13px; font-weight: 600; color: #5E409D; font-variant-numeric: tabular-nums; }
+  .transition-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #575653; }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+</style>

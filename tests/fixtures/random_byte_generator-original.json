@@ -1,19 +1,31 @@
 {
   "title": "ランダムバイトジェネレータ",
   "slug": "random_byte_generator",
-  "description": "H ゲートを複数量子ビットに適用",
-  "sidenotes": [
-    "quantum-random-generator",
-    "multi-qubit-operation",
-    "h-gate"
-  ],
+  "description": "8 量子ビットを使った 0〜255 の乱数生成",
+  "sidenotes": [],
   "images": [
     "images/H_bit1_ket_pair.png",
     "images/H_bit2_ket_pair.png",
     "images/H_bit3_ket_pair.png"
   ],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "$n$ 個の $|0\\rangle$ すべてに H ゲートを適用すると、各基底状態が測定される確率はいくつになる?",
+      "answer": "$1 / 2^n$（すべて均等な重ね合わせになる）"
+    },
+    {
+      "question": "8 量子ビットすべてに H ゲートを適用したとき、各状態（0〜255）の振幅と確率は?",
+      "answer": "振幅は 1/16 = 0.0625、確率は 1/256 ≈ 0.39%"
+    },
+    {
+      "question": "8 個の H ゲートを 1 列ずつずらして並べた回路と、1 列にまとめて並べた回路の結果は同じ?",
+      "answer": "同じ（異なるビットへの 1 量子ビットゲート同士は互いに干渉せず並列に実行できるため）"
+    },
+    {
+      "cloze": "3 量子ビットの |000⟩ に対して 1・2・3 ビット目へ順に H ゲートをかけると、等確率になる円の数は 1 → 2 → 4 → {8} と倍々に増える"
+    }
+  ],
   "circuits": [
     {
       "cols": [

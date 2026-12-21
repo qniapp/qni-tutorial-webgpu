@@ -1,0 +1,176 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="PHASE 门" description="多量子比特上的 PHASE 门" section="多量子比特" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  对多量子比特施加 <a href={href('phase_gate', 'zh-cn')}>PHASE 门</a>同样遵循运算对规则。
+  每组运算对中只有右侧的圆（对应比特为 1 的状态）逆时针旋转相位。
+</p>
+
+<p>
+  回顾单量子比特情形：<code>PHASE(π/4)</code> 保持 <Ket label="0" /> 不变，只将 <Ket label="1" /> 的相位旋转 45°。
+</p>
+
+<div class="single-figure">
+  <span class="state-pair">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </span>
+  <span class="qc-operation"><Fragment set:html={transitionArrow} /><phase-gate data-angle="π/4"></phase-gate></span>
+  <span class="state-pair">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.5 + 0.5i" data-ket="1" data-qubit-count="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </span>
+</div>
+
+<h2>施加到第 1 比特</h2>
+
+<p>
+  只有 4 个奇数圆（<Ket label="1" />, <Ket label="3" />, <Ket label="5" />, <Ket label="7" />）旋转 45°。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>对第 1 比特施加 PHASE(π/4)</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>施加到第 2 比特</h2>
+
+<p>
+  只有 <Ket label="2" />, <Ket label="3" />, <Ket label="6" />, <Ket label="7" /> 这 4 个圆旋转 45°。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>对第 2 比特施加 PHASE(π/4)</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>施加到第 3 比特</h2>
+
+<p>
+  只有后半段 4 个圆（<Ket label="4" />, <Ket label="5" />, <Ket label="6" />, <Ket label="7" />）旋转 45°。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>对第 3 比特施加 PHASE(π/4)</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>动手实验</h2>
+
+<p>
+  将面板中的 <code>P(π/4)</code> 分别放入第 1、2、3 比特，验证对应 4 个圆的指针旋转 45°，并观察同时放在多条导线上时旋转角度如何累加。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/4)\"]"} circuit={"{\"cols\":[[\"{准备叠加态\"],[\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="对 3 量子比特等概率叠加态的第 2 比特施加 PHASE(π/4) 后，哪 4 个圆的相位会旋转？"
+    answer="|2⟩, |3⟩, |6⟩, |7⟩（二进制右数第 2 位为 1 的状态）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对第 3 比特施加 PHASE(π/4) 后，哪 4 个圆会旋转？"
+    answer="|4⟩, |5⟩, |6⟩, |7⟩（后半段 4 个圆）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对多量子比特施加 PHASE 门会改变各圆的测量概率吗？"
+    answer="不会，只旋转目标圆的相位指针。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="多量子比特上的 PHASE 门只旋转每组运算对中{右侧（目标比特为 1）}的圆的相位。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .single-figure { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; padding: 14px 12px; background: #FFFCF0; border: 1px solid #DAD8CE; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .state-pair { display: inline-flex; align-items: center; gap: 6px; }
+  .qc-operation { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 36px; flex-shrink: 0; }
+  .qc-operation :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .qc-operation :global(phase-gate) { position: relative; font-size: 24px; z-index: 1; }
+  .transition-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-row { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #575653; }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+</style>

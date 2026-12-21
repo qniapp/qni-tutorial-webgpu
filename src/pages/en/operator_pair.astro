@@ -1,0 +1,74 @@
+---
+import KetPairs from '../../components/KetPairs.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Operation Pairs" description="The pairing rule for multi-qubit operations" section="Multiple Qubits" locale="en" hasMath>
+
+<p>{String.raw`
+  In the <a href="${href('multi_qubit_operation', 'en')}">previous section</a> we saw that placing a gate on bit \(n\) pairs circles spaced \(2^{n - 1}\) apart.
+  Here we use binary numbers to see why that rule holds.
+`}</p>
+
+<p>
+  Write the 8 circle indices of a 3-qubit state in binary, with bit 1 (the top wire) as the rightmost (least significant) bit:
+</p>
+
+<figure>
+  <KetPairs labelsOnly locale="en" />
+</figure>
+
+<p>
+  A gate on bit 1 pairs circles that differ <strong>only in the rightmost binary digit</strong> (click any circle below to highlight its partner).
+  Because that digit has place value \(2^0 = 1\), adjacent circles pair up.
+</p>
+
+<figure>
+  <KetPairs bit={1} locale="en" />
+</figure>
+
+<p>
+  A gate on bit 2 pairs circles differing only in the second digit from the right, which has place value \(2^1 = 2\).
+</p>
+
+<figure>
+  <KetPairs bit={2} locale="en" />
+</figure>
+
+<p>
+  A gate on bit 3 pairs circles differing only in the third digit from the right, with place value \(2^2 = 4\).
+</p>
+
+<figure>
+  <KetPairs bit={3} locale="en" />
+</figure>
+
+<p>{String.raw`
+  Because the \(n\)-th binary digit from the right has weight \(2^{n - 1}\), bit \(n\) always pairs circles \(2^{n - 1}\) apart.
+  Next, in `}<a href={href('random_byte_generator', 'en')}>Random Byte Generator</a>, we trace an 8-qubit random circuit using these pairs.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="For a 3-qubit state, which state pairs with |3⟩ (binary 011) when a gate acts on bit 2?"
+    answer="|1⟩ (binary 001—flipping only the second digit from the right)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Why is the pair spacing for bit $n$ equal to $2^{n - 1}$?`}
+    answer={String.raw`Two binary numbers that differ only in the $n$-th digit from the right differ by exactly $2^{n - 1}$ in decimal.`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which state pairs with |2⟩ (010) when a gate acts on bit 3?"
+    answer="|6⟩ (110)."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Operation-pair spacings for bits 1, 2, and 3 are {1, 2, 4}, and for bit 4 it is {8}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

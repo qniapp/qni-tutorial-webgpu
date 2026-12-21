@@ -1,0 +1,91 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="State Vector Notation" description="Visualizing multiple qubits" section="Multiple Qubits" locale="en" hasMath>
+
+<p>
+  In <a href={href('circle_notation', 'en')}>single-qubit state vector notation</a> we used two circles.
+  Here we see how the number of circles grows when we combine two or three qubits.
+</p>
+
+<p>
+  With two qubits, each can be <Ket label="0" /> or <Ket label="1" />, giving four combinations:
+</p>
+
+<ul>
+  <li><Ket label="0" /> and <Ket label="0" /> → <Ket label="00" /> (binary) → <Ket label="0" /> (decimal)</li>
+  <li><Ket label="0" /> and <Ket label="1" /> → <Ket label="01" /> (binary) → <Ket label="1" /> (decimal)</li>
+  <li><Ket label="1" /> and <Ket label="0" /> → <Ket label="10" /> (binary) → <Ket label="2" /> (decimal)</li>
+  <li><Ket label="1" /> and <Ket label="1" /> → <Ket label="11" /> (binary) → <Ket label="3" /> (decimal)</li>
+</ul>
+
+<p>
+  In Qni, the <strong>top wire (bit 1) maps to the rightmost (least significant) binary digit</strong>.
+  Two qubits are drawn as four circles <Ket label="0" />–<Ket label="3" />, with one filled circle for a definite state.
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  Three qubits represent eight states from <Ket label="0" /> (<Ket label="000" />) to <Ket label="7" /> (<Ket label="111" />), giving 8 circles.
+  In general, \(n\) qubits require {String.raw`\(2^n\)`} circles.
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  Classical bits also double their state count with each bit, but as we will see in <a href={href('multi_qubit_superposition', 'en')}>Superposition</a>, qubits can be in a superposition of all {String.raw`\(2^n\)`} states at once.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How many circles appear in the state vector display of 3 qubits?"
+    answer="8 circles (2³ = 8 states, |0⟩ through |7⟩)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many circles appear for 4 qubits?"
+    answer="16 circles (2⁴ = 16 states, |0⟩ through |15⟩)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the binary ket |101⟩ written in decimal?"
+    answer="|5⟩ (4 + 0 + 1 = 5)."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="In Qni, the top circuit wire (bit 1) corresponds to the {rightmost (least significant)} binary digit."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .circle-row {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+</style>

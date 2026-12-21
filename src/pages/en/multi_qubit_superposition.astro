@@ -1,0 +1,105 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Superposition" description="Superposition across multiple qubits" section="Multiple Qubits" locale="en" hasMath hasCircuit>
+
+<p>
+  Just like a single qubit, the 8 circles from the <a href={href('multi_qubit_circle_notation', 'en')}>previous section</a> can form superpositions.
+  Here we look at three 3-qubit examples.
+</p>
+
+<p>
+  In the first state, <Ket label="2" /> (binary <code>010</code>, <code>X</code> on bit 2) has 100% probability, so measuring all 3 qubits always returns <Ket label="2" />—this is not a superposition.
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[1,\"X\",1],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  Next, <Ket label="0" />, <Ket label="2" />, <Ket label="4" />, and <Ket label="6" /> each have 25% probability (amplitude 0.5).
+  Click the step right before <code>Measure</code> to see this superposition, and click Run to sample each outcome with probability 1/4.
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.5" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[1,\"H\",\"H\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  Finally, each of the 8 circles can have both a different probability and a different phase, while the probabilities always sum to 100%.
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 + 0.07322i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  Each basis-state amplitude carries its own magnitude and phase<Sidenote id="multi_qubit_superposition-note-1" numbered>See <a href={href('phase', 'en')}>Phase</a> for what phase means and how it is used.</Sidenote>, so every circle can have an independent phase while all probabilities add up to 100%.
+</p>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"Rx(π_2)\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In any 3-qubit superposition, what do the 8 probabilities of |0⟩ through |7⟩ always sum to?"
+    answer="100% (1)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If a basis state in a multi-qubit superposition has amplitude 0.5, what is its measurement probability?"
+    answer="25% (0.5² = 0.25)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Does rotating the phases of circles change the probabilities of an immediate measurement of all qubits?"
+    answer="No—measurement probabilities depend only on amplitude magnitudes squared."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Applying H to bits 2 and 3 of |000⟩ creates an equal 25% superposition of the even states {|0⟩, |2⟩, |4⟩, |6⟩}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .circle-row {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+</style>

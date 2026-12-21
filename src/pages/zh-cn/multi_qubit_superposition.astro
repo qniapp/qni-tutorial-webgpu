@@ -1,0 +1,96 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="叠加态" description="多量子比特的叠加态" section="多量子比特" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  与单量子比特一样，<a href={href('multi_qubit_circle_notation', 'zh-cn')}>上一节</a>看到的 8 个圆也可以形成叠加态。
+  本节通过 3 个三量子比特示例观察叠加态的特征。
+</p>
+
+<p>
+  第一个例子中 <Ket label="2" />（二进制 <code>010</code>，第 2 比特施加 <code>X</code>）的概率为 100%，测量全部 3 个比特必得 <Ket label="2" />，这不是叠加态。
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[1,\"X\",1],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  第二个例子中，<Ket label="0" />, <Ket label="2" />, <Ket label="4" />, <Ket label="6" /> 各占 25% 概率（振幅 0.5）。
+  点击 <code>Measure</code> 前一步可看到该叠加态，点击运行按钮则会以各 1/4 的概率随机采样。
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.5" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{生成叠加态\"],[1,\"H\",\"H\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  最后一个例子中，8 个圆的概率与相位各不相同，但所有概率之和仍恒为 100%。
+</p>
+
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 + 0.07322i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+</div>
+
+<p>
+  每个基态振幅都有各自的大小和相位<Sidenote id="multi_qubit_superposition-note-1" numbered>相位的含义与作用请参阅《<a href={href('phase', 'zh-cn')}>相位</a>》。</Sidenote>；在总概率为 100% 的约束下，各圆的相位彼此独立。
+</p>
+
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{生成叠加态\"],[\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"Rx(π_2)\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在任意 3 量子比特叠加态中，|0⟩〜|7⟩ 这 8 个状态的测量概率之和是多少？"
+    answer="恒为 100%（1）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在多量子比特叠加态中，某个圆的振幅为 0.5 时，测得该状态的概率是多少？"
+    answer="25%（0.5² = 0.25）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="改变各圆的相位后立刻测量全部量子比特，测量概率会改变吗？"
+    answer="不会（测量概率只由振幅模的平方决定）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="对 |000⟩ 的第 2、3 比特施加 H 门，会得到偶数态 {|0⟩, |2⟩, |4⟩, |6⟩} 各 25% 的叠加态。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .circle-row { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+</style>

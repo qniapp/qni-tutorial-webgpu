@@ -81,7 +81,7 @@ test('QKD chapter language switcher, hreflang, and prev/next navigation work', a
 
   await page.goto(pageUrl('en', 'bb84_circuit'), { waitUntil: 'load' })
   await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/bb84_protocol/`)
-  await expect(page.locator('.page-footer-next')).toHaveCount(0)
+  await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/en/multi_qubit_circle_notation/`)
 })
 
 test('QKD cards, tables, and figures fit within the prose column and load Orbit script', async ({ page }) => {
