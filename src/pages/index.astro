@@ -4,7 +4,39 @@ import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
 import QuantumBitExplorer from '../components/QuantumBitExplorer.astro'
 import CapacitorBitExplorer from '../components/CapacitorBitExplorer.astro'
+import { buildQniAppUrl, QNI_APP_BASE_URL } from '../components/qni-webgpu-app-url'
 const base = import.meta.env.BASE_URL
+const groverCircuit = JSON.stringify({
+  cols: [
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['H', 1, 1, 1, 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    [1, 'Rx(0)', 1, 'Rx(0)', 'Rx(0)', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+    ['•', '•', '•', '•', '•', '•'],
+    [1, 'X', 'X', 'X', 'X', 1],
+    ['X', 1, 1, 1, 1, 'X'],
+    ['H', 1, 1, 1, 1, 'H'],
+    [1, 'H', 'H', 'H', 'H', 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 1, 1],
+    [1, 1, 1, 1, 'H', 'H'],
+    [1, 1, 1, 1, 'X', 'X'],
+    ['X', 'X', 'X', 'X', 1, 1],
+    ['•', '•', '•', '•', '•', '•'],
+    ['X', 'Ry(-π/2)', 'Ry(-π/2)', 'X', 'Ry(-π/2)', 'X'],
+    ['H', 1, 1, 'H', 1, 'H'],
+    ['Rx(0)', 1, 1, 'Rx(0)', 1, 'Rx(0)'],
+    ['•', '•', '•', '•', '•', '•'],
+    ['H', 'H', 'H', 'H', 'H', 'H'],
+    ['X', 1, 1, 'X', 1, 1],
+    [1, 'X', 'X', 1, 'X', 'X'],
+  ],
+})
+const groverAppUrl = buildQniAppUrl(groverCircuit)
 ---
 <TutorialLayout title="はじめに" description="実践で学ぶ量子コンピュータプログラミング" section="イントロダクション" hasCircuit>
 
@@ -25,7 +57,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子コンピュータと従来のコンピュータ (<strong>古典コンピュータ</strong>) では、ビットの作り方が違います。従来のコンピュータにおける最も単純なビットは、原理的には<strong>電磁気学に基づいた</strong>コンデンサとして実装できます。<Sidenote id="semiconductor" numbered>現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組みを説明するには量子力学が必要です。</Sidenote>コンデンサに溜まった電荷の量に応じて、ビットの値が 0 か 1 に決まります。
+  量子コンピュータと従来のコンピュータ (<strong>古典コンピュータ</strong>) では、ビットの作り方が違います。従来のコンピュータにおける最も単純なビットは、原理的には<strong>電磁気学に基づいた</strong>コンデンサとして実装できます。<Sidenote id="semiconductor" numbered>現在のコンピュータは、ビットの実装にトランジスタなどの半導体素子を使います。半導体の仕組み自体を説明するには量子力学が必要ですが、計算の原理（ビットの表現や論理演算）は古典物理学（電磁気学）だけで説明できます。</Sidenote>コンデンサに溜まった電荷の量に応じて、ビットの値が 0 か 1 に決まります。
 </p>
 
 <CapacitorBitExplorer />
@@ -43,19 +75,19 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  このアイデアをきっかけに、従来のさまざまな計算を高速化できる、量子コンピュータ向けのアルゴリズム探しが始まりました。そして 1990 年代には、量子探索<Sidenote id="grover" numbered>開発者であるコンピュータ科学者、ラブ・グローバーの名前にちなんで、グローバーのアルゴリズムとしても知られています。Lov
+  このアイデアをきっかけに、従来のさまざまな計算を高速化できる、量子コンピュータ向けのアルゴリズム探しが始まりました。この時点では量子コンピュータの実機はまだ存在しませんでしたが、ハードウェアの完成を待たずに理論とアルゴリズムの開発が先行して進みました。そして 1990 年代には、量子探索<Sidenote id="grover" numbered>開発者であるコンピュータ科学者、ラブ・グローバーの名前にちなんで、グローバーのアルゴリズムとも呼びます。Lov
   K. Grover,
   <a href="https://arxiv.org/abs/quant-ph/9605043" class="italic"
     >A fast quantum mechanical algorithm for database search</a
   >
-  (1996)</Sidenote>と量子因数分解<Sidenote id="shor" numbered>開発者である数学者、ピーター・ショアの名前にちなんで、ショアのアルゴリズムとしても知られています。Peter
+  (1996)</Sidenote>と量子因数分解<Sidenote id="shor" numbered>開発者である数学者、ピーター・ショアの名前にちなんで、ショアのアルゴリズムとも呼びます。Peter
   W. Shor,
   <a href="https://arxiv.org/abs/quant-ph/9508027" class="italic"
     >Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum
     Computer</a
   >
   (1995)</Sidenote>という最も有望で代表的な量子コンピュータアルゴリズムの 2
-  つが開発されました。
+  つが生まれました。
 </p>
 
 <p>
@@ -67,6 +99,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/search_linear.svg`}
     alt="線形探索。絵文字が書かれた 100 万枚のカードを 1 列に並べ、1 枚目から 1 枚ずつ順に見る。探す星のカードは最後の 100 万枚目にあり、最悪 100 万枚すべてを見る。"
   />
+  <figcaption>線形探索</figcaption>
 </figure>
 
 <p>
@@ -78,6 +111,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/search_quantum.svg`}
     alt="量子探索。絵文字が書かれた 100 万枚のカードを 1 つの山に重ね、約 1,000 回の判定で星のカードが山の中からひとりでに浮かび上がる。"
   />
+  <figcaption>量子探索</figcaption>
 </figure>
 
 <p>
@@ -89,10 +123,11 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/public_key_crypto.svg`}
     alt="公開鍵暗号が頼る数百桁の数の因数分解。617 桁の数 (RSA-2048) を、まだ分からない 2 つの数 ? × ? に分ける。"
   />
+  <figcaption>公開鍵暗号が頼る、数百桁の数の因数分解</figcaption>
 </figure>
 
 <p>
-  量子アルゴリズムは最もよく知られた古典的なアルゴリズムよりも桁違いに速くこのタスクを実行できるため、十分な規模の誤り耐性量子コンピュータ<Sidenote id="ftqc" numbered>計算中に生じるエラーをリアルタイムで検出し、訂正しながら動作する量子コンピュータ。現在の実機はまだこの段階には達していません。</Sidenote>が実現すれば、現在広く使われている公開鍵暗号は破られてしまいます。
+  量子アルゴリズムは最もよく知られた古典的なアルゴリズムよりも桁違いに速くこのタスクを実行できるため、十分な規模の誤り耐性量子コンピュータ<Sidenote id="ftqc" numbered>計算中に生じるエラーをリアルタイムで検出し、訂正しながら動作する量子コンピュータ。現在の実機はまだこの段階には達していません。</Sidenote>が実現すれば、現在広く普及している公開鍵暗号を破れます。
 </p>
 
 <figure>
@@ -100,12 +135,13 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/factoring_time.svg`}
     alt="因数分解にかかる計算時間のグラフ。横軸は数の桁数、縦軸は計算時間。最もよく知られた古典的なアルゴリズムの曲線は数百桁に届く前に急に立ち上がり、事実上解けない。量子アルゴリズムの曲線は数百桁でも低いままである。"
   />
+  <figcaption>因数分解にかかる計算時間</figcaption>
 </figure>
 
-<h2>なぜ難しいと思われているか</h2>
+<h2>なぜ難しく感じるのか</h2>
 
 <p>
-  有望なアルゴリズムはありますが、今の量子コンピュータはまだ安定して長い計算をこなせません。実機では計算中にエラーが発生し、計算が長くなるほどエラーが積み重なってしまいます。このため、現在の実機で安定して実行できるのはごく小規模なプログラムに限られます。
+  有望なアルゴリズムはありますが、今の量子コンピュータはまだ安定して長い計算をこなせません。実機では計算中にエラーが発生し、計算が長くなるほどエラーが積み重なってしまいます。このため、現在の実機ではごく小規模なプログラムしか安定して動かせません。
 </p>
 
 <p>
@@ -129,33 +165,36 @@ const base = import.meta.env.BASE_URL
 <p>
   学んだことは Qni でその場ですぐ試せます。このチュートリアルでは、私たちが開発するオープンソースの量子コンピュータシミュレータ
   Qni (キューニ)<Sidenote id="qni">
-  <img
-    src={`${base}images/introduction/qni_screenshot_grover.png`}
-    class="my-2 border border-neutral-300"
-  />
-  Qni は量子プログラミング環境を提供する Web サービスです。<a href="https://qniapp.net/"
-    >https://qniapp.net</a
+  <a href={groverAppUrl} target="_blank" rel="noopener noreferrer" aria-label="Qni でこのグローバー探索回路を開く">
+    <img
+      src={`${base}images/introduction/qni_screenshot_grover.png`}
+      alt="Qni 上の 6 量子ビット・グローバー探索回路（クリックして Qni で開く）"
+      class="my-2 border border-neutral-300"
+    />
+  </a>
+  Qni は量子プログラミング環境を提供する Web サービスです。<a href={QNI_APP_BASE_URL} target="_blank" rel="noopener noreferrer"
+    >Qni</a
   >
-  で誰でも無料で利用できます。</Sidenote> を、下の例のようにあちこちに用意しています。下の Qni でも実験できます。ドラッグアンドドロップで量子プログラムを好きにいじってみましょう。
+  で誰でも無料で利用できます（上の画像をクリックするとこの回路を Qni で開けます）。</Sidenote> を、下の例のようにあちこちに用意しています。下の Qni でも実験できます。ドラッグアンドドロップで量子プログラムを好きにいじってみましょう。
 </p>
 
 <qni-webgpu-circuit selected-step="2" max-wire-count="2" palette={"[\"H\",\"•\",\"X\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{量子もつれ\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"Measure\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
   Qni
-  を使えば、シミュレータ上であれこれ実験を重ねることで、量子コンピュータプログラミングの直感的感覚を養うことができます。操作結果はリアルタイムに表示されるので、実機を使った演習よりもずっと効率的であり、教育的でもあります。将来、より高度な量子アルゴリズムや量子情報といった専門分野を勉強する際にも、Qni
+  を使えば、シミュレータ上であれこれ実験を重ねることで、量子コンピュータプログラミングの直感的感覚を養うことができます。操作すると結果がリアルタイムに変わるため、実機を使った演習よりもずっと効率的であり、教育的でもあります。将来、より高度な量子アルゴリズムや量子情報といった専門分野を勉強する際にも、Qni
   は電卓がわりにも使えます。
 </p>
 
 <h3>クイズで定着する</h3>
 
 <p>
-  チュートリアルのもう一つの特長は、チュートリアル中に確認クイズ<Sidenote id="index-note-5" numbered>Andy Matuschak
+  チュートリアルのもう一つの特長は、各記事の末尾に確認クイズ<Sidenote id="index-note-5" numbered>Andy Matuschak
   氏によるオープンソースの無料学習ツール
   <a href="https://withorbit.com/">Orbit</a> を利用しています。クイズ機能を利用する場合は
   <a href="https://withorbit.com/terms">Orbit の利用規約及びプライバシー・ポリシー</a
-  >を確認してください。</Sidenote>が埋め込まれていることです。クイズではそれぞれの記事のポイントを一問一答形式で出題します。一度解いたクイズは忘却曲線に沿った適切なタイミング (数時間から数日、数ヶ月、時には数年後!)
-  で復習クイズとして再び出題されます。これによって、読者は比較的少ない労力で学んだことを深く内面化できる仕組みになっています。もちろん、クイズに答えずにこのチュートリアルを読み進めることもできますが、ぜひ試してみてください。
+  >を確認してください。</Sidenote>を用意していることです。クイズではそれぞれの記事のポイントを一問一答形式で出題します。一度解いた問題は、忘却曲線に沿った適切なタイミング (数時間から数日、数ヶ月、時には数年後!)
+  で Orbit が復習クイズとして再び出題します。これによって、読者は比較的少ない労力で学んだことを深く内面化できます。もちろん、クイズに答えずにこのチュートリアルを読み進めることもできますが、ぜひ試してみてください。
 </p>
 
 <h2>クイズ</h2>

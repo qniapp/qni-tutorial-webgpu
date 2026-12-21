@@ -131,7 +131,7 @@ function genSearchLinear(t) {
   ${cardIcon(ic, x + 13, 146)}`
   }).join('\n')
 
-  return wrapSvg(334, 294, `
+  return wrapSvg(268, 236, `
   <text x="60" y="50" fill="#205EA6" font-family="${SANS}" font-size="16" font-weight="500">${esc(t.target)}</text>
   <rect x="208" y="24" width="26" height="36" rx="3" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
   ${starPath(221, 42, 8)}
@@ -149,9 +149,7 @@ ${rightCards}
   <text x="436" y="188" text-anchor="end" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="500">${esc(t.last)}</text>
 
   <path d="M60 210V217H436V210" stroke="#205EA6" stroke-width="1.1" />
-  <text x="248" y="243" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14.5" font-weight="500">${esc(t.worst)}</text>
-
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="17" font-weight="700">${esc(t.title)}</text>`)
+  <text x="248" y="243" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14.5" font-weight="500">${esc(t.worst)}</text>`)
 }
 
 // 2. search_quantum
@@ -167,7 +165,7 @@ function genSearchQuantum(t) {
     return `  <rect x="${x}" y="${y}" width="52" height="72" rx="4" fill="#FFFCF0" stroke="#205EA6" stroke-width="1.2" />`
   }).join('\n')
 
-  return wrapSvg(334, 294, `
+  return wrapSvg(276, 244, `
   <text x="60" y="50" fill="#205EA6" font-family="${SANS}" font-size="16" font-weight="500">${esc(t.target)}</text>
   <rect x="208" y="24" width="26" height="36" rx="3" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.8" />
   ${starPath(221, 42, 8)}
@@ -182,14 +180,12 @@ ${frontCards}
 
   <text x="174" y="136" fill="#100F0F" font-family="${SANS}" font-size="14.5" font-weight="500">${esc(t.pops)}</text>
   <line x1="184" y1="220" x2="198" y2="220" stroke="#205EA6" stroke-width="1.2" />
-  <text x="205" y="225" fill="#205EA6" font-family="${SANS}" font-size="15" font-weight="500">${esc(t.deck)}</text>
-
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="17" font-weight="700">${esc(t.title)}</text>`)
+  <text x="205" y="225" fill="#205EA6" font-family="${SANS}" font-size="15" font-weight="500">${esc(t.deck)}</text>`)
 }
 
 // 3. public_key_crypto
 function genPublicKeyCrypto(t) {
-  return wrapSvg(334, 294, `
+  return wrapSvg(276, 244, `
   <text x="60" y="42" fill="#205EA6" font-family="${SANS}" font-size="15" font-weight="500">${esc(t.topLabel)}</text>
   <rect x="60" y="51" width="380" height="123" rx="2" fill="#DDE7EC" stroke="#205EA6" stroke-width="1.4" />
   <text x="250" y="74" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="11.2">25195908475657893494027183240048398571429282126204</text>
@@ -208,14 +204,12 @@ function genPublicKeyCrypto(t) {
   <text x="150" y="242" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="18" font-weight="600">?</text>
   <text x="250" y="242" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="17" font-weight="500">×</text>
   <rect x="290" y="216" width="120" height="40" rx="2" fill="#B6D3E6" stroke="#205EA6" stroke-width="1.4" />
-  <text x="350" y="242" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="18" font-weight="600">?</text>
-
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="16" font-weight="700">${esc(t.title)}</text>`)
+  <text x="350" y="242" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="18" font-weight="600">?</text>`)
 }
 
 // 4. factoring_time
 function genFactoringTime(t) {
-  return wrapSvg(334, 294, `
+  return wrapSvg(280, 248, `
   <rect x="330" y="48" width="110" height="190" fill="#DDE7EC" />
   <line x1="50" y1="238" x2="50" y2="28" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
   <line x1="50" y1="238" x2="452" y2="238" stroke="#205EA6" stroke-width="1.5" marker-end="url(#arrow-blue)" />
@@ -231,9 +225,7 @@ function genFactoringTime(t) {
   <text x="440" y="168" text-anchor="end" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="500">${esc(t.quantum)}</text>
 
   <text x="252" y="261" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="500">${esc(t.xAxis)}</text>
-  <text x="385" y="261" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="500">${esc(t.hundreds)}</text>
-
-  <text x="250" y="302" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="16.5" font-weight="700">${esc(t.title)}</text>`)
+  <text x="385" y="261" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="500">${esc(t.hundreds)}</text>`)
 }
 
 // 5. qpu_cpu_roles
