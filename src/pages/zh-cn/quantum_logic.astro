@@ -1,0 +1,221 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="量子逻辑门" description="AND 与 OR 等布尔逻辑运算的量子版本" section="逻辑运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  就像经典电路由 AND 和 OR 等逻辑门搭成一样，量子电路也可以构造布尔逻辑运算。
+  本节逐一介绍与经典逻辑门对应的量子逻辑门。
+</p>
+
+<h2>量子逻辑 NOT</h2>
+
+<p>
+  首先是逻辑 NOT 的量子版本，记作 <code>a = NOT a</code>（编程中常写作 <code>a = !a</code>），只需直接对量子比特 <code>a</code> 施加一个 <x-gate></x-gate> 门。
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 NOT 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\"],[\"{a = NOT a\"],[\"X\"],[\"}\"],[\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>量子逻辑 AND</h2>
+
+<p>
+  量子逻辑 AND 接收输入量子比特 <code>a</code>、<code>b</code>，并将 <code>a AND b</code> 的结果写入初始化为 <Ket label="0" /> 的输出量子比特 <code>c</code>。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>c = a AND b</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>因为只有在 <code>a</code> 和 <code>b</code> 同时为 1 时 <code>c</code> 才变为 1，所以只需 1 个 CCNOT（托佛利）门即可实现：</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 AND 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = a AND b\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>量子逻辑 XOR</h2>
+
+<p>
+  逻辑 XOR 在 <code>a</code> 和 <code>b</code> 恰好有一个为 1 时输出 1。
+  量子版本写作 <code>b = a XOR b</code>，只需 1 个 CNOT 门即可表示。
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 XOR 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{b = a XOR b\"],[\"•\",\"X\"],[\"}\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  顺带一提，XOR 本质上是模 2 加法，即 <code>a + b</code> 除以 2 的余数（异或）。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>a + b</th>
+        <th>a XOR b（a + b 除以 2 的余数）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><td>1</td><td>1</td><td>2</td><td>0</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  NOT 门 <x-gate></x-gate> 的符号之所以用“+”，正是因为 CNOT 的目标比特执行的正是 <strong>XOR（模 2 加法）</strong>。
+</p>
+
+<h2>量子逻辑 NAND</h2>
+
+<p>
+  逻辑 NAND（NOT + AND）仅在两个输入都为 1 时输出 0，其余情况输出 1。
+  在量子逻辑 AND 电路后面再加一个 <x-gate></x-gate> 即可实现 <code>c = NOT(a AND b)</code>。
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 NAND 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = NOT(a AND b)\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>量子逻辑 OR</h2>
+
+<p>
+  量子逻辑 OR 接收输入量子比特 <code>a</code>、<code>b</code>，并将 <code>a OR b</code> 写入初始化为 <Ket label="0" /> 的输出量子比特 <code>c</code>，实现稍复杂一些：
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 OR 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  之所以这样构造，是因为利用德摩根定律可以把 OR 改写成 NAND 和 NOT：
+</p>
+
+<div class="flex justify-center md:mr-auto md:w-7/12">a OR b = (NOT a) NAND (NOT b)</div>
+
+<p>也就是说，OR 可以分解为先对 <code>a</code>、<code>b</code> 取反，再做 NAND，最后把 <code>a</code>、<code>b</code> 还原：</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[1,1,\"|0>\"],[\"{NOT a,b\"],[\"X\",\"X\"],[\"}\"],[1],[\"{NAND\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1],[\"{反计算\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  注意最后一步再次对 <code>a</code>、<code>b</code> 施加 <x-gate></x-gate>（<a href={href('uncompute', 'zh-cn')}>反计算</a>）：<code>c = a OR b</code> 不应改写输入，因此需要撤销最初的 NOT 操作以还原输入。
+</p>
+
+<h2>量子逻辑 NOR</h2>
+
+<p>
+  逻辑 NOR（NOT + OR）计算 <code>c = NOT(a OR b)</code>，只需在量子逻辑 OR 后面再接一个 <x-gate></x-gate>：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\",\"X\"],[\"}\"],[1],[\"{NOT c\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  输出比特 <code>c</code> 上相邻的两个 <x-gate></x-gate> 相互抵消，于是得到更简洁的 NOR 电路：
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      替换 <write-gate data-value="0"></write-gate> 和 <write-gate data-value="1"></write-gate>，确认量子逻辑 NOR 的行为。
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a NOR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>小结</h2>
+
+<p>
+  量子逻辑门在可逆量子电路中实现了 AND、OR 等布尔运算。
+  与经典数字电路最大的区别在于，它们直接以叠加态振幅作为输入，并将运算结果同样输出到振幅中。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子逻辑 AND（c = a AND b，c 初始化为 |0⟩）可以用哪一个量子门实现?"
+    answer="CCNOT 门（托佛利门）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子逻辑 XOR（b = a XOR b）可以用哪一个量子门实现?"
+    answer="CNOT 门（控制比特为 a，目标比特为 b）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="利用德摩根定律，量子逻辑 OR 可拆解为 NOT 与 NAND：a OR b = {(NOT a) NAND (NOT b)}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么量子逻辑 NOR（NOT(a OR b)）比 OR 少用 1 个 X 门?"
+    answer="因为 OR 末尾对 c 施加的 X 门与 NOT 的 X 门相互抵消了。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; }
+  .flex { display:flex; } .justify-center { justify-content:center; }
+  .my-0 { margin-block:0; } .px-4 { padding-inline:16px; }
+  [class~='!w-full'] { width:100%; } [class~='!pb-0'] { padding-bottom:0; }
+  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

@@ -1,0 +1,670 @@
+---
+import minusSvg from '../../assets/cpu-minus.svg?raw'
+import arrowSvg from '../../assets/cpu-arrow-right.svg?raw'
+import AmplificationIllustration from '../../components/AmplificationIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Phase Logic" description="Writing Boolean logic results into quantum phase instead of amplitude magnitude" section="Logic Operations" locale="en" hasMath hasCircuit>
+
+<p>
+  Phase logic encodes the output of a Boolean operation into quantum phase rather than amplitude magnitude.
+  It takes amplitudes as input and flips <strong>only</strong> the phase of states that satisfy the condition.
+</p>
+
+<h2>Phase Marking and Amplitude Amplification</h2>
+
+<p>
+  Although <measurement-gate></measurement-gate> cannot observe phase directly, quantum algorithms can exploit phase information.
+  For example, <strong>amplitude amplification</strong> (introduced later) relies on phase logic to "mark" target states by rotating their phase by π, then converts those phase differences into amplitude differences—boosting the probability of marked states while suppressing all others so <measurement-gate></measurement-gate> can read them out.
+</p>
+
+<figure>
+  <AmplificationIllustration locale="en" />
+</figure>
+
+<h2>Phase NOT (pNOT)</h2>
+
+<p>
+  Phase NOT flips the phase of <Ket label="0" /> for a 1-qubit input, because <code>NOT 0 = 1</code> (true).
+  Below are the effects of pNOT on <Ket label="0" />, <Ket label="1" />, and a superposition<Sidenote id="phase_prefix_p" numbered>We write pNOT with a leading "p" (for phase) to distinguish it from regular logical NOT, and similarly pAND, pOR, and so on.</Sidenote>:
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOT</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-1" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOT</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.70711" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.70711" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOT</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.70711" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.70711" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>
+  The pNOT circuit combines <x-gate></x-gate> and <phase-gate></phase-gate>:
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\"],[\"{pNOT\"],[\"X\"],[\"P(π)\"],[\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Phase AND (pAND)</h2>
+
+<p>
+  Phase AND takes two input qubits <code>a</code> and <code>b</code> and flips the phase of <Ket label="3" />, since <code>a AND b = 1</code> only when both <code>a</code> and <code>b</code> are 1 (decimal 3).
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="3" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="3" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>
+  A pAND circuit is just a single CPHASE<Sidenote id="cphase" numbered>A conditional π-rotation <phase-gate></phase-gate>, abbreviated as two connected <control-gate></control-gate> dots. See <a href={href('cphase', 'en')}>CPHASE Gate</a>.</Sidenote> gate:
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{pAND\"],[\"•\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Phase OR (pOR)</h2>
+
+<p>
+  Phase OR takes two input qubits <code>a</code> and <code>b</code> and flips the phases of <Ket label="1" />, <Ket label="2" />, and <Ket label="3" /> (binary <code>01</code>, <code>10</code>, <code>11</code>, where <code>a OR b = 1</code>).
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="3" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="3" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>
+  The pOR circuit combines π-rotation <phase-gate></phase-gate> gates with CPHASE:
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{pOR\"],[\"P(π)\"],[\"•\",\"•\"],[1,\"P(π)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Phase NAND (pNAND)</h2>
+
+<p>
+  Phase NAND flips the phases of <Ket label="0" />, <Ket label="1" />, and <Ket label="2" />, where <code>a NAND b = 1</code>.
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-1" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNAND</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.5" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>The pNAND circuit is built as follows:</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{pNAND\"],[\"X\",\"X\"],[\"P(π)\"],[\"•\",\"•\"],[1,\"P(π)\"],[\"X\",\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Phase NOR (pNOR)</h2>
+
+<p>
+  Phase NOR flips the phase of <Ket label="0" /> only, since NOR is the negation of OR.
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-1" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pNOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.5" data-ket="0" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>The pNOR circuit is built as follows:</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{pNOR\"],[\"X\",\"X\"],[\"•\",\"•\"],[\"X\",\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Phase XOR (pXOR)</h2>
+
+<p>
+  Phase XOR takes two input qubits <code>a</code> and <code>b</code> and flips the phases of <Ket label="1" /> and <Ket label="2" />, where <code>a XOR b = 1</code>.
+</p>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pXOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pXOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pXOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-1" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pXOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<fit-content><div class="my-5 flex flex-row justify-center overflow-x-auto md:w-7/12" data-fit-content>
+  <div class="mt-4 mb-2 flex flex-row items-center space-x-1">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-row items-center">
+      <span class="diagram-arrow size-4" set:html={minusSvg}></span>
+      <span class="whitespace-nowrap rounded bg-emerald-500 p-2 text-xs text-white">pXOR</span>
+      <span class="diagram-arrow size-4" set:html={arrowSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="1" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.5" data-ket="2" data-size="lg" class="magnitude-lime" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div></fit-content>
+
+<p>
+  Unlike the other phase logic gates, pXOR uses a scratch qubit <code>c</code> that is <a href={href('uncompute', 'en')}>uncomputed</a> back to <Ket label="0" /> afterward:
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={'["|0>","|1>","H"]'} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{pXOR\"],[1,1,\"|0>\"],[1,1,\"X\"],[1,1,\"H\"],[\"•\",1,\"X\"],[1,\"•\",\"X\"],[1,1,\"H\"],[1,1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Summary</h2>
+
+<p>
+  Phase logic gates read amplitudes as input and mark satisfying states by flipping their phase without changing their magnitude.
+  Encoding results in phase sets the stage for amplitude amplification, which boosts the marked states so <measurement-gate></measurement-gate> can read out the answer.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What does a phase logic gate (pNOT, pAND, pOR, etc.) change for states that satisfy the condition?"
+    answer="It leaves amplitude magnitudes unchanged and rotates only their phase by π (sign flip)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which single gate implements phase AND (pAND)?"
+    answer="CPHASE(π) (the CZ gate, drawn as two connected control dots)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="For a 1-qubit input, does pNOT flip the phase of |0⟩ or |1⟩?"
+    answer="|0⟩, because NOT 0 = 1 (true)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which basis state of 2 qubits (|0⟩–|3⟩) has its phase flipped by phase NOR (pNOR)?"
+    answer="Only |0⟩, because a NOR b = 1 only when a = 0 and b = 0."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script>import "../../components/fit-content"</script>
+</TutorialLayout>
+<style>
+  /* Center the complete fitted diagram, not its already shrink-wrapped row.
+     Keep scaling on narrow screens and leave interactive explorers alone. */
+  fit-content > :global(.fitted-content) { margin-inline:auto; padding-right:0; }
+  @media(min-width:640px) { fit-content { width:var(--prose-width); } }
+  .my-5[data-fit-content] { width:max-content!important; }
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
+  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
+  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
+  .h-12 { height:48px; } .w-12 { width:48px; } .h-12 :global(svg) { width:100%; height:100%; }
+  .text-purple-500 { color:#A855F7; } .font-bold { font-weight:700; }
+  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
+  .h-8 :global(svg) { width:100%; height:100%; }
+  .relative.h-8 :global(x-gate.qpu-operation-sm), .relative :global(measurement-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
+  .items-center > :global(phase-gate) { font-size:32px; }
+  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
+  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
+  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
+  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
+  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
+  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
+  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
+  .whitespace-nowrap { white-space:nowrap; }
+  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
+  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
+  .items-center :global(quantum-circuit) { margin-block:20px; }
+  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
+  .overflow-auto, .overflow-x-auto { overflow:visible; }
+  .list-decimal { list-style-type:decimal; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

@@ -1,0 +1,87 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="垃圾比特与反计算" description="残留的中间工作比特为何会破坏量子干涉以及如何还原" section="算术运算" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('multiplication_circuit', 'zh-cn')}>上一节</a>中，我们用逆电路把临时比特 <code>tmp</code> 还原回了 <Ket label="0" />。
+  本节正式定义清理中间工作比特（<strong>垃圾比特</strong>）的<strong>反计算</strong>，并确认它为何对保护量子干涉不可或缺。
+</p>
+
+<h2>什么是反计算（用逆运算清除垃圾）</h2>
+
+<p>
+  量子电路中用完却未清理的临时比特（工作比特）称为<strong>垃圾比特</strong>。
+  在取出所需结果或将其写入相位之后，像《<a href={href('disentangle', 'zh-cn')}>解开纠缠</a>》那样将中间计算用过的门按<strong>逆序执行其逆运算</strong>，使临时比特回到 <Ket label="0" /> 的操作称为<strong>反计算</strong>（uncompute）。
+</p>
+
+<p>
+  就像底层编程里与 <code>malloc()</code> 配对的 <code>free()</code> 一样，量子电路没有垃圾回收，必须显式释放临时比特以便复用。
+  但比起复用比特，反计算还有更核心的原因。
+</p>
+
+<h2>为何残留垃圾比特会破坏干涉</h2>
+
+<p>
+  在经典程序里，用完的临时变量留在内存中不会影响计算结果。
+  但在量子计算中，只要输入处于叠加态，写入了中间结果的临时比特就会<strong>与输入比特发生纠缠</strong>（见《<a href={href('entangled_state', 'zh-cn')}>不可分解的状态</a>》）。
+</p>
+
+<p>
+  例如对 <Ket label="0" /> 施加 <h-gate></h-gate> 制造叠加态，再用 CNOT 将值复制到下方的临时比特。
+  如果放任临时比特不管，直接对上方比特施加第 2 个 <h-gate></h-gate>，由于临时比特记录了“原本是 0 还是 1”，会产生<strong>与中途测量相同的效果</strong>，导致<a href={href('quantum_interference', 'zh-cn')}>量子干涉</a>消失。
+</p>
+
+<ul>
+  <li>保留垃圾比特：与输入保持纠缠，后续步骤无法发生干涉。</li>
+  <li>执行反计算后：临时比特回到 <Ket label="0" />，纠缠解除，量子干涉完全恢复。</li>
+</ul>
+
+<h2>动手体验</h2>
+
+<p>
+  下面的 2 量子比特电路中，上方导线是输入比特，下方导线是临时比特（垃圾比特）。
+  中间连续的两个 CNOT 中，第 1 个表示“写入中间结果”，第 2 个表示“反计算（倒回）”。
+</p>
+
+<ul>
+  <li>先直接查看最后一步：确认临时比特回到 <Ket label="0" />，上方比特以 100% 回到 <Ket label="0" />（干涉恢复）。</li>
+  <li>删掉第 2 个 CNOT（反计算）让垃圾残留：确认上方比特变成 50% / 50%，干涉被破坏。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  在下一章《<a href={href('quantum_logic', 'zh-cn')}>逻辑运算</a>》及后续量子算法中，你都会反复看到将临时比特干净还原为 <Ket label="0" /> 的反计算步骤。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="如果在量子电路中不清理存放中间结果的临时比特（垃圾比特），会发生什么?"
+    answer="它会持续与输入比特纠缠，产生类似中途测量的效果，从而破坏量子干涉。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="将中间计算用过的量子门按逆序执行其逆运算，使临时比特回到 |0⟩ 并解除纠缠的操作称为{反计算（uncompute）}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="除了复用临时比特之外，量子算法必须执行反计算的核心原因是什么?"
+    answer="为了解开临时比特与输入比特之间的纠缠，使后续量子门能正确发生量子干涉。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 H → CNOT（写入垃圾）→ H 电路中，在第 2 个 H 之前加入哪一个门即可恢复干涉?"
+    answer="再加入一个相同的 CNOT 门，将垃圾比特还原回 |0⟩（执行反计算）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

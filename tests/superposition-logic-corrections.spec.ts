@@ -25,7 +25,7 @@ for(const width of [390,1440]) test(`approved superposition logic wording only a
   expect(text).toContain('答は4,5,7')
   expect(text).toContain('3ビットなら入力は8通り')
   expect(text).toContain('NOTはb自身を反転するだけで済みますが、ORとAND演算にはそれぞれ出力用のビットが必要なので、aOR(NOTb)の結果をd(ビット4),dANDcの結果をe(ビット5)に出力しています。')
-  expect(text).toContain('また、最後に結果e以外のビット(a,b,c,d)をアンコンピューテーションで戻しておきます。')
+  expect(text).toContain('また、最後に結果e以外のビット(a,b,c,d)をアンコンピュートで戻しておきます。')
   expect(await page.locator('main table th').allTextContents()).toEqual(['a','b','c','(a OR (NOT b)) AND c'])
   expect(await page.locator('main table tbody tr').evaluateAll(rows=>rows.map(r=>Array.from(r.querySelectorAll('td'),td=>td.textContent)))).toEqual([
     ['0','0','0','0'],['0','0','1','1'],['0','1','0','0'],['0','1','1','0'],['1','0','0','0'],['1','0','1','1'],['1','1','0','0'],['1','1','1','1'],

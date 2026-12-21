@@ -1,0 +1,107 @@
+---
+import LogicResultIllustration from '../../components/LogicResultIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="叠加态上的逻辑运算" description="在叠加态上并行计算逻辑式并将结果输出到振幅" section="逻辑运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  本节组合量子逻辑门，构建在叠加态上一次性计算布尔逻辑式的电路。
+  同时确认将结果直接写入振幅时，通过测量读出答案所面临的瓶颈。
+</p>
+
+<h2>逻辑式与真值表</h2>
+
+<p>
+  我们取 3 个输入比特 <code>a</code>、<code>b</code>、<code>c</code>（分别对应第 1、2、3 量子比特）的均匀叠加态，计算逻辑式 <code>(a OR (NOT b)) AND c</code><Sidenote id="logic" numbered>在常见编程语言中可写作 <code>(a || !b) && c</code>。</Sidenote>。
+</p>
+
+<p>
+  为了核对答案，先列出全部 8 种情况的真值表。
+  <code>(a OR (NOT b)) AND c</code> 为 1 的输入是 <code>(0, 0, 1)</code>、<code>(1, 0, 1)</code>、<code>(1, 1, 1)</code>，分别对应 <Ket label="4" />、<Ket label="5" />、<Ket label="7" />，即答案为 4、5、7 三个。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>c</th>
+        <th>(a OR (NOT b)) AND c</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>1</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  用前面学过的量子逻辑门实现 <code>(a OR (NOT b)) AND c</code> 如下：NOT 直接翻转 <code>b</code>，OR 与 AND 各需要 1 个输出比特——<code>d</code>（第 4 比特）保存 <code>a OR (NOT b)</code>，<code>e</code>（第 5 比特）保存 <code>d AND c</code>。
+  最后对除结果 <code>e</code> 之外的比特（<code>a, b, c, d</code>）执行<a href={href('uncompute', 'zh-cn')}>反计算</a>加以还原。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a,b,c=(0,1)\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{b = NOT b\"],[1,\"X\"],[\"}\"],[1],[\"{d = a OR b\"],[\"X\",\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\",1,\"X\"],[\"}\"],[1],[\"{e = c AND d\"],[1,1,\"•\",\"•\",\"X\"],[\"}\"],[1],[\"{反计算\"],[\"X\",\"X\",1,\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\"],[1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  电路执行结果如下。答案比特 <code>e</code>（第 5 比特）为 1 的状态满足 <code>(a OR (NOT b)) AND c</code>，对应下行的 <Ket label="10100" />、<Ket label="10101" />、<Ket label="10111" />；忽略高 2 位 <code>d, e</code>，得到的正是 4、5、7。
+</p>
+
+<figure>
+  <LogicResultIllustration locale="zh-cn" />
+</figure>
+
+<h2>读出答案的难题</h2>
+
+<p>
+  可惜，这样的结果无法高效地从量子计算机中读出。
+  因为正确答案与非答案以相同概率叠加在一起，直接测量时更常测到不满足条件（<code>e = 0</code>）的状态。
+  3 比特只有 8 种输入（各占 12.5%），测几百次还能凑齐 4、5、7；但随着比特数增加，每个答案的概率呈指数级缩小，所需测量次数会急剧膨胀。
+</p>
+
+<p>
+  正如在算术运算中见过的那样，叠加态并行计算只有在能顺利读出答案时才有意义。
+  下一节我们将改造量子逻辑门，把结果输出到便于后续放大的形式。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="对于 3 比特叠加态输入 (a, b, c)，满足 (a OR (NOT b)) AND c = 1 的状态有哪些?"
+    answer="|4⟩（0,0,1）、|5⟩（1,0,1）、|7⟩（1,1,1）三个。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 (a OR (NOT b)) AND c 电路中，为什么 NOT 不需要额外比特，而 OR 和 AND 需要输出比特 d、e?"
+    answer="NOT 可以直接在 b 上可逆翻转，而二输入的 OR 与 AND 需要输出比特才能保持可逆性。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="将布尔逻辑式的结果写入结果比特 e 后，为什么直接测量无法高效读出答案?"
+    answer="因为答案与非答案的概率相同，随着比特数增加，每个答案的概率呈指数级下降。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="为了从叠加态并行计算中高效读出答案，需要将结果写入{相位}而非振幅大小。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-block:20px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

@@ -1,0 +1,223 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Quantum Logic Gates" description="Quantum versions of Boolean logic gates such as AND and OR" section="Logic Operations" locale="en" hasMath hasCircuit>
+
+<p>
+  Just as classical circuits are built from AND and OR gates, quantum circuits can also implement Boolean logic operations.
+  In this section, we build the quantum counterpart of each basic classical logic gate one by one.
+</p>
+
+<h2>Quantum NOT</h2>
+
+<p>
+  First is the quantum version of logical NOT. Written as <code>a = NOT a</code> (or <code>a = !a</code> in many programming languages), it simply applies an <x-gate></x-gate> gate to qubit <code>a</code>.
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum NOT behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\"],[\"{a = NOT a\"],[\"X\"],[\"}\"],[\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>Quantum AND</h2>
+
+<p>
+  Quantum AND takes input qubits <code>a</code> and <code>b</code> and writes <code>a AND b</code> into an output qubit <code>c</code> initialized to <Ket label="0" />.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>c = a AND b</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Since <code>c</code> becomes 1 only when both <code>a</code> and <code>b</code> are 1, quantum AND is a single CCNOT (Toffoli) gate:</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum AND behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = a AND b\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>Quantum XOR</h2>
+
+<p>
+  Logical XOR outputs 1 when exactly one of <code>a</code> and <code>b</code> is 1.
+  In quantum circuits, <code>b = a XOR b</code> is implemented with a single CNOT gate.
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum XOR behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{b = a XOR b\"],[\"•\",\"X\"],[\"}\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Notice that XOR is also addition modulo 2: the remainder of <code>a + b</code> divided by 2.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>a + b</th>
+        <th>a XOR b ((a + b) mod 2)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><td>1</td><td>1</td><td>2</td><td>0</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  If you ever wondered why the NOT gate <x-gate></x-gate> uses a "+" symbol, it is because a CNOT target performs <strong>modulo-2 addition (XOR)</strong>.
+</p>
+
+<h2>Quantum NAND</h2>
+
+<p>
+  Logical NAND (NOT + AND) outputs 0 only when both inputs are 1, and 1 otherwise.
+  We can implement <code>c = NOT(a AND b)</code> by placing an <x-gate></x-gate> after the quantum AND circuit.
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum NAND behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = NOT(a AND b)\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>Quantum OR</h2>
+
+<p>
+  Quantum OR takes input qubits <code>a</code> and <code>b</code> and writes <code>a OR b</code> into an output qubit <code>c</code> initialized to <Ket label="0" />.
+  It is slightly more involved:
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum OR behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  This circuit comes from De Morgan's law, rewriting OR in terms of NAND and NOT:
+</p>
+
+<div class="flex justify-center md:mr-auto md:w-7/12">a OR b = (NOT a) NAND (NOT b)</div>
+
+<p>So OR decomposes into inverting <code>a</code> and <code>b</code>, applying NAND, and then restoring <code>a</code> and <code>b</code>:</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[1,1,\"|0>\"],[\"{NOT a,b\"],[\"X\",\"X\"],[\"}\"],[1],[\"{NAND\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1],[\"{Uncompute\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Notice the final step applying <x-gate></x-gate> again to <code>a</code> and <code>b</code> (<a href={href('uncompute', 'en')}>uncomputation</a>).
+  Because <code>c = a OR b</code> must not overwrite the inputs, we reverse the initial NOT on both inputs to restore them.
+</p>
+
+<h2>Quantum NOR</h2>
+
+<p>
+  Logical NOR (NOT + OR) computes <code>c = NOT(a OR b)</code>, which simply appends an <x-gate></x-gate> to quantum OR:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\",\"X\"],[\"}\"],[1],[\"{NOT c\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  The two consecutive <x-gate></x-gate> gates on <code>c</code> cancel out, leaving a simpler NOR circuit:
+</p>
+
+<div class="my-5 border-l-4 border-blue-400 bg-blue-50 p-4 md:mr-auto md:w-7/12">
+  <ul class="my-0 !w-full list-disc px-4 !pb-0">
+    <li>
+      Swap <write-gate data-value="0"></write-gate> and <write-gate data-value="1"></write-gate> to verify how quantum NOR behaves.
+    </li>
+  </ul>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a NOR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>Summary</h2>
+
+<p>
+  Quantum logic gates implement Boolean operations such as AND and OR inside reversible quantum circuits.
+  Unlike classical gates, they operate directly on superpositions of input amplitudes and write their results into output amplitudes.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Which single quantum gate implements quantum AND (c = a AND b, with c initialized to |0⟩)?"
+    answer="A CCNOT (Toffoli) gate."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which single quantum gate implements quantum XOR (b = a XOR b)?"
+    answer="A CNOT gate with control a and target b."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="By De Morgan's law, quantum OR can be decomposed into NOT and NAND as a OR b = {(NOT a) NAND (NOT b)}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does quantum NOR (NOT(a OR b)) need one fewer X gate than quantum OR?"
+    answer="Because the trailing X gate of OR and the X gate for NOT cancel each other out."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; }
+  .flex { display:flex; } .justify-center { justify-content:center; }
+  .my-0 { margin-block:0; } .px-4 { padding-inline:16px; }
+  [class~='!w-full'] { width:100%; } [class~='!pb-0'] { padding-bottom:0; }
+  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

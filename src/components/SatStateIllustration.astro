@@ -1,27 +1,78 @@
-<section data-sat-states data-original-image aria-label="SAT回路の最終状態。14量子ビット、16384状態">
+---
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+
+const labels: Record<Locale, { sectionAria: string; label: string; rangeAria: string; template: string }> = {
+  ja: {
+    sectionAria: 'SAT回路の最終状態。14量子ビット、16384状態',
+    label: '表示する状態',
+    rangeAria: '32状態ごとの表示範囲',
+    template: '{start}〜{end} / 16384状態',
+  },
+  en: {
+    sectionAria: 'Final state of the SAT circuit: 14 qubits, 16,384 states',
+    label: 'Visible states',
+    rangeAria: 'Display range in blocks of 32 states',
+    template: '{start}–{end} / 16,384 states',
+  },
+  'zh-cn': {
+    sectionAria: 'SAT 电路的最终状态：14 量子比特，16384 个状态',
+    label: '显示的状态',
+    rangeAria: '每 32 个状态的显示范围',
+    template: '{start}〜{end} / 16384 状态',
+  },
+}
+
+const t = labels[locale]
+const initialOutput = t.template.replace('{start}', '0').replace('{end}', '31')
+---
+<section data-sat-states data-original-image data-template={t.template} aria-label={t.sectionAria}>
   <div class="states">
-    {Array.from({length:32},(_,i)=><qubit-circle data-amplitude={i<16?(i===8?'-0.25':'0.25'):'0'} data-ket={String(i)} data-size="base" data-qubit-count="14" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase tabindex="0"></qubit-circle>)}
+    {Array.from({ length: 32 }, (_, i) => (
+      <qubit-circle
+        data-amplitude={i < 16 ? (i === 8 ? '-0.25' : '0.25') : '0'}
+        data-ket={String(i)}
+        data-size="base"
+        data-qubit-count="14"
+        data-show-popup-amplitude
+        data-show-popup-probability
+        data-show-popup-phase
+        tabindex="0"
+      ></qubit-circle>
+    ))}
   </div>
-  <label>表示する状態 <input type="range" min="0" max="511" value="0" step="1" aria-label="32状態ごとの表示範囲" /></label>
-  <output aria-live="polite">0〜31 / 16384状態</output>
+  <label>{t.label} <input type="range" min="0" max="511" value="0" step="1" aria-label={t.rangeAria} /></label>
+  <output aria-live="polite">{initialOutput}</output>
 </section>
 <script>
   import './qubit-circle'
   for (const root of document.querySelectorAll<HTMLElement>('[data-sat-states]')) {
-    const input=root.querySelector('input')!, output=root.querySelector('output')!, circles=root.querySelectorAll('qubit-circle')
-    input.addEventListener('input',()=>{
-      const start=Number(input.value)*32
-      circles.forEach((circle,i)=>{const state=start+i;circle.setAttribute('data-ket',String(state));circle.setAttribute('data-amplitude',state<16?(state===8?'-0.25':'0.25'):'0')})
-      output.textContent=`${start}〜${start+31} / 16384状態`
+    const input = root.querySelector('input')!
+    const output = root.querySelector('output')!
+    const circles = root.querySelectorAll('qubit-circle')
+    const template = root.dataset.template || '{start}〜{end} / 16384状態'
+    input.addEventListener('input', () => {
+      const start = Number(input.value) * 32
+      circles.forEach((circle, i) => {
+        const state = start + i
+        circle.setAttribute('data-ket', String(state))
+        circle.setAttribute('data-amplitude', state < 16 ? (state === 8 ? '-0.25' : '0.25') : '0')
+      })
+      output.textContent = template.replace('{start}', String(start)).replace('{end}', String(start + 31))
     })
   }
 </script>
 <style>
-section { border:2px solid #E2E8F0; border-radius:16px; padding:12px; background:white; }
+section { border:1px solid #DAD8CE; border-radius:12px; padding:12px; background:#FFFCF0; max-width:100%; box-sizing:border-box; }
 .states { display:grid; grid-template-columns:repeat(16,minmax(0,1fr)); gap:6px; }
 .states :global(qubit-circle) { width:100%; height:auto; aspect-ratio:1; margin:0; cursor:pointer; }
 .states :global(qubit-circle::after) { content:none; }
-.states :global(qubit-circle:focus-visible) { outline:2px solid #0EA5E9; outline-offset:1px; }
+.states :global(qubit-circle:focus-visible) { outline:2px solid #205EA6; outline-offset:1px; }
 label { display:flex; align-items:center; gap:12px; margin-top:12px; font-size:14px; }
 input { flex:1; min-width:0; }
 output { display:block; font-size:14px; text-align:right; }

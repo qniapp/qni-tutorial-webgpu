@@ -133,13 +133,13 @@ export const toc: TocChapter[] = [
       { title: '足し算回路', slug: 'addition_circuit' },
       { title: '引き算回路', slug: 'subtraction_circuit' },
       { title: 'かけ算回路', slug: 'multiplication_circuit' },
+      { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' },
     ],
   },
   {
     title: '論理演算',
     pages: [
       { title: '量子論理ゲート', slug: 'quantum_logic' },
-      { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' },
       { title: '重ね合わせ上での論理演算', slug: 'superposition_quantum_logic' },
       { title: '位相論理演算', slug: 'phase_logic' },
       { title: '位相論理演算の組合わせ', slug: 'phase_logic_combination' },

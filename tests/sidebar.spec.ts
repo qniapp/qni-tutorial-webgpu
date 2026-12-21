@@ -43,7 +43,7 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
 const addedPagesInChapters: [string, string, { title: string, slug: string }][] = [
   ['QPU 命令その 1', 'h_gate', { title: '量子干渉', slug: 'quantum_interference' }],
   ['量子テレポーテーション', 'long_distance_entanglement', { title: 'ベルの不等式と E91', slug: 'bell_inequality_e91' }],
-  ['論理演算', 'quantum_logic', { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' }],
+  ['算術演算', 'multiplication_circuit', { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' }],
   ['グローバー探索', 'grover_iam_indetail', { title: '計算量クラスの地図', slug: 'complexity_classes' }],
 ]
 const addedPages = [...addedChapters.flatMap(([, ch]) => ch.pages), ...addedPagesInChapters.map(([, , p]) => p)]

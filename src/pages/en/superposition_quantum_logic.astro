@@ -1,0 +1,110 @@
+---
+import LogicResultIllustration from '../../components/LogicResultIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Logic on Superpositions" description="Evaluating Boolean expressions on superpositions and outputting into amplitudes" section="Logic Operations" locale="en" hasMath hasCircuit>
+
+<p>
+  We now combine quantum logic gates to evaluate a Boolean formula across all inputs in superposition at once.
+  We also see why directly measuring an amplitude-encoded result runs into a readout bottleneck.
+</p>
+
+<h2>Boolean Formula and Truth Table</h2>
+
+<p>
+  Take an equal superposition of 3 input bits <code>a</code>, <code>b</code>, and <code>c</code> on qubits 1, 2, and 3, and evaluate <code>(a OR (NOT b)) AND c</code><Sidenote id="logic" numbered>In typical programming languages, this is written <code>(a || !b) && c</code>.</Sidenote>.
+</p>
+
+<p>
+  To check our work, write out the truth table for all 8 inputs.
+  <code>(a OR (NOT b)) AND c</code> evaluates to 1 for <code>(0, 0, 1)</code>, <code>(1, 0, 1)</code>, and <code>(1, 1, 1)</code>, which correspond to <Ket label="4" />, <Ket label="5" />, and <Ket label="7" />.
+  So the three solutions are 4, 5, and 7.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>a</th>
+        <th>b</th>
+        <th>c</th>
+        <th>(a OR (NOT b)) AND c</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>1</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Here is the circuit for <code>(a OR (NOT b)) AND c</code> using our quantum logic gates.
+  NOT flips <code>b</code> in place, while OR and AND each need an output qubit: <code>d</code> (qubit 4) stores <code>a OR (NOT b)</code>, and <code>e</code> (qubit 5) stores <code>d AND c</code>.
+  At the end, we <a href={href('uncompute', 'en')}>uncompute</a> every qubit other than the result <code>e</code> (namely <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>).
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a,b,c=(0,1)\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{b = NOT b\"],[1,\"X\"],[\"}\"],[1],[\"{d = a OR b\"],[\"X\",\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\",1,\"X\"],[\"}\"],[1],[\"{e = c AND d\"],[1,1,\"•\",\"•\",\"X\"],[\"}\"],[1],[\"{Uncompute\"],[\"X\",\"X\",1,\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\"],[1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  The resulting state vector is shown below. States whose answer bit <code>e</code> (5th bit) is 1 satisfy <code>(a OR (NOT b)) AND c</code>—these are <Ket label="10100" />, <Ket label="10101" />, and <Ket label="10111" /> on the bottom row.
+  Ignoring the top two bits <code>d</code> and <code>e</code> confirms the answers are 4, 5, and 7.
+</p>
+
+<figure>
+  <LogicResultIllustration locale="en" />
+</figure>
+
+<h2>Reading Out the Answer</h2>
+
+<p>
+  Unfortunately, this result cannot be read out efficiently.
+  Because satisfying and non-satisfying inputs share the same probability, measurements are more likely to return states that do <em>not</em> satisfy <code>(a OR (NOT b)) AND c</code> (where <code>e = 0</code>).
+  With 3 bits there are only 8 inputs (12.5% each), so a few hundred shots will still reveal 4, 5, and 7; however, as the number of bits grows, each solution's probability shrinks exponentially and readout becomes impractical.
+</p>
+
+<p>
+  Just as in quantum arithmetic, computing in superposition is only useful if we can extract the answer.
+  In the next section, we modify quantum logic gates so their output is encoded in a form that can be amplified and read out.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="For a 3-qubit superposition input (a, b, c), which basis states satisfy (a OR (NOT b)) AND c = 1?"
+    answer="|4⟩ (0,0,1), |5⟩ (1,0,1), and |7⟩ (1,1,1)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In the circuit for (a OR (NOT b)) AND c, why does NOT need no extra qubit whereas OR and AND need output qubits d and e?"
+    answer="NOT flips b reversibly in place, while 2-input OR and AND require output qubits to preserve reversibility."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why is direct measurement inefficient after writing a Boolean formula's result into an answer qubit e?"
+    answer="Because solutions and non-solutions have equal probability, and each solution's probability decreases exponentially with the number of input qubits."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="To read out answers efficiently from a superposition computation, we encode the result in {phase} rather than amplitude magnitude."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-block:20px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

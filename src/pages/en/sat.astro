@@ -1,0 +1,284 @@
+---
+import SatStateIllustration from '../../components/SatStateIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="Satisfiability Problem (SAT)" description="Solving a logic puzzle with quantum logic and phase logic" section="Logic Operations" locale="en" hasMath hasCircuit>
+
+<p>
+  We encode the <strong>Boolean satisfiability problem (SAT)</strong>—finding variable assignments that satisfy a formula—into a quantum circuit using regular and phase logic.
+  Using a passcode puzzle, we walk from formalization to optimization and phase marking.
+</p>
+
+<h2>The Passcode Puzzle</h2>
+
+<p>
+  After school, Alice and Bob head to the quantum computing club room as usual and find an ominous note taped to the door.
+</p>
+
+<figure>
+  <img src={`${base}images/crack_the_code.jpg`} class="h-auto w-full" alt="Passcode puzzle with five hints" />
+</figure>
+
+<p>
+  A passcode? Alice and Bob rush to the club computer and find an unfamiliar lock screen.
+</p>
+
+<p>
+  "Did Eve do this?! Ugh!" Alice grumbles, then quickly calms down.
+  "So we just need to guess three digits. What do the ○ and △ hints mean?"
+  Bob replies, "Isn't this like <a href="https://www.nytimes.com/games/wordle/index.html">Wordle</a>? ○ means right digit in the right place, and △ means right digit in the wrong place."
+  Alice nods: "Then rather than guessing blindly, let's solve it systematically."
+  By "systematically," Alice means formalizing the puzzle and solving it mechanically with an algorithm.
+</p>
+
+<h2>Formalizing the Puzzle</h2>
+
+<p>
+  Label the three digit slots from left to right as A, B, and C, and let variable <code>A8 = true</code> mean "slot A holds the digit 8."
+  Then each of the five hints becomes a Boolean formula over <code>A0, A1, ..., C9</code>, and any assignment of <code>true</code>/<code>false</code> values that satisfies all formulas gives the passcode.
+</p>
+
+<p>
+  Finding a variable assignment that makes a Boolean formula <code>true</code> is the <strong>Boolean satisfiability problem (SAT)</strong>, a classic <strong>NP-complete</strong> problem: problems whose candidate solutions are easy to verify form <strong>NP</strong>, and NP-complete problems are the hardest among them.
+  Many other NP-complete problems—such as the traveling salesman problem, integer programming, Sudoku, and Tetris—can be reduced to SAT. Even quantum computers are not expected to solve NP-complete problems in polynomial time, though Grover's search (covered later) offers a quadratic speedup.
+</p>
+
+<p>
+  To tackle SAT on a quantum computer, we compile the Boolean formula into a quantum circuit using quantum logic and phase logic, then feed in a uniform superposition of all <code>true</code>/<code>false</code> assignments.
+</p>
+
+<h2>Hint 1</h2>
+
+<p>
+  Hint 1 ("6, 8, 2 = ○") means "A is 6" OR "B is 8" OR "C is 2."
+  If A is 6, then <code>A6</code> is true while <code>A8</code>, <code>A2</code>, and all of <code>B6, B8, B2, C6, C8, C2</code> are false: <code>A6 ∧ ¬A8 ∧ ¬A2 ∧ ¬B6 ∧ ¬B8 ∧ ¬B2 ∧ ¬C6 ∧ ¬C8 ∧ ¬C2</code><Sidenote id="logic_signs" numbered>For brevity, we write ∧ for AND, ∨ for OR, and ¬ for NOT.</Sidenote>.
+  Combining the three cases with OR gives:
+</p>
+
+<pre>
+Hint1 =
+( A6 ∧ ¬A8 ∧ ¬A2 ∧ ¬B6 ∧ ¬B8 ∧ ¬B2 ∧ ¬C6 ∧ ¬C8 ∧ ¬C2) ∨ // A is 6, or
+(¬A6 ∧ ¬A8 ∧ ¬A2 ∧ ¬B6 ∧  B8 ∧ ¬B2 ∧ ¬C6 ∧ ¬C8 ∧ ¬C2) ∨ // B is 8, or
+(¬A6 ∧ ¬A8 ∧ ¬A2 ∧ ¬B6 ∧ ¬B8 ∧ ¬B2 ∧ ¬C6 ∧ ¬C8 ∧  C2)   // C is 2
+</pre>
+
+<h2>Hint 2</h2>
+
+<p>
+  "6, 1, 4 = △" means exactly one of 6, 1, or 4 appears, and in a different slot. The six possibilities are:
+</p>
+
+<ul>
+  <li>A is 1</li>
+  <li>A is 4</li>
+  <li>B is 6</li>
+  <li>B is 4</li>
+  <li>C is 6</li>
+  <li>C is 1</li>
+</ul>
+
+<p>Joining all six cases with OR gives Hint 2:</p>
+
+<pre>
+Hint2 =
+(¬A6 ∧  A1 ∧ ¬A4 ∧ ¬B6 ∧ ¬B1 ∧ ¬B4 ∧ ¬C6 ∧ ¬C1 ∧ ¬C4) ∨ // A is 1, or
+(¬A6 ∧ ¬A1 ∧  A4 ∧ ¬B6 ∧ ¬B1 ∧ ¬B4 ∧ ¬C6 ∧ ¬C1 ∧ ¬C4) ∨ // A is 4, or
+(¬A6 ∧ ¬A1 ∧ ¬A4 ∧  B6 ∧ ¬B1 ∧ ¬B4 ∧ ¬C6 ∧ ¬C1 ∧ ¬C4) ∨ // B is 6, or
+(¬A6 ∧ ¬A1 ∧ ¬A4 ∧ ¬B6 ∧ ¬B1 ∧  B4 ∧ ¬C6 ∧ ¬C1 ∧ ¬C4) ∨ // B is 4, or
+(¬A6 ∧ ¬A1 ∧ ¬A4 ∧ ¬B6 ∧ ¬B1 ∧ ¬B4 ∧  C6 ∧ ¬C1 ∧ ¬C4) ∨ // C is 6, or
+(¬A6 ∧ ¬A1 ∧ ¬A4 ∧ ¬B6 ∧ ¬B1 ∧ ¬B4 ∧ ¬C6 ∧  C1 ∧ ¬C4)   // C is 1
+</pre>
+
+<h2>Hint 3</h2>
+
+<p>
+  "2, 0, 6 = △△" means two of the digits appear, both in wrong slots—giving 9 combinations:
+</p>
+
+<ul>
+  <li>0, 2, ?</li>
+  <li>6, 2, ?</li>
+  <li>0, 6, ?</li>
+  <li>0, ?, 2</li>
+  <li>6, ?, 2</li>
+  <li>6, ?, 0</li>
+  <li>?, 2, 0</li>
+  <li>?, 6, 2</li>
+  <li>?, 6, 0</li>
+</ul>
+
+<pre>
+Hint3 =
+(¬A2 ∧  A0 ∧ ¬A6 ∧  B2 ∧ ¬B0 ∧ ¬B6 ∧ ¬C2 ∧ ¬C0 ∧ ¬C6) ∨ // 0, 2, ? or
+(¬A2 ∧ ¬A0 ∧  A6 ∧  B2 ∧ ¬B0 ∧ ¬B6 ∧ ¬C2 ∧ ¬C0 ∧ ¬C6) ∨ // 6, 2, ? or
+(¬A2 ∧  A0 ∧ ¬A6 ∧ ¬B2 ∧ ¬B0 ∧  B6 ∧ ¬C2 ∧ ¬C0 ∧ ¬C6) ∨ // 0, 6, ? or
+(¬A2 ∧  A0 ∧ ¬A6 ∧ ¬B2 ∧ ¬B0 ∧ ¬B6 ∧  C2 ∧ ¬C0 ∧ ¬C6) ∨ // 0, ?, 2 or
+(¬A2 ∧ ¬A0 ∧  A6 ∧ ¬B2 ∧ ¬B0 ∧ ¬B6 ∧  C2 ∧ ¬C0 ∧ ¬C6) ∨ // 6, ?, 2 or
+(¬A2 ∧ ¬A0 ∧  A6 ∧ ¬B2 ∧ ¬B0 ∧ ¬B6 ∧ ¬C2 ∧  C0 ∧ ¬C6) ∨ // 6, ?, 0 or
+(¬A2 ∧ ¬A0 ∧ ¬A6 ∧  B2 ∧ ¬B0 ∧ ¬B6 ∧ ¬C2 ∧  C0 ∧ ¬C6) ∨ // ?, 2, 0 or
+(¬A2 ∧ ¬A0 ∧ ¬A6 ∧ ¬B2 ∧ ¬B0 ∧  B6 ∧  C2 ∧ ¬C0 ∧ ¬C6) ∨ // ?, 6, 2 or
+(¬A2 ∧ ¬A0 ∧ ¬A6 ∧ ¬B2 ∧ ¬B0 ∧  B6 ∧ ¬C2 ∧  C0 ∧ ¬C6)   // ?, 6, 0
+</pre>
+
+<h2>Hint 4</h2>
+
+<p>
+  "7, 3, 8 = ×" rules out 7, 3, and 8 from every slot, fixing all 9 variables to <code>false</code>:
+</p>
+
+<pre>
+Hint4 =
+¬A7 ∧ ¬A3 ∧ ¬A8 ∧
+¬B7 ∧ ¬B3 ∧ ¬B8 ∧
+¬C7 ∧ ¬C3 ∧ ¬C8
+</pre>
+
+<h2>Hint 5</h2>
+
+<p>Just like Hint 2, "7, 8, 0 = △" yields:</p>
+
+<pre>
+Hint5 =
+(¬A8 ∧  A7 ∧ ¬A0 ∧ ¬B8 ∧ ¬B7 ∧ ¬B0 ∧ ¬C8 ∧ ¬C7 ∧ ¬C0) ∨
+(¬A8 ∧ ¬A7 ∧  A0 ∧ ¬B8 ∧ ¬B7 ∧ ¬B0 ∧ ¬C8 ∧ ¬C7 ∧ ¬C0) ∨
+(¬A8 ∧ ¬A7 ∧ ¬A0 ∧  B8 ∧ ¬B7 ∧ ¬B0 ∧ ¬C8 ∧ ¬C7 ∧ ¬C0) ∨
+(¬A8 ∧ ¬A7 ∧ ¬A0 ∧ ¬B8 ∧ ¬B7 ∧  B0 ∧ ¬C8 ∧ ¬C7 ∧ ¬C0) ∨
+(¬A8 ∧ ¬A7 ∧ ¬A0 ∧ ¬B8 ∧ ¬B7 ∧ ¬B0 ∧  C8 ∧ ¬C7 ∧ ¬C0) ∨
+(¬A8 ∧ ¬A7 ∧ ¬A0 ∧ ¬B8 ∧ ¬B7 ∧ ¬B0 ∧ ¬C8 ∧  C7 ∧ ¬C0)
+</pre>
+
+<h2>Extra Condition 1</h2>
+
+<p>Each slot must contain at least one digit from 0 to 9:</p>
+
+<pre>
+Cond1 =
+(A0 ∨ A1 ∨ A2 ∨ A3 ∨ A4 ∨ A5 ∨ A6 ∨ A7 ∨ A8 ∨ A9) ∧
+(B0 ∨ B1 ∨ B2 ∨ B3 ∨ B4 ∨ B5 ∨ B6 ∨ B7 ∨ B8 ∨ B9) ∧
+(C0 ∨ C1 ∨ C2 ∨ C3 ∨ C4 ∨ C5 ∨ C6 ∨ C7 ∨ C8 ∨ C9)
+</pre>
+
+<h2>Extra Condition 2</h2>
+
+<p>
+  Each slot can hold at most one digit. Combining "exactly one digit" for A, B, and C with AND (note that Cond2 already implies Cond1):
+</p>
+
+<pre>
+Cond2 =
+(( A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧  A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧  A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧  A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧  A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧  A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧  A6 ∧ ¬A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧  A7 ∧ ¬A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧  A8 ∧ ¬A9) ∨
+(¬A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A3 ∧ ¬A4 ∧ ¬A5 ∧ ¬A6 ∧ ¬A7 ∧ ¬A8 ∧  A9)) ∧
+
+(( B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧  B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧  B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧  B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧  B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧  B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧  B6 ∧ ¬B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧  B7 ∧ ¬B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧  B8 ∧ ¬B9) ∨
+(¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B3 ∧ ¬B4 ∧ ¬B5 ∧ ¬B6 ∧ ¬B7 ∧ ¬B8 ∧  B9)) ∧
+
+(( C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧  C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧  C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧  C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧  C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧  C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧  C6 ∧ ¬C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧  C7 ∧ ¬C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧  C8 ∧ ¬C9) ∨
+(¬C0 ∧ ¬C1 ∧ ¬C2 ∧ ¬C3 ∧ ¬C4 ∧ ¬C5 ∧ ¬C6 ∧ ¬C7 ∧ ¬C8 ∧  C9))
+</pre>
+
+<h2>Simplifying the Formula</h2>
+
+<p>
+  Joining all hints and conditions with AND gives one giant formula:
+</p>
+
+<pre>
+NumberPuzzle = Hint1 ∧ Hint2 ∧ Hint3 ∧ Hint4 ∧ Hint5 ∧ Cond1 ∧ Cond2
+</pre>
+
+<p>
+  Directly translating this into a quantum circuit would take far too many qubits, so we simplify it first (for example using <a href="https://www.erpelstolz.at/gateway/formular-uk-zentral.html">Logic Calculator</a>).
+  Substituting <code>A8 = B8 = C8 = false</code> from Hint 4 already shrinks Hint 1, and simplifying the full conjunction eliminates most variables:
+</p>
+
+<pre>
+A0 ∧ ¬A1 ∧ ¬A2 ∧ ¬A4 ∧ ¬A6 ∧ ¬B0 ∧ ¬B1 ∧ ¬B2 ∧ ¬B6 ∧ ¬C0 ∧ ¬C1 ∧ C2 ∧ ¬C6 ∧
+(B4 ∨ A4 ∨ A1) ∧ (¬A1 ∨ ¬A4) ∧ (¬A4 ∨ B1) ∧ (¬A4 ∨ ¬B4) ∧ (¬A1 ∨ B1) ∧ (B4 ∨ A4 ∨ B1) ∧ (B4 ∨ B1) ∧ (¬A1 ∨ ¬B4)
+</pre>
+
+<p>
+  Since <code>A0</code> and <code>C2</code> appear unnegated, we already know A = 0 and C = 2. Removing the fixed variables leaves only four unknowns—<code>A1, A4, B1, B4</code>:
+</p>
+
+<pre>
+¬A1 ∧ ¬A4 ∧ ¬B1 ∧ (B4 ∨ A4 ∨ A1) ∧ (¬A1 ∨ ¬A4) ∧ (¬A4 ∨ B1) ∧ (¬A4 ∨ ¬B4) ∧ (¬A1 ∨ B1) ∧ (B4 ∨ A4 ∨ B1) ∧ (B4 ∨ B1) ∧ (¬A1 ∨ ¬B4)
+</pre>
+
+<p>Here is the quantum circuit that evaluates this 4-variable formula:</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[Superposition\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"]\"],[1],[\"{Scratch qubits\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1],[\"{t1 = B4 ∨ A4\"],[1,1,1,1,\"X\"],[1,\"◦\",1,\"◦\",\"X\"],[\"}\"],[1],[\"{t2 = B4 ∨ A4 ∨ A1\"],[1,1,1,1,1,\"X\"],[\"◦\",\"◦\",1,\"◦\",1,\"X\"],[\"}\"],[1],[\"{t3 = ¬A1 ∨ ¬A4\"],[1,1,1,1,1,1,\"X\"],[\"•\",\"•\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t4 = ¬A4 ∨ B1\"],[1,1,1,1,1,1,1,\"X\"],[1,\"•\",\"◦\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t5 = ¬A4 ∨ ¬B4\"],[1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t6 = ¬A1 ∨ B1\"],[1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,\"◦\",1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t7 = B4 ∨ A4 ∨ B1\"],[1,1,1,1,1,1,1,1,1,1,\"X\"],[1,\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t8 = B4 ∨ B1\"],[1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,1,\"◦\",\"◦\",1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t9 = ¬A1 ∨ ¬B4\"],[1,1,1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t10 = ¬A1 ∧ ¬A4 ∧ ¬B1\"],[\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{pAND t*\"],[1,1,1,1,1,\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Uncompute scratch qubits\"],[\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,1,\"◦\",\"◦\",1,1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,\"◦\",1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",\"◦\",1,1,1,1,\"X\"],[1,1,1,1,1,1,1,\"X\"],[\"•\",\"•\",1,1,1,1,\"X\"],[1,1,1,1,1,1,\"X\"],[\"◦\",\"◦\",1,\"◦\",1,\"X\"],[1,1,1,1,1,\"X\"],[1,\"◦\",1,\"◦\",\"X\"],[1,1,1,1,\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  The top four qubits represent <code>A1, A4, B1, B4</code>, and the remaining ten are scratch qubits.
+  Each clause such as <code>(B4 ∨ A4 ∨ A1)</code> is computed into a scratch qubit with regular quantum logic, their conjunction is written to phase via <code>pAND</code>, and all scratch qubits are then <a href={href('uncompute', 'en')}>uncomputed</a>—following the <strong>compute → phase-mark → uncompute</strong> pattern from the <a href={href('phase_logic_combination', 'en')}>previous section</a>—so only the phase mark remains.
+</p>
+
+<figure>
+  <SatStateIllustration locale="en" />
+</figure>
+
+<p>
+  In the output state, only the state with <code>B4 = 1</code> has its phase flipped, so B = 4. Together with A = 0 and C = 2, the passcode is <strong>0, 4, 2</strong>.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  To solve a SAT instance on a quantum computer, we compile its clauses into regular quantum logic gates, combine them with a final <code>pAND</code> to mark satisfying assignments in phase, and uncompute the scratch qubits.
+  Later in the Grover's Search chapter, we introduce amplitude amplification to extract that marked answer with high probability.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the Boolean satisfiability problem (SAT)?"
+    answer="Finding a true/false assignment to variables that makes a given Boolean formula evaluate to true."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In the passcode puzzle, why do we need Extra Conditions 1 and 2 in addition to Hints 1–5?"
+    answer="To enforce that each slot contains exactly one digit; otherwise invalid assignments with zero or multiple digits in one slot could satisfy the hints."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="After simplifying the passcode puzzle formula, how many unknown variables remain for the quantum circuit to search?"
+    answer="4 variables (A1, A4, B1, and B4; A0 and C2 are already fixed to true)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How is the satisfying assignment represented in the SAT circuit's output state?"
+    answer="Its amplitude magnitude matches the other states, while only its phase is flipped (negative sign)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
+</style>
