@@ -1,0 +1,69 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import UncertaintyTradeoffExplorer from '../../components/UncertaintyTradeoffExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Non-Commutativity and Uncertainty" description="Why Z and X measurements cannot both be certain at once" section="1-Qubit Math" locale="en" hasMath>
+
+<p>
+  In the <a href={href('unitary_observable', 'en')}>previous section</a> we introduced Hermitian observables (such as Z and X) and their expectation values.
+  Here we look at <strong>non-commutativity</strong>—when changing multiplication order changes the result—and the <strong>uncertainty principle</strong> that follows from it.
+</p>
+
+<h2>Order Matters: Non-Commuting Observables</h2>
+
+<p>
+  Ordinary numbers always satisfy \(2 \times 3 = 3 \times 2\), but matrices do not.
+  Multiplying the Z and X observables in opposite orders flips the sign:
+</p>
+
+<p class="formula">
+  {String.raw`\[ XZ = -ZX \quad (XZ \neq ZX) \]`}
+</p>
+
+<p>
+  When \(AB \neq BA\) (non-zero commutator \([A, B] = AB - BA \neq 0\)), the observables are <strong>non-commuting</strong>.
+  Because X and Z share no common eigenstates, <strong>no 1-qubit state can make both a Z measurement and an X measurement 100% certain at the same time</strong>.
+</p>
+
+<h2>The Spread Trade-Off (Uncertainty)</h2>
+
+<p>
+  Move the slider for the state {String.raw`\(|\psi(\theta)\rangle = \cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`} and watch how the Z-measurement spread \(\Delta Z\) and X-measurement spread \(\Delta X\) trade off against each other.
+</p>
+
+<UncertaintyTradeoffExplorer locale="en" />
+
+<p>
+  At <Ket label="0" /> or <Ket label="1" /> (\(\theta = 0^\circ, 180^\circ\)), Z is 100% certain while X is a 50/50 coin flip.
+  At <Ket label="+" /> (\(\theta = 90^\circ\)), X is 100% certain while Z becomes 50/50.
+</p>
+
+<p>
+  This inability to read two non-commuting bases without disturbing each other is the mathematical foundation of the next chapter, <a href={href('quantum_key_distribution', 'en')}>Quantum Cryptography</a> (the BB84 protocol).
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How are the matrix products XZ and ZX related?"
+    answer="XZ = −ZX (they have opposite signs, so X and Z do not commute)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If a qubit is in a Z eigenstate (|0⟩ or |1⟩) with 0 spread in Z, what happens when you measure it in the X basis?"
+    answer="You get |+⟩ or |−⟩ with 50/50 probability—maximum uncertainty in X."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Because non-commuting observables share no common eigenstates, their measurement outcomes cannot both be sharp at once; this is the {uncertainty principle}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does the non-commutativity of Z and X protect the BB84 protocol in the next chapter?"
+    answer="An eavesdropper cannot measure in both Z and X bases without disturbing the state, inevitably leaving detectable errors."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

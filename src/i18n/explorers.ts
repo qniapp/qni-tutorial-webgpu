@@ -1311,3 +1311,39 @@ export const interferenceCompareStrings: Record<Locale, InterferenceCompareStrin
     hCaption: '振幅带有方向（正负号）：通往 |0⟩ 的路径相长得到 100%，通往 |1⟩ 的路径相消变为 0%。',
   },
 }
+
+export interface UncertaintyTradeoffStrings {
+  angleLabel: string
+  zSpreadLabel: string
+  xSpreadLabel: string
+  captionZ: string
+  captionX: string
+  captionMid: string
+}
+
+export const uncertaintyTradeoffStrings: Record<Locale, UncertaintyTradeoffStrings> = {
+  ja: {
+    angleLabel: '状態の角度 θ（0° = |0⟩、90° = |+⟩、180° = |1⟩）',
+    zSpreadLabel: 'Z 測定（|0⟩/|1⟩）のばらつき ΔZ',
+    xSpreadLabel: 'X 測定（|+⟩/|−⟩）のばらつき ΔX',
+    captionZ: 'Z 測定はほぼ確定（ばらつき 0）ですが、そのぶん X 測定のばらつきが最大（50%/50%）になります。',
+    captionX: 'X 測定はほぼ確定（ばらつき 0）ですが、そのぶん Z 測定のばらつきが最大（50%/50%）になります。',
+    captionMid: 'Z と X の両方を同時に 0 へ絞ることはできません。片方を確定させるほど、もう片方が大きくばらつきます。',
+  },
+  en: {
+    angleLabel: 'State angle θ (0° = |0⟩, 90° = |+⟩, 180° = |1⟩)',
+    zSpreadLabel: 'Z-basis (|0⟩/|1⟩) spread ΔZ',
+    xSpreadLabel: 'X-basis (|+⟩/|−⟩) spread ΔX',
+    captionZ: 'Z measurement is nearly certain (spread ≈ 0), forcing X measurement to be maximally uncertain (50/50).',
+    captionX: 'X measurement is nearly certain (spread ≈ 0), forcing Z measurement to be maximally uncertain (50/50).',
+    captionMid: 'You cannot make both spreads zero at once: sharpening one measurement always widens the other.',
+  },
+  'zh-cn': {
+    angleLabel: '量子态角度 θ（0° = |0⟩，90° = |+⟩，180° = |1⟩）',
+    zSpreadLabel: 'Z 基（|0⟩/|1⟩）测量离散度 ΔZ',
+    xSpreadLabel: 'X 基（|+⟩/|−⟩）测量离散度 ΔX',
+    captionZ: 'Z 基测量几乎确定（离散度 ≈ 0），但 X 基测量的不确定性达到最大（50% / 50%）。',
+    captionX: 'X 基测量几乎确定（离散度 ≈ 0），但 Z 基测量的不确定性达到最大（50% / 50%）。',
+    captionMid: '无法同时把两者的离散度压到 0：一方越确定，另一方的波动就越大。',
+  },
+}

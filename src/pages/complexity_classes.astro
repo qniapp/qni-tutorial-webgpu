@@ -1,0 +1,152 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="計算量クラスの地図" description="P・NP・BPP・BQP の関係と量子コンピュータの得意・不得意" section="グローバー探索" hasMath>
+
+<p>
+  ここまで、構造のない探索を平方根に速める<strong>グローバー探索</strong>（{String.raw`\(O(\sqrt{N})\)`}）と、隠れた周期を指数的に速く見つける<strong>サイモンのアルゴリズム</strong>（{String.raw`\(O(n)\)`}）を学びました。
+  ここでいったん立ち止まり、「量子コンピュータはどんな問題を速く解けて、どんな問題は速く解けないのか」を<strong>計算量クラス</strong>の地図で整理します。
+</p>
+
+<h2>P・BPP・BQP・NP の関係</h2>
+
+<p>
+  計算機科学では、入力サイズ \(n\) に対して現実的な時間（多項式時間）で解ける問題の集まりを<strong>計算量クラス</strong>と呼びます。
+</p>
+
+<ul>
+  <li><strong>P</strong>：古典コンピュータが決定的に多項式時間で解ける問題（ソート、最短経路など）</li>
+  <li><strong>BPP</strong>：古典コンピュータが乱数を使って高い確率で多項式時間に解ける問題</li>
+  <li><strong>BQP</strong>：量子コンピュータが高い確率で多項式時間に解ける問題（素因数分解など）</li>
+  <li><strong>NP</strong>：答えの候補をもらえば、それが正しいかを古典で多項式時間に検算できる問題（SAT など）</li>
+</ul>
+
+<figure class="map-figure" data-original-image>
+  <svg viewBox="0 0 520 250" role="img" aria-label="P, BPP, BQP, NP, PSPACE の包含関係の予想図">
+    <rect x="12" y="10" width="496" height="230" rx="14" class="box-pspace" />
+    <text x="28" y="34" class="lbl-muted">PSPACE</text>
+
+    <!-- NP ellipse -->
+    <ellipse cx="320" cy="132" rx="158" ry="84" class="box-np" />
+    <text x="430" y="76" class="lbl-np">NP</text>
+    <text x="415" y="136" text-anchor="middle" class="lbl-item">NP 完全</text>
+    <text x="415" y="154" text-anchor="middle" class="lbl-sub">（SAT など）</text>
+
+    <!-- BQP ellipse -->
+    <ellipse cx="204" cy="132" rx="156" ry="82" class="box-bqp" />
+    <text x="86" y="80" class="lbl-bqp">BQP</text>
+
+    <!-- Factoring in NP ∩ BQP -->
+    <circle cx="292" cy="126" r="5" class="dot" />
+    <text x="292" y="114" text-anchor="middle" class="lbl-fact">素因数分解</text>
+
+    <!-- P / BPP inner ellipse -->
+    <ellipse cx="192" cy="146" rx="70" ry="44" class="box-p" />
+    <text x="192" y="144" text-anchor="middle" class="lbl-p">P / BPP</text>
+    <text x="192" y="162" text-anchor="middle" class="lbl-sub">（古典で高速）</text>
+  </svg>
+  <figcaption>現在もっとも有力視されている包含関係の地図（P ⊆ BPP ⊆ BQP ⊆ PSPACE は証明済み）。</figcaption>
+</figure>
+
+<h2>よくある誤解：「NP 完全も一瞬で解ける」は誤り</h2>
+
+<p>
+  「量子コンピュータは全通りを同時に計算できるから、SAT などの NP 完全問題も多項式時間で解ける」という説明を見かけることがありますが、これは誤解です。
+</p>
+
+<ul>
+  <li>構造のない探索（SAT をそのまま総当たりする問題）に対しては、グローバー探索の<strong>2 次高速化（{String.raw`\(O(\sqrt{2^n}) = O(2^{n/2})\)`}）が理論上の限界</strong>であり、依然として指数時間がかかります。</li>
+  <li>量子コンピュータが<strong>指数的な高速化</strong>を発揮できるのは、サイモンのアルゴリズムや次の章以降で学ぶ<strong>量子フーリエ変換（QFT）・ショアの因数分解</strong>のように、問題に隠れた周期や対称性を干渉で取り出せる場合です。</li>
+</ul>
+
+<p>
+  次の章「<a href={href('readout_of_patterns')}>量子フーリエ変換 (QFT)</a>」からは、まさにその指数的高速化の主役である「周期パターンの読み出し」に入っていきます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子コンピュータが多項式時間・高確率で解ける問題の計算量クラスは何と呼ばれる?"
+    answer="BQP（Bounded-error Quantum Polynomial time）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="グローバー探索を NP 完全問題（SAT など）へそのまま適用すると、多項式時間で解けるようになる?"
+    answer="解けない。探索回数が 2ⁿ から √(2ⁿ) = 2^(n/2) になる 2 次高速化にとどまり、依然として指数時間がかかる"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="計算量クラスの包含関係のうち、数学的に証明されているのは {P ⊆ BPP ⊆ BQP ⊆ PSPACE} である"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子コンピュータが古典に対して指数的な高速化を実現できる問題（サイモン、ショアなど）の共通点は?"
+    answer="問題の中に周期や対称性といった構造があり、量子干渉を使ってその構造を一気に取り出せること"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .map-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 14px 12px 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+
+  .map-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .map-figure figcaption {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #575653;
+    text-align: center;
+  }
+
+  .box-pspace {
+    fill: #F2F0E5;
+    stroke: #CECDC3;
+    stroke-width: 1.5;
+  }
+
+  .box-np {
+    fill: rgba(218, 112, 44, 0.1);
+    stroke: #DA702C;
+    stroke-width: 1.8;
+  }
+
+  .box-bqp {
+    fill: rgba(32, 94, 166, 0.1);
+    stroke: #205EA6;
+    stroke-width: 1.8;
+  }
+
+  .box-p {
+    fill: #FFFCF0;
+    stroke: #24837B;
+    stroke-width: 1.8;
+  }
+
+  .dot {
+    fill: #100F0F;
+  }
+
+  .lbl-muted { font-size: 12px; font-weight: 700; fill: #6F6E69; }
+  .lbl-np { font-size: 14px; font-weight: 700; fill: #BC5215; }
+  .lbl-bqp { font-size: 14px; font-weight: 700; fill: #205EA6; }
+  .lbl-p { font-size: 13px; font-weight: 700; fill: #24837B; }
+  .lbl-item { font-size: 13px; font-weight: 700; fill: #BC5215; }
+  .lbl-fact { font-size: 12px; font-weight: 700; fill: #100F0F; }
+  .lbl-sub { font-size: 11px; fill: #575653; }
+</style>
