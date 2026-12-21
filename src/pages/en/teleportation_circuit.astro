@@ -1,0 +1,127 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="Teleportation Circuit" description="Sending 1 qubit state using 2 classical bits" section="Quantum Teleportation" locale="en" hasMath hasCircuit>
+
+<p>
+  In reverse of superdense coding, a shared entangled pair and 2 classical bits can transfer the state of 1 qubit to a distant receiver.
+  In this section, we build a <strong>quantum teleportation circuit</strong> step by step.
+</p>
+
+<h2>Sending a Qubit Over a Classical Line</h2>
+
+<p>
+  At the Quantum Computer Club, everyone is hooked on Bob's two-player game "Quantum Battleship," which mixes classic Battleship with superposition and entanglement.
+</p>
+
+<p>
+  There is just one catch: playing requires linking two quantum computers with a special cable, so students can only play at school.
+  Bob wants to play remotely with Alice from home, but his apartment only has an ordinary classical internet connection—no quantum fiber line.
+</p>
+
+<p>How can Bob send a qubit over an ordinary internet connection?</p>
+
+<p>
+  In superdense coding, sharing an entangled pair let 1 qubit carry 2 classical bits.
+  Turning that idea around, we can use 2 classical bits sent over the internet—plus a pre-shared Bell pair—to transmit 1 qubit state.
+</p>
+
+<p>
+  Bob decides to build the circuit incrementally, test-driven style.
+  First, Alice prepares a Bell pair at school and gives one half to Bob.
+  Bob now holds 2 qubits (the qubit he wants to send and his half of the Bell pair), while Alice holds the third qubit (the other half of the Bell pair):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"Bloch\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Because unknown quantum states cannot be cloned, Bob must destroy (measure) his original qubit before Alice can obtain its state.
+  Simply measuring his qubit alone would discard its amplitude and phase, so Bob performs a <strong>Bell measurement</strong> on his message qubit together with his half of the Bell pair:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  After Bob's measurement, only Alice's qubit remains unmeasured.
+  Let us place a Bloch sphere display on Alice's qubit to compare it with Bob's original qubit:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"],[1],[\"{Alice\"],[1,1,\"Bloch\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Fixing Bit-Flip Corruption</h2>
+
+<p>
+  Running the circuit repeatedly shows that Bob's <Ket label="0" /> (pointing up) sometimes arrives at Alice flipped to <Ket label="1" /> (pointing down).
+  Bob inspects the pattern carefully:
+</p>
+
+<ul>
+  <li>The first Bell-measurement bit does not flip <Ket label="0" /> to <Ket label="1" />.</li>
+  <li>Whenever the second Bell-measurement bit is 1, Alice's qubit is flipped to <Ket label="1" />.</li>
+</ul>
+
+<p>
+  To fix this, Bob sends his 2 classical measurement bits to Alice over the internet, and Alice applies an X gate controlled by the second bit:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"],[1],[\"{Fix corruption\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Alice\"],[1,1,\"Bloch\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  That fixes <Ket label="0" />! Next, let us test whether a superposition state survives the trip.
+</p>
+
+<h2>Teleporting a Superposition</h2>
+
+<p>Let us prepare Bob's qubit in a superposition using an H gate:</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"H\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"],[1],[\"{Fix corruption\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Alice\"],[1,1,\"Bloch\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  A new glitch appears: whenever the first measurement bit is 1, Alice's qubit is flipped front-to-back around the Z axis.
+  Adding a Z gate controlled by the first measurement bit (CZ) corrects this phase flip:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"H\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"],[1],[\"{Fix corruption\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[\"}\"],[1],[\"{Alice\"],[1,1,\"Bloch\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  That works! Testing a more general superposition confirms that any single-qubit state teleports faithfully:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[1],[\"{Bob's qubit\"],[\"|0>\"],[\"H\"],[\"P(π/4)\"],[\"H\"],[\"Bloch\"],[\"}\"],[1],[\"{Bell measurement\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[\"}\"],[1],[\"{Fix corruption\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[\"}\"],[1],[\"{Alice\"],[1,1,\"Bloch\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Summary</h2>
+
+<p>
+  Discovered by Charles Bennett et al. in 1993, <strong>quantum teleportation</strong> transfers the complete quantum state (amplitude and phase) of one qubit onto another using a shared Bell pair and 2 classical bits.
+  No physical matter travels—only quantum information moves, while the original state is destroyed by Bob's Bell measurement, respecting the no-cloning theorem.
+</p>
+
+<p>
+  Because Alice must receive Bob's 2 classical bits before applying her X/Z corrections, teleportation cannot transmit information faster than light.
+  It forms the foundation of the quantum internet and distributed quantum computing.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Besides a pre-shared Bell pair, what must Bob send Alice over a classical channel to teleport 1 qubit?"
+    answer="The 2 classical bits obtained from his Bell measurement"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which two conditional gates does Alice apply to fix Bob's measurement-induced 'corruption'?"
+    answer="An X gate (if bit 2 is 1) and a Z gate (if bit 1 is 1)"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Quantum teleportation does not violate the no-cloning theorem because Bob's {Bell measurement} destroys the original state as it is transferred to Alice."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Can quantum teleportation transmit information faster than the speed of light?"
+    answer="No—Alice cannot reconstruct the state until the 2 classical bits arrive via a conventional channel"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

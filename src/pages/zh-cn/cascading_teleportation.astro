@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="多级隐形传态" description="通过多次中继完成量子隐形传态" section="量子隐形传态" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  通过中间节点连续进行量子隐形传态，即使双方没有直接共享纠缠，也能把量子比特送到对方手中。
+  本节通过<strong>多级隐形传态</strong>说明量子纠缠是一种会被消耗的资源。
+</p>
+
+<h2>经由爱丽丝中继传给卡罗尔</h2>
+
+<p>
+  假设鲍勃、爱丽丝与卡罗尔之间的纠缠共享关系如下：
+</p>
+
+<p>{String.raw`$$\text{鲍勃} \longleftarrow\longrightarrow \text{爱丽丝} \longleftarrow\longrightarrow \text{卡罗尔}$$`}</p>
+
+<p>
+  其中 \(\longleftarrow\longrightarrow\) 表示共享一对贝尔纠缠比特。
+  先后执行“鲍勃 → 爱丽丝”和“爱丽丝 → 卡罗尔”两次隐形传态，就能把鲍勃的量子比特经由爱丽丝传给卡罗尔：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{准备纠缠\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[\"|0>\"],[\"{鲍勃的量子比特\"],[\"H\"],[\"T\"],[\"H\"],[\"Bloch\"],[\"}\"],[1],[\"{隐形传态(鲍勃→爱丽丝)\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[1,1,\"Bloch\"],[\"}\"],[1,1,1,\"|0>\",\"|0>\"],[\"{准备纠缠\"],[1,1,1,\"H\"],[1,1,1,\"•\",\"X\"],[\"}\"],[1],[\"{隐形传态(爱丽丝→卡罗尔)\"],[1,1,\"•\",\"X\"],[1,1,\"H\"],[1,1,\"Measure\",\"Measure\"],[1,1,1,\"•\",\"X\"],[1,1,\"•\",1,\"Z\"],[1,1,1,1,\"Bloch\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  关键在于，每做一次隐形传态就需要消耗 1 对量子纠缠。
+  贝尔测量会破坏纠缠以提取 2 个经典比特，因此用过的纠缠无法重复利用——这与超密集编码每次消耗 1 对纠缠一样。
+</p>
+
+<p>
+  因此，量子编程中把量子纠缠视作推进计算所需的<strong>资源</strong>（“燃料”），算法中总需要专门的步骤来制备足够的纠缠对。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="完成“鲍勃 → 爱丽丝 → 卡罗尔”的两级隐形传态，需要几对量子纠缠（贝尔对）？"
+    answer="2 对（鲍勃–爱丽丝 1 对，爱丽丝–卡罗尔 1 对）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="做完一次量子隐形传态后，用过的量子纠缠还能给下一次复用吗？"
+    answer="不能（贝尔测量已经破坏并消耗了纠缠）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="由于每次隐形传态或超密集编码都会消耗纠缠，量子编程中将量子纠缠视为{资源}（燃料）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当鲍勃的量子比特传到卡罗尔时，电路中的 3 个布洛赫球显示有什么关系？"
+    answer="鲍勃的初始态、爱丽丝的中继态与卡罗尔的最终态指向完全一致"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

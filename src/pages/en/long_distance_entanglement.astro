@@ -1,0 +1,65 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="Long-Distance Entanglement" description="Creating distant entanglement via quantum teleportation" section="Quantum Teleportation" locale="en" hasMath hasCircuit>
+
+<p>
+  Because entanglement is fragile over long physical distances, we can instead teleport one half of a local pair to link distant nodes directly.
+  In this section, we build a circuit for <strong>long-distance entanglement</strong> (entanglement swapping).
+</p>
+
+<h2>Teleporting One Half of an Entangled Pair</h2>
+
+<p>
+  In cascading teleportation, we relayed a qubit hop by hop across short links:
+</p>
+
+<p>{String.raw`$$\text{Bob} \longleftarrow\longrightarrow \text{Alice} \longleftarrow\longrightarrow \text{Carol}$$`}</p>
+
+<p>
+  How can distant Bob and Carol establish direct entanglement without shipping a fragile qubit all the way across?
+  Alice simply takes her half of the Bob–Alice Bell pair and teleports it to Carol using the Alice–Carol Bell pair.
+  Afterward, Bob's qubit and Carol's qubit are directly entangled—even though they never interacted!
+</p>
+
+<p>
+  In the circuit below, qubits 1 and 2 form the Bob–Alice pair, and qubits 3 and 4 form the Alice–Carol pair.
+  Alice teleports qubit 2 to Carol (qubit 4), entangling qubits 1 and 4:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[1,1,\"|0>\",\"|0>\"],[1,1,\"H\"],[1,1,\"•\",\"X\"],[1,\"•\",\"X\"],[1,\"H\"],[1,\"Measure\",\"Measure\"],[1,1,\"•\",\"X\"],[1,\"•\",1,\"Z\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Inspecting the final state vector confirms that qubits 1 and 4 are entangled: every surviving basis state (such as <Ket label="0000" /> and <Ket label="1001" />, or <Ket label="0110" /> and <Ket label="1111" />) always has qubit 1 and qubit 4 equal.
+</p>
+
+<h2>Challenge</h2>
+
+<p>
+  Try building a long-distance teleportation circuit in <a href="https://qniapp.net/">Qni</a> that consumes 3 short Bell pairs in total: first create long-distance entanglement using 2 short pairs as above, then use that newly created distant pair to teleport a qubit.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How do we create direct entanglement between Bob and Carol starting from Bob–Alice and Alice–Carol Bell pairs?"
+    answer="Alice teleports her half of the Bob–Alice pair to Carol using the Alice–Carol Bell pair"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How can you verify from the final state vector that qubits 1 and 4 are entangled?"
+    answer="Every non-zero amplitude basis state (e.g., |0000⟩ and |1001⟩) has matching values on qubits 1 and 4"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Because directly sending an entangled qubit over long distances is fragile, we use {teleportation} on one half of a short pair to create long-distance entanglement."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many short Bell pairs are needed to establish one long-distance Bell pair between Bob and Carol?"
+    answer="2 short Bell pairs (Bob–Alice and Alice–Carol)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
