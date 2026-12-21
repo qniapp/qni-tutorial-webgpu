@@ -1,0 +1,69 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import UncertaintyTradeoffExplorer from '../components/UncertaintyTradeoffExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="非可換性と不確定性" description="Z 測定と X 測定は同時に確定できない" section="1 量子ビットの数学" hasMath>
+
+<p>
+  <a href={href('unitary_observable')}>前の節</a>では、エルミート行列として表される観測量（Z や X）と期待値を学びました。
+  この節では、2 つの観測量を掛ける順番を変えると結果が変わる<strong>非可換性</strong>と、そこから生まれる<strong>不確定性原理</strong>を確かめます。
+</p>
+
+<h2>掛け算の順番が入れ替えられない（非可換）</h2>
+
+<p>
+  普通の数なら \(2 \times 3 = 3 \times 2\) ですが、行列では順番を変えると答えが変わることがあります。
+  Z と X の 2 つの観測量を掛けると、符号がちょうど逆になります。
+</p>
+
+<p class="formula">
+  {String.raw`\[ XZ = -ZX \quad (XZ \neq ZX) \]`}
+</p>
+
+<p>
+  このように \(AB \neq BA\) となる関係（交換子 \([A, B] = AB - BA \neq 0\)）を<strong>非可換</strong>と呼びます。
+  非可換な 2 つの観測量には共通の固有状態が存在しないため、<strong>どんな 1 量子ビット状態を作っても、Z 測定と X 測定の両方を同時に 100% 確定させることはできません</strong>。
+</p>
+
+<h2>ばらつきのトレードオフ（不確定性）</h2>
+
+<p>
+  状態 {String.raw`\(|\psi(\theta)\rangle = \cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`} の角度 \(\theta\) をスライダーで動かして、Z 測定のばらつき \(\Delta Z\) と X 測定のばらつき \(\Delta X\) の関係を見てみましょう。
+</p>
+
+<UncertaintyTradeoffExplorer />
+
+<p>
+  <Ket label="0" /> や <Ket label="1" />（\(\theta = 0^\circ, 180^\circ\)）では Z 測定が 100% 確定しますが、X 測定は 50% / 50% で完全にランダムになります。
+  逆に <Ket label="+" />（\(\theta = 90^\circ\)）では X 測定が 100% 確定する代わりに、Z 測定が 50% / 50% になります。
+</p>
+
+<p>
+  この「非可換な 2 つの基底を同時に確定できない」という性質こそが、次の章「<a href={href('quantum_key_distribution')}>量子暗号通信</a>」（BB84 プロトコル）で盗聴者イブを必ず見破れる数学的な根拠になります。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="観測量 X と Z の積 XZ と ZX の関係は?"
+    answer="XZ = −ZX（符号が逆になり、掛け算の順番を入れ替えられない＝非可換）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Z 測定の結果が 100% 確定している状態（|0⟩ や |1⟩）を X 基底で測定するとどうなる?"
+    answer="|+⟩ と |−⟩ が 50% ずつ出て、X 測定のばらつきが最大になる"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="非可換な 2 つの観測量は共通の固有状態を持たないため、両方の測定結果を同時に確定させることはできない。この原理を{不確定性原理}と呼ぶ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Z と X の非可換性は、次の章の BB84 量子鍵配送でどのように活かされる?"
+    answer="盗聴者が Z 基底と X 基底の両方を同時に乱さず読み取ることが不可能になり、盗聴の痕跡が必ず残る"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

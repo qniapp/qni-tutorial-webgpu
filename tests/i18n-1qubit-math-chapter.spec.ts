@@ -57,5 +57,9 @@ test('1-Qubit Math language switcher, hreflang, and prev/next navigation work', 
 
   await page.goto(pageUrl('en', 'unitary_observable'), { waitUntil: 'load' })
   await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/matrix_adjoint/`)
+  await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/en/uncertainty_principle/`)
+
+  await page.goto(pageUrl('en', 'uncertainty_principle'), { waitUntil: 'load' })
+  await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/unitary_observable/`)
   await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/en/quantum_key_distribution/`)
 })

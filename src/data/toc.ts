@@ -66,6 +66,7 @@ export const toc: TocChapter[] = [
       { title: '基底と内積', slug: 'basis_inner_product' },
       { title: '行列と随伴', slug: 'matrix_adjoint' },
       { title: 'ユニタリと観測量', slug: 'unitary_observable' },
+      { title: '非可換性と不確定性', slug: 'uncertainty_principle' },
     ],
   },
   {
@@ -121,6 +122,7 @@ export const toc: TocChapter[] = [
       { title: 'テレポーテーション回路', slug: 'teleportation_circuit' },
       { title: '多段テレポーテーション', slug: 'cascading_teleportation' },
       { title: '長距離間の量子もつれ', slug: 'long_distance_entanglement' },
+      { title: 'ベルの不等式と E91', slug: 'bell_inequality_e91' },
     ],
   },
   {
@@ -159,6 +161,7 @@ export const toc: TocChapter[] = [
       { title: 'グローバー反復', slug: 'grover_iteration' },
       { title: '複数の振幅を増幅', slug: 'multiple_marked_values' },
       { title: '折り返しの仕組み', slug: 'grover_iam_indetail' },
+      { title: '計算量クラスの地図', slug: 'complexity_classes' },
     ],
   },
   {

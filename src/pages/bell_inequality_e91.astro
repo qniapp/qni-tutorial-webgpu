@@ -1,0 +1,68 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import BellChshExplorer from '../components/BellChshExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ベルの不等式と E91" description="古典の上限を超える量子もつれの相関と鍵配送への応用" section="量子テレポーテーション" hasMath>
+
+<p>
+  <a href={href('long_distance_entanglement')}>前の節</a>では、離れた 2 地点のあいだに量子もつれを共有する仕組みを見ました。
+  「遠く離れた 2 つの粒子が同じ結果を出すなら、出発前にあらかじめ答えが書かれた封筒を持っていただけではないか？」という疑問に決着を付けたのが<strong>ベルの不等式</strong>であり、それを量子鍵配送へ応用したのが <strong>E91 プロトコル</strong>です。
+</p>
+
+<h2>CHSH ゲームと古典の上限 S ≤ 2</h2>
+
+<p>
+  離れたアリスとボブが、それぞれ 2 通りの測定角度からランダムに 1 つ選んで測定し、結果（\(+1\) または \(-1\)）の相関を集計する実験（<strong>CHSH 実験</strong>）を考えます。
+  もし粒子が「出発前に決まっていた隠れた指示書（局所隠れた変数）」に従って答えを返しているだけなら、4 つの角度の組み合わせから計算するスコア \(S\) は、どんな作戦を使っても必ず次の上限を超えられません。
+</p>
+
+<p class="formula">
+  {String.raw`\[ S \le 2 \quad \text{（ベル＝CHSH の不等式）} \]`}
+</p>
+
+<p>
+  ところが、2 人が本物の量子もつれ状態（ベル状態）を共有して適切な角度で測定すると、スコアは理論値 {String.raw`\(S = 2\sqrt{2} \approx 2.83\)`} に達し、古典の上限 2.00 をはっきりと破ります。
+</p>
+
+<BellChshExplorer />
+
+<h2>E91 プロトコル：ベルの不等式で盗聴を検知する</h2>
+
+<p>
+  1991 年にアルトゥール・エカートが提案した <strong>E91 プロトコル</strong>は、この性質を<a href={href('bb84_protocol')}>BB84</a>とは別の量子鍵配送へ応用したものです。
+</p>
+
+<ul>
+  <li>アリスとボブは共有したもつれペアをランダムな角度で測定する</li>
+  <li>角度が一致した回は<strong>秘密鍵</strong>として採用する</li>
+  <li>角度がずれた回のデータを使って<strong>CHSH スコア \(S\)</strong> を計算する</li>
+</ul>
+
+<p>
+  もし盗聴者イブが途中で量子ビットを盗み見たり古典的な偽ペアへすり替えたりすると、もつれが壊れてスコアが \(S \le 2\) へ落ち込むため、2 人は確実に盗聴を見破れます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="局所的な「隠れた変数（あらかじめ決められた指示書）」だけで説明できる古典モデルの CHSH スコア S の上限は?"
+    answer="S ≤ 2（ベル＝CHSH の不等式）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子もつれ（ベル状態）を使うと、CHSH スコア S の理論最大値はいくつになる?"
+    answer="2√2（約 2.83）で、古典上限 2 を大きく上回る"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子もつれペアを共有し、角度がずれた回のデータから CHSH スコア S を計算して盗聴を検知する量子鍵配送方式を{E91 プロトコル}と呼ぶ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="E91 プロトコルで盗聴者イブが途中で測定を行うと、CHSH スコア S はどうなる?"
+    answer="もつれが壊れて古典相関の上限 S ≤ 2 以下に落ちるため、盗聴を検知できる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

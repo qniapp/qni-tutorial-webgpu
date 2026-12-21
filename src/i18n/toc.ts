@@ -45,6 +45,7 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Bases and Inner Products', slug: 'basis_inner_product' },
         { title: 'Matrices and Adjoints', slug: 'matrix_adjoint' },
         { title: 'Unitaries and Observables', slug: 'unitary_observable' },
+        { title: 'Non-Commutativity and Uncertainty', slug: 'uncertainty_principle' },
       ],
     },
     {
@@ -99,6 +100,7 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '基与内积', slug: 'basis_inner_product' },
         { title: '矩阵与伴随', slug: 'matrix_adjoint' },
         { title: '幺正矩阵与观测量', slug: 'unitary_observable' },
+        { title: '非对易性与不确定性', slug: 'uncertainty_principle' },
       ],
     },
     {

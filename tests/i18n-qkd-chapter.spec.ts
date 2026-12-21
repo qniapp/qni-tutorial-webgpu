@@ -71,12 +71,12 @@ test('QKD chapter language switcher, hreflang, and prev/next navigation work', a
 
   await page.locator('.lang-switcher a[lang="en"]').click()
   await expect(page).toHaveURL(/\/en\/quantum_key_distribution\/$/)
-  await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/unitary_observable/`)
+  await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/uncertainty_principle/`)
   await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/en/bb84_protocol/`)
 
   await page.locator('.lang-switcher a[lang="zh-CN"]').click()
   await expect(page).toHaveURL(/\/zh-cn\/quantum_key_distribution\/$/)
-  await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/zh-cn/unitary_observable/`)
+  await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/zh-cn/uncertainty_principle/`)
   await expect(page.locator('.page-footer-next')).toHaveAttribute('href', `${BASE}/zh-cn/bb84_protocol/`)
 
   await page.goto(pageUrl('en', 'bb84_circuit'), { waitUntil: 'load' })

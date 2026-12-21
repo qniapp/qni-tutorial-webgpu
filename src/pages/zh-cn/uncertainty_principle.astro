@@ -1,0 +1,69 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import UncertaintyTradeoffExplorer from '../../components/UncertaintyTradeoffExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="非对易性与不确定性" description="为什么 Z 基与 X 基的测量结果无法同时确定" section="单量子比特的数学" locale="zh-cn" hasMath>
+
+<p>
+  <a href={href('unitary_observable', 'zh-cn')}>上一节</a>我们学习了用厄米矩阵表示的可观测量（如 Z 与 X）及其期望值。
+  本节将了解矩阵乘法交换顺序后结果不同的<strong>非对易性</strong>，以及由此引出的<strong>不确定性原理</strong>。
+</p>
+
+<h2>乘法顺序不可交换（非对易）</h2>
+
+<p>
+  普通数字满足 \(2 \times 3 = 3 \times 2\)，但矩阵乘法一般不满足交换律。
+  将可观测量 X 与 Z 按不同顺序相乘，结果正好相差一个负号：
+</p>
+
+<p class="formula">
+  {String.raw`\[ XZ = -ZX \quad (XZ \neq ZX) \]`}
+</p>
+
+<p>
+  像这样 \(AB \neq BA\)（对易子 \([A, B] = AB - BA \neq 0\)）的关系称为<strong>非对易</strong>。
+  由于 X 和 Z 没有共同本征态，<strong>无论制备什么单量子比特态，都无法同时让 Z 测量和 X 测量都以 100% 概率确定</strong>。
+</p>
+
+<h2>离散度的此消彼长（不确定性）</h2>
+
+<p>
+  拖动滑块改变状态 {String.raw`\(|\psi(\theta)\rangle = \cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle\)`} 的角度 \(\theta\)，观察 Z 测量离散度 \(\Delta Z\) 与 X 测量离散度 \(\Delta X\) 的权衡关系。
+</p>
+
+<UncertaintyTradeoffExplorer locale="zh-cn" />
+
+<p>
+  当状态为 <Ket label="0" /> 或 <Ket label="1" />（\(\theta = 0^\circ, 180^\circ\)）时，Z 测量 100% 确定，但 X 测量变成完全随机的 50% / 50%。
+  反过来，在 <Ket label="+" />（\(\theta = 90^\circ\)）时，X 测量 100% 确定，Z 测量则变成 50% / 50%。
+</p>
+
+<p>
+  正是这种“无法同时无干扰地读取两个非对易基”的性质，构成了下一章《<a href={href('quantum_key_distribution', 'zh-cn')}>量子密码通信</a>》（BB84 协议）中必然能发现窃听者伊芙的数学基础。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="可观测量 X 与 Z 的乘积 XZ 和 ZX 满足什么关系？"
+    answer="XZ = −ZX（符号相反，不能交换乘法顺序，即非对易）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 Z 测量结果 100% 确定的状态（|0⟩ 或 |1⟩）进行 X 基测量，会得到什么结果？"
+    answer="以 50% / 50% 的概率随机得到 |+⟩ 或 |−⟩，X 测量的不确定性达到最大。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="非对易的两个可观测量没有共同本征态，因此无法同时精确确定两者的测量结果，这称为{不确定性原理}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Z 与 X 的非对易性如何在下一章的 BB84 量子密钥分发中发挥作用？"
+    answer="窃听者无法在不扰动量子态的情况下同时读取 Z 基与 X 基信息，因此必然留下可检测的错误率。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
