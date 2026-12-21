@@ -15,7 +15,7 @@ const s = observableExpectationStrings[locale]
   </div>
 
   <figure>
-    <svg viewBox="0 0 360 280" role="img" aria-label={s.probTitle}>
+    <svg viewBox="0 0 360 272" role="img" aria-label={s.probTitle}>
       <text x="16" y="22" class="section-label">{s.probTitle}</text>
       <text data-first-label x="16" y="60">0</text>
       <rect class="surface" x="48" y="40" width="240" height="26" rx="4" />
@@ -27,13 +27,13 @@ const s = observableExpectationStrings[locale]
       <rect data-second-bar class="second" x="48" y="82" width="60" height="26" rx="4" />
       <text data-second-percent x="298" y="101">25.0%</text>
 
-      <text x="16" y="152" class="section-label">{s.meanTitle}</text>
-      <path class="axis" d="M40 198 H320 M40 191 V205 M180 191 V205 M320 191 V205" />
-      <text x="40" y="226" text-anchor="middle">−1</text>
-      <text x="180" y="226" text-anchor="middle">0</text>
-      <text x="320" y="226" text-anchor="middle">+1</text>
-      <path data-mean-marker class="marker" d="M250 191 l-7 -13 h14 Z" />
-      <text data-mean-label x="180" y="262" text-anchor="middle" class="mean-val">⟨Z⟩ = 0.500</text>
+      <text x="16" y="150" class="section-label">{s.meanTitle}</text>
+      <path class="axis" d="M40 194 H320 M40 187 V201 M180 187 V201 M320 187 V201" />
+      <text x="40" y="222" text-anchor="middle">−1</text>
+      <text x="180" y="222" text-anchor="middle">0</text>
+      <text x="320" y="222" text-anchor="middle">+1</text>
+      <path data-mean-marker class="marker" d="M250 187 l-7 -13 h14 Z" />
+      <text data-mean-label x="180" y="256" text-anchor="middle" class="mean-val">⟨Z⟩ = 0.500</text>
     </svg>
   </figure>
 
@@ -42,20 +42,13 @@ const s = observableExpectationStrings[locale]
     <strong data-angle-val>60°</strong>
     <input data-angle type="range" min="-180" max="180" step="1" value="60" />
   </label>
-
-  <output aria-live="polite" aria-atomic="true">θ = 60° · {s.descZ}
-0 {s.probSuffix} = 75.0%, 1 {s.probSuffix} = 25.0%
-{s.mapPrefix}: 0 → +1, 1 → −1 · {s.meanPrefix} ⟨Z⟩ = cos θ = 0.500</output>
 </observable-expectation-explorer>
 
 <script>
-  import type { ObservableExpectationStrings } from '../i18n/explorers'
-
   class ObservableExpectationExplorer extends HTMLElement {
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = 'true'
-      const s = JSON.parse(this.dataset.strings || '{}') as ObservableExpectationStrings
       const input = this.querySelector<HTMLInputElement>('[data-angle]')!
       const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode-btn]'))
       const text = (sel: string, val: string) => { this.querySelector(sel)!.textContent = val }
@@ -69,7 +62,6 @@ const s = observableExpectationStrings[locale]
         const mean = Math.max(-1, Math.min(1, mode === 'Z' ? Math.cos(theta) : Math.sin(theta)))
         const first = (1 + mean) / 2, second = (1 - mean) / 2
         const labels = mode === 'Z' ? ['0', '1'] : ['+', '−']
-        const desc = mode === 'Z' ? s.descZ : s.descX
 
         text('[data-angle-val]', `${deg}°`)
         for (const [idx, kind, p] of [[0, 'first', first], [1, 'second', second]] as const) {
@@ -78,14 +70,8 @@ const s = observableExpectationStrings[locale]
           this.querySelector(`[data-${kind}-bar]`)!.setAttribute('width', String(240 * p))
         }
         const x = 180 + 140 * mean
-        this.querySelector('[data-mean-marker]')!.setAttribute('d', `M${x} 191 l-7 -13 h14 Z`)
+        this.querySelector('[data-mean-marker]')!.setAttribute('d', `M${x} 187 l-7 -13 h14 Z`)
         text('[data-mean-label]', `⟨${mode}⟩ = ${fmt(mean)}`)
-        const out = [
-          `θ = ${deg}° · ${desc}`,
-          `${labels[0]} ${s.probSuffix} = ${pct(first)}, ${labels[1]} ${s.probSuffix} = ${pct(second)}`,
-          `${s.mapPrefix}: ${labels[0]} → +1, ${labels[1]} → −1 · ${s.meanPrefix} ⟨${mode}⟩ = ${mode === 'Z' ? 'cos' : 'sin'} θ = ${fmt(mean)}`,
-        ].join('\n')
-        this.querySelector('output')!.textContent = out
       }
 
       btns.forEach(b => b.addEventListener('click', () => { mode = b.dataset.modeBtn === 'X' ? 'X' : 'Z'; update() }))
@@ -102,14 +88,14 @@ const s = observableExpectationStrings[locale]
     box-sizing: border-box;
     width: 100%;
     max-width: 540px;
-    margin: 24px 0;
+    margin: 20px 0;
     color: #100F0F;
   }
   .seg-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   button {
     flex: 1 1 150px;
@@ -147,21 +133,9 @@ const s = observableExpectationStrings[locale]
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 13.5px;
   }
   .slider-row strong { color: #24837B; font-variant-numeric: tabular-nums; }
   .slider-row input { grid-column: 1 / -1; width: 100%; min-height: 40px; margin: 0; accent-color: #24837B; }
-  output {
-    display: block;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-    padding: 10px 12px;
-    margin: 8px 0 0;
-    border-radius: 8px;
-    background: #F2F0E5;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.7;
-  }
 </style>

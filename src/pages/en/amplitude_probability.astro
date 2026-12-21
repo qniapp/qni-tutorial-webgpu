@@ -15,24 +15,23 @@ import { href } from '../../data/navigation'
 
   <h2>Half the Radius Means One Quarter the Probability</h2>
   <p>
-    In the figure below, the left circle is <Ket label="0" /> and the right circle is <Ket label="1" />.
-    The inner blue circle on the right has half the radius of the outer circle. Predict whether the probability of measuring 1 is also half, then move the slider and compare the probability bars.
+    Below, the left circle is <Ket label="0" /> and the right circle is <Ket label="1" />.
+    Drag the slider to change the radius of <Ket label="1" /> and watch its area (probability) scale as the square of the radius while the two probabilities always sum to 100%.
   </p>
   <AmplitudeRadiusExplorer locale="en" />
   <p>
-    Because a circle's area is proportional to the square of its radius, halving the radius (\(0.5\)) makes the probability \(0.5^2 = 0.25\) (25%) — one quarter.
-    The left circle then has probability 75% and amplitude magnitude {String.raw`\(\sqrt{0.75}\)`} (about 0.866).
-    The magnitudes themselves do not add to 1, but their squares do: \(0.75 + 0.25 = 1\).
+    When the radius is halved (\(0.5\)), the probability drops to \(0.5^2 = 0.25\) (25%) — one quarter, not half.
+    <Ket label="0" /> takes the remaining 75%, with radius {String.raw`\(\sqrt{0.75}\)`} (about 0.866).
   </p>
 
   <h2>Magnitude and Probability of a Complex Number \(a + bi\)</h2>
   <p>
-    An amplitude is written as \(a + bi\), where \(a\) is the real part, \(b\) is the imaginary part (\(a, b\) real, \(i^2 = -1\)).
-    Explore the point at \((0.3, 0.4)\) on the complex plane (argument about 53°, magnitude 0.5) and see how probability responds to magnitude and argument (0° points right on the complex plane, whereas 0° points straight up in Qni's circle notation).
+    An amplitude is written as \(a + bi\) (\(a, b\) real, \(i^2 = -1\)), and its magnitude \(|a + bi|\) is the distance from the origin to \((a, b)\).
+    First fix the direction and vary the magnitude to see probability grow as the square of the length.
   </p>
-  <ComplexPlaneExplorer locale="en" />
+  <ComplexPlaneExplorer mode="radius" locale="en" />
   <p>
-    The distance from the origin to \((a, b)\) is the magnitude (absolute value) \(|a + bi|\), given by the Pythagorean theorem:
+    By the Pythagorean theorem, magnitude and probability are given by:
   </p>
   <p>{String.raw`\[ \begin{gathered} |a + bi| = \sqrt{a^2 + b^2} \\ |a + bi|^2 = a^2 + b^2 \end{gathered} \]`}</p>
   <p>
@@ -41,9 +40,9 @@ import { href } from '../../data/navigation'
     Note that this is different from squaring the complex number itself, \((a + bi)^2\)<Sidenote id="amplitude-probability-conjugate" numbered>\(a - bi\) is called the complex conjugate of \(a + bi\). The squared magnitude also equals the product \((a + bi)(a - bi) = a^2 + b^2\).</Sidenote>.
   </p>
   <p>
-    Returning to \(0.5i\): keeping magnitude 0.5 while sweeping the argument through \(0^\circ\), \(90^\circ\), and \(180^\circ\) gives \(0.5\), \(0.5i\), and \(-0.5\), all with probability 25%.
-    Regardless of sign or phase angle, identical magnitudes produce identical probabilities under direct measurement.
+    Next, keep the magnitude fixed at 0.5 and sweep only the argument. Whether the amplitude is \(0.5\) (\(0^\circ\)), \(0.5i\) (\(90^\circ\)), or \(-0.5\) (\(180^\circ\)), direct measurement always gives 25%.
   </p>
+  <ComplexPlaneExplorer mode="angle" locale="en" />
 
   <h2>Changing Probability with the Ry Rotation Angle \(\theta\)</h2>
   <p>

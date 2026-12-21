@@ -14,7 +14,7 @@ const t = amplitudeRadiusStrings[locale]
   <div class="card">
     <div class="pane circles">
       <div class="circle-col">
-        <svg viewBox="0 0 160 176" role="img" aria-label="|0⟩ の振幅と確率">
+        <svg viewBox="0 0 160 176" role="img" aria-label="|0⟩">
           <circle class="surface" cx="80" cy="76" r="58" />
           <circle class="disc" data-zero-disc cx="80" cy="76" r={58 * Math.sqrt(0.75)} />
           <circle class="outline" cx="80" cy="76" r="58" />
@@ -27,7 +27,7 @@ const t = amplitudeRadiusStrings[locale]
       </div>
 
       <div class="circle-col">
-        <svg viewBox="0 0 160 176" role="img" aria-label="|1⟩ の振幅と確率">
+        <svg viewBox="0 0 160 176" role="img" aria-label="|1⟩">
           <circle class="surface" cx="80" cy="76" r="58" />
           <circle class="disc" data-one-disc cx="80" cy="76" r="29" />
           <circle class="outline" cx="80" cy="76" r="58" />
@@ -40,17 +40,6 @@ const t = amplitudeRadiusStrings[locale]
           <span>r = <strong data-r>0.50</strong></span>
           <span class="prob">{t.probLabel} <strong data-one-prob>25%</strong></span>
         </p>
-      </div>
-    </div>
-
-    <div class="pane comparison">
-      <div class="bar-row">
-        <div class="bar-head"><span>{t.refAreaLabel}</span><strong>100%</strong></div>
-        <div class="bar-track"><div class="bar-fill bar-ref" style="width: 100%"></div></div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-head"><span>{t.curAreaLabel}</span><strong data-area-label>25%</strong></div>
-        <div class="bar-track"><div class="bar-fill" data-area style="width: 25%"></div></div>
       </div>
     </div>
 
@@ -70,7 +59,7 @@ const t = amplitudeRadiusStrings[locale]
             step="0.01"
             value="0.5"
             aria-label={t.sliderAria}
-            aria-valuetext="r = 0.50、確率 25%"
+            aria-valuetext="r = 0.50 (25%)"
           />
         </span>
       </label>
@@ -94,7 +83,7 @@ const t = amplitudeRadiusStrings[locale]
         const p = r * r
         const zero = Math.sqrt(Math.max(0, 1 - p))
         const percent = (v: number) => `${Number((100 * v).toFixed(2))}%`
-        input.setAttribute('aria-valuetext', `r = ${r.toFixed(2)}、確率 ${percent(p)}`)
+        input.setAttribute('aria-valuetext', `r = ${r.toFixed(2)} (${percent(p)})`)
         this.querySelector('[data-one-disc]')?.setAttribute('r', (58 * r).toFixed(2))
         this.querySelector('[data-zero-disc]')?.setAttribute('r', (58 * zero).toFixed(2))
         this.querySelector('[data-radius]')?.setAttribute('x2', (80 + 58 * r).toFixed(2))
@@ -103,8 +92,6 @@ const t = amplitudeRadiusStrings[locale]
           rTag.setAttribute('x', (80 + 29 * r).toFixed(2))
           rTag.style.display = r >= 0.16 ? '' : 'none'
         }
-        const area = this.querySelector<HTMLElement>('[data-area]')
-        if (area) area.style.width = `${(100 * p).toFixed(2)}%`
         const fill = this.querySelector<HTMLElement>('[data-fill]')
         if (fill) fill.style.width = `${(100 * r).toFixed(2)}%`
         setText('[data-r]', r.toFixed(2))
@@ -112,7 +99,6 @@ const t = amplitudeRadiusStrings[locale]
         setText('[data-one-prob]', percent(p))
         setText('[data-zero]', zero.toFixed(3))
         setText('[data-zero-prob]', percent(1 - p))
-        setText('[data-area-label]', percent(p))
       }
       input.addEventListener('input', update)
       update()
@@ -133,154 +119,69 @@ const t = amplitudeRadiusStrings[locale]
     margin-inline: 0 auto;
     color: #100F0F;
   }
-
-  .card {
-    display: grid;
-    gap: 10px;
-  }
-
+  .card { display: grid; gap: 10px; }
   .pane {
     padding: 12px 14px;
     border: 1px solid #DAD8CE;
     border-radius: 10px;
     background: #FFFCF0;
   }
-
   .circles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-
-  .circle-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  svg {
-    display: block;
-    width: 100%;
-    max-width: 160px;
-    height: auto;
-  }
-
+  .circle-col { display: flex; flex-direction: column; align-items: center; }
+  svg { display: block; width: 100%; max-width: 150px; height: auto; }
   .surface { fill: #FFFCF0; }
-  .disc { fill: #92BFDB; stroke: #4385BE; stroke-width: 1; }
-  .outline { fill: none; stroke: #6F6E69; stroke-width: 2; }
-  .radius { stroke: #24837B; stroke-width: 2; stroke-dasharray: 4 3; }
-  .center-dot { fill: #24837B; }
-  .r-tag { fill: #24837B; font-size: 13px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
-  .ket { fill: #100F0F; font-size: 15px; font-weight: 600; font-family: ui-monospace, Menlo, monospace; }
-
+  .disc { fill: #92BFDB; }
+  .outline { fill: none; stroke: #205EA6; stroke-width: 1.8; }
+  .radius { stroke: #24837B; stroke-width: 2.2; }
+  .center-dot { fill: #100F0F; }
+  .r-tag { font: 600 13px system-ui, -apple-system, sans-serif; fill: #24837B; }
+  .ket { font: 500 15px system-ui, -apple-system, sans-serif; fill: #100F0F; }
   .stat {
-    margin: 4px 0 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px 10px;
-    font-size: 12.5px;
-    color: #575653;
-    font-family: ui-monospace, Menlo, monospace;
+    margin: 4px 0 0;
+    font-size: 13.5px;
     font-variant-numeric: tabular-nums;
+    color: #575653;
   }
-
   .stat strong { color: #100F0F; }
   .stat .prob strong { color: #24837B; }
-
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .bar-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #575653;
-    margin-bottom: 5px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .bar-head strong {
-    color: #100F0F;
-    font-family: ui-monospace, Menlo, monospace;
-  }
-
-  .bar-track {
-    height: 10px;
-    border-radius: 5px;
-    background: #F2F0E5;
-    border: 1px solid #DAD8CE;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    background: #24837B;
-  }
-
-  .bar-ref {
-    background: #92BFDB;
-  }
-
   .slider-row { display: block; }
   .slider-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    font-size: 13.5px;
   }
-  .slider-name { font-size: 12.5px; font-weight: 600; color: #403E3C; }
-  .slider-val { font-size: 13px; font-weight: 700; color: #24837B; font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
-
-  .range-wrap { position: relative; display: block; height: 44px; }
+  .slider-name { color: #575653; }
+  .slider-val { color: #24837B; font-variant-numeric: tabular-nums; }
+  .range-wrap { position: relative; display: flex; align-items: center; height: 34px; }
   .track {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
+    left: 0; right: 0;
     height: 6px;
-    transform: translateY(-50%);
     border-radius: 999px;
     background: #E6E4D9;
     overflow: hidden;
+    pointer-events: none;
   }
   .fill { display: block; height: 100%; background: #24837B; }
-
   input[type='range'] {
     position: relative;
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    background: transparent;
-    cursor: pointer;
     z-index: 1;
-  }
-  input[type='range']::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #FFFCF0;
-    border: 2.5px solid #24837B;
-    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
-  }
-  input[type='range']::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #FFFCF0;
-    border: 2.5px solid #24837B;
-    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
-  }
-  input[type='range']:focus-visible { outline: 2px solid #24837B; outline-offset: 2px; border-radius: 6px; }
-
-  @media (max-width: 400px) {
-    .comparison { grid-template-columns: 1fr; gap: 8px; }
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    background: transparent;
+    accent-color: #24837B;
+    cursor: pointer;
   }
 </style>
