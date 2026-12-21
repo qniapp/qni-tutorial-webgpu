@@ -1,0 +1,188 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import InterferenceCompareExplorer from '../../components/InterferenceCompareExplorer.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const s = Math.SQRT1_2
+---
+<TutorialLayout title="Quantum Interference" description="Probabilities only add up; amplitudes reinforce and cancel" section="QPU Operations 1" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('h_gate', 'en')}>previous section</a> we saw that one H gate <h-gate></h-gate> creates a 50/50 superposition, and a second one returns the qubit to its original state with 100% probability.
+  Flipping a fair coin twice still leaves you at 50/50, so why do two H gates bring the qubit back with certainty?
+  The reason is <strong>quantum interference</strong>.
+</p>
+
+<h2>Two Coin Flips vs. Two H Gates</h2>
+
+<p>
+  As we saw with <a href={href('p_bit', 'en')}>probabilistic bits</a>, when you flip a fair coin twice, the two ways to land on heads (“H → H” and “T → H”) each contribute 25%, and those probabilities simply add to 50%.
+  Because probabilities are always non-negative, extra paths can never cancel each other out.
+</p>
+
+<p>
+  Quantum amplitudes, by contrast, carry both a size and a <strong>direction (sign / phase)</strong>.
+  Applying <h-gate></h-gate> once to <Ket label="0" /> produces <Ket label="+" />. Applying <h-gate></h-gate> a second time splits both <Ket label="0" /> and <Ket label="1" /> again and recombines the paths.
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(s)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(s)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  Only the path from <Ket label="1" /> to <Ket label="1" /> picks up a minus sign (a 180° phase flip).
+  Toggle between “Coin × 2” and “H gate × 2” below to compare how the paths combine.
+</p>
+
+<InterferenceCompareExplorer locale="en" />
+
+<p>
+  The two paths arriving at <Ket label="0" /> both carry {String.raw`\(+\tfrac{1}{2}\)`} in the same direction, so they add to \(+1\) (100% probability)—<strong>constructive interference</strong>.
+  The two paths arriving at <Ket label="1" /> carry {String.raw`\(+\tfrac{1}{2}\)`} and {String.raw`\(-\tfrac{1}{2}\)`} in opposite directions, so they sum to \(0\) (0% probability)—<strong>destructive interference</strong>.
+</p>
+
+<h2>Interference Starting from |1⟩</h2>
+
+<p>
+  If you start from <Ket label="1" /> instead, the first <h-gate></h-gate> produces <Ket label="-" />, where the <Ket label="1" /> arrow already points straight down ({String.raw`\(-\tfrac{1}{\sqrt{2}}\)`}).
+  On the second <h-gate></h-gate>, the roles flip: the paths to <Ket label="0" /> cancel to 0%, and the paths to <Ket label="1" /> reinforce to 100%.
+</p>
+
+<p>
+  In short, <strong>changing the phase along the way decides which outcome survives and which vanishes</strong>.
+  Most quantum algorithms work by tuning phases so wrong-answer paths cancel out while right-answer paths reinforce.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  Step through the circuit below to watch interference happen.
+</p>
+
+<ul>
+  <li>In the initial circuit (<code>H → H</code>), click step 1 and step 2 to see the 50/50 superposition collapse back to 100% <Ket label="0" />.</li>
+  <li>Place an <x-gate></x-gate> before the first <code>H</code> (<code>X → H → H</code>) to pass through <Ket label="-" /> and confirm that <Ket label="1" /> now reaches 100%.</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>"],["H"],["H"]]'
+  palette='["H","X"]'
+  selected-step="2"
+  circuit-label="Quantum interference with two H gates"
+></qni-webgpu-circuit>
+
+<p>
+  What if you could rotate the phase of <Ket label="1" /> freely between the two <h-gate></h-gate> gates?
+  In the next section, <a href={href('phase_gate', 'en')}>PHASE Gate</a>, we will learn the gate that rotates phase without changing probabilities.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why can two fair coin flips never cancel each other out?"
+    answer="Probabilities are always non-negative and have no direction (sign), so multiple paths can only add up."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Why does applying H twice to $|0\rangle$ leave $|1\rangle$ with 0% probability?`}
+    answer={String.raw`The two paths to $|1\rangle$ carry opposite amplitudes $+\frac{1}{2}$ and $-\frac{1}{2}$, which cancel to 0.`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="When amplitudes in the same direction add up, it is called {constructive interference}; when opposite amplitudes cancel out, it is called {destructive interference}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`When you apply H twice to $|1\rangle$, which state reinforces to 100% probability?`}
+    answer={String.raw`$|1\rangle$ (the two paths to $|0\rangle$ cancel out to 0%).`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 16px 14px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .qc-operation :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 22px;
+    z-index: 1;
+  }
+
+  @media (max-width: 520px) {
+    .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-operation {
+      transform: rotate(90deg);
+      margin: 4px 0;
+    }
+
+    .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>

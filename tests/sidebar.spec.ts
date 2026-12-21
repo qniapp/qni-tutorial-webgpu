@@ -21,7 +21,11 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
     ],
   }],
 ]
-const addedPages = addedChapters.flatMap(([, ch]) => ch.pages)
+// Individual pages added inside existing original chapters: [chapterTitle, afterSlug, page].
+const addedPagesInChapters: [string, string, { title: string, slug: string }][] = [
+  ['QPU 命令その 1', 'h_gate', { title: '量子干渉', slug: 'quantum_interference' }],
+]
+const addedPages = [...addedChapters.flatMap(([, ch]) => ch.pages), ...addedPagesInChapters.map(([, , p]) => p)]
 
 function expectedChapters() {
   const chapters = original.chapters.map(chapter => {
@@ -32,6 +36,10 @@ function expectedChapters() {
     }))
     return { title, pages }
   })
+  for (const [chapterTitle, afterSlug, newPage] of addedPagesInChapters) {
+    const ch = chapters.find(c => c.title === chapterTitle)!
+    ch.pages.splice(ch.pages.findIndex(p => p.slug === afterSlug) + 1, 0, newPage)
+  }
   for (const [afterChapter, newChapter] of addedChapters) {
     chapters.splice(chapters.findIndex(c => c.title === afterChapter) + 1, 0, newChapter)
   }

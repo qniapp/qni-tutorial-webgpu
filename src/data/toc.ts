@@ -50,6 +50,7 @@ export const toc: TocChapter[] = [
       { title: 'CPU 命令との違い', slug: 'cpu_vs_qpu_operations' },
       { title: 'X ゲート (量子 NOT)', slug: 'x_gate' },
       { title: 'H ゲート', slug: 'h_gate' },
+      { title: '量子干渉', slug: 'quantum_interference' },
       { title: 'PHASE ゲート', slug: 'phase_gate' },
       { title: 'WRITE 命令', slug: 'write_operation' },
       { title: 'MEASUREMENT 命令', slug: 'measurement_operation' },

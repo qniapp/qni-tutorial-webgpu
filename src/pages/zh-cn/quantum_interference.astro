@@ -1,0 +1,188 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import InterferenceCompareExplorer from '../../components/InterferenceCompareExplorer.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const s = Math.SQRT1_2
+---
+<TutorialLayout title="量子干涉" description="概率只能相加，振幅可以相长与相消" section="QPU 指令（一）" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('h_gate', 'zh-cn')}>上一节</a>我们看到，对量子比特施加 1 次 H 门 <h-gate></h-gate> 会得到 50% / 50% 的叠加态，再施加 1 次却会以 100% 的概率回到原状态。
+  同样是 50% / 50%，抛两次硬币后依然是 50% / 50%，为什么连续施加两次 H 门就能 100% 复原？
+  背后的核心机制就是<strong>量子干涉</strong>（interference）。
+</p>
+
+<h2>与连续抛两次硬币的区别</h2>
+
+<p>
+  正如在<a href={href('p_bit', 'zh-cn')}>概率比特</a>中看到的，连续抛两次均匀硬币时，“正 → 正”和“反 → 正”两条路径各占 25%，相加后得到 50%。
+  由于概率始终大于等于 0，路径之间只能相加，不可能互相抵消。
+</p>
+
+<p>
+  相比之下，量子比特的振幅既有大小，又有<strong>方向（正负号 / 相位）</strong>。
+  对 <Ket label="0" /> 施加第 1 个 <h-gate></h-gate> 得到 <Ket label="+" />，再施加第 2 个 <h-gate></h-gate> 时，<Ket label="0" /> 和 <Ket label="1" /> 会再次分叉并重新汇合。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(s)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(s)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  此时，只有从 <Ket label="1" /> 到 <Ket label="1" /> 的路径会带上一个负号（指针反转 180° 指向正下方）。
+  在下面的交互图中切换“抛两次硬币”和“两次 H 门”，对比路径汇合时的叠加方式。
+</p>
+
+<InterferenceCompareExplorer locale="zh-cn" />
+
+<p>
+  汇合到 <Ket label="0" /> 的两条路径均为 {String.raw`\(+\tfrac{1}{2}\)`}、方向一致，叠加后变为 \(+1\)（概率 100%），这称为<strong>相长干涉</strong>（constructive interference）。
+  汇合到 <Ket label="1" /> 的两条路径分别为 {String.raw`\(+\tfrac{1}{2}\)`} 和 {String.raw`\(-\tfrac{1}{2}\)`}、方向相反，叠加后变为 \(0\)（概率 0%），这称为<strong>相消干涉</strong>（destructive interference）。
+</p>
+
+<h2>从 |1⟩ 出发时的干涉</h2>
+
+<p>
+  如果从 <Ket label="1" /> 出发，第 1 个 <h-gate></h-gate> 会生成 <Ket label="-" />，此时 <Ket label="1" /> 的指针已经朝下（{String.raw`\(-\tfrac{1}{\sqrt{2}}\)`}）。
+  施加第 2 个 <h-gate></h-gate> 后，相长与相消的角色正好互换：<Ket label="0" /> 相消为 0%，<Ket label="1" /> 相长为 100%。
+</p>
+
+<p>
+  也就是说，<strong>只要改变中间状态的相位（指针方向），就能决定哪个结果保留、哪个结果消失</strong>。
+  大多数量子算法正是通过巧妙设计相位，让错误答案的路径彼此相消、正确答案的路径彼此相长。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  在下面的电路中切换步骤，观察量子干涉是如何发生的。
+</p>
+
+<ul>
+  <li>在初始电路（<code>H → H</code>）中依次点击第 1 步和第 2 步，确认 50% / 50% 的叠加态如何复原为 100% 的 <Ket label="0" />。</li>
+  <li>在第一个 <code>H</code> 之前放入 <x-gate></x-gate>（组成 <code>X → H → H</code>），观察经过 <Ket label="-" /> 后如何变成 100% 的 <Ket label="1" />。</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>"],["H"],["H"]]'
+  palette='["H","X"]'
+  selected-step="2"
+  circuit-label="两次 H 门展示量子干涉的电路"
+></qni-webgpu-circuit>
+
+<p>
+  如果在两个 <h-gate></h-gate> 之间自由旋转 <Ket label="1" /> 的相位，会发生什么？
+  下一节《<a href={href('phase_gate', 'zh-cn')}>PHASE 门</a>》将学习不改变概率、只旋转相位的量子门。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="为什么连续抛两次硬币不会出现路径相消？"
+    answer="概率始终为非负数、没有方向（正负号），多条路径的概率只能相加。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`为什么对 $|0\rangle$ 连续施加两次 H 门后，$|1\rangle$ 的概率变为 0%？`}
+    answer={String.raw`汇合到 $|1\rangle$ 的两条路径振幅分别为 $+\frac{1}{2}$ 和 $-\frac{1}{2}$，方向相反并完全抵消为 0。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="同向振幅叠加变大的现象称为{相长干涉}，反向振幅相互抵消变小的现象称为{相消干涉}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`对 $|1\rangle$ 连续施加两次 H 门后，哪个状态会相长并达到 100% 概率？`}
+    answer={String.raw`$|1\rangle$（汇合到 $|0\rangle$ 的两条路径会相消为 0%）。`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 16px 14px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .qc-operation :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 22px;
+    z-index: 1;
+  }
+
+  @media (max-width: 520px) {
+    .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-operation {
+      transform: rotate(90deg);
+      margin: 4px 0;
+    }
+
+    .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>

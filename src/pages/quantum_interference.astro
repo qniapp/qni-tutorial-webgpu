@@ -1,0 +1,188 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import InterferenceCompareExplorer from '../components/InterferenceCompareExplorer.astro'
+import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../data/navigation'
+
+const s = Math.SQRT1_2
+---
+<TutorialLayout title="量子干渉" description="確率は足すだけ、振幅は強め合い・打ち消し合う" section="QPU 命令その 1" hasCircuit hasMath>
+
+<p>
+  <a href={href('h_gate')}>前の節</a>では、H ゲート <h-gate></h-gate> を 1 回かけると 50% ずつの重ね合わせになり、もう 1 回かけると元の状態へ 100% 戻ることを確認しました。
+  コインを 2 回続けて投げても 50% ずつのままなのに、なぜ H ゲートを 2 回かけると 100% 元に戻るのでしょうか。
+  この仕組みである<strong>量子干渉</strong>（interference）を確かめます。
+</p>
+
+<h2>コインを 2 回投げる場合との違い</h2>
+
+<p>
+  <a href={href('p_bit')}>確率的ビット</a>で見たように、表裏が 50% ずつ出るコインを 2 回続けて投げると、途中経過が「表 → 表」でも「裏 → 表」でも、それぞれの確率 25% がそのまま足されます。
+  確率はつねに 0 以上なので、経路が増えても減ることはなく、結果はつねに 50% / 50% のままです。
+</p>
+
+<p>
+  一方、量子ビットの振幅には大きさだけでなく<strong>向き（符号・位相）</strong>があります。
+  <Ket label="0" /> に <h-gate></h-gate> を 1 回かけると <Ket label="+" /> になり、さらに 2 回目の <h-gate></h-gate> をかけると、<Ket label="0" /> と <Ket label="1" /> のそれぞれがもう一度 2 つに分岐して合流します。
+</p>
+
+<div class="qc-figure">
+  <div class="qc-transition">
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude={String(s)} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude={String(s)} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+    <span class="qc-operation"><Fragment set:html={transitionArrow} /><h-gate></h-gate></span>
+    <span class="state-pair">
+      <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </span>
+  </div>
+</div>
+
+<p>
+  このとき、<Ket label="1" /> から <Ket label="1" /> へ向かう経路だけにマイナス符号（針が真下を向く 180° 反転）が付きます。
+  下の図で「コインを 2 回」と「H ゲートを 2 回」を切り替えて、合流先での足し算を比べてみてください。
+</p>
+
+<InterferenceCompareExplorer />
+
+<p>
+  <Ket label="0" /> に集まる 2 つの経路はどちらも {String.raw`\(+\tfrac{1}{2}\)`} で向きが揃っているため、足し合わさって \(+1\)（確率 100%）に<strong>強め合い</strong>（建設的干渉）ます。
+  逆に <Ket label="1" /> に集まる 2 つの経路は {String.raw`\(+\tfrac{1}{2}\)`} と {String.raw`\(-\tfrac{1}{2}\)`} で向きが正反対のため、足し合わさって \(0\)（確率 0%）に<strong>打ち消し合い</strong>（破壊的干渉）ます。
+</p>
+
+<h2>|1⟩ から始めたときの干渉</h2>
+
+<p>
+  <Ket label="1" /> から始めて <h-gate></h-gate> を 2 回かけると、今度は 1 回目で <Ket label="1" /> の針が真下（{String.raw`\(-\tfrac{1}{\sqrt{2}}\)`}）を向いた状態 <Ket label="-" /> が作られます。
+  その結果、2 回目の <h-gate></h-gate> では強め合う側と打ち消し合う側がちょうど入れ替わり、<Ket label="0" /> が打ち消し合って 0%、<Ket label="1" /> が強め合って 100% になります。
+</p>
+
+<p>
+  つまり、<strong>途中の位相（針の向き）が変わるだけで、どの結果が生き残り、どの結果が消えるかが決まります</strong>。
+  量子アルゴリズムの多くは、「正解の経路だけ強め合い、不正解の経路は打ち消し合う」ように位相を設計して答えを取り出します。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の回路で、ステップを切り替えながら干渉の起き方を確かめてみましょう。
+</p>
+
+<ul>
+  <li>初期回路（<code>H → H</code>）で 1 ステップ目と 2 ステップ目をクリックし、50% / 50% の重ね合わせが <Ket label="0" /> の 100% に戻ることを確認しましょう。</li>
+  <li>先頭の <code>H</code> の前に <x-gate></x-gate> を置いて <code>X → H → H</code> にすると、途中で <Ket label="-" /> を経由して今度は <Ket label="1" /> が 100% になることを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>"],["H"],["H"]]'
+  palette='["H","X"]'
+  selected-step="2"
+  circuit-label="H ゲート 2 回による量子干渉の回路"
+></qni-webgpu-circuit>
+
+<p>
+  では、2 つの <h-gate></h-gate> のあいだで <Ket label="1" /> の針の向き（位相）だけを自在に回せたらどうなるでしょうか。
+  次の節「<a href={href('phase_gate')}>PHASE ゲート</a>」では、確率を変えずに位相だけを回転するゲートを学びます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="コインを 2 回続けて投げたとき、1 回目と 2 回目のあいだに打ち消し合いが起きない理由は?"
+    answer="確率はつねに 0 以上で向き（符号）を持たず、複数経路の確率は足し算にしかならないため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`$|0\rangle$ に H ゲートを 2 回適用すると $|1\rangle$ の確率が 0% になるのはなぜ?`}
+    answer={String.raw`$|1\rangle$ に合流する 2 つの経路の振幅が $+\frac{1}{2}$ と $-\frac{1}{2}$ で逆向きになり、打ち消し合って 0 になるため`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="同じ向きの振幅どうしが足し合わさって大きくなる現象を{強め合い（建設的干渉）}、逆向きの振幅どうしが打ち消し合って小さくなる現象を{打ち消し合い（破壊的干渉）}と呼ぶ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`$|1\rangle$ に H ゲートを 2 回適用すると、どちらの状態が強め合って確率 100% になる?`}
+    answer={String.raw`$|1\rangle$（$|0\rangle$ に集まる 2 つの経路が打ち消し合って 0% になる）`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .qc-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 16px 14px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .qc-operation :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 22px;
+    z-index: 1;
+  }
+
+  @media (max-width: 520px) {
+    .qc-transition {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qc-operation {
+      transform: rotate(90deg);
+      margin: 4px 0;
+    }
+
+    .qc-operation :global(h-gate) {
+      transform: rotate(-90deg);
+    }
+  }
+</style>

@@ -1231,3 +1231,83 @@ export const bb84LabStrings: Record<Locale, Bb84LabStrings> = {
     sampleNote: '上表展示前 8 比特，下方统计涵盖全部 1,000 比特。',
   },
 }
+
+export interface InterferenceCompareStrings {
+  modeAria: string
+  coinBtn: string
+  hBtn: string
+  svgAria: string
+  startLabel: string
+  step1Coin: string
+  step2Coin: string
+  step1H: string
+  step2H: string
+  coinZeroSum: string
+  coinOneSum: string
+  hZeroSum: string
+  hOneSum: string
+  reinforce: string
+  cancel: string
+  coinCaption: string
+  hCaption: string
+}
+
+export const interferenceCompareStrings: Record<Locale, InterferenceCompareStrings> = {
+  ja: {
+    modeAria: '比較モードの切り替え',
+    coinBtn: 'コインを 2 回',
+    hBtn: 'H ゲートを 2 回',
+    svgAria: 'コイン 2 回と H ゲート 2 回の経路比較図',
+    startLabel: '開始',
+    step1Coin: '1 回目',
+    step2Coin: '2 回目',
+    step1H: '1 回目の H',
+    step2H: '2 回目の H',
+    coinZeroSum: '25% + 25% = 50%',
+    coinOneSum: '25% + 25% = 50%',
+    hZeroSum: '(+½) + (+½) = +1 → 100%',
+    hOneSum: '(+½) + (−½) = 0 → 0%',
+    reinforce: '強め合い',
+    cancel: '打ち消し合い',
+    coinCaption: '確率は常にプラスなので足し算しか起きず、2 回投げても 50% / 50% のままです。',
+    hCaption: '振幅には向き（符号）があるため、|0⟩ の経路は強め合って 100%、|1⟩ の経路は打ち消し合って 0% になります。',
+  },
+  en: {
+    modeAria: 'Switch comparison mode',
+    coinBtn: 'Coin × 2',
+    hBtn: 'H gate × 2',
+    svgAria: 'Two-path comparison between two coin flips and two H gates',
+    startLabel: 'Start',
+    step1Coin: 'Flip 1',
+    step2Coin: 'Flip 2',
+    step1H: '1st H',
+    step2H: '2nd H',
+    coinZeroSum: '25% + 25% = 50%',
+    coinOneSum: '25% + 25% = 50%',
+    hZeroSum: '(+½) + (+½) = +1 → 100%',
+    hOneSum: '(+½) + (−½) = 0 → 0%',
+    reinforce: 'Constructive',
+    cancel: 'Destructive',
+    coinCaption: 'Probabilities are always non-negative, so paths only add up and stay 50% / 50%.',
+    hCaption: 'Amplitudes have direction (sign): paths to |0⟩ reinforce to 100%, while paths to |1⟩ cancel out to 0%.',
+  },
+  'zh-cn': {
+    modeAria: '切换对比模式',
+    coinBtn: '抛两次硬币',
+    hBtn: '两次 H 门',
+    svgAria: '抛两次硬币与两次 H 门的路径对比图',
+    startLabel: '起点',
+    step1Coin: '第 1 次',
+    step2Coin: '第 2 次',
+    step1H: '第 1 个 H',
+    step2H: '第 2 个 H',
+    coinZeroSum: '25% + 25% = 50%',
+    coinOneSum: '25% + 25% = 50%',
+    hZeroSum: '(+½) + (+½) = +1 → 100%',
+    hOneSum: '(+½) + (−½) = 0 → 0%',
+    reinforce: '相长干涉',
+    cancel: '相消干涉',
+    coinCaption: '概率始终为非负数，只能相加，因此抛两次后依然是 50% / 50%。',
+    hCaption: '振幅带有方向（正负号）：通往 |0⟩ 的路径相长得到 100%，通往 |1⟩ 的路径相消变为 0%。',
+  },
+}
