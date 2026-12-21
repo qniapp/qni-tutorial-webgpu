@@ -31,7 +31,7 @@ for (const width of [1280, 390, 320]) {
         }
 
         const brokenImages = await page.evaluate(() =>
-          Array.from(document.querySelectorAll('main img'))
+          Array.from(document.querySelectorAll<HTMLImageElement>('main img'))
             .filter(img => !img.complete || img.naturalWidth === 0)
             .map(img => img.getAttribute('src')),
         )
