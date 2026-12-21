@@ -34,9 +34,9 @@ test('opt-in introduction uses the retained tutorial URLs and assets', async () 
     assert.doesNotMatch(html, /\/qni-tutorial-webgpu\//)
     const unavailable = [...html.matchAll(/class="toc-item toc-unported"[^>]*data-slug="([^"]+)"/g)].map(match => match[1])
     assert.deepEqual([...new Set(unavailable)].sort(), [
-      'entangled_state', 'tensor_product_state',
+      'deutsch_algorithm', 'deutsch_jozsa_algorithm', 'entangled_state', 'simons_algorithm', 'tensor_product_state',
     ])
-    assert.equal(unavailable.length, 4) // Desktop sidebar and mobile drawer.
+    assert.equal(unavailable.length, 10) // Desktop sidebar and mobile drawer.
     for (const match of html.matchAll(/(?:src|href)="(\/qni\/[^"#]+)"/g)) {
       if (match[1].endsWith('.html')) continue // Parent integration supplies legacy pages.
       await readFile(join(output, match[1].slice('/qni/'.length)))

@@ -1,0 +1,102 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import SimonSieveExplorer from '../components/SimonSieveExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="サイモンのアルゴリズム" description="隠れた周期 s を指数的に少ない回数で見つけ出す" section="はじめての量子アルゴリズム" hasCircuit hasMath>
+
+<p>
+  <a href={href('deutsch_jozsa_algorithm')}>前の節</a>のドイッチュ＝ジョサは「定数か均衡か」の 2 択でしたが、もし古典乱択アルゴリズムを許せば数回のサンプルで高い確率で当てられてしまいます。
+  この節で学ぶ<strong>サイモンのアルゴリズム</strong>（Simon's algorithm）は、乱択を許した古典コンピュータに対しても<strong>指数的な高速化</strong>をもたらす、歴史的に重要なアルゴリズムです。
+</p>
+
+<h2>問題：隠れた周期 s を探す</h2>
+
+<p>
+  \(n\) ビットを入力して \(n\) ビットを返すブラックボックス関数 \(f(x)\) に、ある秘密のビット列 \(s\)（周期）が隠れており、
+</p>
+
+<p class="formula">
+  {String.raw`\[ f(x \oplus s) = f(x) \]`}
+</p>
+
+<p>
+  がすべての入力 \(x\) で成り立っています（\(\oplus\) はビットごとの XOR）。
+  つまり、入力 \(x\) と \(x \oplus s\) のペアはつねに同じ出力を返します。
+  古典コンピュータで同じ出力を返すペア（衝突）を見つけるには、誕生日パラドックスを使っても約 {String.raw`\(2^{n/2}\)`} 回の問い合わせが必要です。
+</p>
+
+<h2>干渉で「秘密 s に直交するビット列」だけを残す</h2>
+
+<p>
+  サイモンの回路は、入力 \(n\) ビットをすべて <h-gate></h-gate> で重ね合わせにし、オラクルで出力 \(n\) ビットへ \(f(x)\) を計算したあと、もう一度入力 \(n\) ビットに <h-gate></h-gate> をかけて測定します。
+</p>
+
+<p>
+  すると、同じ出力 \(f(x)\) を共有するペア <Ket label="x" /> と <Ket label="x⊕s" /> のあいだで干渉が起き、入力ビットの測定結果 \(y\) は必ず次の条件を満たすものだけになります。
+</p>
+
+<p class="formula">
+  {String.raw`\[ y \cdot s = y_0 s_0 \oplus y_1 s_1 \oplus \cdots \oplus y_{n-1} s_{n-1} = 0 \pmod 2 \]`}
+</p>
+
+<p>
+  測定を 1 回行うたびに「秘密 \(s\) が満たすべきヒント」が 1 つ手に入り、条件に合わない候補が一気に半分へ減ります。
+  下の実験パネルで、測定するたびに秘密 \(s\) の候補が絞り込まれる様子を試してみてください。
+</p>
+
+<SimonSieveExplorer />
+
+<p>
+  一般の \(n\) ビットでも、およそ \(n\) 回ほど測定を繰り返してヒントを集めれば、古典計算で秘密 \(s\) を一意に特定できます。
+  古典の {String.raw`\(O(2^{n/2})\)`} 回に対して、量子では \(O(n)\) 回——指数的な高速化です。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の 4 量子ビット回路は、上 2 本を入力ビット、下 2 本を出力ビットとした 2 ビット版サイモン回路です。
+  中央の 2 つの CNOT は秘密周期 <code>s = 11</code> を持つ関数（入力 <code>00</code> と <code>11</code> が同じ出力、<code>01</code> と <code>10</code> が同じ出力）を実装しています。
+</p>
+
+<ul>
+  <li>最終ステップの状態ベクトル表示を見ると、入力 2 ビット（上位 2 ビット）に現れるのは <code>00</code> と <code>11</code> だけで、<code>01</code> と <code>10</code> の確率が 0% になっていることを確認しましょう。</li>
+  <li><code>y = 11</code> は \(1\cdot s_0 \oplus 1\cdot s_1 = 0\) を意味するため、00 以外の候補 <code>01, 10, 11</code> から一発で <code>s = 11</code> が特定できます。</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>","|0>","|0>","|0>"],["H","H",1,1],["•",1,1,"X"],[1,"•",1,"X"],["H","H",1,1]]'
+  palette='["H","•","X"]'
+  selected-step="4"
+  circuit-label="2 ビット版サイモンのアルゴリズム（秘密 s = 11）"
+></qni-webgpu-circuit>
+
+<p>
+  ここまで、1 回の干渉で性質を見抜くドイッチュ＝ジョサ、周期を取り出すサイモンを見ました。
+  次の章「<a href={href('grover_iam')}>グローバー探索</a>」では、関数の構造や周期がまったくない探索問題に対して、干渉を<strong>反復</strong>して正解の振幅を押し上げる手法を学びます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="サイモンの問題では、ブラックボックス関数 f(x) は秘密のビット列 s に対してどんな性質を持つ?"
+    answer="すべての入力 x について f(x ⊕ s) = f(x)（x と x ⊕ s のペアが同じ出力になる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`サイモンのアルゴリズムで入力ビットを測定したとき、得られるビット列 $y$ が必ず満たす条件は?`}
+    answer={String.raw`$y \cdot s = 0 \pmod 2$（秘密 $s$ とのビットごとの内積が偶数）`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="n ビット入力のサイモンの問題を解くのに、古典乱択では約 2^(n/2) 回の問い合わせが必要だが、量子アルゴリズムでは約 {n} 回（多項式回）で済む"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="サイモンのアルゴリズムの「干渉で隠れた周期を取り出す」という発想は、のちにどの有名な量子アルゴリズムへ発展した?"
+    answer="ショアの因数分解アルゴリズム（周期発見を量子フーリエ変換へ拡張したもの）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

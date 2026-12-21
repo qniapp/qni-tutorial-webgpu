@@ -1,0 +1,274 @@
+---
+---
+<deutsch-oracle-explorer data-original-image>
+  <div class="seg-row" role="group" aria-label="ブラックボックス関数を選択">
+    <button type="button" data-fn="const0" aria-pressed="true">f(x) = 0</button>
+    <button type="button" data-fn="const1" aria-pressed="false">f(x) = 1</button>
+    <button type="button" data-fn="id" aria-pressed="false">f(x) = x</button>
+    <button type="button" data-fn="not" aria-pressed="false">f(x) = NOT x</button>
+  </div>
+
+  <div class="card">
+    <div class="top-row">
+      <div class="truth">
+        <span class="label">真理値表</span>
+        <div class="pills">
+          <span class="pill">f(0) = <strong data-f0>0</strong></span>
+          <span class="pill">f(1) = <strong data-f1>0</strong></span>
+        </div>
+      </div>
+      <span class="kind-badge" data-kind-badge>定数（Constant）</span>
+    </div>
+
+    <div class="stage-grid">
+      <div class="stage">
+        <p class="stage-title">オラクル直後（位相マーク）</p>
+        <p class="stage-expr" data-before-h>+1/√2 |0⟩ + 1/√2 |1⟩</p>
+      </div>
+      <div class="stage stage-result">
+        <p class="stage-title">最後の H のあと（測定結果）</p>
+        <p class="stage-out" data-after-h>|0⟩ を 100% 測定</p>
+      </div>
+    </div>
+
+    <p class="caption" data-caption>
+      f(0) と f(1) の値が同じなので 2 つの振幅の符号が揃い、最後の H ゲートで |0⟩ に強め合います。
+    </p>
+  </div>
+</deutsch-oracle-explorer>
+
+<script>
+  const CASES = {
+    const0: {
+      f0: '0',
+      f1: '0',
+      kind: '定数（Constant）',
+      isBalanced: false,
+      beforeH: '+1/√2 |0⟩ + 1/√2 |1⟩',
+      afterH: '|0⟩ を 100% 測定',
+      caption: 'f(0) と f(1) がどちらも 0 で符号が揃うため、最後の H で |0⟩ に強め合います。',
+    },
+    const1: {
+      f0: '1',
+      f1: '1',
+      kind: '定数（Constant）',
+      isBalanced: false,
+      beforeH: '−1/√2 |0⟩ − 1/√2 |1⟩',
+      afterH: '|0⟩ を 100% 測定',
+      caption: '両方に −1 が付きますが全体位相なので符号の揃い方は同じです。最後の H で |0⟩ が 100% 出ます。',
+    },
+    id: {
+      f0: '0',
+      f1: '1',
+      kind: '均衡（Balanced）',
+      isBalanced: true,
+      beforeH: '+1/√2 |0⟩ − 1/√2 |1⟩',
+      afterH: '|1⟩ を 100% 測定',
+      caption: '|1⟩ だけに −1 が付いて |−⟩ に変わるため、最後の H で |1⟩ が 100% 出ます。',
+    },
+    not: {
+      f0: '1',
+      f1: '0',
+      kind: '均衡（Balanced）',
+      isBalanced: true,
+      beforeH: '−1/√2 |0⟩ + 1/√2 |1⟩',
+      afterH: '|1⟩ を 100% 測定',
+      caption: '|0⟩ だけに −1 が付いて逆符号になるため、最後の H でやはり |1⟩ が 100% 出ます。',
+    },
+  } as const
+
+  type CaseKey = keyof typeof CASES
+
+  class DeutschOracleExplorer extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return
+      this.dataset.ready = '1'
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-fn]')]
+      const set = (sel: string, val: string) => {
+        const el = this.querySelector(sel)
+        if (el) el.textContent = val
+      }
+      const render = (key: CaseKey) => {
+        const c = CASES[key]
+        this.dataset.balanced = String(c.isBalanced)
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.fn === key))
+        set('[data-f0]', c.f0)
+        set('[data-f1]', c.f1)
+        set('[data-kind-badge]', c.kind)
+        set('[data-before-h]', c.beforeH)
+        set('[data-after-h]', c.afterH)
+        set('[data-caption]', c.caption)
+      }
+      for (const b of buttons) {
+        b.addEventListener('click', () => render(b.dataset.fn as CaseKey))
+      }
+      render('const0')
+    }
+  }
+
+  if (!customElements.get('deutsch-oracle-explorer')) {
+    customElements.define('deutsch-oracle-explorer', DeutschOracleExplorer)
+  }
+</script>
+
+<style>
+  deutsch-oracle-explorer {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+  }
+
+  .seg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 9px;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    margin-bottom: 10px;
+  }
+
+  .seg-row button {
+    flex: 1 1 auto;
+    border: none;
+    background: transparent;
+    color: #575653;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .seg-row button[aria-pressed='true'] {
+    background: #FFFCF0;
+    color: #100F0F;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.08);
+  }
+
+  .card {
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .truth {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6F6E69;
+  }
+
+  .pills {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .pill {
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    border-radius: 6px;
+    padding: 3px 8px;
+    color: #100F0F;
+  }
+
+  .kind-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #EEF4FA;
+    color: #205EA6;
+    border: 1px solid #B6D0E8;
+  }
+
+  deutsch-oracle-explorer[data-balanced='true'] .kind-badge {
+    background: #FDF3EC;
+    color: #BC5215;
+    border-color: #EBC3A6;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stage {
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .stage-result {
+    background: #EEF4FA;
+    border-color: #4385BE;
+  }
+
+  deutsch-oracle-explorer[data-balanced='true'] .stage-result {
+    background: #FDF3EC;
+    border-color: #DA702C;
+  }
+
+  .stage-title {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6F6E69;
+  }
+
+  .stage-expr {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #100F0F;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .stage-out {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #205EA6;
+  }
+
+  deutsch-oracle-explorer[data-balanced='true'] .stage-out {
+    color: #BC5215;
+  }
+
+  .caption {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #575653;
+  }
+
+  @media (max-width: 520px) {
+    .stage-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
