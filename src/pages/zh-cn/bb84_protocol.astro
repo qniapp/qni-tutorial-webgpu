@@ -463,29 +463,24 @@ const base = import.meta.env.BASE_URL
   }
   @media (max-width: 600px) {
     .encode-figure {
-      padding: 12px 8px;
+      padding: 12px 10px;
     }
     .encode-group {
       grid-template-columns: 1fr;
       gap: 8px;
     }
     .qc-transition {
-      gap: 4px;
-      justify-content: center;
-    }
-    .state-pair {
-      gap: 2px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 0;
     }
     .qc-operation {
-      min-width: 44px;
+      transform: rotate(90deg);
+      margin: 4px 0;
     }
-    .op-tag {
-      font-size: 10px;
-      padding: 2px 4px;
-    }
-    .state-ket {
-      margin-left: 2px;
-      font-size: 12.5px;
+    .qc-operation :global(h-gate),
+    .qc-operation .op-tag {
+      transform: rotate(-90deg);
     }
   }
 </style>
