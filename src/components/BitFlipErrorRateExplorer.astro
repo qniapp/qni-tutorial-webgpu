@@ -1,0 +1,161 @@
+---
+---
+<bit-flip-rate-explorer data-original-image>
+  <div class="card">
+    <div class="slider-row">
+      <label for="bf-p">1 量子ビットあたりの誤り率 p</label>
+      <span class="val"><strong data-p-val>10%</strong></span>
+    </div>
+    <input id="bf-p" type="range" min="0" max="50" step="1" value="10" data-slider />
+
+    <div class="bars">
+      <div class="bar-item">
+        <div class="bar-head">
+          <span>符号なし（1 量子ビット）</span>
+          <strong data-raw-val>10.0%</strong>
+        </div>
+        <div class="track"><div class="fill fill-raw" data-raw-bar style="width: 20%"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head">
+          <span>3 量子ビット符号（多数決）</span>
+          <strong data-code-val>2.8%</strong>
+        </div>
+        <div class="track"><div class="fill fill-code" data-code-bar style="width: 5.6%"></div></div>
+      </div>
+    </div>
+
+    <p class="caption" data-caption>
+      p = 10% のとき、3 量子ビット符号を使うと論理誤り率は 2.8%（約 3.6 分の 1）まで下がります。
+    </p>
+  </div>
+</bit-flip-rate-explorer>
+
+<script>
+  class BitFlipRateExplorer extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return
+      this.dataset.ready = '1'
+      const slider = this.querySelector<HTMLInputElement>('[data-slider]')!
+      const pVal = this.querySelector<HTMLElement>('[data-p-val]')!
+      const rawVal = this.querySelector<HTMLElement>('[data-raw-val]')!
+      const codeVal = this.querySelector<HTMLElement>('[data-code-val]')!
+      const rawBar = this.querySelector<HTMLElement>('[data-raw-bar]')!
+      const codeBar = this.querySelector<HTMLElement>('[data-code-bar]')!
+      const caption = this.querySelector<HTMLElement>('[data-caption]')!
+
+      const render = () => {
+        const pct = Number(slider.value)
+        const p = pct / 100
+        const logical = 3 * p * p - 2 * p * p * p
+        const logicalPct = logical * 100
+
+        pVal.textContent = `${pct}%`
+        rawVal.textContent = `${pct.toFixed(1)}%`
+        codeVal.textContent = `${logicalPct.toFixed(2)}%`
+        rawBar.style.width = `${(pct / 50) * 100}%`
+        codeBar.style.width = `${(logicalPct / 50) * 100}%`
+
+        if (pct === 0) {
+          caption.textContent = '誤り率 0% ならどちらも誤りは起きません。'
+        } else if (pct < 50) {
+          const factor = p / logical
+          caption.textContent = `p = ${pct}% のとき、3 量子ビット符号を使うと論理誤り率は ${logicalPct.toFixed(2)}%（約 ${factor.toFixed(1)} 分の 1）まで下がります。`
+        } else {
+          caption.textContent = 'p = 50% に達すると 2 ビット以上同時に誤る確率が増え、多数決の優位がなくなります。'
+        }
+      }
+
+      slider.addEventListener('input', render)
+      render()
+    }
+  }
+
+  if (!customElements.get('bit-flip-rate-explorer')) {
+    customElements.define('bit-flip-rate-explorer', BitFlipRateExplorer)
+  }
+</script>
+
+<style>
+  bit-flip-rate-explorer {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+  }
+
+  .card {
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #575653;
+  }
+
+  .val {
+    font-size: 15px;
+    color: #100F0F;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: #205EA6;
+    margin-bottom: 16px;
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: #100F0F;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    height: 12px;
+    border-radius: 999px;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 120ms ease;
+  }
+
+  .fill-raw {
+    background: #DA702C;
+  }
+
+  .fill-code {
+    background: #205EA6;
+  }
+
+  .caption {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #575653;
+  }
+</style>
