@@ -12,6 +12,13 @@ const base = import.meta.env.BASE_URL
 <TutorialLayout title="BB84 プロトコル" description="量子力学を利用して暗号鍵の盗聴を検出する" section="量子暗号通信" hasMath>
 
 <p>
+  <a href={href('quantum_key_distribution')}>前の節</a>では、量子鍵配送（QKD）が盗聴を検出しながら秘密鍵を共有する仕組みであることを確認しました。
+  この節では代表的なプロトコルである <strong>BB84</strong> の手順を追い、Z 基底と X 基底の切り替えによって盗聴が約 25% の不一致として現れる仕組みを確かめます。
+</p>
+
+<h2>登場人物：アリス、ボブ、イブ</h2>
+
+<p>
   <a href={href('gate_combination')}>組み合わせゲート</a>で登場したボブとイブに加えて、同じ小学校に通う<strong>アリス</strong>を紹介します<Sidenote id="alice-bob" numbered>暗号技術の解説記事や論文では、説明のためによくこの架空の 3 人が登場します。たいていはアリス（Alice）がボブ（Bob）にメッセージを送り、盗聴者のイブ（Eve）が通信を覗き見ようとします。さらに登場人物が増えると、チャーリー（Charlie）、デイヴ（Dave）とアルファベット順に続きます。</Sidenote>。
   アリスは自宅ガレージで作った量子ドローンのファームウェアをボブに送ろうとしています。
   意地悪な天才ハッカーのイブは最新の量子コンピュータ QStation 7 を使って通信を盗聴し、ファームウェアを改ざんしてドローンを乗っ取ろうとたくらんでいます。
@@ -303,10 +310,14 @@ const base = import.meta.env.BASE_URL
     answer="チェック位置が固定だと、後半だけ盗聴するイブを見逃してしまうため"
   ></orbit-prompt>
 </orbit-reviewarea>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
   .story-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     margin: 22px 0;
   }
   .story-figure img {
@@ -317,6 +328,9 @@ const base = import.meta.env.BASE_URL
     border: 1px solid #DAD8CE;
   }
   .timeline {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     display: grid;
     gap: 10px;
     margin: 20px 0;
@@ -348,15 +362,23 @@ const base = import.meta.env.BASE_URL
   .tl-steps li { margin: 4px 0; }
 
   .encode-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
   .encode-group {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .encode-label {
     font-size: 13.5px;
@@ -368,6 +390,31 @@ const base = import.meta.env.BASE_URL
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
   }
   .encode-sep {
     border: 0;
@@ -398,6 +445,9 @@ const base = import.meta.env.BASE_URL
     white-space: nowrap;
   }
   .qber-table-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     margin: 20px 0;
     overflow-x: auto;
   }
@@ -422,9 +472,25 @@ const base = import.meta.env.BASE_URL
     border-bottom: 1px solid #24837B;
   }
   @media (max-width: 600px) {
+    .encode-figure {
+      padding: 12px 10px;
+    }
     .encode-group {
       grid-template-columns: 1fr;
       gap: 8px;
+    }
+    .qc-transition {
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 0;
+    }
+    .qc-operation {
+      transform: rotate(90deg);
+      margin: 4px 0;
+    }
+    .qc-operation :global(h-gate),
+    .qc-operation .op-tag {
+      transform: rotate(-90deg);
     }
   }
 </style>

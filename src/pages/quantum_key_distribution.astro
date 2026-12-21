@@ -6,6 +6,13 @@ import { href } from '../data/navigation'
 <TutorialLayout title="量子鍵配送" description="安全に暗号鍵を共有するためのプロトコル" section="量子暗号通信">
 
 <p>
+  <a href={href('unitary_observable')}>前の章</a>までで、1 量子ビットの操作と基底の切り替えを学びました。
+  この節では、量子力学の原理を使って 2 者間で秘密の暗号鍵を安全に共有する<strong>量子鍵配送（QKD）</strong>の目的と、従来の鍵共有との違いを整理します。
+</p>
+
+<h2>暗号鍵をどう安全に共有するか</h2>
+
+<p>
   オンラインショップでの決済やチャットアプリなど、安全な通信を前提としたサービスが日常的に使われています。
   通信内容を第三者に読まれないようにするには、送信側と受信側が同じ秘密のビット列（<strong>暗号鍵</strong>）を共有し、その鍵でデータを暗号化します。
   正しい暗号鍵を持たない第三者は、暗号文を傍受できても元の内容を解読できません<Sidenote id="otp" numbered>メッセージと同じ長さの完全な乱数鍵を一度だけ使う「ワンタイムパッド」なら、暗号文から元の情報を一切読み取れないこと（情報理論的安全性）が数学的に証明されています。実務では、共有した鍵を AES などの共通鍵暗号に使うことも多く、この場合は現実的な計算時間で解読できない安全性（計算量的安全性）が得られます。</Sidenote>。
@@ -55,7 +62,7 @@ import { href } from '../data/navigation'
 <h2>BB84 プロトコルへ</h2>
 
 <p>
-  前章「<a href={href('unitary_observable')}>ユニタリと物理量</a>」の最後で触れた Z 基底と X 基底の切り替え、そしてこれまでに学んだ <x-gate></x-gate> <h-gate></h-gate> <write-gate data-value="0"></write-gate> <measurement-gate></measurement-gate> だけで、代表的な量子鍵配送プロトコルである <strong>BB84</strong><Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard, <a href="https://arxiv.org/abs/2003.06557" class="italic">Quantum cryptography: Public key distribution and coin tossing</a> (1984; arXiv 再録)</Sidenote>の量子ビット操作を組み立てられます。
+  前章「<a href={href('unitary_observable')}>ユニタリと観測量</a>」の最後で触れた Z 基底と X 基底の切り替え、そしてこれまでに学んだ <x-gate></x-gate> <h-gate></h-gate> <write-gate data-value="0"></write-gate> <measurement-gate></measurement-gate> だけで、代表的な量子鍵配送プロトコルである <strong>BB84</strong><Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard, <a href="https://arxiv.org/abs/2003.06557" class="italic">Quantum cryptography: Public key distribution and coin tossing</a> (1984; arXiv 再録)</Sidenote>の量子ビット操作を組み立てられます。
   次の節「<a href={href('bb84_protocol')}>BB84 プロトコル</a>」で、具体的な手順と盗聴検知の仕組みを見ていきましょう。
 </p>
 
@@ -87,11 +94,15 @@ import { href } from '../data/navigation'
     answer="BB84 プロトコル"
   ></orbit-prompt>
 </orbit-reviewarea>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
   .italic { font-style: italic; }
   .compare-grid {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;

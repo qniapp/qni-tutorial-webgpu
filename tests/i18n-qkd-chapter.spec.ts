@@ -83,3 +83,20 @@ test('QKD chapter language switcher, hreflang, and prev/next navigation work', a
   await expect(page.locator('.page-footer-prev')).toHaveAttribute('href', `${BASE}/en/bb84_protocol/`)
   await expect(page.locator('.page-footer-next')).toHaveCount(0)
 })
+
+test('QKD cards, tables, and figures fit within the prose column and load Orbit script', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.route('https://js.withorbit.com/**', route => route.abort())
+
+  for (const slug of ['quantum_key_distribution', 'bb84_protocol', 'bb84_circuit'] as const) {
+    await page.goto(pageUrl('ja', slug), { waitUntil: 'load' })
+    await expect(page.locator('script[src*="orbit-web-component.js"]')).toHaveCount(1)
+    const proseBox = await page.locator('.content-with-margin > p').first().boundingBox()
+    expect(proseBox).not.toBeNull()
+    const blocks = page.locator('.compare-grid, .story-figure, .timeline, .encode-figure, .qber-table-wrap, bb84-lab')
+    for (const el of await blocks.all()) {
+      const box = await el.boundingBox()
+      expect(box!.x + box!.width, `${slug} block right edge`).toBeLessThanOrEqual(proseBox!.x + proseBox!.width + 2)
+    }
+  }
+})

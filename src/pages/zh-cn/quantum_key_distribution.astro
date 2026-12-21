@@ -6,6 +6,13 @@ import { href } from '../../data/navigation'
 <TutorialLayout title="量子密钥分发" description="安全共享加密密钥的协议" section="量子密码通信" locale="zh-cn">
 
 <p>
+  截至<a href={href('unitary_observable', 'zh-cn')}>上一章</a>，我们学习了单量子比特操作以及测量基的切换。
+  本节介绍利用量子力学原理安全共享密钥的<strong>量子密钥分发（QKD）</strong>，并梳理它与传统公钥密钥交换的区别。
+</p>
+
+<h2>如何安全地共享加密密钥</h2>
+
+<p>
   网上购物、在线支付和聊天应用等日常服务都依赖安全通信。
   为防止第三方窃听通信内容，发送方和接收方需要先共享一串相同的秘密比特序列（<strong>加密密钥</strong>），再用它加密传输数据。
   没有正确密钥的第三方即使截获密文，也无法破译其中的原始内容<Sidenote id="otp" numbered>如果使用与明文等长、完全随机且只用一次的密钥（一次性密码本，OTP），可以数学证明密文不会泄露任何信息（信息论安全性）。实际应用中也常将共享密钥用于 AES 等对称加密算法，提供计算安全性。</Sidenote>。
@@ -87,11 +94,15 @@ import { href } from '../../data/navigation'
     answer="BB84 协议"
   ></orbit-prompt>
 </orbit-reviewarea>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
   .italic { font-style: italic; }
   .compare-grid {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
