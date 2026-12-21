@@ -47,7 +47,7 @@ import { href } from '../../data/navigation'
 
 <p>
   Instead, we apply the inverse of the two CCNOT gates that populated <code>tmp</code> (just like <a href={href('disentangle', 'en')}>Disentangling</a>), cleanly restoring <code>tmp</code> to 0 without disturbing the other qubits.
-  This technique is called <strong>uncomputation</strong>—the quantum analogue of <code>free()</code> after <code>malloc()</code>.
+  This operation is called <strong>uncomputation</strong>; in the next section, <a href={href('uncompute', 'en')}>Garbage Qubits and Uncomputation</a>, we examine why it is indispensable not only for reusing qubits but also for preserving quantum interference.
 </p>
 
 <h2>Quiz</h2>
@@ -58,11 +58,12 @@ import { href } from '../../data/navigation'
     answer="The CCNOT gate (Toffoli gate)"
   ></orbit-prompt>
   <orbit-prompt
-    question="Why must you NOT clear temporary qubit tmp with an irreversible |0⟩ reset (WRITE)?"
-    answer="Because tmp may be entangled with the inputs a and b, so an irreversible reset would corrupt the inputs and destroy superpositions"
+    question="Why does quantum multiplication write a × b into a separate output register m instead of overwriting a in place (a *= b)?"
+    answer="Because multiplying by 0 erases a and is irreversible; keeping a and b preserves reversibility."
   ></orbit-prompt>
   <orbit-prompt
-    cloze="Applying the inverse of the gates that computed a temporary ancilla qubit to restore it cleanly to |0⟩ without disturbing other qubits is called {uncomputation}."
+    question="Why must you NOT clear temporary qubit tmp with an irreversible |0⟩ reset (WRITE)?"
+    answer="Because tmp may be entangled with the inputs a and b, so an irreversible reset would corrupt the inputs and destroy superpositions"
   ></orbit-prompt>
   <orbit-prompt
     question="How does the 2-bit multiplication circuit clear tmp at the end?"

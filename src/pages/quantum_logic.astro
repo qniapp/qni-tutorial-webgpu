@@ -10,12 +10,8 @@ const base = import.meta.env.BASE_URL
 
 
 <p>
-  古典コンピュータの電子回路が AND や OR
-  などの論理ゲートから組み立てられているように、量子算術演算も量子版の論理ゲートから組み立てることができます。
-  量子回路で AND や OR などの論理演算ができれば、<code>if</code>
-  文の条件部になど使う論理式を量子回路として組み立てられるようになります。
-  こうした論理式は、古典コンピュータだけではなく量子コンピュータでもアルゴリズムの中核をなすものです。
-  古典の論理ゲートに対応する量子論理ゲートをひとつひとつ見ていきましょう。
+  古典回路と同じように、量子回路でも AND や OR などの論理演算を組み立てられます。
+  この節では、古典の論理ゲートに対応する量子論理ゲートをひとつずつ確認します。
 </p>
 
 <h2>量子論理 NOT</h2>
@@ -35,7 +31,7 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|0>\"],[\"{a = NOT a\"],[\"X\"],[\"}\"],[\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\"],[\"{a = NOT a\"],[\"X\"],[\"}\"],[\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <h2>量子論理 AND</h2>
 
@@ -87,13 +83,13 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = a AND b\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = a AND b\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <h2>量子論理 XOR</h2>
 
 <p>
   論理 XOR は 2 つの入力 a, b を取り、「a と b のどちらか片方が 1 だった時、1
-  を出力する」という論理ゲートです。 量子版の論理 XOR は、`b = a XOR b` と書け、これは次のように
+  を出力する」という論理ゲートです。 量子版の論理 XOR は、<code>b = a XOR b</code> と書け、これは次のように
   CNOT ゲート 1 つで表すことができます。
 </p>
 
@@ -105,7 +101,7 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{b = a XOR b\"],[\"•\",\"X\"],[\"}\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{b = a XOR b\"],[\"•\",\"X\"],[\"}\"],[1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
   ちなみに XOR は足し算の一種であり、「a と b を足した値を 2 で割った余り
@@ -162,7 +158,7 @@ const base = import.meta.env.BASE_URL
 
 <p>
   論理 NAND は NOT + AND の省略形で、入力がすべて 1 だった場合に 0、それ以外は 1 を返します。
-  これは入力 a, b、出力 c の場合には、`c = NOT(a AND b)` と書くことができ、 先ほどの量子論理 AND
+  これは入力 a, b、出力 c の場合には、<code>c = NOT(a AND b)</code> と書くことができ、 先ほどの量子論理 AND
   回路と <x-gate></x-gate> を組合わせることで実装できます。
 </p>
 
@@ -175,7 +171,7 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = NOT(a AND b)\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|1>\"],[\"{c = NOT(a AND b)\"],[1,1,\"|0>\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <h2>量子論理 OR</h2>
 
@@ -192,7 +188,7 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
   OR がなぜこのような回路になるかは、OR が NAND と NOT で次のように書き直せることから来ています。
@@ -202,12 +198,11 @@ const base = import.meta.env.BASE_URL
 
 <p>つまり OR は、入力 a, b をそれぞれ NOT したものを入力とする NAND に分解できます。</p>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[1,1,\"|0>\"],[\"{NOT a,b\"],[\"X\",\"X\"],[\"}\"],[1],[\"{NAND\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1],[\"{アンコンピュート\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[1,1,\"|0>\"],[\"{NOT a,b\"],[\"X\",\"X\"],[\"}\"],[1],[\"{NAND\"],[\"•\",\"•\",\"X\"],[1,1,\"X\"],[\"}\"],[1],[\"{アンコンピュート\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
-  最後のステップで a, b に対してアンコンピュテーションすることで a, b
-  を元に戻していることに注意しましょう。
-  <code>c = a OR b</code> の回路は a, b の値は書き換えないので、ふたたびそれぞれに <x-gate></x-gate> を適用することで (= NOT a,b の逆回路を適用することで) 元の状態に戻してやる必要があります。
+  最後のステップで a, b に再び <x-gate></x-gate> をかけて元の状態に戻していることに注意しましょう（<a href={`${base}uncompute/`}>アンコンピュート</a>）。
+  <code>c = a OR b</code> の回路は入力 a, b の値を書き換えてはいけないため、最初にかけた NOT a, b の逆操作で入力を復元します。
 </p>
 
 <h2>量子論理 NOR</h2>
@@ -218,7 +213,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <div class="my-5 md:mr-auto md:w-7/12">
-  <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\",\"X\"],[\"}\"],[1],[\"{NOT c\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+  <qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a OR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\",\"X\"],[\"}\"],[1],[\"{NOT c\"],[1,1,\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 </div>
 
 <p>
@@ -234,7 +229,7 @@ const base = import.meta.env.BASE_URL
   </ul>
 </div>
 
-<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a NOR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette={"[\"|0>\",\"|1>\"]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{c = a NOR b\"],[1,1,\"|0>\"],[\"X\",\"X\"],[\"•\",\"•\",\"X\"],[\"X\",\"X\"],[\"}\"],[1,1,\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <h2>まとめ</h2>
 
@@ -243,6 +238,28 @@ const base = import.meta.env.BASE_URL
   デジタル回路との大きな違いは、重ね合わせの入出力に対応していることです。
   量子論理演算は振幅の大きさの重ね合わせを入力として取り、演算結果を同じく振幅の大きさとして出力します。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子論理 AND（c = a AND b、c は |0⟩ に初期化）は、どの量子ゲート 1 つで表せる?"
+    answer="CCNOT ゲート（トフォリゲート）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子論理 XOR（b = a XOR b）はどのゲート 1 つで表せる?"
+    answer="CNOT ゲート（制御が a、標的が b）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子論理 OR はド・モルガンの法則を使い、a OR b = {(NOT a) NAND (NOT b)} に分解して実装できる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子論理 NOR（NOT(a OR b)）の回路が OR より X ゲート 1 個少なく済む理由は?"
+    answer="OR 末尾の X と NOT の X が打ち消し合って消えるため"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 
 </TutorialLayout>

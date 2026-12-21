@@ -1,0 +1,87 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Garbage Qubits and Uncomputation" description="Why leftover scratch qubits destroy quantum interference and how to reverse them" section="Arithmetic" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('multiplication_circuit', 'en')}>previous section</a>, we reversed the gates on temporary qubit <code>tmp</code> to restore it to <Ket label="0" />.
+  Here we define <strong>uncomputation</strong> and see why clearing <strong>garbage qubits</strong> is essential to preserve quantum interference.
+</p>
+
+<h2>What Is Uncomputation?</h2>
+
+<p>
+  Any temporary scratch qubit left holding intermediate data is called a <strong>garbage qubit</strong>.
+  Once the desired output has been copied out or encoded into phase, we run the intermediate gates <strong>in reverse order using their inverses</strong> (just like <a href={href('disentangle', 'en')}>Disentangling</a>) to reset every scratch qubit to <Ket label="0" />—an operation called <strong>uncomputation</strong>.
+</p>
+
+<p>
+  Like pairing <code>free()</code> with <code>malloc()</code> in low-level programming, quantum circuits have no garbage collector, so uncomputation frees scratch qubits for reuse.
+  Even more importantly, however, uncomputation is required for correctness whenever inputs are in superposition.
+</p>
+
+<h2>Why Leftover Garbage Qubits Break Interference</h2>
+
+<p>
+  In classical code, leaving a temporary variable in memory does not affect the final answer.
+  In quantum computing, when the input is in superposition, any scratch qubit holding an intermediate value becomes <strong>entangled with the input qubit</strong> (see <a href={href('entangled_state', 'en')}>Non-Factorable States</a>).
+</p>
+
+<p>
+  Suppose we apply <h-gate></h-gate> to <Ket label="0" /> and copy its value into a scratch qubit (the bottom wire) with a CNOT gate.
+  If we leave that scratch qubit as-is and apply a second <h-gate></h-gate> to the top wire, the scratch qubit still records whether the top qubit was 0 or 1—producing the <strong>same effect as measuring in the middle</strong> and wiping out <a href={href('quantum_interference', 'en')}>quantum interference</a>.
+</p>
+
+<ul>
+  <li>With garbage left behind: the scratch qubit stays entangled with the input, so later interference vanishes.</li>
+  <li>After uncomputation: the scratch qubit returns to <Ket label="0" />, entanglement is removed, and interference is fully restored.</li>
+</ul>
+
+<h2>Hands-on</h2>
+
+<p>
+  In the 2-qubit circuit below, the top wire is the input qubit and the bottom wire is the scratch (garbage) qubit.
+  Of the two CNOT gates in the middle, the first writes intermediate data and the second uncomputes it.
+</p>
+
+<ul>
+  <li>Inspect the final step as-is: the bottom wire returns to <Ket label="0" />, and the top wire interferes back to 100% <Ket label="0" />.</li>
+  <li>Remove the second CNOT (uncompute) so the garbage stays: the top wire splits 50% / 50%, showing that interference is destroyed.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  In the next chapter—<a href={href('quantum_logic', 'en')}>Logic Operations</a>—and throughout later algorithms, you will see uncomputation used repeatedly to reset scratch qubits back to <Ket label="0" />.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What happens if you leave an intermediate scratch qubit (garbage qubit) uncleaned in a quantum circuit?"
+    answer="It remains entangled with the input, acting like an intermediate measurement and destroying quantum interference."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Running intermediate quantum gates in reverse order with their inverses to reset scratch qubits to |0⟩ and remove entanglement is called {uncomputation}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Beyond reusing ancilla qubits, what is the crucial algorithmic reason uncomputation is required?"
+    answer="To disentangle scratch qubits from the input so subsequent gates can produce proper quantum interference."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In the circuit H → CNOT (write garbage) → H, what single gate placed before the second H restores interference?"
+    answer="Another identical CNOT gate to reset the scratch qubit back to |0⟩ (uncompute)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

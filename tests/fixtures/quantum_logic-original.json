@@ -4,8 +4,24 @@
   "description": "論理演算 AND や OR の量子版",
   "sidenotes": [],
   "images": [],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "量子論理 AND（c = a AND b、c は |0⟩ に初期化）は、どの量子ゲート 1 つで表せる?",
+      "answer": "CCNOT ゲート（トフォリゲート）"
+    },
+    {
+      "question": "量子論理 XOR（b = a XOR b）はどのゲート 1 つで表せる?",
+      "answer": "CNOT ゲート（制御が a、標的が b）"
+    },
+    {
+      "cloze": "量子論理 OR はド・モルガンの法則を使い、a OR b = {(NOT a) NAND (NOT b)} に分解して実装できる"
+    },
+    {
+      "question": "量子論理 NOR（NOT(a OR b)）の回路が OR より X ゲート 1 個少なく済む理由は?",
+      "answer": "OR 末尾の X と NOT の X が打ち消し合って消えるため"
+    }
+  ],
   "circuits": [
     {
       "cols": [

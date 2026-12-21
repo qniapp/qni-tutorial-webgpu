@@ -9,8 +9,25 @@
   "images": [
     "images/amplitude_amplification_overview.png"
   ],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "位相論理演算（pNOT, pAND, pOR など）は、条件を満たす状態の何を変える?",
+      "answer": "振幅の大きさは変えず、位相だけを π 回転（符号反転）させる"
+    },
+    {
+      "question": "位相論理 AND（pAND）はどのゲート 1 個で表せる?",
+      "answer": "CPHASE(π)（CZ ゲート、制御点 2 つの略記）"
+    },
+    {
+      "question": "位相論理 pNOT は、1 量子ビットの |0⟩ と |1⟩ のうちどちらの位相を反転させる?",
+      "answer": "|0⟩ の位相を反転させる（NOT 0 = 1 が真になるため）"
+    },
+    {
+      "question": "位相論理 NOR（pNOR）は、2 量子ビットの 4 状態 |0⟩〜|3⟩ のうちどれの位相を反転させる?",
+      "answer": "|0⟩ の位相だけを反転させる（a = 0, b = 0 のときのみ a NOR b = 1 になるため）"
+    }
+  ],
   "circuits": [
     {
       "cols": [

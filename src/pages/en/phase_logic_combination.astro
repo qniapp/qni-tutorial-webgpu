@@ -1,0 +1,74 @@
+---
+import LogicResultIllustration from '../../components/LogicResultIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Combining Phase Logic" description="Building complex Boolean expressions with phase logic" section="Logic Operations" locale="en" hasMath hasCircuit>
+
+<p>
+  We now combine the phase logic gates from the <a href={href('phase_logic', 'en')}>previous section</a> to evaluate a compound Boolean formula into phase.
+  Here we see the standard pattern for chaining regular quantum logic with a final phase logic gate.
+</p>
+
+<h2>Chaining Regular Logic and Phase Logic</h2>
+
+<p>
+  How do we build the phase version of <code>(a OR (NOT b)) AND c</code> from <a href={href('superposition_quantum_logic', 'en')}>Logic on Superpositions</a>?
+  Simply placing pOR and pNOT in series does not work: phase logic gates take amplitudes as input but write their output to phase, so their outputs cannot feed directly into the next gate's amplitude input.
+</p>
+
+<p>
+  Instead, we combine regular quantum logic with phase logic.
+  For <code>(a OR (NOT b)) AND c</code>, we compute the first two steps (<code>NOT b</code> and <code>a OR (NOT b)</code>) with regular quantum logic gates, and use phase logic <code>pAND</code> only for the final <code>... AND c</code> step.
+  This matches inputs and outputs cleanly and writes the final result into phase.
+  Ending by resetting the scratch qubit via <a href={href('uncompute', 'en')}>uncomputation</a> gives the standard <strong>compute → phase-mark → uncompute</strong> pattern used across complex phase-logic circuits.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a,b,c=(0,1)\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{b = NOT b\"],[1,\"X\"],[\"}\"],[1],[\"{d = a OR b\"],[\"X\",\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\",1,\"X\"],[\"}\"],[1],[\"{c = c pAND d\"],[1,1,\"•\",\"•\"],[\"}\"],[1],[\"{Uncompute\"],[\"X\",\"X\",1,\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\"],[1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  The final state is shown below. Every amplitude magnitude stays equal to the uniform superposition, while only the solutions 4, 5, and 7 have their phase flipped.
+</p>
+
+<figure>
+  <LogicResultIllustration states={[0,1,2,3,4,5,6,7]} negative={[4,5,7]} wireCount={4} locale="en" />
+</figure>
+
+<h2>Comparison with Amplitude Output</h2>
+
+<p>
+  Compare this with the regular logic circuit from <a href={href('superposition_quantum_logic', 'en')}>Logic on Superpositions</a>.
+  There, solution states and non-solution states have identical probabilities, requiring many measurements to find the answer.
+</p>
+
+<figure>
+  <LogicResultIllustration locale="en" />
+</figure>
+
+<p>
+  In the phase-logic result, the amplitudes still look equal in magnitude, but the solutions stand out clearly in phase.
+  Passing this state into amplitude amplification (covered later) converts that phase difference into larger measurement probabilities for the solutions.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why can you not build a compound Boolean formula just by chaining phase logic gates like pNOT and pOR?"
+    answer="Because phase logic gates read amplitudes as input but write their result to phase, so the output cannot drive the next gate's amplitude input."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="To build a compound phase-logic circuit, compute intermediate steps with {regular quantum logic gates} and apply {phase logic} only at the final step."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The standard 3-stage pattern for compound phase-logic circuits using scratch qubits is {compute → phase-mark → uncompute}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How are solutions |4⟩, |5⟩, and |7⟩ distinguished in the final phase-logic output?"
+    answer="Their amplitude magnitudes remain unchanged, while their phases are rotated by π (sign-flipped)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

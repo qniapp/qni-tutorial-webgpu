@@ -47,7 +47,7 @@ import { href } from '../../data/navigation'
 
 <p>
   正确做法是像《<a href={href('disentangle', 'zh-cn')}>解开纠缠</a>》那样，施加写入 <code>tmp</code> 那两个 CCNOT 门的逆电路，在不影响其他比特的前提下把 <code>tmp</code> 干净还原为 0。
-  这种技术称为<strong>逆计算（Uncomputation）</strong>，相当于量子世界里与 <code>malloc()</code> 配对的 <code>free()</code>。
+  这种操作称为<strong>反计算（uncomputation）</strong>；下一节《<a href={href('uncompute', 'zh-cn')}>垃圾比特与反计算</a>》将详细说明为何它不仅用于复用比特，更是保护量子干涉的关键。
 </p>
 
 <h2>测验</h2>
@@ -58,11 +58,12 @@ import { href } from '../../data/navigation'
     answer="CCNOT 门（托佛利门）"
   ></orbit-prompt>
   <orbit-prompt
-    question="计算结束后为什么不能直接用 |0⟩ 重置（WRITE 指令）清空临时比特 tmp？"
-    answer="因为 tmp 可能与输入比特 a、b 纠缠，不可逆重置会破坏输入与叠加态"
+    question="量子乘法为何不能直接覆盖 a（a *= b），而需要单独的输出寄存器 m？"
+    answer="因为乘以 0 会丢失原来的 a（不可逆），保留 a 和 b 才能维持电路可逆"
   ></orbit-prompt>
   <orbit-prompt
-    cloze="对不再需要的临时辅助比特施加写入时的逆电路，在不破坏其他比特的前提下还原为 |0⟩ 的操作称为{逆计算}（Uncomputation）。"
+    question="计算结束后为什么不能直接用 |0⟩ 重置（WRITE 指令）清空临时比特 tmp？"
+    answer="因为 tmp 可能与输入比特 a、b 纠缠，不可逆重置会破坏输入与叠加态"
   ></orbit-prompt>
   <orbit-prompt
     question="在 2 比特乘法电路的最后，如何把临时比特 tmp 清回 |0⟩？"

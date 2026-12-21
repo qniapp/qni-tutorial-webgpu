@@ -1,0 +1,74 @@
+---
+import LogicResultIllustration from '../../components/LogicResultIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="相位逻辑运算的组合" description="用普通量子逻辑与相位逻辑搭建复杂逻辑式电路" section="逻辑运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  本节组合<a href={href('phase_logic', 'zh-cn')}>上一节</a>的相位逻辑运算，将复杂逻辑式的结果输出到相位中。
+  我们先看如何把普通量子逻辑与相位逻辑正确串联起来。
+</p>
+
+<h2>串联普通逻辑与相位逻辑</h2>
+
+<p>
+  在<a href={href('superposition_quantum_logic', 'zh-cn')}>叠加态上的逻辑运算</a>中见过的 <code>(a OR (NOT b)) AND c</code>，它的相位版本该怎么搭？
+  单纯把 pOR 和 pNOT 串在一起是行不通的：相位逻辑以振幅为输入、却把输出写入相位，输入输出类型不匹配，无法直接相连。
+</p>
+
+<p>
+  正确做法是将普通量子逻辑与相位逻辑结合起来。
+  以 <code>(a OR (NOT b)) AND c</code> 为例，前两步（<code>NOT b</code> 和 <code>a OR (NOT b)</code>）使用普通的量子逻辑 NOT、OR，只有最后的 <code>... AND c</code> 换成相位逻辑 <code>pAND</code>。
+  这样输入与输出就能顺畅衔接，把最终结果写入相位。
+  最后通过<a href={href('uncompute', 'zh-cn')}>反计算</a>还原临时比特的<strong>“计算 → 相位标记 → 反计算”</strong>，是搭建复杂相位逻辑电路的基本模式。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a,b,c=(0,1)\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{b = NOT b\"],[1,\"X\"],[\"}\"],[1],[\"{d = a OR b\"],[\"X\",\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\",1,\"X\"],[\"}\"],[1],[\"{c = c pAND d\"],[1,1,\"•\",\"•\"],[\"}\"],[1],[\"{反计算\"],[\"X\",\"X\",1,\"X\"],[\"•\",\"•\",1,\"X\"],[\"X\",\"X\"],[1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  该电路的最终状态如下。各状态的振幅大小与最初的均匀叠加态相同，只有答案 4、5、7 的相位发生了翻转。
+</p>
+
+<figure>
+  <LogicResultIllustration states={[0,1,2,3,4,5,6,7]} negative={[4,5,7]} wireCount={4} locale="zh-cn" />
+</figure>
+
+<h2>与振幅输出的对比</h2>
+
+<p>
+  不妨与<a href={href('superposition_quantum_logic', 'zh-cn')}>叠加态上的逻辑运算</a>中的普通逻辑电路结果对照一下。
+  在普通版本中，答案与非答案的概率完全相同，需要大量测量才能找到答案。
+</p>
+
+<figure>
+  <LogicResultIllustration locale="zh-cn" />
+</figure>
+
+<p>
+  相位逻辑版的结果虽然在振幅大小上仍看不出差别，但在相位上已经清晰地把答案标记了出来。
+  将其送入后续介绍的振幅放大流程，就能把相位差转化为概率差，从而高效地读出答案。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="为什么不能把 pNOT、pOR 等相位逻辑门直接串联来搭复杂逻辑式?"
+    answer="因为相位逻辑门以振幅作为输入，却把输出写入相位，无法直接作为下一个门的振幅输入。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="搭建复杂逻辑式的相位版时，中间步骤用{普通量子逻辑运算}计算，只在最后一步使用{相位逻辑运算}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="使用临时比特的复杂相位逻辑电路遵循“{计算 → 相位标记 → 反计算}”的三阶段基本模式。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在相位逻辑版的最终结果中，答案状态 |4⟩、|5⟩、|7⟩ 与其他状态有何区别?"
+    answer="振幅大小完全相同，但相位旋转了 π（符号翻转）被打上了标记。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
