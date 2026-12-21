@@ -8,11 +8,16 @@ import { href } from '../../data/navigation'
 <TutorialLayout title="量子纠缠" description="在量子比特之间建立关联" section="QPU 指令（二）" locale="zh-cn" hasMath hasCircuit>
 
 <p>
-  <a href={href('cnot_gate', 'zh-cn')}>CNOT 门一节</a>搭建的电路<Sidenote id="entanglement-note-1"><BellCircuitIllustration locale="zh-cn" />制备量子纠缠态的电路</Sidenote>生成了一种名为<strong>量子纠缠</strong>的特殊状态。
+  <a href={href('cnot_gate', 'zh-cn')}>CNOT 门一节</a>搭建的电路<Sidenote id="entanglement-note-1">由 H 门与 CNOT 门组成的 2 量子比特电路（贝尔电路）。</Sidenote>生成了一种名为<strong>量子纠缠</strong>的特殊状态。
   它与叠加态一样为量子比特所独有，是量子算法不可或缺的核心工具。
 </p>
 
 <h2>测出一个，另一个随之确定</h2>
+
+<figure class="bell-figure">
+  <BellCircuitIllustration locale="zh-cn" />
+  <figcaption>制备量子纠缠态的电路（点击各步骤可查看状态变化）</figcaption>
+</figure>
 
 <div class="circle-row">
   <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
@@ -62,6 +67,8 @@ import { href } from '../../data/navigation'
 <script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
+  .bell-figure { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; padding: 16px; background: #FFFCF0; border: 1px solid #DAD8CE; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .bell-figure figcaption { font-size: 13px; line-height: 1.5; color: #575653; text-align: center; }
   .circle-row { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
 </style>
