@@ -1,0 +1,113 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="解开纠缠" description="将量子纠缠态还原为非纠缠态的逆电路" section="超密集编码" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  对量子纠缠态施加产生纠缠电路的逆运算，就能将其还原为无纠缠的初始状态。
+  本节介绍如何构造<strong>贝尔电路</strong>的逆运算——<strong>逆贝尔电路</strong>。
+</p>
+
+<h2>构造纠缠电路的逆运算</h2>
+
+<p>
+  为了写出逆运算电路，我们先再看一遍生成量子纠缠的电路。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{产生纠缠\"],[\"H\"],[\"•\",\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  首先考虑抵消最右侧的 CNOT 门。因为 CNOT 的逆运算就是 CNOT 本身<Sidenote id="cnot-inverse" numbered>参见<a href={href('cnot_gate', 'zh-cn')}>CNOT 门</a></Sidenote>，我们在后面再放一个 CNOT 门。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>两个 CNOT 门相互抵消，电路只剩下一个 H 门。</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  接下来就很简单了。由于 H 门的逆运算同样是 H 门<Sidenote id="h-inverse" numbered>参见<a href={href('h_gate', 'zh-cn')}>H 门</a></Sidenote>，再紧接一个 H 门即可。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"H\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>两个 H 门也相互抵消，纠缠电路被完全消除。</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  合在一起，先生成纠缠再解开纠缠的完整电路如下所示。
+  中间的两个 CNOT 先抵消，随后外侧的两个 H 再抵消，可见后半部分确实是前半部分的逆运算。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{产生纠缠\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[1],[\"{解开纠缠\"],[\"•\",\"X\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<h2>贝尔电路与逆贝尔电路</h2>
+
+<p>
+  由 H 门和 CNOT 门构成的纠缠电路称为<strong>贝尔电路</strong><Sidenote id="bell" numbered>以物理学家约翰·斯图尔特·贝尔命名，他因提出证实量子纠缠存在的贝尔不等式与贝尔实验而闻名。</Sidenote>，它生成的纠缠态称为<strong>贝尔态</strong>（或<strong>贝尔对</strong>）。
+  将贝尔态解开并还原的电路称为<strong>逆贝尔电路</strong>。
+  也就是说，上面的电路正是贝尔电路后面紧接逆贝尔电路。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{贝尔电路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[1],[\"{逆贝尔电路\"],[\"•\",\"X\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<div class="my-5 flex flex-col items-center md:mr-auto md:w-7/12">
+  <div class="flex flex-row space-x-2">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <span class="mt-4">贝尔态（贝尔对）</span>
+</div>
+
+<p>
+  逆贝尔电路的用途是通过解开纠缠，把施加在纠缠态上的门操作结果读取出来。
+  下一节我们将详细了解如何在纠缠态上施加门操作。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="由 H 门和 CNOT 门组成、用来生成量子纠缠的电路叫什么？"
+    answer="贝尔电路（其输出态称为贝尔态或贝尔对）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="用于解开贝尔电路（H → CNOT）的逆贝尔电路应按什么顺序排列门？"
+    answer="CNOT → H（按相反顺序依次排列各门的逆运算）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="由于 CNOT 的逆运算是 {CNOT}，H 门的逆运算是 {H 门}，在贝尔电路后紧接逆贝尔电路会两两抵消并还原初始状态。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="逆贝尔电路在量子算法中主要起什么作用？"
+    answer="解开纠缠，从而读取对纠缠态施加门操作后的结果"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; } .mt-4 { margin-top:16px; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

@@ -1,0 +1,131 @@
+---
+import DroneFieldIllustration from '../../components/DroneFieldIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="区分贝尔态" description="用 1 个量子比特传递 2 个经典比特的信息" section="超密集编码" locale="zh-cn" hasMath>
+
+<p>
+  利用上一节的 4 种贝尔态与贝尔测量，只需发送 1 个量子比特就能传递 2 个经典比特的信息。
+  本节通过寻找坠落无人机的故事，学习<strong>超密集编码</strong>的原理。
+</p>
+
+<h2>用 1 个量子比特报告 4 个区域</h2>
+
+<p>
+  爱丽丝操控的量子无人机坠落在了爷爷广阔农田的某个地方。
+  农田被划分为 A、B、C、D 四个区域——无人机到底掉在了哪里？
+</p>
+
+<figure>
+  <DroneFieldIllustration locale="zh-cn" />
+</figure>
+
+<p>
+  只要知道无人机掉在哪个区域，全家人分头寻找就能在傍晚前把它找回来。
+  可要是入夜前还找不到，狸猫、狐狸和果子狸等野生动物就会把无人机咬坏。
+</p>
+
+<p>
+  幸运的是，无人机具备量子通信功能，能与爱丽丝收发量子比特。
+  但电量几乎耗尽，只够从爱丽丝那里接收 1 个量子比特，再向爱丽丝发回 1 个量子比特。
+  在这种情况下，无人机该如何把自己的位置告诉爱丽丝呢？
+</p>
+
+<p>
+  A、B、C、D 四个区域用二进制表示分别是 00、01、10、11，共需 2 比特数据。
+  如果只发 1 个普通量子比特，显然无法直接装下 2 个经典比特。
+</p>
+
+<p>
+  不过，从小被称为“量子原住民”的爱丽丝立刻想到了<strong>超密集编码</strong>（Superdense Coding）——一种仅发送 1 个量子比特就能传递 2 个经典比特的量子协议。
+</p>
+
+<p>
+  爱丽丝先在手边准备 2 个量子比特，用贝尔电路使它们纠缠，然后把其中 1 个发送给无人机。
+  此时，无人机与爱丽丝各自持有纠缠对的一半。
+</p>
+
+<p>
+  收到量子比特的无人机根据自己所在的区域 A、B、C、D 施加对应的量子门，将纠缠对变为 4 种贝尔态之一：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>区域</th>
+        <th>施加的门</th>
+        <th>贝尔测量结果</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A</td>
+        <td>无</td>
+        <td>00</td>
+      </tr>
+      <tr>
+        <td>B</td>
+        <td>Z</td>
+        <td>01</td>
+      </tr>
+      <tr>
+        <td>C</td>
+        <td>X</td>
+        <td>10</td>
+      </tr>
+      <tr>
+        <td>D</td>
+        <td>Y</td>
+        <td>11</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  例如无人机坠落在区域 B（01），就对收到的量子比特施加 Z 门，再把这 1 个量子比特发回给爱丽丝（此时无人机耗尽最后一点电量）。
+</p>
+
+<p>
+  爱丽丝将发回的量子比特与自己保留的量子比特一起做贝尔测量，立刻读出 01，成功锁定无人机在区域 B！
+</p>
+
+<h2>小结</h2>
+
+<p>
+  超密集编码通过发送 1 个量子比特传递 2 个经典比特：发送方将 2 比特编码为 4 种贝尔态之一，接收方用贝尔测量解码。
+  虽然双方需要预先共享一对纠缠比特，但这一准备与具体要发送的数据无关。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="操作预先共享的贝尔对中的一半并发送出去，从而用 1 个量子比特传递 2 个经典比特的技术称为{超密集编码}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="要执行超密集编码，发送方和接收方必须提前共享什么？"
+    answer="一对纠缠量子比特（贝尔对），双方各持一半"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="无人机在区域 B（01）时，发回量子比特之前应施加哪个门？"
+    answer="Z 门（PHASE(π) 门）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="爱丽丝收到无人机发回的量子比特后，如何与自己手头的比特一起读出 2 比特信息？"
+    answer="执行贝尔测量（先用逆贝尔电路解开纠缠再测量）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

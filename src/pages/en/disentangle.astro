@@ -1,0 +1,113 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Disentangling" description="Circuits that undo quantum entanglement and restore the original state" section="Superdense Coding" locale="en" hasMath hasCircuit>
+
+<p>
+  An entangled state can be undone by applying the inverse of the circuit that created it.
+  In this section, we build the <strong>inverse Bell circuit</strong> that reverses a <strong>Bell circuit</strong>.
+</p>
+
+<h2>Building the Inverse of an Entangling Circuit</h2>
+
+<p>
+  To construct the inverse circuit, let us look closely at the circuit that creates entanglement.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Entangle\"],[\"H\"],[\"•\",\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  First, we cancel the rightmost CNOT. Since CNOT is its own inverse<Sidenote id="cnot-inverse" numbered>See <a href={href('cnot_gate', 'en')}>CNOT Gate</a></Sidenote>, we place a second CNOT right after it.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>The two CNOT gates cancel out, leaving only a single H gate.</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  The rest is easy. Because the H gate is also its own inverse<Sidenote id="h-inverse" numbered>See <a href={href('h_gate', 'en')}>H Gate</a></Sidenote>, we place another H gate next to it.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"H\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>The two H gates cancel out, completely removing the entangling circuit.</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  Putting both halves together, the full circuit that creates entanglement and then undoes it looks like this.
+  The inner CNOT pair cancels first, followed by the outer H pair, confirming that the second half is indeed the inverse.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Entangle\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[1],[\"{Disentangle\"],[\"•\",\"X\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<h2>Bell Circuits and Inverse Bell Circuits</h2>
+
+<p>
+  The H-and-CNOT circuit that creates entanglement is called a <strong>Bell circuit</strong><Sidenote id="bell" numbered>Named after physicist John Stewart Bell, famous for Bell's inequality and the Bell test that established the reality of quantum entanglement.</Sidenote>, and the resulting entangled state is called a <strong>Bell state</strong> (or <strong>Bell pair</strong>).
+  The circuit that disentangles a Bell state back to its original state is called an <strong>inverse Bell circuit</strong>.
+  In other words, the circuit above is a Bell circuit followed by an inverse Bell circuit.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Bell circuit\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[1],[\"{Inverse Bell circuit\"],[\"•\",\"X\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<div class="my-5 flex flex-col items-center md:mr-auto md:w-7/12">
+  <div class="flex flex-row space-x-2">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <span class="mt-4">Bell state (Bell pair)</span>
+</div>
+
+<p>
+  An inverse Bell circuit lets us undo entanglement so we can read out the result of gates applied to an entangled state.
+  In the next section, we will see how gates act on a Bell state.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the H + CNOT circuit that creates a maximally entangled two-qubit state called?"
+    answer="A Bell circuit (and its output state is a Bell state, or Bell pair)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In what order do the gates appear in an inverse Bell circuit that undoes H → CNOT?"
+    answer="CNOT → H (each gate's inverse applied in reverse order)"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Because CNOT is its own inverse and H is its own inverse, placing an {inverse Bell circuit} right after a Bell circuit cancels both pairs and restores the original state."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why do quantum algorithms use an inverse Bell circuit?"
+    answer="To disentangle the qubits and extract the result of gate operations performed on the entangled state"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; } .mt-4 { margin-top:16px; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

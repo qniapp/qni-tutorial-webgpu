@@ -8,21 +8,19 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="もつれを操作する" description="もつれた量子ビットをまとめて操作" section="超密度符号化" hasMath hasCircuit>
 
-
 <p>
-  もつれた量子ビットに 1
-  個の量子ゲートを適用すると、もつれ状態にあるすべての量子ビットに一度に作用します。
-  つまり、量子もつれを使えば 1 個の量子ゲートで複数の量子ビットを操作できます<Sidenote id="entanglement-operation" numbered>もつれ状態にある量子ビットに量子ゲートを適用する場合、一部の量子ビットにのみ選択的に作用させることはできません。必ずすべての量子ビットに作用する点に注意してください。</Sidenote>。
+  もつれた量子ビットの片方にゲートを 1 つ適用すると、もつれ全体へ作用します<Sidenote id="entanglement-operation" numbered>もつれ状態にある量子ビットに量子ゲートを適用する場合、一部の量子ビットにのみ選択的に作用させることはできません。必ずすべての量子ビットに作用する点に注意してください。</Sidenote>。
+  この節では、片方への操作で 4 つのベル状態を作り分け、<strong>ベル測定</strong>で 2 ビットを読み出す仕組みを見ます。
 </p>
 
+<h2>ベル状態にゲートを適用して測る</h2>
+
 <p>
-  しかし、もつれた状態へのゲート適用は、単純にすべての量子ビットにそのゲートを適用するのとは異なる動作をします。
-  ベル回路でもつれさせた量子ビットに、X ゲートを適用させてみましょう。
-  次の量子回路では、もつれた量子ビットのうちの片方に X ゲートを適用します。
-  そして、逆ベル回路でもつれをほどき、測定します。
+  もつれた状態へのゲート適用は、単純にすべての量子ビットへ同じゲートを適用するのとは異なる動作をします。
+  ベル回路でもつれさせた量子ビットの片方に X ゲートを適用し、逆ベル回路でもつれをほどいて測定してみましょう。
 </p>
 
-<qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
   驚くべきことは、X ゲートをビット 1 に作用させたにもかかわらず、測定するとビット 2
@@ -35,7 +33,7 @@ const base = import.meta.env.BASE_URL
   ゲートを作用させると、今度はビット 1 のみが 1 に変わりビット 2 はそのままです。
 </p>
 
-<qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"P(π)\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"P(π)\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
 
 <p>
   今度はビット 1 に X ゲートと PHASE(π) ゲートの両方を適用するとどうなるでしょうか?
@@ -43,7 +41,9 @@ const base = import.meta.env.BASE_URL
   が合わさり、 ビット 1 と 2 の両方が 1 になります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"P(π)\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{ベル回路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"P(π)\"],[\"{逆ベル回路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>演算ペアで変化を追う</h2>
 
 <p>
   なぜこのような結果になるか、演算ペアのルールを使って X
@@ -262,6 +262,27 @@ const base = import.meta.env.BASE_URL
 
 <p>次では、この仕組みを使った超密度符号化というかっこいい名前のアルゴリズムを紹介します。</p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="逆ベル回路でもつれをほどいてから測定する一連の操作を {ベル測定} と呼ぶ。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ベル状態のビット 1 に X ゲートだけを適用してからベル測定すると、どの 2 ビットが得られる？"
+    answer="10（ビット 1 が 0、ビット 2 が 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ベル状態のビット 1 に Z ゲート（PHASE(π)）だけを適用してからベル測定すると、どの 2 ビットが得られる？"
+    answer="01（ビット 1 が 1、ビット 2 が 0）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ベル測定で 11 を得るために、ベル状態のビット 1 へ適用するゲートは？"
+    answer="Y ゲート（X ゲートと Z ゲート＝PHASE(π) の組み合わせ）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

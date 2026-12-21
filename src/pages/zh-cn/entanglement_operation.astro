@@ -1,0 +1,284 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="操作纠缠态" description="用单个门操作整体改变纠缠量子比特" section="超密集编码" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  对纠缠量子比特中的某一个施加单比特门，会同时作用于整个纠缠态<Sidenote id="entanglement-operation" numbered>对纠缠态施加量子门时，无法只单独改变其中某个量子比特，必然会影响整体的联合状态。</Sidenote>。
+  本节介绍如何通过操作单侧比特生成 4 种贝尔态，并用<strong>贝尔测量</strong>读出 2 比特信息。
+</p>
+
+<h2>对贝尔态施加门并测量</h2>
+
+<p>
+  对纠缠态施加门的效果，与对独立量子比特施加相同门完全不同。
+  我们来对贝尔电路生成的纠缠对中的第 1 个量子比特施加 X 门，再用逆贝尔电路解开纠缠并测量。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{贝尔电路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"{逆贝尔电路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  令人惊讶的是，尽管 X 门作用在比特 1 上，测量结果却是比特 2 发生了翻转！
+  这是因为 X 门改变了整个纠缠态，最终表现为比特 1 仍为 0 而比特 2 变为 1。
+</p>
+
+<p>
+  其他门也有类似规律。例如对比特 1 施加 PHASE(π) 门，这次则是只有比特 1 变为 1，比特 2 保持不变。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{贝尔电路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"P(π)\"],[\"{逆贝尔电路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  如果对比特 1 同时施加 X 门和 PHASE(π) 门会怎样？
+  正如预料，X 门的作用（翻转比特 2）和 PHASE(π) 门的作用（翻转比特 1）叠加在一起，使两个比特都变成 1。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{贝尔电路\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[\"X\"],[\"P(π)\"],[\"{逆贝尔电路\"],[\"•\",\"X\"],[\"H\"],[\"}\"],[\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<h2>用运算对追踪状态变化</h2>
+
+<p>
+  我们用运算对规则逐步追踪 X 门的例子。施加 X 门之前的贝尔态如下：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="flex flex-row space-x-2">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  对比特 1 施加 X 门后，运算对 <Ket label="0" />–<Ket label="1" /> 与 <Ket label="2" />–<Ket label="3" /> 各自互换：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="flex flex-col items-center">
+    <div class="mb-4 flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="mb-4 flex flex-col items-center space-y-2">
+      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
+      <div>对比特 1 施加 X 门</div>
+      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  接着用逆贝尔电路解开纠缠。首先施加控制位为比特 1、目标位为比特 2 的 CNOT 门，只有比特 1 为 1 的运算对 <Ket label="1" />–<Ket label="3" /> 会发生交换：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="flex flex-col items-center">
+    <div class="mb-4 flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="mb-4 flex flex-col items-center space-y-2">
+      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
+      <div>施加 CNOT 门（控制比特 1，目标比特 2）</div>
+      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  最后对比特 1 施加 H 门，作用于 <Ket label="0" />–<Ket label="1" /> 和 <Ket label="2" />–<Ket label="3" />，使 <Ket label="2" /> 的概率达到 100%：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="flex flex-col items-center">
+    <div class="mb-4 flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex flex-col items-center space-y-2">
+      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
+      <div>对比特 1 施加 H 门</div>
+      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
+    </div>
+
+    <div class="mb-4 flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  测量该状态会以 100% 的概率得到 <Ket label="2" />（二进制 <Ket label="10" />），即比特 1 为 0、比特 2 为 1。
+</p>
+
+<h2>小结</h2>
+
+<p>
+  对纠缠态施加门操作会作用于整体，再用逆贝尔电路解开纠缠并测量就能取出结果。
+  这一“逆贝尔电路 + 测量”的组合称为<strong>贝尔测量</strong>。
+</p>
+
+<p>
+  加上未施加任何门的原始贝尔态，这 4 个互相正交的状态统称为<strong>贝尔态</strong>：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>施加的门</th>
+        <th>贝尔测量结果</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>无</td>
+        <td>00</td>
+      </tr>
+      <tr>
+        <td>X</td>
+        <td>10</td>
+      </tr>
+      <tr>
+        <td>X 与 PHASE(π)</td>
+        <td>11</td>
+      </tr>
+      <tr>
+        <td>PHASE(π)</td>
+        <td>01</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  为了方便记忆，我们用门的别名改写：PHASE(π) 门即 <strong>Z 门</strong>，而 X 与 Z 的组合等价于 <strong>Y 门</strong>（忽略全局相位）。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <div class="flex flex-row items-center justify-center space-x-4">
+    <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+      <phase-gate data-angle="π"></phase-gate>
+    </circuit-dropzone>
+
+    <span>=</span>
+
+    <div class="flex flex-row">
+      <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+        <z-gate></z-gate>
+      </circuit-dropzone>
+    </div>
+  </div>
+</div>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <div class="flex flex-row items-center justify-center space-x-4">
+    <div class="flex flex-row">
+      <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+        <x-gate></x-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π"></phase-gate>
+      </circuit-dropzone>
+    </div>
+
+    <span>=</span>
+
+    <div class="flex flex-row">
+      <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+        <x-gate></x-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+        <z-gate></z-gate>
+      </circuit-dropzone>
+    </div>
+
+    <span>=</span>
+
+    <circuit-dropzone data-input-wire-quantum data-output-wire-quantum>
+      <y-gate></y-gate>
+    </circuit-dropzone>
+  </div>
+</div>
+
+<p>用 X、Y、Z 门改写后的对应表如下：</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>施加的门</th>
+        <th>贝尔测量结果</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>无</td>
+        <td>00</td>
+      </tr>
+      <tr>
+        <td>X</td>
+        <td>10</td>
+      </tr>
+      <tr>
+        <td>Y</td>
+        <td>11</td>
+      </tr>
+      <tr>
+        <td>Z</td>
+        <td>01</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>下一节我们将利用这一机制学习著名的“超密集编码”算法。</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="先用逆贝尔电路解开纠缠再进行测量的连续操作称为{贝尔测量}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对贝尔态的比特 1 只施加 X 门后再做贝尔测量，会得到哪 2 个比特？"
+    answer="10（比特 1 为 0，比特 2 为 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对贝尔态的比特 1 只施加 Z 门（PHASE(π)）后再做贝尔测量，会得到哪 2 个比特？"
+    answer="01（比特 1 为 1，比特 2 为 0）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="要使贝尔测量得到 11，需要对贝尔态的比特 1 施加什么门？"
+    answer="Y 门（等价于 X 门与 Z 门＝PHASE(π) 的组合）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .justify-center { justify-content:center; }
+  .space-x-2 { gap:8px; } .space-x-4 { gap:16px; } .mb-4 { margin-bottom:16px; }
+  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
+  .size-6 { width:24px; height:24px; }
+  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

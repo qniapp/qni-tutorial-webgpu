@@ -8,11 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="超密度符号化回路" description="Qni で超密度符号化回路を動かしてみよう" section="超密度符号化" hasMath hasCircuit>
 
-
 <p>
-  超密度符号化を Qni で動かしてみましょう。 Qni
-  による超密度符号化回路の実装はほぼアルゴリズムの説明そのままであり、今まで見てきたベル状態やベル回路、ベル測定を理解していれば難しくありません。
+  前節で学んだ超密度符号化を、そのまま Qni の量子回路として動かしてみましょう。
+  ベルペアの準備から 2 ビットの符号化、ベル測定による復号までを 4 つのブロックで確認します。
 </p>
+
+<h2>回路を動かして各ブロックを確認する</h2>
 
 <qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[1,1,1,\"|0>\",\"|0>\"],[\"{ベル回路\"],[1,1,1,\"H\"],[1,1,1,\"•\",\"X\"],[\"}\"],[1,1,\"Swap\",\"Swap\"],[1,1,1,1,\"Swap\",1,\"Swap\"],[\"{送信する2ビットを生成\"],[\"|0>\",\"|0>\"],[\"H\",\"H\"],[\"Measure>bit1\",\"Measure>bit2\"],[\"}\"],[1],[\"|0>\",\"|0>\"],[\"{送信ビットに応じたベル状態を作る\"],[\"X<bit1\",\"X<bit2\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[\"}\"],[\"Measure\",\"Measure\"],[1,1,\"Swap\",1,1,\"Swap\"],[\"{ベル測定\"],[1,1,1,1,1,\"•\",\"X\"],[1,1,1,1,1,\"H\"],[1,1,1,1,1,\"Measure\",\"Measure\"],[\"}\"],[1]],\"title\":\"Superdense Coding\"}"}></qni-webgpu-circuit>
 
@@ -55,6 +56,27 @@ const base = import.meta.env.BASE_URL
   2 ビットの情報を読み出します。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="超密度符号化回路の最初のブロックで、送信者と受信者に 1 つずつ配るために作るものは？"
+    answer="ベル回路で作ったもつれペア（ベルペア）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この回路で 11 を送るとき、送信者は手元の量子ビットにどのゲートを適用する？"
+    answer="X ゲートと Z ゲートの両方（＝ Y ゲートに相当）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="受信者は、送信者から届いた量子ビットと自分の量子ビットを合わせて {ベル測定} を行うことで、送信された 2 ビットを復号する。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この回路を実行すると、最後に受信者が得る 2 ビットは送信者が生成した 2 ビットとどう対応する？"
+    answer="毎回ランダムに生成された 2 ビットと必ず同じ値が受信側で復元される"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
