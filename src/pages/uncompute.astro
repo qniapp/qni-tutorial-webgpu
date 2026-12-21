@@ -1,0 +1,82 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ゴミビットとアンコンピュート" description="途中の作業ビットが残ると量子干渉が壊れる理由と戻し方" section="論理演算" hasCircuit hasMath>
+
+<p>
+  <a href={href('quantum_logic')}>前の節</a>で見たように、量子ゲートはすべて可逆でなければならないため、AND などの論理演算を量子回路で作るときは出力用・途中計算用の<strong>補助ビット（作業ビット）</strong>を追加します。
+  ところが、計算が終わったあとに途中結果を書き込んだままのビット（<strong>ゴミビット</strong>）を放置すると、重ね合わせの干渉が壊れてしまいます。
+</p>
+
+<h2>なぜゴミビットを放置すると干渉が壊れるのか</h2>
+
+<p>
+  古典プログラムでは、使い終わった一時変数をメモリに放置しても計算結果には影響しません。
+  しかし量子計算では、入力が重ね合わせ状態にあると、途中結果を書き込んだ補助ビットは<strong>入力ビットともつれた状態</strong>になります。
+</p>
+
+<p>
+  たとえば <Ket label="0" /> に <h-gate></h-gate> をかけて重ね合わせを作り、作業ビット（下のワイヤ）へ CNOT で値をコピーしたとします。
+  すると、もしそのまま作業ビットを放置して上のビットへ 2 回目の <h-gate></h-gate> をかけても、作業ビットが「0 だったか 1 だったか」の記録を持っているため、<strong>途中で測定したのと同じ効果</strong>が生じて干渉が消えてしまいます。
+</p>
+
+<h2>アンコンピュート（逆演算でゴミを消す）</h2>
+
+<p>
+  この問題を解決するのが<strong>アンコンピュート</strong>（uncompute）です。
+  必要な結果を取り出したり位相へ移したりしたあと、途中計算に使ったゲートを<strong>逆順・逆演算で巻き戻す</strong>ことで、作業ビットを元の <Ket label="0" /> へ戻してもつれをほどきます。
+</p>
+
+<ul>
+  <li>ゴミビットが残ったまま：入力ともつれたままになり、後のステップで干渉が起きない</li>
+  <li>アンコンピュートしたあと：ゴミビットが <Ket label="0" /> に戻ってもつれが解け、干渉が完全に復活する</li>
+</ul>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の 2 量子ビット回路では、上のワイヤが入力ビット、下のワイヤが作業ビット（ゴミビット）です。
+  中央に 2 つ並んだ CNOT のうち、1 つ目が「途中結果の書き込み」、2 つ目が「アンコンピュート（巻き戻し）」を表しています。
+</p>
+
+<ul>
+  <li>このまま最終ステップを見ると、作業ビットが <Ket label="0" /> に戻って、上のビットが 100% <Ket label="0" />（干渉が復活）になっていることを確認しましょう。</li>
+  <li>2 つ目の CNOT（アンコンピュート）を外してゴミを残すと、上のビットが 50% / 50% になり干渉が壊れることを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  次の節「<a href={href('superposition_quantum_logic')}>重ね合わせ上での論理演算</a>」や「<a href={href('phase_logic')}>位相論理演算</a>」でも、作業ビットをきれいに <Ket label="0" /> へ戻すアンコンピュートが毎回登場します。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子回路で途中計算を書き込んだ補助ビット（ゴミビット）を放置すると何が起きる?"
+    answer="入力ビットともつれたままになり、途中で測定したのと同じ効果が生じて量子干渉が壊れる"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="途中計算に使った量子ゲートを逆順・逆演算で実行し、作業ビットを元の |0⟩ へ戻してもつれを解く操作を{アンコンピュート（uncompute）}と呼ぶ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="アンコンピュートは「補助ビットを再利用するため」以外にも、量子アルゴリズム上で不可欠な理由がある。それは何か?"
+    answer="入力ビットと作業ビットのもつれをほどき、後続のゲートで正しい量子干渉を起こすため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="H → CNOT(ゴミ書き込み) → H の回路で、2 つ目の H の前に何を 1 つ入れれば干渉が復活する?"
+    answer="もう 1 回同じ CNOT を入れてゴミビットを |0⟩ に戻す（アンコンピュートする）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

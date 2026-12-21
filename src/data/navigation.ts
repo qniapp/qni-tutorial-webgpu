@@ -5,7 +5,8 @@ const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 const base = import.meta.env.BASE_URL
 // These additions are not yet synced into the legacy tutorial navigation.
 const newOnly = new Set([
-  'tensor_product_state', 'entangled_state',
+  'tensor_product_state', 'tensor_product_gates', 'entangled_state',
+  'uncompute',
   'deutsch_algorithm', 'deutsch_jozsa_algorithm', 'simons_algorithm',
   'decoherence', 'bit_flip_code', 'phase_flip_code',
 ])

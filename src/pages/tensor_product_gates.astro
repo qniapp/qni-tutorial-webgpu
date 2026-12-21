@@ -1,0 +1,64 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import GateTensorExplorer from '../components/GateTensorExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ゲートのテンソル積" description="2 量子ビットの 4×4 行列と演算ペアの対応を見る" section="複数量子ビットの数学" hasMath>
+
+<p>
+  <a href={href('tensor_product_state')}>前の節</a>では、2 つの 1 量子ビット状態を掛け合わせて 4 成分の状態ベクトル（2×2 の振幅表）を作るテンソル積を学びました。
+  この節では、同じテンソル積を<strong>量子ゲート（行列）</strong>へ広げ、4×4 行列と<a href={href('operator_pair')}>演算ペア</a>がどう対応しているかを確かめます。
+</p>
+
+<h2>2 つの 2×2 行列から 4×4 行列を作る</h2>
+
+<p>
+  上位ビットにゲート \(A\)、下位ビットにゲート \(B\) を同時にかける操作は、2 つの 2×2 行列のテンソル積 \(A \otimes B\) という 4×4 行列で表されます。
+  作り方は状態のテンソル積と同じで、左の行列 \(A\) の各成分に右の行列 \(B\) をまるごと掛けます。
+</p>
+
+<p class="formula">
+  {String.raw`\[ A \otimes B = \begin{pmatrix} a_{00} B & a_{01} B \\ a_{10} B & a_{11} B \end{pmatrix} \]`}
+</p>
+
+<p>
+  たとえば上位ビットは何もしない（単位行列 \(I\)）で下位ビットだけに \(X\) をかける \(I \otimes X\) は、対角に \(X\) が 2 つ並んだ 4×4 行列になります。
+</p>
+
+<h2>4×4 行列のブロックと「演算ペア」の対応</h2>
+
+<p>
+  下の図で <code>I ⊗ X</code>・<code>H ⊗ I</code>・<code>CNOT</code> を切り替えて、4×4 行列のどの位置に値が入るかと、2×2 振幅表のどの 2 円がペアになって混ざるかを比べてみてください。
+</p>
+
+<GateTensorExplorer />
+
+<p>
+  注目すべきは 3 つ目の <code>CNOT</code> です。
+  <code>I ⊗ X</code> や <code>H ⊗ I</code> は 1 量子ビットゲートどうしのテンソル積 \(A \otimes B\) として書けますが、<code>CNOT</code> は上段ブロックが \(I\)、下段ブロックが \(X\) になっており、どんな \(A \otimes B\) にも分解できません。
+  だからこそ <code>CNOT</code> は、次の節「<a href={href('entangled_state')}>積に分けられない状態</a>」で学ぶ<strong>量子もつれ</strong>を生み出すことができます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`上位ビットに 2×2 行列 $A$、下位ビットに 2×2 行列 $B$ を同時に適用する 2 量子ビットゲートの 4×4 行列は何と書かれる?`}
+    answer={String.raw`$A \otimes B$（$A$ と $B$ のテンソル積）`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="I ⊗ X の 4×4 行列を 2×2 ブロックで見たとき、対角に並ぶ 2 つのブロックは何の行列?"
+    answer="どちらも X 行列（上位ビットが 0 でも 1 でも、下位ビットを反転するため）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CNOT ゲートの 4×4 行列は、1 量子ビットゲートのテンソル積 A ⊗ B として書ける?"
+    answer="書けない（上段ブロックが I、下段ブロックが X と異なるため、2 つのビットを結びつけてもつれを作れる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="下位ビットだけにゲートをかける I ⊗ X は振幅表の{横ペア（同じ行）}を混ぜ、上位ビットだけにゲートをかける H ⊗ I は{縦ペア（同じ列）}を混ぜる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
