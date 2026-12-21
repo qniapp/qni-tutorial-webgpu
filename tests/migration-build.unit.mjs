@@ -34,10 +34,9 @@ test('opt-in introduction uses the retained tutorial URLs and assets', async () 
     assert.doesNotMatch(html, /\/qni-tutorial-webgpu\//)
     const unavailable = [...html.matchAll(/class="toc-item toc-unported"[^>]*data-slug="([^"]+)"/g)].map(match => match[1])
     assert.deepEqual([...new Set(unavailable)].sort(), [
-      'amplitude_probability', 'basis_inner_product', 'entangled_state',
-      'global_relative_phase', 'matrix_adjoint', 'tensor_product_state', 'unitary_observable',
+      'entangled_state', 'tensor_product_state',
     ])
-    assert.equal(unavailable.length, 14) // Desktop sidebar and mobile drawer.
+    assert.equal(unavailable.length, 4) // Desktop sidebar and mobile drawer.
     for (const match of html.matchAll(/(?:src|href)="(\/qni\/[^"#]+)"/g)) {
       if (match[1].endsWith('.html')) continue // Parent integration supplies legacy pages.
       await readFile(join(output, match[1].slice('/qni/'.length)))
@@ -170,8 +169,9 @@ async function checkBrowser(output) {
       if (width === 390) await page.getByRole('button', { name: '目次を開く', exact: true }).click()
       const nav = page.locator(width === 390 ? '.toc-drawer nav' : '.sidebar nav')
       await nav.locator('details').nth(1).locator('summary').click()
-      assert.equal(await nav.locator('.toc-unported').count(), 7)
-      assert.equal(await nav.locator('a[data-slug="amplitude_probability"]').count(), 0)
+      assert.equal(await nav.locator('.toc-unported').count(), 2)
+      assert.equal(await nav.locator('a[data-slug="amplitude_probability"]').count(), 1)
+      assert.equal(await nav.locator('a[data-slug="tensor_product_state"]').count(), 0)
       await page.screenshot({ path: `test-results/migration/sidebar-${width}.png` })
       if (width === 390) await page.getByRole('button', { name: '目次を閉じる', exact: true }).click()
       await page.locator('.page-footer-next').click()
