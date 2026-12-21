@@ -102,6 +102,7 @@ export const toc: TocChapter[] = [
     title: '複数量子ビットの数学',
     pages: [
       { title: '積状態の振幅表', slug: 'tensor_product_state' },
+      { title: 'ゲートのテンソル積', slug: 'tensor_product_gates' },
       { title: '積に分けられない状態', slug: 'entangled_state' },
     ],
   },
@@ -136,6 +137,7 @@ export const toc: TocChapter[] = [
     title: '論理演算',
     pages: [
       { title: '量子論理ゲート', slug: 'quantum_logic' },
+      { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' },
       { title: '重ね合わせ上での論理演算', slug: 'superposition_quantum_logic' },
       { title: '位相論理演算', slug: 'phase_logic' },
       { title: '位相論理演算の組合わせ', slug: 'phase_logic_combination' },

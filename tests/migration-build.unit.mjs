@@ -34,9 +34,9 @@ test('opt-in introduction uses the retained tutorial URLs and assets', async () 
     assert.doesNotMatch(html, /\/qni-tutorial-webgpu\//)
     const unavailable = [...html.matchAll(/class="toc-item toc-unported"[^>]*data-slug="([^"]+)"/g)].map(match => match[1])
     assert.deepEqual([...new Set(unavailable)].sort(), [
-      'bit_flip_code', 'decoherence', 'deutsch_algorithm', 'deutsch_jozsa_algorithm', 'entangled_state', 'phase_flip_code', 'simons_algorithm', 'tensor_product_state',
+      'bit_flip_code', 'decoherence', 'deutsch_algorithm', 'deutsch_jozsa_algorithm', 'entangled_state', 'phase_flip_code', 'simons_algorithm', 'tensor_product_gates', 'tensor_product_state', 'uncompute',
     ])
-    assert.equal(unavailable.length, 16) // Desktop sidebar and mobile drawer.
+    assert.equal(unavailable.length, 20) // Desktop sidebar and mobile drawer.
     for (const match of html.matchAll(/(?:src|href)="(\/qni\/[^"#]+)"/g)) {
       if (match[1].endsWith('.html')) continue // Parent integration supplies legacy pages.
       await readFile(join(output, match[1].slice('/qni/'.length)))
@@ -169,7 +169,7 @@ async function checkBrowser(output) {
       if (width === 390) await page.getByRole('button', { name: '目次を開く', exact: true }).click()
       const nav = page.locator(width === 390 ? '.toc-drawer nav' : '.sidebar nav')
       await nav.locator('details').nth(1).locator('summary').click()
-      assert.equal(await nav.locator('.toc-unported').count(), 8)
+      assert.equal(await nav.locator('.toc-unported').count(), 10)
       assert.equal(await nav.locator('a[data-slug="amplitude_probability"]').count(), 1)
       assert.equal(await nav.locator('a[data-slug="tensor_product_state"]').count(), 0)
       await page.screenshot({ path: `test-results/migration/sidebar-${width}.png` })

@@ -17,6 +17,7 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
     title: '複数量子ビットの数学',
     pages: [
       { title: '積状態の振幅表', slug: 'tensor_product_state' },
+      { title: 'ゲートのテンソル積', slug: 'tensor_product_gates' },
       { title: '積に分けられない状態', slug: 'entangled_state' },
     ],
   }],
@@ -40,6 +41,7 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
 // Individual pages added inside existing original chapters: [chapterTitle, afterSlug, page].
 const addedPagesInChapters: [string, string, { title: string, slug: string }][] = [
   ['QPU 命令その 1', 'h_gate', { title: '量子干渉', slug: 'quantum_interference' }],
+  ['論理演算', 'quantum_logic', { title: 'ゴミビットとアンコンピュート', slug: 'uncompute' }],
 ]
 const addedPages = [...addedChapters.flatMap(([, ch]) => ch.pages), ...addedPagesInChapters.map(([, , p]) => p)]
 
