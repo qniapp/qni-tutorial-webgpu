@@ -4,15 +4,17 @@ import downSvg from '../assets/diagram-down.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="QFT の内部" description="QFT の仕組みを理解する" section="量子フーリエ変換 (QFT)" hasMath hasCircuit>
 
-
 <p>
-  QFT の動作を調べてみましょう。QFT を理解するには、逆 QFT 回路の動作を追ってみるのが簡単です。 逆
-  QFT の動作が理解できれば、単純な逆回路である QFT の動作も理解したことになります。
+  QFT の仕組みを理解するには、逆回路である逆 QFT の動作をたどるのが近道です。
+  この節では、周波数 2 の例を使って逆 QFT が位相の回転パターンを作る仕組みをブロックごとに分解します。
 </p>
+
+<h2>周波数から位相回転を作るパターン</h2>
 
 <p>
   例として、周波数 2 のパターンを状態ベクトルに書き込む逆 QFT 回路を考えます。
@@ -22,7 +24,7 @@ const base = import.meta.env.BASE_URL
 <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{2 を入力\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{逆QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
 
 <p>
-  <a href={`${base}readout_of_patterns/`}>パターンの読み出し</a
+  <a href={href('readout_of_patterns')}>パターンの読み出し</a
   >では同じ状態ベクトルをもっと短い以下の回路で準備しました。
   この回路が何をやっているか分析することで、逆 QFT の内部についても理解が進みます。
 </p>
@@ -72,6 +74,8 @@ const base = import.meta.env.BASE_URL
 `}</p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{重ね合わせ\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{1x6π/16\"],[\"P(6π_16)\"],[\"}\"],[1],[\"{2x6π/16\"],[1,\"P(12π_16)\"],[\"}\"],[1],[\"{4x6π/16\"],[1,1,\"P(24π_16)\"],[\"}\"],[1],[\"{8x6π/16\"],[1,1,1,\"P(48π_16)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>逆 QFT 回路をブロックごとに追う</h2>
 
 <p>
   これをふまえて、周波数 2 の場合について逆 QFT の動作を見ていきましょう。 逆 QFT
@@ -146,6 +150,28 @@ const base = import.meta.env.BASE_URL
   をブラックボックス的なサブルーチンと考え、他のいろいろな量子アルゴリズムの一部として便利に使うことができます。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`\(N\) 量子ビットで周波数 \(n\) の位相回転パターンを作るとき、隣り合う振幅どうしの位相の単位はいくらですか？`}
+    answer={String.raw`\(n \times \frac{2\pi}{2^N}\)（例：\(N=4, n=2\) なら \(\frac{\pi}{4}\)）`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="周波数 n の位相回転を各量子ビットの PHASE ゲートで作るとき、上位ビットほど回転角はどう増えますか？"
+    answer="1 倍、2 倍、4 倍、8 倍……のように 2 のべき乗で増える。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの逆 QFT 回路の先頭にある SWAP ゲートのペアは何をしていますか？"
+    answer="量子ビットの並びを上下反転させている（例：入力 2 = 0010 を 4 = 0100 に入れ替える）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="逆 QFT の各ブロックにある H ゲートは、入力ビットが |1⟩ のときどのような 2 つの役割を同時に果たしますか？"
+    answer="均等な重ね合わせを作ると同時に、|1⟩ の位相を π だけ回転させる役割を 1 つの H ゲートで兼ねている。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

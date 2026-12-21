@@ -1,0 +1,94 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="QFT Adder" description="Adding numbers using phase rotations" section="Quantum Fourier Transform (QFT)" locale="en" hasMath hasCircuit>
+
+<p>
+  Treating the QFT as a subroutine lets us implement arithmetic purely with phase rotations.
+  In this section, we rewrite the <a href={href('addition_circuit', 'en')}>addition circuit</a> as a <strong>QFT adder</strong> and see why it saves gates.
+</p>
+
+<h2>Digital Adder vs. QFT Adder</h2>
+
+<p>
+  First, recall the digital-logic quantum adder from the Arithmetic chapter:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a=3\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",\"X\"],[\"}\"],[1],[\"{b=1\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"X\"],[\"}\"],[1],[\"{a+=b\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"X\",1,1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,1,\"X\",1,1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  That circuit mirrors classical binary logic using multi-controlled <control-gate></control-gate> and <x-gate></x-gate> gates, which requires many control dots.
+</p>
+
+<p>
+  Now compare the QFT version of the same addition.
+  It preprocesses <code>a</code> with an inverse QFT, performs <code>a += b</code> in phase space, and finishes with a QFT:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[a=3\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",\"X\"],[\"]\"],[1],[\"[b=1\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"X\"],[\"]\"],[1],[\"[Inverse QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(π_2)\",\"•\"],[\"P(π_4)\",1,\"•\"],[\"P(π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(π_2)\",\"•\"],[1,\"P(π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(π_2)\",\"•\"],[1,1,1,\"H\"],[\"]\"],[1],[\"[a+=b\"],[1,\"P(π_4)\",1,1,\"•\"],[1,\"P(π_2)\",1,1,1,\"•\"],[1,\"P(π)\",1,1,1,1,\"•\"],[1,1,\"P(π_2)\",1,\"•\"],[1,1,\"P(π)\",1,1,\"•\"],[1,1,1,\"P(π)\",\"•\"],[\"P(π_8)\",1,1,1,\"•\"],[\"P(π_4)\",1,1,1,1,\"•\"],[\"P(π_2)\",1,1,1,1,1,\"•\"],[\"]\"],[1],[\"[QFT\"],[1,1,1,\"H\"],[1,1,\"•\",\"P(-π_2)\"],[1,1,\"H\"],[1,\"•\",1,\"P(-π_4)\"],[1,\"•\",\"P(-π_2)\"],[1,\"H\"],[\"•\",1,1,\"P(-π_8)\"],[\"•\",1,\"P(-π_4)\"],[\"•\",\"P(-π_2)\"],[\"H\"],[1,\"Swap\",\"Swap\"],[\"Swap\",1,1,\"Swap\"],[\"]\"],[1]],\"title\":\"QFT Adder\"}"}></qni-webgpu-circuit>
+
+<p>
+  At first glance this looks longer, but look closely at the <code>a += b</code> core block (4th from the left) without the surrounding inverse QFT and QFT—it is dramatically simpler, using only single-controlled <control-gate></control-gate> phase gates:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[a+=b (QFT adder core)\"],[1,\"P(π_4)\",1,1,\"•\"],[1,\"P(π_2)\",1,1,1,\"•\"],[1,\"P(π)\",1,1,1,1,\"•\"],[1,1,\"P(π_2)\",1,\"•\"],[1,1,\"P(π)\",1,1,\"•\"],[1,1,1,\"P(π)\",\"•\"],[\"P(π_8)\",1,1,1,\"•\"],[\"P(π_4)\",1,1,1,1,\"•\"],[\"P(π_2)\",1,1,1,1,1,\"•\"],[\"]\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  For a single small addition, the overhead of the surrounding QFTs makes the QFT adder larger.
+  However, for larger arithmetic sequences, the QFT overhead becomes negligible and the simpler core reduces the total gate count.
+</p>
+
+<h2>Inside the QFT Adder</h2>
+
+<p>The QFT adder works in three stages:</p>
+
+<ol>
+  <li>Convert <code>a = 3</code> into a phase-rotation pattern via the inverse QFT (entering the phase-rotation domain)</li>
+  <li>
+    Add <code>b</code> onto <code>a</code> as conditional phase rotations<Sidenote id="phase_adder" numbered>Although we won't dissect every gate here, this phase-addition block works just like the QFT—try tracing it if you're curious.</Sidenote>
+  </li>
+  <li>Convert <code>a += b</code> back with the QFT (returning to the frequency domain)</li>
+</ol>
+
+<p>
+  In the phase-rotation domain, addition reduces to rotating each qubit of <code>a</code> conditioned on the bits of <code>b</code> using only <control-gate></control-gate> and <phase-gate></phase-gate>.
+  The final QFT converts those accumulated phase rotations back into measurable probabilities.
+</p>
+
+<p>
+  Turning the QFT adder into a QFT subtractor is just as easy: negate every rotation angle in the core block.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  We saw how QFT arithmetic replaces multi-controlled logic gates with simple phase rotations to save gates on larger computations.
+  Keep in mind the complementary roles of the QFT (phase rotation → frequency) and inverse QFT (frequency → phase rotation), as they reappear in phase estimation and Shor's algorithm.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What are the three high-level stages of a QFT adder (a += b)?"
+    answer="(1) Move a into the phase-rotation domain with the inverse QFT, (2) add b via controlled phase rotations (CPHASE), and (3) return to the frequency domain with the QFT."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does the QFT adder's core block save gates compared to a digital-logic quantum adder?"
+    answer="It eliminates multi-controlled NOT gates and uses only single-controlled CPHASE rotations, which scales better for larger arithmetic circuits."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you modify a QFT adder to turn it into a QFT subtractor?"
+    answer="Flip the sign of every CPHASE rotation angle in the core addition block (from positive to negative)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="For a single small addition, which circuit is simpler—the digital-logic adder or the QFT adder?"
+    answer="The digital-logic adder is simpler; the QFT adder wins when the computation is large enough to outweigh the overhead of the surrounding inverse QFT and QFT."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

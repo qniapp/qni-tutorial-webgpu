@@ -8,10 +8,15 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="逆 QFT" description="周期的に変化する位相を書き込む" section="量子フーリエ変換 (QFT)" hasMath hasCircuit>
 
+<p>
+  足し算回路に対する引き算回路と同じように、QFT にも逆の変換を行う<strong>逆 QFT</strong> があります。
+  この節では、周波数から位相の回転パターンを状態ベクトルに書き込む逆 QFT の役割と回路を学びます。
+</p>
+
+<h2>周波数を位相の回転パターンへ変換する</h2>
 
 <p>
-  足し算回路に対する引き算回路と同様に、QFT にも逆回路が存在します。<strong>逆 QFT</strong>
-  と呼ばれるこの逆回路を状態ベクトルに適用すると、次のように変化させることができます。
+  <strong>逆 QFT</strong> を状態ベクトルに適用すると、次のように周波数の状態から周期的な位相の回転パターンを作り出せます。
 </p>
 
 <div class="my-5 flex overflow-x-auto">
@@ -69,10 +74,33 @@ const base = import.meta.env.BASE_URL
 <p>
   このように、QFT と逆 QFT
   は位相回転の世界と周波数の世界を行ったり来たりするためのサブルーチンと考えることができます。
+  なお、教科書やライブラリによっては順変換（QFT）と逆変換（逆 QFT）の呼び方が逆の流儀もありますが、本チュートリアルでは「位相回転 → 周波数」を QFT、「周波数 → 位相回転」を逆 QFT と呼びます。
   後に、QFT を使って足し算などの算術演算や、ショアのアルゴリズム (因数分解)
   を実装する方法を見ていきます。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="逆 QFT は、どのような入力からどのような状態ベクトルを作りますか？"
+    answer="入力として周波数（例：|2⟩）を受け取り、その周期で位相が回転する重ね合わせ状態を状態ベクトル上に書き込む。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QFT 回路から逆 QFT 回路を作るための 2 つの手順は何ですか？"
+    answer="① 回路のゲート順を左右逆にする、② すべての CPHASE ゲートの角度の符号をマイナスからプラスに反転する。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="本チュートリアルでの QFT と逆 QFT の役割を、「位相回転の世界」と「周波数の世界」の対応で答えてください。"
+    answer="QFT は「位相回転の世界 → 周波数の世界」、逆 QFT は「周波数の世界 → 位相回転の世界」への変換。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ある状態に逆 QFT を適用し、続けて QFT を適用すると状態はどうなりますか？"
+    answer="逆回路同士で打ち消し合い、元の状態に戻る。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

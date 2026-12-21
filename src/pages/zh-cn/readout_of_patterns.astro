@@ -1,0 +1,127 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="读取周期模式" description="从状态向量中提取隐藏的频率" section="量子傅里叶变换 (QFT)" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  振幅放大负责提取用相位翻转标记的值。
+  本章学习从状态向量中提取周期性<strong>相位模式（频率）</strong>的子程序——<strong>量子傅里叶变换（QFT）</strong>。
+</p>
+
+<h2>模式的例子</h2>
+
+<p>
+  下面是一个 4 量子比特的状态向量，其中藏着某种规律，你能看出来吗？
+</p>
+
+<div class="my-5 overflow-x-auto">
+  <div class="pattern-row flex flex-row space-x-2">
+    {freq2Amps.map((amp, i) => (
+      <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    ))}
+  </div>
+</div>
+
+<p>
+  这里的规律是周期性旋转：从最左侧的 <Ket label="0" /> 开始，相位每次递增 45°，每 8 个振幅转满一圈，总共重复了 2 个周期。
+  也就是说，藏在其中的模式信息就是“频率为 2”。
+</p>
+
+<h2>提取周期模式</h2>
+
+<p>
+  用之前学过的方法无法提取这一信息：直接测量时每个状态的概率都是 6.25%，只会随机输出 0 到 15；而所有振幅的相位都是均匀渐变的，振幅放大也无法把它转成概率差。
+</p>
+
+<p>
+  此时就需要<strong>量子傅里叶变换（QFT）</strong>。
+  把上面的状态向量送入 QFT，重复次数 2 会转化为 <Ket label="2" /> 的 100% 概率，测量全部 4 个量子比特即可稳稳读出 2。
+</p>
+
+<div class="my-5 flex overflow-x-auto">
+  <div class="flex flex-col items-center">
+    <div class="pattern-row mb-4 flex flex-row items-center space-x-2">
+      {freq2Amps.map((amp, i) => (
+        <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      ))}
+    </div>
+
+    <div class="flex flex-col items-center space-y-2">
+      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
+      <div>QFT</div>
+      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
+    </div>
+
+    <div class="pattern-row flex flex-row items-center space-x-2">
+      {Array.from({ length: 16 }, (_, i) => (
+        <qubit-circle data-amplitude={i === 2 ? '1' : '0'} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      ))}
+    </div>
+  </div>
+</div>
+
+<p>
+  QFT 是经典信号处理中广泛使用的傅里叶变换的量子版本。
+  经典傅里叶变换用于检测信号中的重复成分（<strong>频率</strong>），而 QFT 则能读出编码在状态向量相位旋转中的频率。
+</p>
+
+<h2>QFT 电路</h2>
+
+<p>
+  下方是用 QFT 读取频率 2 的完整电路。
+  第一个模块用 <h-gate></h-gate> 制造均匀叠加态，再用 3 个 <phase-gate></phase-gate> 构造出重复 2 圈的相位旋转<Sidenote id="preparewave" numbered>为什么这 3 个相位门能生成频率 2 的相位旋转，将在<a href={href('inside_the_qft', 'zh-cn')}>QFT 的内部</a>一节详细拆解。</Sidenote>；第二个模块通过 QFT 把频率转换为概率，使 <Ket label="2" /> 达到 100%。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[制备频率2的状态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"]\"],[1],[\"[QFT\"],[1,1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,\"H\"],[1,\"P(-π_4)\",1,\"•\"],[1,\"P(-π_2)\",\"•\"],[1,\"H\"],[\"P(-π_8)\",1,1,\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_2)\",\"•\"],[\"H\"],[1,\"Swap\",\"Swap\"],[\"Swap\",1,1,\"Swap\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  眼下我们可以先把 QFT 当作黑盒使用。
+  因为它的结构完全固定：无论量子比特数是多少，都是按固定规律排列 <h-gate></h-gate> 与 <control-gate></control-gate> <phase-gate></phase-gate>，最后用 <swap-gate></swap-gate> 颠倒比特顺序。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子傅里叶变换（QFT）用于从状态向量中提取哪一类信息？"
+    answer="提取周期性编码在振幅相位中的模式信息（频率），并将其转化为可测量的概率峰值。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子比特的 16 个状态概率均为 6.25%、相位依次递增 45°（频率 2）时，如果不经 QFT 直接测量会怎样？"
+    answer="只会等概率随机得到 0 到 15 之间的整数，无法读出频率 2。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 4 量子比特中相位旋转 2 圈的状态（频率 2）施加 QFT，哪个状态的概率会变成 100%？"
+    answer="|2⟩（测量全部 4 个量子比特会以 100% 概率得到 2）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="标准 QFT 电路主要由哪三种量子门组成？"
+    answer="H 门、CPHASE（受控相位）门，以及末尾用于颠倒比特顺序的 SWAP 门。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; } .mb-4 { margin-bottom:16px; } .mb-8 { margin-bottom:32px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; } .space-y-2 { row-gap:8px; }
+  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
+  .size-6 { width:24px; height:24px; }
+  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  .overflow-x-auto { overflow-x:auto; }
+</style>

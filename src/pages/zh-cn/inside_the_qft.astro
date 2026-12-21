@@ -1,0 +1,145 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="QFT 的内部" description="逐块理解 QFT 电路的工作原理" section="量子傅里叶变换 (QFT)" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  理解 QFT 原理最轻松的办法，是先追踪它的逆电路——逆 QFT。
+  本节以频率 2 为例，逐块拆解逆 QFT 如何在状态向量上构造出周期性相位旋转模式。
+</p>
+
+<h2>由频率构造相位旋转的规律</h2>
+
+<p>
+  先看上一节用来写入频率 2 模式的逆 QFT 电路：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{输入 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{逆QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  在<a href={href('readout_of_patterns', 'zh-cn')}>读取周期模式</a>一节中，我们用下面这条更短的电路制备了完全相同的状态向量。分析它就能看清逆 QFT 的内部机理：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[制备频率2的状态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"]\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  只有第 4 个量子比特上没有 <phase-gate></phase-gate>，不妨补上一个等价于恒等操作的 \(2\pi\) 相位门：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[制备频率2的状态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\",\"P(2π)\"],[\"]\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  把各比特的 <phase-gate></phase-gate>{String.raw` 拆开排列，规律一目了然：每个比特分别按 \(\frac{\pi}{4}\) 的 `}1 倍、2 倍、4 倍、8 倍（2 的幂次）旋转相位：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{1xπ/4\"],[\"P(π_4)\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"P(π_2)\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"P(π)\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"P(2π)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`
+  这里的 \(\frac{\pi}{4}\) 就是`}<strong>频率 2 的单位相位步长</strong>{String.raw`：只要相邻圆的相位依次错开 \(\frac{\pi}{4}\)，就能在 16 个状态上拼出频率 2 的波形：
+`}</p>
+
+<div class="my-5 flex overflow-x-auto">
+  <div class="pattern-row flex flex-row items-center space-x-2">
+    {freq2Amps.map((amp, i) => (
+      <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    ))}
+  </div>
+</div>
+
+<p>{String.raw`
+  一般而言，对 \(N\) 个量子比特构造频率 \(n\) 的相位旋转，单位相位步长为 \(n \times \frac{2\pi}{2^N}\)。
+  依次对各量子比特施加该步长的 \(1\) 倍、\(2\) 倍、\(4\) 倍……（2 的幂次）相位旋转，就能得到频率 \(n\)。
+`}</p>
+
+<p>{String.raw`
+  例如 4 量子比特、频率 3 时，单位步长为 \(3 \times \frac{2\pi}{2^4} = \frac{6\pi}{16}\)，电路如下：
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{1x6π/16\"],[\"P(6π_16)\"],[\"}\"],[1],[\"{2x6π/16\"],[1,\"P(12π_16)\"],[\"}\"],[1],[\"{4x6π/16\"],[1,1,\"P(24π_16)\"],[\"}\"],[1],[\"{8x6π/16\"],[1,1,1,\"P(48π_16)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>逐块追踪逆 QFT 电路</h2>
+
+<p>
+  基于这一规律，把频率 2 的逆 QFT 电路（除去“输入 2”模块）拆成 5 个模块来看：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{输入 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{4(0100)\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"}\"],[1],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  最前面两对 <swap-gate></swap-gate> 把量子比特顺序上下颠倒，将输入 <code>2 (0010)</code> 变成 <code>4 (0100)</code>（从上数第 3 根导线变为 <Ket label="1" />）：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{输入 4\"],[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"}\"],[1],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`接着看 \(1 \times \frac{\pi}{4}\) 模块：`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  先用 <h-gate></h-gate>{String.raw` 将第 1 比特变为叠加态，随后依次排列角度为 \(\frac{\pi}{2}, \frac{\pi}{4}, \frac{\pi}{8}\) 的受控相位门。由于只有第 3 比特是 1，实际触发的只有 \(\frac{\pi}{4}\)，于是第 1 比特变成等概率叠加态并旋转了 \(\frac{\pi}{4}\)。`}
+</p>
+
+<p>{String.raw`
+  下一个 \(2 \times \frac{\pi}{4}\) 模块同理：用 `}<h-gate></h-gate>{String.raw` 把第 2 比特变成叠加态，并旋转 \(\frac{\pi}{2} = 2 \times \frac{\pi}{4}\)：
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`\(4 \times \frac{\pi}{4}\) 模块则非常巧妙：`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  因为第 3 比特输入为 <Ket label="1" />，对其施加 <h-gate></h-gate> 会同时制造均匀叠加态并把 <Ket label="1" /> 的相位旋转 {String.raw`\(\pi = 4 \times \frac{\pi}{4}\)`}——一个 H 门一举两得！
+</p>
+
+<p>最后一个 <h-gate></h-gate> 模块同样兼顾叠加与旋转（此处旋转 \(2\pi\) 等价于 0°）：</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>小结</h2>
+
+<p>
+  通过追踪逆 QFT 可以看到，巧妙组合 <h-gate></h-gate> 与 CPHASE 门就能紧凑地同时完成叠加与 2 的幂次相位旋转，而且对任意输入和量子比特数都同样适用。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`在 \(N\) 个量子比特上构造频率 \(n\) 的相位旋转模式时，相邻振幅之间的单位相位步长是多少？`}
+    answer={String.raw`\(n \times \frac{2\pi}{2^N}\)（例如 \(N=4, n=2\) 时为 \(\frac{\pi}{4}\)）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="用各比特上的 PHASE 门构造频率 n 的相位旋转时，从低位到高位的旋转角度如何递增？"
+    answer="按 2 的幂次递增：单位步长的 1 倍、2 倍、4 倍、8 倍……"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子比特逆 QFT 电路最前面的 SWAP 门对起到什么作用？"
+    answer="将量子比特的顺序上下颠倒（例如把输入 2 = 0010 变成 4 = 0100）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在逆 QFT 的每个模块中，当输入比特为 |1⟩ 时，H 门同时完成了哪两个任务？"
+    answer="在制造均匀叠加态的同时，将 |1⟩ 的相位旋转 π。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  .overflow-x-auto { overflow-x:auto; }
+</style>
