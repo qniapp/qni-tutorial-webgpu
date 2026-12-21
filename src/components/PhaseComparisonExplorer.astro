@@ -16,59 +16,75 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
 
 <phase-comparison-explorer data-mode={mode} data-original-image>
   <figure aria-label={isGlobal ? t.globalFigureLabel : t.relativeFigureLabel}>
-    <div class="pane circles-pane">
-      <div class="circle-unit">
-        <span class="angle-tag" data-part="a0">0°</span>
-        <qubit-circle
-          data-part="c0"
-          data-amplitude={initialAmp}
-          data-ket="0"
-          data-size="xl"
-          data-show-popup-amplitude
-          data-show-popup-probability
-          data-show-popup-phase
-        ></qubit-circle>
-      </div>
+    <div class="pane stage">
+      <div class="state-box">
+        <p class="box-head">{t.directLabel}</p>
+        <div class="circle-pair">
+          <div class="circle-unit">
+            <span class="angle-tag" data-part="a0">0°</span>
+            <qubit-circle
+              data-part="c0"
+              data-amplitude={initialAmp}
+              data-ket="0"
+              data-size="lg"
+              data-show-popup-amplitude
+              data-show-popup-probability
+              data-show-popup-phase
+            ></qubit-circle>
+            <span class="prob-tag">50%</span>
+          </div>
 
-      <div class="circle-unit">
-        <span class="angle-tag" data-part="a1">0°</span>
-        <qubit-circle
-          data-part="c1"
-          data-amplitude={initialAmp}
-          data-ket="1"
-          data-size="xl"
-          data-show-popup-amplitude
-          data-show-popup-probability
-          data-show-popup-phase
-        ></qubit-circle>
-      </div>
-    </div>
-
-    <div class="pane comparison">
-      <div class="col">
-        <p class="col-head">{t.directLabel}</p>
-        <div class="bar-row">
-          <div class="bar-meta"><span>0</span><strong>50%</strong></div>
-          <div class="bar-track"><div class="bar-fill bar-base" style="width: 50%"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-meta"><span>1</span><strong>50%</strong></div>
-          <div class="bar-track"><div class="bar-fill bar-base" style="width: 50%"></div></div>
-        </div>
-      </div>
-
-      <div class="col">
-        <p class="col-head">{t.afterHLabel}</p>
-        <div class="bar-row">
-          <div class="bar-meta"><span>0</span><strong data-part="h0-text">100%</strong></div>
-          <div class="bar-track">
-            <div class={`bar-fill ${isGlobal ? 'bar-global' : 'bar-rel'}`} data-part="h0-bar" style="width: 100%"></div>
+          <div class="circle-unit">
+            <span class="angle-tag" data-part="a1">0°</span>
+            <qubit-circle
+              data-part="c1"
+              data-amplitude={initialAmp}
+              data-ket="1"
+              data-size="lg"
+              data-show-popup-amplitude
+              data-show-popup-probability
+              data-show-popup-phase
+            ></qubit-circle>
+            <span class="prob-tag">50%</span>
           </div>
         </div>
-        <div class="bar-row">
-          <div class="bar-meta"><span>1</span><strong data-part="h1-text">0%</strong></div>
-          <div class="bar-track">
-            <div class={`bar-fill ${isGlobal ? 'bar-global' : 'bar-rel'}`} data-part="h1-bar" style="width: 0%"></div>
+      </div>
+
+      <div class="gate-arrow" aria-hidden="true">
+        <span class="arrow-line"></span>
+        <span class="gate-badge">H</span>
+        <span class="arrow-head"></span>
+      </div>
+
+      <div class={`state-box after-box ${isGlobal ? 'after-global' : 'after-rel'}`}>
+        <p class="box-head">{t.afterHLabel}</p>
+        <div class="circle-pair">
+          <div class="circle-unit">
+            <span class="angle-tag" data-part="ha0">0°</span>
+            <qubit-circle
+              data-part="hc0"
+              data-amplitude="1.000000 + 0.000000i"
+              data-ket="0"
+              data-size="lg"
+              data-show-popup-amplitude
+              data-show-popup-probability
+              data-show-popup-phase
+            ></qubit-circle>
+            <strong class="prob-tag prob-accent" data-part="h0-text">100%</strong>
+          </div>
+
+          <div class="circle-unit">
+            <span class="angle-tag muted" data-part="ha1">—</span>
+            <qubit-circle
+              data-part="hc1"
+              data-amplitude="0.000000 + 0.000000i"
+              data-ket="1"
+              data-size="lg"
+              data-show-popup-amplitude
+              data-show-popup-probability
+              data-show-popup-phase
+            ></qubit-circle>
+            <strong class="prob-tag prob-accent" data-part="h1-text">0%</strong>
           </div>
         </div>
       </div>
@@ -128,13 +144,18 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     return rad ? `${deg}° (${rad})` : `${deg}°`
   }
 
-  function formatAmplitude(deg: number): string {
-    const rad = (deg * Math.PI) / 180
-    const r = SQRT1_2 * Math.cos(rad)
-    const i = SQRT1_2 * Math.sin(rad)
-    const rs = Math.abs(r) < 1e-12 ? 0 : r
-    const is = Math.abs(i) < 1e-12 ? 0 : i
-    return `${rs.toFixed(6)} ${is >= 0 ? '+' : '-'} ${Math.abs(is).toFixed(6)}i`
+  function formatComplex(re: number, im: number): string {
+    const r = Math.abs(re) < 1e-12 ? 0 : re
+    const i = Math.abs(im) < 1e-12 ? 0 : im
+    return `${r.toFixed(6)} ${i >= 0 ? '+' : '-'} ${Math.abs(i).toFixed(6)}i`
+  }
+
+  function formatPhaseTag(re: number, im: number): string {
+    if (Math.hypot(re, im) < 1e-6) return '—'
+    let deg = Math.round((Math.atan2(im, re) * 180) / Math.PI)
+    if (deg < 0) deg += 360
+    if (deg === 360) deg = 0
+    return `${deg}°`
   }
 
   function fmtPct(v: number): string {
@@ -155,15 +176,21 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
       const c1 = this.querySelector<HTMLElement>('[data-part="c1"]')
       const a0El = this.querySelector<HTMLElement>('[data-part="a0"]')
       const a1El = this.querySelector<HTMLElement>('[data-part="a1"]')
+      const hc0 = this.querySelector<HTMLElement>('[data-part="hc0"]')
+      const hc1 = this.querySelector<HTMLElement>('[data-part="hc1"]')
+      const ha0El = this.querySelector<HTMLElement>('[data-part="ha0"]')
+      const ha1El = this.querySelector<HTMLElement>('[data-part="ha1"]')
       const h0Text = this.querySelector<HTMLElement>('[data-part="h0-text"]')
       const h1Text = this.querySelector<HTMLElement>('[data-part="h1-text"]')
-      const h0Bar = this.querySelector<HTMLElement>('[data-part="h0-bar"]')
-      const h1Bar = this.querySelector<HTMLElement>('[data-part="h1-bar"]')
       const phiLabel = this.querySelector<HTMLElement>('[data-part="phi-label"]')
       const phiFill = this.querySelector<HTMLElement>('[data-part="phi-fill"]')
       const slider = this.querySelector<HTMLInputElement>('[data-part="slider"]')
 
-      if (!c0 || !c1 || !a0El || !a1El || !h0Text || !h1Text || !h0Bar || !h1Bar || !phiLabel || !phiFill || !slider) {
+      if (
+        !c0 || !c1 || !a0El || !a1El ||
+        !hc0 || !hc1 || !ha0El || !ha1El ||
+        !h0Text || !h1Text || !phiLabel || !phiFill || !slider
+      ) {
         return
       }
 
@@ -174,19 +201,37 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
         const phi0 = isGlobal ? deg : 0
         const phi1 = deg
 
-        c0.setAttribute('data-amplitude', formatAmplitude(phi0))
-        c1.setAttribute('data-amplitude', formatAmplitude(phi1))
+        const r0 = (phi0 * Math.PI) / 180
+        const r1 = (phi1 * Math.PI) / 180
+        const a0Re = SQRT1_2 * Math.cos(r0)
+        const a0Im = SQRT1_2 * Math.sin(r0)
+        const a1Re = SQRT1_2 * Math.cos(r1)
+        const a1Im = SQRT1_2 * Math.sin(r1)
 
+        // Post-H amplitudes: (a0 + a1)/sqrt(2), (a0 - a1)/sqrt(2)
+        const h0Re = (a0Re + a1Re) * SQRT1_2
+        const h0Im = (a0Im + a1Im) * SQRT1_2
+        const h1Re = (a0Re - a1Re) * SQRT1_2
+        const h1Im = (a0Im - a1Im) * SQRT1_2
+
+        c0.setAttribute('data-amplitude', formatComplex(a0Re, a0Im))
+        c1.setAttribute('data-amplitude', formatComplex(a1Re, a1Im))
         a0El.textContent = `${phi0}°`
         a1El.textContent = `${phi1}°`
 
-        const afterZero = isGlobal ? 1 : Math.cos((deg * Math.PI) / 360) ** 2
-        const afterOne = 1 - afterZero
+        hc0.setAttribute('data-amplitude', formatComplex(h0Re, h0Im))
+        hc1.setAttribute('data-amplitude', formatComplex(h1Re, h1Im))
+        const t0 = formatPhaseTag(h0Re, h0Im)
+        const t1 = formatPhaseTag(h1Re, h1Im)
+        ha0El.textContent = t0
+        ha1El.textContent = t1
+        ha0El.classList.toggle('muted', t0 === '—')
+        ha1El.classList.toggle('muted', t1 === '—')
 
+        const afterZero = h0Re * h0Re + h0Im * h0Im
+        const afterOne = h1Re * h1Re + h1Im * h1Im
         h0Text.textContent = fmtPct(afterZero)
         h1Text.textContent = fmtPct(afterOne)
-        h0Bar.style.width = `${(afterZero * 100).toFixed(2)}%`
-        h1Bar.style.width = `${(afterOne * 100).toFixed(2)}%`
 
         const label = formatAngle(deg)
         phiLabel.textContent = label
@@ -228,23 +273,63 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     background: #FFFCF0;
   }
 
-  .circles-pane {
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    background: #F2F0E5;
+    border: 1px solid #E6E4D9;
+  }
+
+  .after-global {
+    background: #F4F7FB;
+    border-color: #C7D9EE;
+  }
+
+  .after-rel {
+    background: #F4FAF9;
+    border-color: #C4E2DE;
+  }
+
+  .box-head {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #403E3C;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .after-global .box-head { color: #205EA6; }
+  .after-rel .box-head { color: #24837B; }
+
+  .circle-pair {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 36px;
-    padding: 14px 18px;
+    gap: 14px;
   }
 
   .circle-unit {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
 
   .angle-tag {
-    font-size: 13.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #100F0F;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
@@ -252,76 +337,73 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     line-height: 1.2;
   }
 
-  .circles-pane :global(qubit-circle) {
+  .angle-tag.muted {
+    color: #B7B5AC;
+  }
+
+  .prob-tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #575653;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .after-global .prob-accent { color: #205EA6; }
+  .after-rel .prob-accent { color: #24837B; }
+
+  .stage :global(qubit-circle) {
     margin-right: 0;
     flex: none;
   }
 
-  .comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .col {
-    display: grid;
-    gap: 8px;
-  }
-
-  .col-head {
-    margin: 0;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #403E3C;
-    line-height: 1.3;
-  }
-
-  .bar-row {
-    display: grid;
-    gap: 4px;
-  }
-
-  .bar-meta {
+  .gate-arrow {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-size: 12px;
-    color: #575653;
-    font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 30px;
   }
 
-  .bar-meta strong {
-    color: #100F0F;
+  .arrow-line {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    top: 50%;
+    height: 2px;
+    background: #878580;
+    transform: translateY(-50%);
   }
 
-  .bar-track {
-    height: 10px;
+  .arrow-head {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid #878580;
+    transform: translateY(-50%);
+  }
+
+  .gate-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
     border-radius: 5px;
-    background: #F2F0E5;
-    border: 1px solid #DAD8CE;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-  }
-
-  .bar-base {
-    background: #92BFDB;
-  }
-
-  .bar-global {
-    background: #205EA6;
-  }
-
-  .bar-rel {
     background: #24837B;
+    color: #FFFCF0;
+    font: 700 13px/1 system-ui, -apple-system, sans-serif;
   }
 
-  .slider-row {
-    display: block;
-  }
+  .slider-row { display: block; }
 
   .slider-head {
     display: flex;
@@ -345,14 +427,12 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     font-variant-numeric: tabular-nums;
   }
 
-  .slider-val-rel {
-    color: #24837B;
-  }
+  .slider-val-rel { color: #24837B; }
 
   .range-wrap {
     position: relative;
     display: block;
-    height: 44px;
+    height: 40px;
   }
 
   .track {
@@ -367,23 +447,14 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     overflow: hidden;
   }
 
-  .fill {
-    display: block;
-    height: 100%;
-  }
-
-  .fill-global {
-    background: #205EA6;
-  }
-
-  .fill-rel {
-    background: #24837B;
-  }
+  .fill { display: block; height: 100%; }
+  .fill-global { background: #205EA6; }
+  .fill-rel { background: #24837B; }
 
   input[type='range'] {
     position: relative;
     width: 100%;
-    height: 44px;
+    height: 40px;
     margin: 0;
     appearance: none;
     -webkit-appearance: none;
@@ -392,9 +463,7 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     z-index: 1;
   }
 
-  input[type='range']:disabled {
-    cursor: default;
-  }
+  input[type='range']:disabled { cursor: default; }
 
   input[type='range']::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -406,9 +475,7 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
   }
 
-  input[data-accent='relative']::-webkit-slider-thumb {
-    border-color: #24837B;
-  }
+  input[data-accent='relative']::-webkit-slider-thumb { border-color: #24837B; }
 
   input[type='range']::-moz-range-thumb {
     width: 20px;
@@ -419,9 +486,7 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     box-shadow: 0 1px 2px rgba(16, 15, 15, 0.16);
   }
 
-  input[data-accent='relative']::-moz-range-thumb {
-    border-color: #24837B;
-  }
+  input[data-accent='relative']::-moz-range-thumb { border-color: #24837B; }
 
   input[type='range']:focus-visible {
     outline: 2px solid #24837B;
@@ -435,14 +500,38 @@ const initialAmp = `${S.toFixed(6)} + 0.000000i`
     color: #6F6E69;
   }
 
-  @media (max-width: 400px) {
-    .comparison {
+  @media (max-width: 520px) {
+    .stage {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .circles-pane {
-      gap: 24px;
+    .gate-arrow {
+      width: 30px;
+      height: 36px;
+      margin: 0 auto;
+    }
+
+    .arrow-line {
+      left: 50%;
+      right: auto;
+      top: 0;
+      bottom: 6px;
+      width: 2px;
+      height: auto;
+      transform: translateX(-50%);
+    }
+
+    .arrow-head {
+      right: auto;
+      top: auto;
+      left: 50%;
+      bottom: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 7px solid #878580;
+      border-bottom: 0;
+      transform: translateX(-50%);
     }
   }
 </style>

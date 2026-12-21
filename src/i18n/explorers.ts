@@ -866,8 +866,8 @@ export const phaseComparisonStrings: Record<Locale, PhaseComparisonStrings> = {
     relativeFigureLabel: '相対位相と測定確率の比較',
     globalSliderLabel: '全体位相 φ',
     relativeSliderLabel: '相対位相 φ',
-    directLabel: 'そのまま測る',
-    afterHLabel: 'H の後に測る',
+    directLabel: 'H の前（そのまま）',
+    afterHLabel: 'H の後',
     noscript: '位相の比較図を操作するには JavaScript を有効にしてください。',
   },
   en: {
@@ -875,8 +875,8 @@ export const phaseComparisonStrings: Record<Locale, PhaseComparisonStrings> = {
     relativeFigureLabel: 'Relative phase and measurement probability comparison',
     globalSliderLabel: 'Global phase φ',
     relativeSliderLabel: 'Relative phase φ',
-    directLabel: 'Measure directly',
-    afterHLabel: 'Measure after H',
+    directLabel: 'Before H',
+    afterHLabel: 'After H',
     noscript: 'Enable JavaScript to interact with this comparison.',
   },
   'zh-cn': {
@@ -884,8 +884,8 @@ export const phaseComparisonStrings: Record<Locale, PhaseComparisonStrings> = {
     relativeFigureLabel: '相对相位与测量概率比较',
     globalSliderLabel: '全局相位 φ',
     relativeSliderLabel: '相对相位 φ',
-    directLabel: '直接测量',
-    afterHLabel: 'H 之后测量',
+    directLabel: 'H 之前',
+    afterHLabel: 'H 之后',
     noscript: '请启用 JavaScript 以操作此对比图。',
   },
 }
