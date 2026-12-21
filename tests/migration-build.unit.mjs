@@ -169,7 +169,7 @@ async function checkBrowser(output) {
       if (width === 390) await page.getByRole('button', { name: '目次を開く', exact: true }).click()
       const nav = page.locator(width === 390 ? '.toc-drawer nav' : '.sidebar nav')
       await nav.locator('details').nth(1).locator('summary').click()
-      assert.equal(await nav.locator('.toc-unported').count(), 9)
+      assert.equal(await nav.locator('.toc-unported').count(), 8)
       assert.equal(await nav.locator('a[data-slug="amplitude_probability"]').count(), 1)
       assert.equal(await nav.locator('a[data-slug="uncompute"]').count(), 0)
       await page.screenshot({ path: `test-results/migration/sidebar-${width}.png` })
