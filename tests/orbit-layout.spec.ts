@@ -57,6 +57,7 @@ const quizPages = readdirSync('src/pages').filter(file =>
 
 for (const width of [390, 1280]) {
   test(`Every quiz is plain with a semantic heading at ${width}px`, async ({ page }) => {
+    test.setTimeout(180_000)
     await page.route('https://js.withorbit.com/**', route => route.abort())
     await page.setViewportSize({ width, height: 900 })
     for (const file of quizPages) {

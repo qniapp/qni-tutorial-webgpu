@@ -1,0 +1,78 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Multiplication Circuit" description="Using ancilla qubits and uncomputation in quantum multiplication" section="Arithmetic" locale="en" hasMath hasCircuit>
+
+<p>
+  Unlike addition and subtraction, quantum multiplication uses a dedicated output register plus temporary ancilla qubits.
+  Here we translate binary long multiplication into a circuit and clear temporary qubits cleanly via <strong>uncomputation</strong>.
+</p>
+
+<h2>Turning Binary Long Multiplication into a Circuit</h2>
+
+<p>{String.raw`
+  Because \(a \mathrel{*}= b\) is not generally reversible (multiplying by 0 erases \(a\)), we keep \(a\) and \(b\) intact and write \(a \times b\) into a separate output register \(m\).
+  Consider multiplying \(2 \times 3\) (\(10_2 \times 11_2\)) by hand:
+`}</p>
+
+<p>{String.raw`\[
+  \begin{array}{r} 10 \\[-3pt] \underline{\times\phantom{0}11}\\[-3pt] 10 \\[-3pt]
+  \underline{\phantom{0}10\phantom{0}} \\[-3pt] 110 \end{array}
+\]`}</p>
+
+<ul class="list-decimal">
+  <li>Multiply <code>10</code> by the lowest bit of <code>11</code> (1) → <code>10</code>.</li>
+  <li>Multiply <code>10</code> by the second bit of <code>11</code> (1), shifted left by 1 bit → <code>100</code>.</li>
+  <li>Add the two partial products → <code>110</code> (6).</li>
+</ul>
+
+<p>
+  For 2-bit inputs \(a\) and \(b\), our circuit uses 10 qubits in total: <code>a</code> (2 bits), <code>b</code> (2 bits), output <code>m</code> (4 bits), and temporary ancilla <code>tmp</code> (2 bits):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[a=2\"],[\"|0>\",\"|0>\"],[1,\"X\"],[\"]\"],[1],[\"[b=3\"],[1,1,\"|0>\",\"|0>\"],[1,1,\"X\",\"X\"],[\"]\"],[1],[\"[c=a*b\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"•\",1,\"•\",1,\"X\"],[1,\"•\",\"•\",1,1,\"X\"],[1,1,1,1,1,1,1,1,\"|0>\",\"|0>\"],[\"•\",1,1,\"•\",1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,1,\"X\"],[1,1,1,1,1,\"•\",\"•\",\"X\",\"•\"],[1,1,1,1,1,\"•\",\"X\",1,\"•\"],[1,1,1,1,1,\"X\",1,1,\"•\"],[1,1,1,1,1,1,\"•\",\"X\",1,\"•\"],[1,1,1,1,1,1,\"X\",1,1,\"•\"],[\"}\"],[1],[\"[Clear tmp\"],[1,\"•\",1,\"•\",1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  The first two CCNOT gates write \(a \times b_0\) into the lower 2 bits of <code>m</code> (flipping a bit only when both input bits are 1).
+  The next two CCNOT gates write \(a \times b_1\) into <code>tmp</code>, and a shifted <a href={href('addition_circuit', 'en')}>addition circuit</a> adds <code>tmp</code> into bits 1–3 of <code>m</code>.
+</p>
+
+<h2>Clearing Temporary Qubits (Uncomputation)</h2>
+
+<p>
+  Once <code>m</code> holds \(a \times b\), <code>tmp</code> is no longer needed—but you <strong>must not</strong> reset it with <write-gate data-value="0"></write-gate>!
+  Because <code>tmp</code> interacted with <code>a</code> and <code>b</code> via CCNOT, it can be entangled with them; resetting <code>tmp</code> would corrupt <code>a</code>, <code>b</code>, and any superposition (see <a href={href('entanglement_operation', 'en')}>Operating on Entanglement</a>).
+</p>
+
+<p>
+  Instead, we apply the inverse of the two CCNOT gates that populated <code>tmp</code> (just like <a href={href('disentangle', 'en')}>Disentangling</a>), cleanly restoring <code>tmp</code> to 0 without disturbing the other qubits.
+  This technique is called <strong>uncomputation</strong>—the quantum analogue of <code>free()</code> after <code>malloc()</code>.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Which gate computes a single-bit binary product (flipping a target bit only when both input bits are 1)?"
+    answer="The CCNOT gate (Toffoli gate)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why must you NOT clear temporary qubit tmp with an irreversible |0⟩ reset (WRITE)?"
+    answer="Because tmp may be entangled with the inputs a and b, so an irreversible reset would corrupt the inputs and destroy superpositions"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Applying the inverse of the gates that computed a temporary ancilla qubit to restore it cleanly to |0⟩ without disturbing other qubits is called {uncomputation}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does the 2-bit multiplication circuit clear tmp at the end?"
+    answer="By applying the inverse (reverse order) of the two CCNOT gates that originally wrote into tmp"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .list-decimal { list-style-type:decimal; }
+</style>

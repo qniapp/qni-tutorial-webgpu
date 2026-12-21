@@ -8,11 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="足し算回路" description="任意の数を足す" section="算術演算" hasMath hasCircuit>
 
-
 <p>
-  これまでは、+1 や -1 のように定数を足す回路を見てきました。
-  これだけではほとんど何もできずつまらないので、任意の数を足し合わせる回路を考えてみましょう。
+  前節までの +1・-1 に続き、この節では任意の 2 つの数を足し合わせる可逆な<strong>足し算回路</strong>（{String.raw`\(a \mathrel{+}= b\)`}）を作ります。
+  さらに重ね合わせ同士を足したときにすべての和が並列に現れる様子を確認します。
 </p>
+
+<h2>なぜ a += b の形にするのか</h2>
 
 <p>
   足し算というと \(a + b = c\)
@@ -100,6 +101,27 @@ const base = import.meta.env.BASE_URL
   となり、重ね合わせの和がすべての通りについて出ていることが分かります。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子回路で a + b = c をそのまま作らず、a += b（b はそのまま残す）の形にする理由は？"
+    answer="c だけでは元の a と b を一意に復元できず非可逆になるため（b を残せば a -= b で逆演算できる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この節の a += b 回路は、どの基本回路を条件付きでずらしながら繰り返して作られている？"
+    answer="b の各ビットをコントロールにしたインクリメント回路"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="a が {1, 5} の重ね合わせ、b が {2, 6} の重ね合わせのとき、a += b 後に下位 4 ビットに現れる和の値は？"
+    answer="3（1+2）、7（1+6 と 5+2）、11（5+6）の重ね合わせ"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="a += b の実行後、入力レジスタ b の値は変化せずそのまま残るため、状態ベクトル全体から a の値を読むには {b に対応する上位ビット} を除いて見る。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

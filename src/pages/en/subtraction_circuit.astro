@@ -1,0 +1,97 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="Subtraction Circuit" description="Reversing the addition circuit and representing negative numbers" section="Arithmetic" locale="en" hasMath hasCircuit>
+
+<p>
+  Just as reversing increment gave decrement, reversing the addition circuit ({String.raw`\(a \mathrel{+}= b\)`}) gives a superposition-ready <strong>subtraction circuit</strong>.
+  Here we run the circuit and learn how negative results appear in <strong>two's complement</strong>.
+</p>
+
+<h2>Reversing Addition to Get Subtraction</h2>
+
+<p>
+  Flipping the gate order of the addition circuit from left to right directly produces a subtraction circuit that automatically handles superpositions:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a = 4 and 6\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,\"X\"],[1,\"H\"],[\"}\"],[1],[\"{b = 2 and 3\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,1,\"X\"],[1,1,1,1,\"H\"],[\"}\"],[1],[\"{a -= b → 1, 2, 3, 4\"],[1,1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[\"X\",1,1,1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Negative Numbers (Two's Complement)</h2>
+
+<p>{String.raw`
+  When \(b > a\), \(a \mathrel{-}= b\) produces a negative number represented in <strong>two's complement</strong>.
+  For example, in 3 bits, adding <code>111</code> to <code>001</code> (1) overflows to <code>1000</code> (0 mod 8), so <code>111</code> represents −1.
+`}</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>Decimal</th>
+        <th>Binary</th>
+        <th>Two's complement (negative)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>0001</td><td>1111</td></tr>
+      <tr><td>2</td><td>0010</td><td>1110</td></tr>
+      <tr><td>3</td><td>0011</td><td>1101</td></tr>
+      <tr><td>4</td><td>0100</td><td>1100</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  In two's complement, the most significant bit is always <code>1</code> for negative numbers.
+  To negate a positive binary number:
+</p>
+
+<ul class="list-decimal">
+  <li>Flip all bits (bitwise NOT).</li>
+  <li>Add <code>1</code>.</li>
+</ul>
+
+<p>To convert a negative two's-complement number back to positive, reverse the steps: subtract <code>1</code>, then flip all bits.</p>
+
+<p>
+  Run the circuit below where \(b > a\) to verify that the lower 4 bits output a superposition of \(-1, -2, -3\) in two's complement:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a = 2 and 3\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"H\"],[\"}\"],[1],[\"{b = 4 and 5\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,1,1,\"X\"],[1,1,1,1,\"H\"],[\"}\"],[1],[\"{a -= b → -1, -2, -3\"],[1,1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[\"X\",1,1,1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Classical binary encodings like two's complement work seamlessly inside quantum arithmetic—with the added power of operating on superpositions.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the simplest way to turn an a += b addition circuit into an a -= b subtraction circuit?"
+    answer="Reverse the order of all gates in the addition circuit (taking its inverse)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In 4-bit two's complement, how are -1 and -2 represented in binary?"
+    answer="-1 is 1111 and -2 is 1110"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="To negate a positive binary integer in two's complement, {flip all bits} and then {add 1}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which bit tells you immediately whether a two's-complement binary number is negative?"
+    answer="The most significant bit (1 means negative, 0 means non-negative)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  .list-decimal { list-style-type:decimal; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

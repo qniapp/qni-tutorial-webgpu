@@ -1,0 +1,102 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Decrement Circuit" description="Reversing the increment circuit to subtract 1" section="Arithmetic" locale="en" hasMath hasCircuit>
+
+<p>
+  Reversing the <a href={href('increment_circuit', 'en')}>increment circuit</a> (+1) directly yields a <strong>decrement circuit</strong> that subtracts 1.
+  In this section, we construct this inverse circuit and see why quantum arithmetic requires reversible gates.
+</p>
+
+<h2>Building Decrement as the Inverse of Increment</h2>
+
+<p>
+  Just as the inverse Bell circuit in <a href={href('disentangle', 'en')}>Disentangling</a> cancels a Bell circuit, reversing every gate of the 3-bit increment circuit cancels it step by step:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"{3-bit input\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\"],[\"}\"],[1],[\"{Increment\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  Because <x-gate></x-gate> is its own inverse, placing another <x-gate></x-gate> at the right end cancels the rightmost gate:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"X\"],[\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>The two <x-gate></x-gate> gates cancel out:</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>Next, placing another CNOT cancels the CNOT:</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>Leaving only the remaining multi-controlled gates:</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  Continuing the exact same pattern yields the complete inverse increment circuit:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"{Inverse increment\"],[\"X\"],[\"•\",\"X\"],[\"•\",\"•\",\"X\"],[\"•\",\"•\",\"•\",\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>Let us test whether this inverse circuit actually decrements a superposition of 1 and 5:</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Superposition of 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{Decrement?\"],[\"X\"],[\"•\",\"X\"],[\"•\",\"•\",\"X\"],[\"•\",\"•\",\"•\",\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Indeed, feeding a superposition of 1 and 5 outputs a superposition of 0 and 4!
+</p>
+
+<h2>Why Arithmetic Circuits Must Use Reversible Gates</h2>
+
+<p>
+  Reversing a quantum arithmetic circuit automatically produces the inverse arithmetic operation—provided the circuit uses only reversible gates such as <x-gate></x-gate> and <h-gate></h-gate>.
+</p>
+
+<p>
+  Non-reversible operations like <measurement-gate></measurement-gate>, <write-gate data-value="0"></write-gate>, and <write-gate data-value="1"></write-gate> collapse superpositions into definite <Ket label="0" /> or <Ket label="1" /> states and cannot be inverted.
+  Therefore, quantum arithmetic that operates on superpositions must be built exclusively from reversible gates.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why does reversing the gate order of the increment circuit produce a decrement circuit?"
+    answer="X and multi-controlled NOT gates are self-inverse reversible gates, so applying them in reverse computes the exact inverse (-1) of +1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What output state do you get when you feed a superposition of 1 and 5 into the decrement circuit?"
+    answer="A superposition of 0 and 4"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="To construct the inverse of a quantum circuit, every gate in the original circuit must be {reversible}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why can't MEASUREMENT or WRITE operations be used inside a quantum arithmetic circuit that preserves superpositions?"
+    answer="They are irreversible operations that collapse or reset superpositions into definite |0⟩ or |1⟩ states"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

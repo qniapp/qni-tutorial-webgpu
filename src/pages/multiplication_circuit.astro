@@ -8,6 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="かけ算回路" description="補助ビットの使い方" section="算術演算" hasMath hasCircuit>
 
+<p>
+  足し算や引き算と違い、かけ算では結果用の出力ビットと計算中の一時ビット（補助ビット）を用意して回路を組みます。
+  この節では二進数の筆算を量子回路で実装し、不要になった一時ビットを戻す<strong>アンコンピュテーション</strong>を学びます。
+</p>
+
+<h2>二進数の筆算を量子回路にする</h2>
 
 <p>{String.raw`
   かけ算回路は、(著者が知る限り) \(a \mathrel{*}= b\) のように実装することができません。
@@ -21,10 +27,10 @@ const base = import.meta.env.BASE_URL
   3\) (\(10 \times 11\)) を計算するには、十進数と同様に筆算を行います。
 </p>
 
-<p>{String.raw`
+<p>{String.raw`\[
   \begin{array}{r} 10 \\[-3pt] \underline{\times\phantom{0}11}\\[-3pt] 10 \\[-3pt]
   \underline{\phantom{0}10\phantom{0}} \\[-3pt] 110 \end{array}
-`}</p>
+\]`}</p>
 
 <p>二進数筆算のやり方は、十進数の場合とまったく同じです。</p>
 
@@ -107,6 +113,27 @@ const base = import.meta.env.BASE_URL
   のような便利な機能はありませんから、ちょっと大変ですが明示的にアンコンピュートして一時ビットを開放する必要があります。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="二進数のかけ算で 1 ビット同士の積（両方 1 のときだけ 1）を結果ビットへ書き込むために使うゲートは？"
+    answer="CCNOT ゲート（トフォリゲート）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="計算が終わった一時ビット tmp を |0⟩ リセット（WRITE 命令）で直接クリアしてはいけない理由は？"
+    answer="tmp が入力ビット（a や b）ともつれている可能性があり、非可逆なリセットを行うと入力や重ね合わせまで壊してしまうため"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="不要になった一時ビットに対して計算時の逆演算を適用し、他の量子ビットを壊さずに |0⟩ へ戻す操作を{アンコンピュテーション}（逆計算）と呼ぶ。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 ビット同士のかけ算回路で、tmp をクリアするために最後にかける操作は何？"
+    answer="tmp に値を書き込んだ 2 つの CCNOT ゲートの逆順（逆回路）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

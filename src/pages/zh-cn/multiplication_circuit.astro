@@ -1,0 +1,78 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="乘法电路" description="辅助比特的使用与逆计算清理" section="算术运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  与加减法不同，量子乘法需要额外准备结果寄存器和计算中的临时比特（辅助比特）。
+  本节把二进制竖式乘法写成量子电路，并学习清理临时比特的<strong>逆计算（反计算）</strong>。
+</p>
+
+<h2>将二进制竖式乘法转化为量子电路</h2>
+
+<p>{String.raw`
+  由于 \(a \mathrel{*}= b\) 一般不可逆（乘以 0 会丢失 \(a\)），我们需要保留 \(a\) 和 \(b\)，把乘积写入独立的输出寄存器 \(m\)。
+  以 \(2 \times 3\)（\(10_2 \times 11_2\)）的二进制竖式为例：
+`}</p>
+
+<p>{String.raw`\[
+  \begin{array}{r} 10 \\[-3pt] \underline{\times\phantom{0}11}\\[-3pt] 10 \\[-3pt]
+  \underline{\phantom{0}10\phantom{0}} \\[-3pt] 110 \end{array}
+\]`}</p>
+
+<ul class="list-decimal">
+  <li>用 <code>10</code> 乘以 <code>11</code> 的最低位（1），得到 <code>10</code>。</li>
+  <li>用 <code>10</code> 乘以 <code>11</code> 的第二位（1）并左移 1 位，得到 <code>100</code>。</li>
+  <li>把两行部分积相加，得到 <code>110</code>（十进制 6）。</li>
+</ul>
+
+<p>
+  对于 2 比特输入 \(a\) 和 \(b\)，共需 10 个量子比特：<code>a</code>（2 比特）、<code>b</code>（2 比特）、输出 <code>m</code>（4 比特）以及临时比特 <code>tmp</code>（2 比特）：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[a=2\"],[\"|0>\",\"|0>\"],[1,\"X\"],[\"]\"],[1],[\"[b=3\"],[1,1,\"|0>\",\"|0>\"],[1,1,\"X\",\"X\"],[\"]\"],[1],[\"[c=a*b\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"•\",1,\"•\",1,\"X\"],[1,\"•\",\"•\",1,1,\"X\"],[1,1,1,1,1,1,1,1,\"|0>\",\"|0>\"],[\"•\",1,1,\"•\",1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,1,\"X\"],[1,1,1,1,1,\"•\",\"•\",\"X\",\"•\"],[1,1,1,1,1,\"•\",\"X\",1,\"•\"],[1,1,1,1,1,\"X\",1,1,\"•\"],[1,1,1,1,1,1,\"•\",\"X\",1,\"•\"],[1,1,1,1,1,1,\"X\",1,1,\"•\"],[\"}\"],[1],[\"[清除tmp\"],[1,\"•\",1,\"•\",1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  前两个 CCNOT 门把 \(a \times b_0\) 写入 <code>m</code> 的低 2 位（仅当两个输入位都为 1 时翻转目标位）。
+  接着两个 CCNOT 门把 \(a \times b_1\) 写入 <code>tmp</code>，再用移位的<a href={href('addition_circuit', 'zh-cn')}>加法电路</a>把 <code>tmp</code> 累加到 <code>m</code> 的高位中。
+</p>
+
+<h2>清理临时比特 tmp（逆计算）</h2>
+
+<p>
+  算完 <code>m = a * b</code> 后，<code>tmp</code> 不再需要，但<strong>绝不能</strong>直接用 <write-gate data-value="0"></write-gate> 重置！
+  因为 <code>tmp</code> 在 CCNOT 中可能已经与 <code>a</code>、<code>b</code> 发生纠缠，不可逆重置会连带破坏输入与叠加态（参见《<a href={href('entanglement_operation', 'zh-cn')}>操作纠缠态</a>》）。
+</p>
+
+<p>
+  正确做法是像《<a href={href('disentangle', 'zh-cn')}>解开纠缠</a>》那样，施加写入 <code>tmp</code> 那两个 CCNOT 门的逆电路，在不影响其他比特的前提下把 <code>tmp</code> 干净还原为 0。
+  这种技术称为<strong>逆计算（Uncomputation）</strong>，相当于量子世界里与 <code>malloc()</code> 配对的 <code>free()</code>。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在二进制乘法中，用什么门来计算单比特乘积（仅当两位都为 1 时把目标位翻为 1）？"
+    answer="CCNOT 门（托佛利门）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="计算结束后为什么不能直接用 |0⟩ 重置（WRITE 指令）清空临时比特 tmp？"
+    answer="因为 tmp 可能与输入比特 a、b 纠缠，不可逆重置会破坏输入与叠加态"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="对不再需要的临时辅助比特施加写入时的逆电路，在不破坏其他比特的前提下还原为 |0⟩ 的操作称为{逆计算}（Uncomputation）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 2 比特乘法电路的最后，如何把临时比特 tmp 清回 |0⟩？"
+    answer="逆序施加当初写入 tmp 的那两个 CCNOT 门"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .list-decimal { list-style-type:decimal; }
+</style>

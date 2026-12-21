@@ -8,6 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="インクリメント回路" description="重ね合わせた数に +1 する" section="算術演算" hasMath hasCircuit>
 
+<p>
+  この章からは、量子ビットで表した数に対して足し算やかけ算などの算術演算を行う量子回路を学びます。
+  まず最初の一歩として、重ね合わせた数にまとめて +1 する<strong>インクリメント回路</strong>を作ります。
+</p>
+
+<h2>重ね合わせ上での並列計算</h2>
 
 <p>
   量子コンピュータが従来の古典コンピュータを凌駕できると言われる理由の一つが、重ね合わせ上で演算を実行できることです。
@@ -113,7 +119,7 @@ const base = import.meta.env.BASE_URL
   ゲートを用いて値を取り出す必要があります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} circuit={"{\"cols\":[[\"{1と5の重ね合わせ\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{インクリメント\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1],[\"{測定\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} run-button circuit={"{\"cols\":[[\"{1と5の重ね合わせ\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{インクリメント\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1],[\"{測定\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
 
 <p>
   「なんだ、たとえ 100,000 個の重ね合わせに並列に計算を実行できても、そのうち 1
@@ -139,6 +145,27 @@ const base = import.meta.env.BASE_URL
   それまでは、重ね合わせ上の演算テクニックについてより詳しく見ていきましょう。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子インクリメント回路で、下位ビットがすべて 1 のときに上位ビットを反転させる（繰り上げ・キャリーを計算する）ために使うゲートは？"
+    answer="多制御 NOT ゲート（CNOT・CCNOT など、下位ビットをコントロールにした X ゲート）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 と 5 の重ね合わせをインクリメント回路に通すと、どの状態の重ね合わせが出力される？"
+    answer="2 と 6 の重ね合わせ（各状態に並列に +1 される）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="重ね合わせ上のすべての値に対して一度に計算できても、実際に測定して取り出せる値はいくつ？"
+    answer="確率的に選ばれる 1 つの値だけ"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="グローバーのアルゴリズムでは、重ね合わせ上の並列演算で条件に合うデータに印をつけ、その確率を{振幅増幅}で高めてから測定する。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
