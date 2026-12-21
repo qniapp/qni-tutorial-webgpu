@@ -6,9 +6,8 @@ import { href } from '../data/navigation'
 <TutorialLayout title="位相反転誤り訂正" description="H ゲートで挟んで位相ノイズもビット反転と同じ仕組みで直す" section="ノイズと量子誤り訂正" hasCircuit hasMath>
 
 <p>
-  <a href={href('bit_flip_code')}>前の節</a>では、ビット反転エラー（<x-gate></x-gate>）を 3 量子ビットで修復する仕組みを学びました。
-  しかし量子ビットには、0 と 1 は変わらないまま符号だけが反転する<strong>位相反転エラー</strong>（<code>Z</code>）も起きます。
-  この節では、<a href={href('gate_combination')}>組み合わせゲート</a>で学んだ関係を使って位相反転エラーを直します。
+  <a href={href('bit_flip_code')}>前の節</a>では、3 量子ビットでビット反転エラー（<x-gate></x-gate>）を直す仕組みを学びました。
+  ここでは <h-gate></h-gate> で挟むだけで<strong>位相反転エラー（<code>Z</code>）</strong>も同様に修復できることを確かめます。
 </p>
 
 <h2>HZH = X で位相反転をビット反転に変える</h2>

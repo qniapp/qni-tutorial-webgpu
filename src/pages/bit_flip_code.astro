@@ -7,9 +7,8 @@ import { href } from '../data/navigation'
 <TutorialLayout title="ビット反転誤り訂正" description="クローン禁止定理を破らずに 3 量子ビットでエラーを守る" section="ノイズと量子誤り訂正" hasCircuit hasMath>
 
 <p>
-  古典コンピュータでビット反転（<code>0 ↔ 1</code>）のノイズを防ぐもっとも簡単な方法は、1 ビットを 3 つにコピーして（<code>0 → 000</code>, <code>1 → 111</code>）多数決をとることです。
-  しかし量子ビットには<a href={href('no_cloning_theorem')}>クローン禁止定理</a>があり、未知の状態 {String.raw`\(|\psi\rangle\)`} を {String.raw`\(|\psi\rangle|\psi\rangle|\psi\rangle\)`} へコピーすることはできません。
-  それでも、もつれを使うことでビット反転エラーを完璧に直せます。
+  量子ビットには<a href={href('no_cloning_theorem')}>クローン禁止定理</a>があるため、古典のように単純な 3 重コピーはできません。
+  この節では、もつれを使ってビット反転エラー（<x-gate></x-gate>）を修復する <strong>3 量子ビット符号</strong>を学びます。
 </p>
 
 <h2>コピーではなく「もつれ」で符号化する</h2>

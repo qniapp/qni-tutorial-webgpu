@@ -10,9 +10,8 @@ const s = Math.SQRT1_2
 <TutorialLayout title="量子干涉" description="概率只能相加，振幅可以相长与相消" section="QPU 指令（一）" locale="zh-cn" hasCircuit hasMath>
 
 <p>
-  <a href={href('h_gate', 'zh-cn')}>上一节</a>我们看到，对量子比特施加 1 次 H 门 <h-gate></h-gate> 会得到 50% / 50% 的叠加态，再施加 1 次却会以 100% 的概率回到原状态。
-  同样是 50% / 50%，抛两次硬币后依然是 50% / 50%，为什么连续施加两次 H 门就能 100% 复原？
-  背后的核心机制就是<strong>量子干涉</strong>（interference）。
+  <a href={href('h_gate', 'zh-cn')}>上一节</a>我们看到，连续施加两次 H 门 <h-gate></h-gate> 会以 100% 概率回到原状态。
+  本节通过与抛两次硬币的对比，揭示背后的<strong>量子干涉</strong>机制。
 </p>
 
 <h2>与连续抛两次硬币的区别</h2>
