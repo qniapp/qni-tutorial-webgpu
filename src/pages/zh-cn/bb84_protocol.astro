@@ -1,0 +1,420 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import Bb84Lab from '../../components/Bb84Lab.astro'
+import transitionArrow from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+
+const equal = Math.SQRT1_2
+const base = import.meta.env.BASE_URL
+---
+<TutorialLayout title="BB84 协议" description="利用量子力学检测加密密钥是否遭到窃听" section="量子密码通信" locale="zh-cn" hasMath>
+
+<p>
+  除了在<a href={href('gate_combination', 'zh-cn')}>组合门</a>中登场过的鲍勃和伊芙之外，再介绍他们的同校同学<strong>爱丽丝</strong><Sidenote id="alice-bob" numbered>密码学文献中常以爱丽丝（Alice，发送方）、鲍勃（Bob，接收方）和伊芙（Eve，窃听者）为例，更多角色时按字母顺序称为查理（Charlie）、戴夫（Dave）等。</Sidenote>。
+  爱丽丝打算把自己在车库里做的量子无人机固件发给鲍勃。
+  坏心眼的天才黑客伊芙手里有最新款量子计算机 QStation 7，正企图窃听通信并篡改固件，好劫持这架无人机。
+</p>
+
+<figure class="story-figure" data-original-image>
+  <img
+    src={`${base}images/bb84/alice_eve_bob_qkd.jpg`}
+    alt="左侧爱丽丝在量子无人机工作台发送量子比特，中间伊芙用 QStation 7 企图窃听，右侧鲍勃在 QStation 5 mini 上接收"
+    width="1120"
+    height="630"
+  />
+</figure>
+
+<p>
+  察觉到伊芙企图的爱丽丝，先用 <strong>BB84 协议</strong>与鲍勃安全共享一把秘密密钥。
+  随后用这把密钥对固件通信加密并做完整性认证，就能防止伊芙窃听或劫持。
+</p>
+
+<h2>生成原始随机比特串</h2>
+
+<p>
+  加密密钥必须是无法预测的随机数。
+  普通计算机用算法生成的伪随机数，一旦种子或内部状态被猜出就可能被完整复现。
+  因此爱丽丝使用基于量子测量随机性的量子随机数发生器<Sidenote id="measurement-operation" numbered>参见<a href={href('measurement_operation', 'zh-cn')}>MEASUREMENT 指令</a>。</Sidenote>，生成一段由 4,000 个随机 <code>0</code> 和 <code>1</code> 组成的原始比特串（密钥原料）。
+</p>
+
+<p>
+  如果爱丽丝用传统公钥加密把这段比特串发给鲍勃，拥有大规模量子计算机（QStation 7）的伊芙就可能将其破解。
+  于是就轮到 BB84 协议登场了。
+</p>
+
+<h2>BB84 协议的步骤</h2>
+
+<div class="timeline" data-original-image>
+  <div class="tl-band quantum">
+    <div class="tl-badge">量子信道（如光纤传输单光子）</div>
+    <ol class="tl-steps">
+      <li><strong>爱丽丝</strong>：对每个比特随机选择基（Z 基或 X 基），发送 4 种量子态之一。</li>
+      <li><strong>鲍勃</strong>：每收到一个量子比特就<strong>立即</strong>随机选择 Z 基或 X 基进行测量并记录结果。</li>
+    </ol>
+  </div>
+  <div class="tl-band classical">
+    <div class="tl-badge">经认证的经典信道（如互联网）</div>
+    <ol class="tl-steps" start="3">
+      <li><strong>基比对（筛选）</strong>：双方只公开各自使用的基列表，仅保留基一致的测量结果（约一半）。</li>
+      <li><strong>窃听抽检</strong>：从保留的比特中随机挑选一半公开核对，检查是否一致。</li>
+      <li><strong>确定密钥</strong>：若未发现窃听，则将未公开的另一半作为最终的秘密加密密钥。</li>
+    </ol>
+  </div>
+</div>
+
+<h3>1. 爱丽丝发送：随机切换 Z 基与 X 基</h3>
+
+<p>
+  爱丽丝通过可传输量子比特的<strong>量子信道</strong>（例如用光纤传输单光子）向鲍勃发送 4,000 个量子比特，并在其中埋下检测窃听的机关<Sidenote id="qkd_trick" numbered>这个机关为何能抓住窃听者，将在后文“检测伊芙的窃听”中说明。</Sidenote>。
+</p>
+
+<p>
+  发送每个量子比特前，爱丽丝都用量子随机数决定是否施加 <h-gate></h-gate>。
+  用上一章<a href={href('basis_inner_product', 'zh-cn')}>基与内积</a>的术语来说，不施加 <h-gate></h-gate> 相当于用 <strong>Z 基</strong>（<Ket label="0" /> / <Ket label="1" />）编码，施加 <h-gate></h-gate> 相当于用 <strong>X 基</strong>（<Ket label="+" /> / <Ket label="-" />）编码。
+  爱丽丝记下对哪些序号施加了 <h-gate></h-gate>。
+</p>
+
+<p>此时爱丽丝发送的量子比特必为以下 4 种状态之一：</p>
+
+<div class="qc-figure encode-figure">
+  <div class="encode-group">
+    <div class="encode-label">发送比特 <code>0</code></div>
+    <div class="encode-rows">
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <span class="op-tag bz">Z 基（不施加 H）</span>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="0" /></span>
+      </div>
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <h-gate></h-gate>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="+" /></span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="encode-sep" />
+
+  <div class="encode-group">
+    <div class="encode-label">发送比特 <code>1</code></div>
+    <div class="encode-rows">
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <span class="op-tag bz">Z 基（不施加 H）</span>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="1" /></span>
+      </div>
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <h-gate></h-gate>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="-" /></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>2. 鲍勃接收并立即测量</h3>
+
+<p>
+  每收到一个量子比特，鲍勃也独立地用量子随机数决定是否施加 <h-gate></h-gate>（选 Z 基或 X 基），并<strong>当场立即测量</strong>，把测得的比特值（<code>0</code> 或 <code>1</code>）与所使用的基列表都记录下来。
+</p>
+
+<p>在无窃听、无噪声的情况下，根据双方所选的基，测量结果有三种情形：</p>
+
+<ul>
+  <li>
+    <p><strong>双方都没施加 <h-gate></h-gate>（Z 基一致）</strong></p>
+    <p>鲍勃直接测量爱丽丝发来的 <Ket label="0" /> 或 <Ket label="1" />，100% 准确还原比特值。</p>
+  </li>
+  <li>
+    <p><strong>双方都施加了 <h-gate></h-gate>（X 基一致）</strong></p>
+    <p>由于 <a href={href('h_gate', 'zh-cn')}>H 门</a>是自身的逆运算（\(H^2 = I\)），鲍勃的 <h-gate></h-gate> 会抵消爱丽丝的 <h-gate></h-gate>，回到原始的 <Ket label="0" /> 或 <Ket label="1" />，同样 100% 准确。</p>
+  </li>
+  <li>
+    <p><strong>仅一方施加了 <h-gate></h-gate>（基不一致）</strong></p>
+    <p>测量前的状态是等概率叠加态 <Ket label="+" /> 或 <Ket label="-" />，测出 <code>0</code> 和 <code>1</code> 的概率各占 50%，无法获知爱丽丝发送的比特。</p>
+  </li>
+</ul>
+
+<h3>3. 基比对（筛选）与窃听抽检</h3>
+
+<p>
+  全部 4,000 个量子比特接收并测量完毕<strong>之后</strong>，爱丽丝和鲍勃才在经典信道上交换各自的基列表<Sidenote id="auth-channel" numbered>公开基列表本身不会泄露秘密比特，但经典信道必须经过<strong>身份认证</strong>，确认对方确实是爱丽丝或鲍勃本人；否则伊芙可以发动中间人攻击（MITM），分别与两人各建立一把密钥。</Sidenote>（此时不公开测量比特）。
+  独立随机选择的基一致的概率为 50%，因此两人手中会剩下约 2,000 比特（基不一致的另一半丢弃）。
+</p>
+
+<p>
+  最后，为了检查是否遭到伊芙窃听，爱丽丝和鲍勃从剩下的约 2,000 比特中<strong>随机选出一半</strong>（约 1,000 比特）公开比对。
+  如果全部一致，就能以极高概率确认没有窃听<Sidenote id="miss-prob" numbered>若伊芙窃听了全部量子比特，1,000 个抽检比特恰好全部一致的概率仅为 \((3/4)^{1000} \approx 10^{-125}\)。实际光纤存在少量信道噪声，只要误码率低于安全阈值（约 11%），再经纠错（信息协调）与隐私放大即可提炼出安全密钥。</Sidenote>，随后将未公开的其余约 1,000 比特用作最终加密密钥。
+</p>
+
+<h2>检测伊芙的窃听</h2>
+
+<p>
+  如果伊芙在量子信道中途截获量子比特，会发生什么？
+  根据<a href={href('no_cloning_theorem', 'zh-cn')}>不可克隆定理</a>，伊芙无法在不破坏未知量子态的情况下将其完美复制。
+  由于不知道爱丽丝用的是 Z 基还是 X 基，伊芙只能通过测量来猜测。
+</p>
+
+<p>
+  这里看最基本的<strong>拦截-重发攻击</strong>：伊芙对截获的每个量子比特都用 Z 基（<measurement-gate></measurement-gate>）测量，再按测得的 <code>0</code> 或 <code>1</code> 重新制备 <Ket label="0" /> 或 <Ket label="1" />，冒充爱丽丝发给鲍勃。
+</p>
+
+<ul>
+  <li>爱丽丝用 Z 基（无 <h-gate></h-gate>）发送时：伊芙测量不改变状态，猜中率 100%，鲍勃在 Z 基测量的误码率为 <strong>0%</strong>。</li>
+  <li>爱丽丝用 X 基（有 <h-gate></h-gate>）发送时：<Ket label="+" /> 或 <Ket label="-" /> 被伊芙的 Z 测量坍缩成 <Ket label="0" /> 或 <Ket label="1" />，伊芙仅 50% 猜中（总体猜中率 75%）。鲍勃随后施加 <h-gate></h-gate> 并测量时，有 <strong>50% 的概率测出错误比特</strong>。</li>
+</ul>
+
+<div class="qber-table-wrap" data-original-image>
+  <table class="qber-table">
+    <thead>
+      <tr>
+        <th>双方一致的基</th>
+        <th>占比</th>
+        <th>伊芙 Z 基拦截-重发后</th>
+        <th>鲍勃误码率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Z 基（无 H）</td>
+        <td>50%</td>
+        <td>状态未变，准确送达</td>
+        <td>0%</td>
+      </tr>
+      <tr>
+        <td>X 基（有 H）</td>
+        <td>50%</td>
+        <td>坍缩为 <Ket label="0" /> 或 <Ket label="1" />，经鲍勃的 H 后 50/50</td>
+        <td>50%</td>
+      </tr>
+      <tr class="total-row">
+        <td><strong>基一致比特总计</strong></td>
+        <td><strong>100%</strong></td>
+        <td>\(\tfrac{1}{2} \times 0\% + \tfrac{1}{2} \times 50\%\)</td>
+        <td><strong>25%</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  因此，随机抽检 1,000 比特时，大约有四分之一（<strong>约 250 比特</strong>）会出现不一致<Sidenote id="eve-random-basis" numbered>即使伊芙每次随机切换 Z 基与 X 基进行拦截-重发，猜错基的概率为 1/2，猜错时导致鲍勃出错的概率为 1/2，总体误码率依然是 25%。</Sidenote>。
+  爱丽丝和鲍勃由此立刻发现窃听并废弃该批密钥，防患于未然。
+</p>
+
+<h2>实验：BB84 筛选与窃听检测</h2>
+
+<p>
+  在下方实验面板中切换“无伊芙”与“有伊芙（Z 基）”，对比 8 比特与 1,000 比特批量发送的结果。
+  开启伊芙后，基一致的比特中约 25% 会出现红色 <code>×</code> 不一致。
+</p>
+
+<Bb84Lab locale="zh-cn" />
+
+<h2>小结</h2>
+
+<ul>
+  <li>BB84 结合了量子随机性、<h-gate></h-gate> 的自逆性（\(H^2 = I\)）、测量坍缩以及不可克隆定理。</li>
+  <li>鲍勃必须<strong>在公开基列表之前、收到量子比特时立即测量</strong>；之后双方比对基筛选出一致比特，并随机抽检一半以检测窃听。</li>
+  <li>拦截-重发攻击会在基一致比特中引入约 <strong>25%</strong> 的误码率，从而暴露窃听。商用 QKD 设备如今已进入实用阶段。</li>
+</ul>
+
+<p>
+  下一节<a href={href('bb84_circuit', 'zh-cn')}>BB84 电路</a>中，我们将用 Qni 量子电路实际运行这一过程。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在 BB84 中，鲍勃是在与爱丽丝交换基列表之前还是之后测量量子比特？"
+    answer="交换基列表之前（收到量子比特时立即用随机选择的基测量并记录结果）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="爱丽丝和鲍勃独立随机选择 Z 基或 X 基时，双方基一致的比例大约是多少？"
+    answer="约 50%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="无窃听时，为何爱丽丝和鲍勃都施加 H 门后鲍勃能准确还原比特？"
+    answer="因为 H 门是自身的逆运算（H² = I），鲍勃的 H 抵消了爱丽丝的 H，恢复出原来的 |0⟩ 或 |1⟩"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="窃听抽检阶段公开比对过的比特还能用作最终密钥吗？"
+    answer="不能，它们已在经典信道上公开，必须从密钥候选中剔除"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="如果伊芙用 Z 基测量并重发所有量子比特，双方基一致比特上的期望误码率是多少？"
+    answer="约 25%（Z 基上 0%，X 基上 50%，平均为 25%）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么窃听抽检要随机抽取一半比特，而不是固定检查前一半？"
+    answer="如果抽检位置固定，伊芙只窃听后半段就能逃过检测"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+</TutorialLayout>
+<style>
+  .story-figure {
+    margin: 22px 0;
+  }
+  .story-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #DAD8CE;
+  }
+  .timeline {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .tl-band {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .tl-band.quantum {
+    border-color: #24837B;
+    background: #F6FAF8;
+  }
+  .tl-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #575653;
+    margin-bottom: 6px;
+  }
+  .tl-band.quantum .tl-badge { color: #24837B; }
+  .tl-steps {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .tl-steps li { margin: 4px 0; }
+
+  .encode-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .encode-group {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .encode-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #575653;
+    white-space: nowrap;
+  }
+  .encode-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .encode-sep {
+    border: 0;
+    border-top: 1px solid #E6E4D9;
+    margin: 2px 0;
+  }
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .op-tag {
+    position: relative;
+    z-index: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    font-size: 11px;
+    font-weight: 600;
+    color: #205EA6;
+    white-space: nowrap;
+  }
+  .state-ket {
+    margin-left: 4px;
+    font-size: 14px;
+    color: #100F0F;
+    white-space: nowrap;
+  }
+  .qber-table-wrap {
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+  .qber-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .qber-table th,
+  .qber-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E6E4D9;
+    text-align: left;
+  }
+  .qber-table thead th {
+    color: #575653;
+    border-bottom: 1px solid #DAD8CE;
+  }
+  .qber-table .total-row td {
+    background: #F6FAF8;
+    border-bottom: 1px solid #24837B;
+  }
+  @media (max-width: 600px) {
+    .encode-group {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>

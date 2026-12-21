@@ -1,0 +1,339 @@
+---
+import { bb84LabStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+const t = bb84LabStrings[locale]
+---
+
+<bb84-lab data-original-image data-strings={JSON.stringify(t)}>
+  <div class="card">
+    <div class="pane controls">
+      <div class="seg" role="group" aria-label="Eve">
+        <button type="button" data-eve="off" aria-pressed="true">{t.eveOff}</button>
+        <button type="button" data-eve="on" aria-pressed="false">{t.eveOn}</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="act" data-run="8">{t.send8}</button>
+        <button type="button" class="act" data-run="1000">{t.send1000}</button>
+      </div>
+    </div>
+
+    <div class="pane table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th>
+          </tr>
+        </thead>
+        <tbody data-tbody></tbody>
+      </table>
+      <p class="sample-note" data-sample-note hidden></p>
+    </div>
+
+    <div class="pane stats">
+      <div class="stat-item">
+        <span class="stat-label">{t.statSifted}</span>
+        <strong class="stat-val" data-sifted>—</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">{t.statError}</span>
+        <strong class="stat-val" data-error>—</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">{t.statVerdict}</span>
+        <strong class="stat-val" data-verdict>—</strong>
+      </div>
+    </div>
+  </div>
+</bb84-lab>
+
+<script>
+  type Basis = 'Z' | 'X'
+  interface Trial {
+    aBit: 0 | 1
+    aBasis: Basis
+    eveBit: 0 | 1 | null
+    bBasis: Basis
+    bBit: 0 | 1
+    sifted: boolean
+    mismatch: boolean
+  }
+
+  const stateLabel = (bit: 0 | 1, basis: Basis) =>
+    basis === 'Z' ? (bit === 0 ? '|0⟩' : '|1⟩') : (bit === 0 ? '|+⟩' : '|−⟩')
+
+  const makeTrial = (eveOn: boolean, aBit: 0 | 1, aBasis: Basis, bBasis: Basis, r1: number, r2: number): Trial => {
+    let eveBit: 0 | 1 | null = null
+    let bBit: 0 | 1
+    if (!eveOn) {
+      bBit = aBasis === bBasis ? aBit : (r2 < 0.5 ? 0 : 1)
+    } else {
+      // Eve measures in Z basis and resends |eveBit⟩
+      eveBit = aBasis === 'Z' ? aBit : (r1 < 0.5 ? 0 : 1)
+      bBit = bBasis === 'Z' ? eveBit : (r2 < 0.5 ? 0 : 1)
+    }
+    const sifted = aBasis === bBasis
+    return { aBit, aBasis, eveBit, bBasis, bBit, sifted, mismatch: sifted && aBit !== bBit }
+  }
+
+  // Deterministic initial 8-bit sample for stable first render (4 sifted; 1 error when Eve is on)
+  const INITIAL_SPEC: Array<[0 | 1, Basis, Basis, number, number]> = [
+    [0, 'Z', 'Z', 0.2, 0.2],
+    [1, 'X', 'Z', 0.8, 0.7],
+    [1, 'X', 'X', 0.2, 0.8],
+    [0, 'Z', 'X', 0.1, 0.3],
+    [1, 'Z', 'Z', 0.7, 0.2],
+    [0, 'X', 'X', 0.7, 0.2],
+    [0, 'X', 'Z', 0.3, 0.6],
+    [1, 'X', 'X', 0.8, 0.2],
+  ]
+
+  class Bb84Lab extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return
+      this.dataset.ready = 'true'
+      const t = JSON.parse(this.dataset.strings || '{}')
+      let eveOn = false
+      let totalN = 8
+
+      const tbody = this.querySelector<HTMLElement>('[data-tbody]')
+      const sampleNote = this.querySelector<HTMLElement>('[data-sample-note]')
+      const siftedEl = this.querySelector<HTMLElement>('[data-sifted]')
+      const errorEl = this.querySelector<HTMLElement>('[data-error]')
+      const verdictEl = this.querySelector<HTMLElement>('[data-verdict]')
+      if (!tbody || !siftedEl || !errorEl || !verdictEl) return
+
+      const render = (trials: Trial[], count: number) => {
+        const shown = trials.slice(0, 8)
+        const rows: Array<{ label: string; cells: Array<{ text: string; cls?: string }> }> = [
+          { label: t.rowBit, cells: shown.map(tr => ({ text: String(tr.aBit) })) },
+          { label: t.rowAliceBasis, cells: shown.map(tr => ({ text: tr.aBasis, cls: tr.aBasis === 'X' ? 'bx' : 'bz' })) },
+          { label: t.rowState, cells: shown.map(tr => ({ text: stateLabel(tr.aBit, tr.aBasis), cls: 'ket' })) },
+        ]
+        if (eveOn) {
+          rows.push({
+            label: t.rowEve,
+            cells: shown.map(tr => ({
+              text: String(tr.eveBit),
+              cls: tr.aBasis === 'X' ? 'eve-disturb' : 'eve-ok',
+            })),
+          })
+        }
+        rows.push(
+          { label: t.rowBobBasis, cells: shown.map(tr => ({ text: tr.bBasis, cls: tr.bBasis === 'X' ? 'bx' : 'bz' })) },
+          {
+            label: t.rowBobBit,
+            cells: shown.map(tr => ({
+              text: String(tr.bBit),
+              cls: tr.mismatch ? 'err' : tr.sifted ? 'ok' : 'dim',
+            })),
+          },
+          {
+            label: t.rowSift,
+            cells: shown.map(tr => ({
+              text: !tr.sifted ? '—' : tr.mismatch ? '×' : '○',
+              cls: !tr.sifted ? 'dim' : tr.mismatch ? 'err' : 'ok',
+            })),
+          },
+        )
+
+        tbody.innerHTML = rows
+          .map(
+            r =>
+              `<tr><th scope="row">${r.label}</th>${r.cells
+                .map(c => `<td${c.cls ? ` class="${c.cls}"` : ''}>${c.text}</td>`)
+                .join('')}</tr>`,
+          )
+          .join('')
+
+        if (sampleNote) {
+          sampleNote.hidden = count <= 8
+          sampleNote.textContent = count > 8 ? t.sampleNote : ''
+        }
+
+        const sifted = trials.filter(tr => tr.sifted)
+        const mismatches = sifted.filter(tr => tr.mismatch).length
+        const rate = sifted.length > 0 ? (100 * mismatches) / sifted.length : 0
+
+        siftedEl.textContent = `${sifted.length} / ${count}`
+        errorEl.textContent = `${mismatches} / ${sifted.length} (${rate.toFixed(1)}%)`
+        errorEl.className = `stat-val ${mismatches > 0 ? 'err' : 'ok'}`
+        verdictEl.textContent = mismatches > 0 ? t.verdictDetected : t.verdictSafe
+        verdictEl.className = `stat-val ${mismatches > 0 ? 'err' : 'ok'}`
+      }
+
+      const runDeterministic = () => {
+        totalN = 8
+        const trials = INITIAL_SPEC.map(([aBit, aBasis, bBasis, r1, r2]) =>
+          makeTrial(eveOn, aBit, aBasis, bBasis, r1, r2),
+        )
+        render(trials, 8)
+      }
+
+      const runRandom = (n: number) => {
+        totalN = n
+        const trials: Trial[] = []
+        for (let i = 0; i < n; i++) {
+          const aBit: 0 | 1 = Math.random() < 0.5 ? 0 : 1
+          const aBasis: Basis = Math.random() < 0.5 ? 'Z' : 'X'
+          const bBasis: Basis = Math.random() < 0.5 ? 'Z' : 'X'
+          trials.push(makeTrial(eveOn, aBit, aBasis, bBasis, Math.random(), Math.random()))
+        }
+        render(trials, n)
+      }
+
+      this.querySelectorAll<HTMLButtonElement>('[data-eve]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          eveOn = btn.dataset.eve === 'on'
+          this.querySelectorAll<HTMLButtonElement>('[data-eve]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn))
+          })
+          if (totalN === 8) runDeterministic()
+          else runRandom(totalN)
+        })
+      })
+
+      this.querySelectorAll<HTMLButtonElement>('[data-run]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          runRandom(Number(btn.dataset.run || 8))
+        })
+      })
+
+      runDeterministic()
+    }
+  }
+
+  if (!customElements.get('bb84-lab')) {
+    customElements.define('bb84-lab', Bb84Lab)
+  }
+</script>
+
+<style>
+  bb84-lab {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 620px);
+    margin: 20px 0;
+    margin-inline: 0 auto;
+    color: #100F0F;
+  }
+  .card { display: grid; gap: 10px; }
+  .pane {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid #DAD8CE;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #F2F0E5;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: #575653;
+    padding: 6px 11px;
+    font: 600 13px/1.3 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: #24837B;
+    color: #FFFCF0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .act {
+    border: 1px solid #DAD8CE;
+    border-radius: 8px;
+    background: #F2F0E5;
+    color: #100F0F;
+    padding: 6px 10px;
+    font: 600 13px/1.3 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .act:hover { background: #E6E4D9; }
+  .table-wrap { overflow-x: auto; padding: 10px 12px; }
+  .grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .grid th, .grid td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #E6E4D9;
+    white-space: nowrap;
+  }
+  .grid thead th {
+    color: #6F6E69;
+    font-weight: 600;
+    border-bottom: 1px solid #DAD8CE;
+  }
+  .grid tbody th {
+    text-align: left;
+    color: #575653;
+    font-weight: 600;
+    padding-left: 0;
+  }
+  .grid tbody tr:last-child th,
+  .grid tbody tr:last-child td { border-bottom: 0; }
+  .grid :global(.bz) { color: #205EA6; font-weight: 600; }
+  .grid :global(.bx) { color: #24837B; font-weight: 600; }
+  .grid :global(.ket) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .grid :global(.eve-disturb) { color: #BC5215; font-weight: 700; }
+  .grid :global(.eve-ok) { color: #6F6E69; }
+  .grid :global(.ok) { color: #24837B; font-weight: 700; }
+  .grid :global(.err) { color: #AF3029; font-weight: 700; }
+  .grid :global(.dim) { color: #B7B5AC; }
+  .sample-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #6F6E69;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: #6F6E69;
+  }
+  .stat-val {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: #100F0F;
+  }
+  .stat-val.ok { color: #24837B; }
+  .stat-val.err { color: #AF3029; }
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr; gap: 6px; }
+    .stat-item { flex-direction: row; justify-content: space-between; align-items: baseline; }
+  }
+</style>

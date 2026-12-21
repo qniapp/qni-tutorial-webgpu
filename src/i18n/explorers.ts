@@ -282,6 +282,26 @@ export interface ObservableExpectationStrings {
   meanPrefix: string
 }
 
+export interface Bb84LabStrings {
+  eveOff: string
+  eveOn: string
+  send8: string
+  send1000: string
+  rowBit: string
+  rowAliceBasis: string
+  rowState: string
+  rowEve: string
+  rowBobBasis: string
+  rowBobBit: string
+  rowSift: string
+  statSifted: string
+  statError: string
+  statVerdict: string
+  verdictSafe: string
+  verdictDetected: string
+  sampleNote: string
+}
+
 export const capacitorBitStrings: Record<Locale, CapacitorBitStrings> = {
   ja: {
     figureLabel: '従来のコンピュータのビットの実装例であるコンデンサ',
@@ -1149,5 +1169,65 @@ export const observableExpectationStrings: Record<Locale, ObservableExpectationS
     probSuffix: '的概率',
     mapPrefix: '特征值',
     meanPrefix: '期望值',
+  },
+}
+
+export const bb84LabStrings: Record<Locale, Bb84LabStrings> = {
+  ja: {
+    eveOff: 'イブなし',
+    eveOn: 'イブあり（Z 基底）',
+    send8: '8 ビット送る',
+    send1000: '1,000 ビット一括',
+    rowBit: 'アリス送信',
+    rowAliceBasis: 'アリス基底',
+    rowState: '送信状態',
+    rowEve: 'イブ測定',
+    rowBobBasis: 'ボブ基底',
+    rowBobBit: 'ボブ測定',
+    rowSift: '照合結果',
+    statSifted: '基底一致',
+    statError: '不一致（誤り率）',
+    statVerdict: '判定',
+    verdictSafe: '一致（盗聴なし）',
+    verdictDetected: '不一致あり（盗聴検出）',
+    sampleNote: '※ 上の表は先頭 8 ビットを表示しています（集計は全 1,000 ビット）。',
+  },
+  en: {
+    eveOff: 'No Eve',
+    eveOn: 'Eve (Z basis)',
+    send8: 'Send 8 bits',
+    send1000: 'Send 1,000 bits',
+    rowBit: 'Alice bit',
+    rowAliceBasis: 'Alice basis',
+    rowState: 'Sent state',
+    rowEve: 'Eve meas.',
+    rowBobBasis: 'Bob basis',
+    rowBobBit: 'Bob meas.',
+    rowSift: 'Sift / check',
+    statSifted: 'Matching bases',
+    statError: 'Mismatches (QBER)',
+    statVerdict: 'Result',
+    verdictSafe: 'Match (no Eve)',
+    verdictDetected: 'Mismatch (Eve detected)',
+    sampleNote: 'Showing the first 8 bits above; stats cover all 1,000 bits.',
+  },
+  'zh-cn': {
+    eveOff: '无伊芙',
+    eveOn: '有伊芙（Z 基）',
+    send8: '发送 8 比特',
+    send1000: '批量发送 1,000 比特',
+    rowBit: '爱丽丝比特',
+    rowAliceBasis: '爱丽丝基',
+    rowState: '发送态',
+    rowEve: '伊芙测量',
+    rowBobBasis: '鲍勃基',
+    rowBobBit: '鲍勃测量',
+    rowSift: '比对结果',
+    statSifted: '基一致',
+    statError: '不一致（误码率）',
+    statVerdict: '判定',
+    verdictSafe: '一致（无窃听）',
+    verdictDetected: '发现不一致（检测到窃听）',
+    sampleNote: '上表展示前 8 比特，下方统计涵盖全部 1,000 比特。',
   },
 }

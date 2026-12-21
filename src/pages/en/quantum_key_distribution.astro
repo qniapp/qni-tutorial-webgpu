@@ -1,0 +1,126 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Quantum Key Distribution" description="A protocol for sharing secret encryption keys securely" section="Quantum Cryptography" locale="en">
+
+<p>
+  Online shopping, banking, and messaging apps all rely on secure communication.
+  To keep messages private from third parties, the sender and receiver share a secret bit string (an <strong>encryption key</strong>) and use it to encrypt their data.
+  Even if an eavesdropper intercepts the ciphertext, they cannot read the original message without the secret key<Sidenote id="otp" numbered>With a <em>one-time pad</em>—a truly random key at least as long as the message, used only once—it is mathematically proven that the ciphertext reveals zero information (information-theoretic security). In practice, shared keys are also commonly used with symmetric ciphers such as AES, which provide computational security.</Sidenote>.
+</p>
+
+<p>
+  That leaves one crucial problem: <strong>how do two people share the encryption key itself securely?</strong>
+  Sending the key over a public network risks interception along the way.
+</p>
+
+<h2>Public-Key Cryptography vs. Quantum Key Distribution (QKD)</h2>
+
+<p>
+  Today's internet uses <strong>public-key cryptography</strong>—such as RSA and Diffie–Hellman key exchange—to establish shared keys over insecure channels.
+  However, once large-scale quantum computers are built, quantum algorithms for integer factorization and discrete logarithms<Sidenote id="factoring" numbered>Shor's algorithm (introduced in <a href={href('', 'en')}>Getting Started</a>) threatens RSA and elliptic-curve cryptography. Alongside QKD, researchers are also standardizing <strong>post-quantum cryptography (PQC)</strong> based on mathematical problems believed to remain hard even for quantum computers.</Sidenote> could break keys exchanged with current public-key schemes.
+</p>
+
+<p>
+  <strong>Quantum Key Distribution (QKD)</strong> uses the laws of quantum mechanics to share a secret key.
+  Because measuring a qubit disturbs its state, any attempt to eavesdrop leaves detectable traces on the receiver's side.
+  Provided the required assumptions are met<Sidenote id="qkd-assumptions" numbered>The classical channel used during key sifting must be <strong>authenticated</strong> so an attacker cannot impersonate either party. Real-world QKD systems also account for hardware imperfections, side-channel countermeasures, error correction, and privacy amplification.</Sidenote>, QKD allows two parties to share a secret key whose security does not depend on an eavesdropper's computing power.
+</p>
+
+<div class="compare-grid" data-original-image>
+  <div class="compare-card">
+    <p class="compare-title">Conventional Key Exchange (Public-Key)</p>
+    <ul>
+      <li>Relies on the computational hardness of math problems</li>
+      <li>Vulnerable to future large-scale quantum computers</li>
+      <li>Uses the shared key with symmetric ciphers like AES</li>
+    </ul>
+  </div>
+  <div class="compare-card highlight">
+    <p class="compare-title">Quantum Key Distribution (QKD)</p>
+    <ul>
+      <li>Detects eavesdropping via the laws of quantum mechanics</li>
+      <li>Paired with an authenticated classical channel, independent of attacker compute</li>
+      <li>Uses the shared key with a one-time pad or symmetric ciphers like AES</li>
+    </ul>
+  </div>
+</div>
+
+<p>
+  QKD itself only handles <strong>key sharing</strong>. The actual message data is encrypted with that shared key using a one-time pad or a symmetric cipher such as AES.
+</p>
+
+<h2>Toward the BB84 Protocol</h2>
+
+<p>
+  Using the Z/X basis switching from <a href={href('unitary_observable', 'en')}>Unitaries and Observables</a> together with the four operations we already know—<x-gate></x-gate>, <h-gate></h-gate>, <write-gate data-value="0"></write-gate>, and <measurement-gate></measurement-gate>—we can build the qubit operations of <strong>BB84</strong><Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard, <a href="https://arxiv.org/abs/2003.06557" class="italic">Quantum cryptography: Public key distribution and coin tossing</a> (1984; arXiv reprint)</Sidenote>, the landmark QKD protocol.
+  In the next section, <a href={href('bb84_protocol', 'en')}>BB84 Protocol</a>, we walk through how it works and how eavesdropping gets caught.
+</p>
+
+<h2>Summary</h2>
+
+<ul>
+  <li><strong>Quantum Key Distribution (QKD)</strong> lets two parties share a secret key while detecting eavesdropping through quantum mechanics.</li>
+  <li>QKD shares the key; the message itself is encrypted with a one-time pad or a symmetric cipher such as AES.</li>
+  <li>Combined with an <strong>authenticated classical channel</strong> (to prevent impersonation), QKD's key-sharing security does not depend on an attacker's computing power.</li>
+</ul>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the goal of Quantum Key Distribution (QKD)?"
+    answer="To let two parties securely share a secret encryption key while detecting eavesdropping using quantum mechanics"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How is a key shared via QKD used to protect actual message data?"
+    answer="QKD only distributes the key; the data itself is encrypted with that key using a one-time pad or a symmetric cipher such as AES"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does QKD require an authenticated classical channel?"
+    answer="To prevent man-in-the-middle (MITM) attacks where an attacker impersonates Alice or Bob"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the name of the famous 1984 QKD protocol invented by Bennett and Brassard?"
+    answer="The BB84 protocol"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+</TutorialLayout>
+<style>
+  .italic { font-style: italic; }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .compare-card {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .compare-card.highlight {
+    border-color: #24837B;
+    background: #F6FAF8;
+  }
+  .compare-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: #100F0F;
+  }
+  .compare-card.highlight .compare-title { color: #24837B; }
+  .compare-card ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .compare-card li { margin: 4px 0; }
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -3,12 +3,31 @@
   "slug": "quantum_key_distribution",
   "description": "安全に暗号鍵を共有するためのプロトコル",
   "sidenotes": [
+    "otp",
     "factoring",
+    "qkd-assumptions",
     "bb84"
   ],
   "images": [],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "量子鍵配送（QKD）の目的は何?",
+      "answer": "量子力学の原理で盗聴を検出しながら、通信する2者間で秘密の暗号鍵を安全に共有すること"
+    },
+    {
+      "question": "量子鍵配送（QKD）で共有した暗号鍵は、データ本体の暗号化にどう使われる?",
+      "answer": "QKD自体は鍵の共有だけを担い、共有した鍵を使ってワンタイムパッドやAESなどの共通鍵暗号でデータを暗号化する"
+    },
+    {
+      "question": "量子鍵配送で、古典通信路の「認証」が必要なのはなぜ?",
+      "answer": "第三者がアリスやボブになりすます中間者攻撃（MITM）を防ぐため"
+    },
+    {
+      "question": "1984年にベネットとブラッサールが提案した代表的な量子鍵配送プロトコルは何と呼ばれる?",
+      "answer": "BB84プロトコル"
+    }
+  ],
   "circuits": [],
   "amplitudes": []
 }

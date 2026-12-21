@@ -1,0 +1,115 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="BB84 Circuit" description="Implementing quantum key distribution as a quantum circuit" section="Quantum Cryptography" locale="en" hasMath hasCircuit>
+
+<p>
+  Let's run a single bit of the <a href={href('bb84_protocol', 'en')}>BB84 protocol</a> as an interactive quantum circuit.
+  The circuit has three wires: the top wire belongs to <strong>Alice</strong>, the middle wire to <strong>Eve</strong>, and the bottom wire to <strong>Bob</strong>.
+</p>
+
+<p>
+  Alice chooses a random bit and basis and sends her qubit. Eve intercepts it on the middle wire, eavesdrops with <measurement-gate></measurement-gate>, and forwards a freshly prepared qubit to Bob.
+  Bob applies <h-gate></h-gate> at random and measures.
+</p>
+
+<p>This circuit uses three Qni features:</p>
+
+<ul>
+  <li>
+    <strong>Saving measurements to variables (<code>Measure&gt;name</code>)</strong>: A label above <measurement-gate></measurement-gate> stores the classical outcome <code>0</code> or <code>1</code> in that variable. For example, if <code>aliceX</code> measures <code>1</code>, the variable <code>aliceX</code> becomes <code>1</code>.
+  </li>
+  <li>
+    <strong>Conditional gates (<code>if name</code>)</strong>: An <x-gate></x-gate> or <h-gate></h-gate> labeled <code>if aliceX</code> runs only when <code>aliceX == 1</code> and appears grayed out (skipped) when it is <code>0</code>.
+  </li>
+  <li>
+    <strong>Passing qubits between wires (SWAP &amp; Bloch)</strong>: Each <code>×—×</code> (SWAP gate<Sidenote id="swap-preview" numbered>SWAP exchanges the states of two qubits and is covered in detail in the later "QPU Operations 2" chapter. Here it models transmitting a qubit from Alice to Eve and from Eve to Bob.</Sidenote>) moves the qubit to the next wire, and four Bloch-sphere markers let you inspect the state at each stage.
+  </li>
+</ul>
+
+<p>
+  Click the <strong>re-run button</strong> in the top-left corner of the circuit to simulate a fresh random trial (on narrow screens, scroll the circuit horizontally and click each Bloch-sphere column to inspect its state).
+</p>
+
+<qni-webgpu-circuit run-button max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Generate 2 random bits\"],[\"|0>\"],[\"H\"],[\"Measure>aliceX\"],[\"|0>\"],[\"H\"],[\"Measure>aliceH\"],[\"}\"],[\"|0>\"],[\"{Set bit\"],[\"X<aliceX\"],[\"}\"],[\"Bloch\"],[\"{Apply H\"],[\"H<aliceH\"],[\"}\"],[\"Bloch\"],[\"Swap\",\"Swap\"],[\"{🕶Eve\"],[1,\"Measure>eveX\"],[1,\"|0>\"],[1,\"X<eveX\"],[1,\"Bloch\"],[\"}\"],[1],[\"{Generate H bit\"],[1,1,\"|0>\"],[1,1,\"H\"],[1,1,\"Measure>bobH\"],[\"}\"],[1,\"Swap\",\"Swap\"],[\"{Apply H\"],[1,1,\"H<bobH\"],[\"}\"],[1,1,\"Bloch\"],[\"{Measure\"],[1,1,\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Alice</h2>
+
+<p>
+  To pick one of the four states (<Ket label="0" />, <Ket label="1" />, <Ket label="+" />, or <Ket label="-" />), Alice resets the top wire with <write-gate data-value="0"></write-gate> and runs a quantum random number generator<Sidenote id="measurement-operation" numbered>See <a href={href('measurement_operation', 'en')}>MEASUREMENT Operation</a>. Note that Qni simulates measurement outcomes using pseudorandom sampling.</Sidenote> twice to set <code>aliceX</code> (the bit to send) and <code>aliceH</code> (<code>0</code> for Z basis, <code>1</code> for X basis).
+</p>
+
+<p>
+  She resets to <Ket label="0" /> once more and applies <x-gate></x-gate> only when <code>aliceX == 1</code> (inspect the <strong>1st Bloch sphere</strong> for <Ket label="0" /> or <Ket label="1" />).
+  Next, she applies <h-gate></h-gate> only when <code>aliceH == 1</code> (the <strong>2nd Bloch sphere</strong> shows the transmitted state among <Ket label="0" />, <Ket label="1" />, <Ket label="+" />, and <Ket label="-" />).
+  A SWAP gate then hands the qubit over to Eve's wire.
+</p>
+
+<h2>Eve</h2>
+
+<p>
+  Because the <a href={href('no_cloning_theorem', 'en')}>no-cloning theorem</a><Sidenote id="no-cloning-theorem" numbered>See <a href={href('no_cloning_theorem', 'en')}>CLONE Operation!?</a>.</Sidenote> prevents Eve from copying the qubit, this circuit models an intercept-resend attack in the Z basis: Eve measures <code>eveX</code>, prepares a matching <Ket label="0" /> or <Ket label="1" /> using <write-gate data-value="0"></write-gate> and <x-gate></x-gate>, and sends it to Bob.
+</p>
+
+<p>
+  Inspect the <strong>3rd Bloch sphere</strong> to see what Eve sends.
+  Whenever Alice applied <h-gate></h-gate> (sending <Ket label="+" /> or <Ket label="-" />), Eve can only resend <Ket label="0" /> or <Ket label="1" />, so she <strong>always sends a different state</strong> from Alice's.
+  When Bob also applies <h-gate></h-gate> and measures, he gets the wrong bit with <strong>probability 1/2</strong>.
+</p>
+
+<h2>Bob</h2>
+
+<p>
+  Bob generates his own random bit <code>bobH</code> on the bottom wire, receives the qubit from Eve via SWAP, applies <h-gate></h-gate> when <code>bobH == 1</code> (the <strong>4th Bloch sphere</strong> shows the state right before measurement), and measures.
+  Because this circuit simulates a single bit, the full protocol repeats it thousands of times, keeps the bits where <code>aliceH == bobH</code>, and compares a random half—exposing Eve via the ~25% mismatch rate.
+</p>
+
+<h2>Hands-On: Spot the Mismatch Yourself</h2>
+
+<p>Click the re-run button several times and compare these two cases:</p>
+
+<ol>
+  <li><code>aliceH = 0</code> and <code>bobH = 0</code> (both Z basis): even with Eve eavesdropping, Bob's measurement always matches <code>aliceX</code>.</li>
+  <li><code>aliceH = 1</code> and <code>bobH = 1</code> (both X basis): the 4th Bloch sphere lands on the equator (<Ket label="+" /> / <Ket label="-" />), and Bob's outcome disagrees with <code>aliceX</code> roughly half the time.</li>
+</ol>
+
+<h2>Summary</h2>
+
+<ul>
+  <li>A 1-bit BB84 circuit with eavesdropping can be built using quantum random bits (<code>aliceX</code>, <code>aliceH</code>, <code>bobH</code>) and conditional gates (<code>if</code>).</li>
+  <li>Following the four Bloch spheres shows directly how Eve's Z measurement destroys X-basis states (<Ket label="+" /> / <Ket label="-" />) and introduces errors for Bob.</li>
+</ul>
+
+<p>
+  That wraps up single-qubit quantum computing. Next, we enter the world of multiple qubits and entanglement!
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In the BB84 circuit, what do Measure>aliceX and X<aliceX (if aliceX) do?"
+    answer="Measure>aliceX stores the measured bit (0 or 1) in aliceX, and X<aliceX applies X only when aliceX is 1"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What do the two SWAP gates represent in the BB84 circuit?"
+    answer="Transmitting the qubit along the quantum channel from Alice to Eve, and from Eve to Bob"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When Alice sends an X-basis state (aliceH = 1) and Eve measures and resends in the Z basis, can Eve's resent state ever equal Alice's state?"
+    answer="No—Alice sent |+⟩ or |−⟩, whereas Eve only resends |0⟩ or |1⟩, so the state is always different"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When aliceH = 1 and bobH = 1 with Eve doing Z-basis intercept-resend, what is the probability that Bob's bit disagrees with aliceX?"
+    answer="50% (1/2)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many distinct states can appear on the 2nd Bloch sphere from the left?"
+    answer="4 states (|0⟩, |1⟩, |+⟩, |−⟩)"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+</TutorialLayout>

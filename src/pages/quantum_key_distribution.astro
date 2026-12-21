@@ -1,39 +1,126 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="量子鍵配送" description="安全に暗号鍵を共有するためのプロトコル" section="量子暗号通信">
 
-
 <p>
-  インターネットショッピングやチャットアプリなど、安全な通信を前提としたサービスが増えています。
-  通信を安全に行うには、暗号鍵と呼ばれる秘密の長い文字列を使って、送受信するデータを暗号化します。
-  たとえば、買物サイトとの通信を暗号化するには、お客さんと買物サイト側で最初に同じ暗号鍵を共有する必要があります。
-  暗号鍵を知らずに 2 者間の通信を盗み見ることは不可能です。
+  オンラインショップでの決済やチャットアプリなど、安全な通信を前提としたサービスが日常的に使われています。
+  通信内容を第三者に読まれないようにするには、送信側と受信側が同じ秘密のビット列（<strong>暗号鍵</strong>）を共有し、その鍵でデータを暗号化します。
+  正しい暗号鍵を持たない第三者は、暗号文を傍受できても元の内容を解読できません<Sidenote id="otp" numbered>メッセージと同じ長さの完全な乱数鍵を一度だけ使う「ワンタイムパッド」なら、暗号文から元の情報を一切読み取れないこと（情報理論的安全性）が数学的に証明されています。実務では、共有した鍵を AES などの共通鍵暗号に使うことも多く、この場合は現実的な計算時間で解読できない安全性（計算量的安全性）が得られます。</Sidenote>。
 </p>
 
 <p>
-  一方で、暗号鍵をどのようにして安全に共有するかという問題が残ります。
-  これは、暗号鍵を共有するための通信を盗聴しようとする悪者がそこらじゅうにいるためです。
+  ここで問題になるのが、<strong>暗号鍵そのものをどうやって安全に共有するか</strong>です。
+  離れて暮らす 2 人がネットワーク越しに鍵をやり取りすると、途中の通信路で第三者に盗聴されるおそれがあります。
+</p>
+
+<h2>公開鍵暗号と量子鍵配送（QKD）</h2>
+
+<p>
+  現在のインターネットでは、RSA やディフィー・ヘルマン鍵共有といった<strong>公開鍵暗号</strong>を使い、盗聴されうる通信路の上で暗号鍵を安全に共有しています。
+  ところが十分な規模の量子コンピュータが実現すると、素因数分解などを高速に解くアルゴリズム<Sidenote id="factoring" numbered><a href={href('')}>はじめに</a>で紹介したショアのアルゴリズム（量子因数分解）などにより、RSA や楕円曲線暗号の安全性が脅かされます。量子コンピュータへの対策としては、量子鍵配送のほかに、量子計算でも解きにくい数学問題に基づく<strong>耐量子計算機暗号（PQC）</strong>の標準化も進んでいます。</Sidenote>によって、現行の公開鍵暗号で共有した鍵が後から解読される危険があります。
 </p>
 
 <p>
-  暗号鍵を量子技術で共有する仕組みを、量子鍵配送と呼びます。
-  現在の通信では、暗号鍵を暗号アルゴリズムによって "隠して"
-  インターネットなどで送りますが、量子コンピュータの進化によっては簡単に暗号鍵を取り出せる可能性があります<Sidenote id="factoring" numbered><a href={base}>はじめに</a>で紹介した量子因数分解を使います。</Sidenote>。
-  量子鍵配送は、量子力学の原理によって暗号鍵の盗聴を検出できるようにするものです。
-  これによって、今後どんなに高速な量子コンピュータが登場しても、原理的に鍵の安全性を保証することができます。
+  <strong>量子鍵配送</strong>（QKD: Quantum Key Distribution）は、量子力学の原理を使って暗号鍵を共有する仕組みです。
+  量子ビットを盗聴すると測定によって状態が変化するため、受信側で盗聴の痕跡を検出できます。
+  通信相手の認証などの前提条件を満たせば<Sidenote id="qkd-assumptions" numbered>鍵配送の手順で使う古典通信路には「なりすましを防げる認証」が必要です。また実用システムでは、単一光子源の理想性や検出器のサイドチャネル対策、誤り訂正・秘匿性増強といった後処理も含めて安全性を評価します。</Sidenote>、盗聴者がどれほど高速な量子コンピュータを持っていても、計算能力に依存しない安全な鍵共有が可能です。
 </p>
 
+<div class="compare-grid" data-original-image>
+  <div class="compare-card">
+    <p class="compare-title">従来の鍵共有（公開鍵暗号）</p>
+    <ul>
+      <li>数学問題の計算の難しさに安全性を依存</li>
+      <li>大規模な量子コンピュータによる解読リスクがある</li>
+      <li>共有した鍵で AES などの共通鍵暗号を使う</li>
+    </ul>
+  </div>
+  <div class="compare-card highlight">
+    <p class="compare-title">量子鍵配送（QKD）</p>
+    <ul>
+      <li>量子力学の原理で盗聴そのものを検出</li>
+      <li>認証済み古典通信路と組み合わせ、計算能力に依存せず鍵を共有</li>
+      <li>共有した鍵でワンタイムパッドや AES などの共通鍵暗号を使う</li>
+    </ul>
+  </div>
+</div>
+
 <p>
-  ここまでに習った <x-gate></x-gate> <h-gate></h-gate> <write-gate data-value="0"></write-gate> <measurement-gate></measurement-gate> だけを使って、この量子鍵配送の仕組みを作ることができます。
-  チャールズ・ベネットとジル・ブラッサールによって 1984 年に発明された BB84 プロトコル<Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard,
-  <a href="https://arxiv.org/abs/2003.06557" class="italic"
-    >Quantum cryptography: Public key distribution and coin tossing</a
-  >
-  (1984)</Sidenote>は、量子鍵配送の代表的な方法の 1 つです。 以降では実際に BB84
-  プロトコルを動かしてみることで、量子暗号の仕組みを理解しましょう。
+  QKD が担うのはあくまで<strong>暗号鍵の共有</strong>であり、データ本体の暗号化には共有した鍵を使ってワンタイムパッドや AES などの共通鍵暗号を行います。
 </p>
+
+<h2>BB84 プロトコルへ</h2>
+
+<p>
+  前章「<a href={href('unitary_observable')}>ユニタリと物理量</a>」の最後で触れた Z 基底と X 基底の切り替え、そしてこれまでに学んだ <x-gate></x-gate> <h-gate></h-gate> <write-gate data-value="0"></write-gate> <measurement-gate></measurement-gate> だけで、代表的な量子鍵配送プロトコルである <strong>BB84</strong><Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard, <a href="https://arxiv.org/abs/2003.06557" class="italic">Quantum cryptography: Public key distribution and coin tossing</a> (1984; arXiv 再録)</Sidenote>の量子ビット操作を組み立てられます。
+  次の節「<a href={href('bb84_protocol')}>BB84 プロトコル</a>」で、具体的な手順と盗聴検知の仕組みを見ていきましょう。
+</p>
+
+<h2>まとめ</h2>
+
+<ul>
+  <li><strong>量子鍵配送（QKD）</strong>は、量子力学の原理によって盗聴を検出しながら 2 者間で秘密の暗号鍵を共有する仕組みです。</li>
+  <li>QKD は鍵の共有を担い、メッセージ本体の暗号化には共有した鍵でワンタイムパッドや AES などの共通鍵暗号を使います。</li>
+  <li>なりすましを防ぐ<strong>認証された古典通信路</strong>などの前提を満たすことで、盗聴者の計算能力に依存しない鍵共有が成り立ちます。</li>
+</ul>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子鍵配送（QKD）の目的は何?"
+    answer="量子力学の原理で盗聴を検出しながら、通信する 2 者間で秘密の暗号鍵を安全に共有すること"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子鍵配送（QKD）で共有した暗号鍵は、データ本体の暗号化にどう使われる?"
+    answer="QKD 自体は鍵の共有だけを担い、共有した鍵を使ってワンタイムパッドや AES などの共通鍵暗号でデータを暗号化する"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子鍵配送で、古典通信路の「認証」が必要なのはなぜ?"
+    answer="第三者がアリスやボブになりすます中間者攻撃（MITM）を防ぐため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1984 年にベネットとブラッサールが提案した代表的な量子鍵配送プロトコルは何と呼ばれる?"
+    answer="BB84 プロトコル"
+  ></orbit-prompt>
+</orbit-reviewarea>
 
 </TutorialLayout>
+<style>
+  .italic { font-style: italic; }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .compare-card {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .compare-card.highlight {
+    border-color: #24837B;
+    background: #F6FAF8;
+  }
+  .compare-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: #100F0F;
+  }
+  .compare-card.highlight .compare-title { color: #24837B; }
+  .compare-card ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .compare-card li { margin: 4px 0; }
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>

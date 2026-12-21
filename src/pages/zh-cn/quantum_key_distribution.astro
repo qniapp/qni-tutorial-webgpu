@@ -1,0 +1,126 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="量子密钥分发" description="安全共享加密密钥的协议" section="量子密码通信" locale="zh-cn">
+
+<p>
+  网上购物、在线支付和聊天应用等日常服务都依赖安全通信。
+  为防止第三方窃听通信内容，发送方和接收方需要先共享一串相同的秘密比特序列（<strong>加密密钥</strong>），再用它加密传输数据。
+  没有正确密钥的第三方即使截获密文，也无法破译其中的原始内容<Sidenote id="otp" numbered>如果使用与明文等长、完全随机且只用一次的密钥（一次性密码本，OTP），可以数学证明密文不会泄露任何信息（信息论安全性）。实际应用中也常将共享密钥用于 AES 等对称加密算法，提供计算安全性。</Sidenote>。
+</p>
+
+<p>
+  由此产生了一个关键问题：<strong>双方最初如何安全地共享这把加密密钥？</strong>
+  如果直接通过公开网络发送密钥，传输途中就可能被第三方窃听。
+</p>
+
+<h2>公钥密码与量子密钥分发（QKD）</h2>
+
+<p>
+  如今的互联网使用 RSA、迪菲-赫尔曼（Diffie–Hellman）密钥交换等<strong>公钥密码</strong>，在可能被窃听的信道上建立共享密钥。
+  但一旦大规模量子计算机得以实现，能高效求解大整数分解和离散对数的量子算法<Sidenote id="factoring" numbered><a href={href('', 'zh-cn')}>前言</a>中介绍的 Shor 算法会威胁 RSA 与椭圆曲线密码的安全性。除量子密钥分发外，学术界与工业界也在推进基于抗量子数学难题的<strong>后量子密码（PQC）</strong>标准化。</Sidenote>就可能破解现有公钥体制下交换的密钥。
+</p>
+
+<p>
+  <strong>量子密钥分发</strong>（QKD: Quantum Key Distribution）利用量子力学原理来共享加密密钥。
+  由于测量量子比特会改变其状态，任何窃听行为都会在接收端留下可检测的痕迹。
+  只要满足必要的前提条件<Sidenote id="qkd-assumptions" numbered>协议中用于比对基的经典信道必须经过<strong>身份认证</strong>，以防攻击者冒充通信双方。实用系统还需考虑光源与探测器的侧信道防护，以及纠错、隐私放大等后处理步骤。</Sidenote>，无论窃听者拥有多强大的量子计算机，双方都能实现不依赖计算能力假设的安全密钥共享。
+</p>
+
+<div class="compare-grid" data-original-image>
+  <div class="compare-card">
+    <p class="compare-title">传统密钥交换（公钥密码）</p>
+    <ul>
+      <li>安全性依赖数学问题的计算复杂度</li>
+      <li>面临未来大规模量子计算机的破解风险</li>
+      <li>共享密钥后用于 AES 等对称加密</li>
+    </ul>
+  </div>
+  <div class="compare-card highlight">
+    <p class="compare-title">量子密钥分发（QKD）</p>
+    <ul>
+      <li>利用量子力学原理直接检测窃听行为</li>
+      <li>配合经认证的经典信道，不依赖攻击者的算力假设</li>
+      <li>共享密钥后用于一次性密码本或 AES 等对称加密</li>
+    </ul>
+  </div>
+</div>
+
+<p>
+  QKD 本身只负责<strong>共享密钥</strong>；消息正文仍使用这把共享密钥，通过一次性密码本或 AES 等对称密码进行加密。
+</p>
+
+<h2>迈向 BB84 协议</h2>
+
+<p>
+  结合上一章<a href={href('unitary_observable', 'zh-cn')}>幺正矩阵与观测量</a>末尾提到的 Z 基与 X 基切换，以及我们已经学过的 <x-gate></x-gate>、<h-gate></h-gate>、<write-gate data-value="0"></write-gate>、<measurement-gate></measurement-gate>，就能构建最具代表性的量子密钥分发协议 <strong>BB84</strong><Sidenote id="bb84" numbered>Charles H. Bennett, Gilles Brassard, <a href="https://arxiv.org/abs/2003.06557" class="italic">Quantum cryptography: Public key distribution and coin tossing</a> (1984; arXiv 重印版)</Sidenote> 的量子比特操作。
+  下一节<a href={href('bb84_protocol', 'zh-cn')}>BB84 协议</a>将详细介绍具体步骤与窃听检测机制。
+</p>
+
+<h2>小结</h2>
+
+<ul>
+  <li><strong>量子密钥分发（QKD）</strong>利用量子力学原理，在检测窃听的同时让通信双方安全共享秘密密钥。</li>
+  <li>QKD 只负责密钥分发，数据正文则使用共享密钥配合一次性密码本或 AES 等对称加密保护。</li>
+  <li>在<strong>经过认证的经典信道</strong>（防止冒充）等前提下，QKD 的密钥共享安全性不依赖窃听者的计算能力。</li>
+</ul>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子密钥分发（QKD）的目的是什么？"
+    answer="利用量子力学原理在检测窃听的同时，让通信双方安全地共享秘密加密密钥"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="通过 QKD 共享的密钥如何用来保护实际的消息数据？"
+    answer="QKD 本身只负责分发密钥，消息正文则用这把密钥配合一次性密码本或 AES 等对称加密算法进行加密"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么量子密钥分发需要经过认证的经典信道？"
+    answer="防止第三方冒充爱丽丝或鲍勃发动中间人攻击（MITM）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1984 年由 Bennett 和 Brassard 提出的经典量子密钥分发协议叫什么？"
+    answer="BB84 协议"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+</TutorialLayout>
+<style>
+  .italic { font-style: italic; }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .compare-card {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .compare-card.highlight {
+    border-color: #24837B;
+    background: #F6FAF8;
+  }
+  .compare-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: #100F0F;
+  }
+  .compare-card.highlight .compare-title { color: #24837B; }
+  .compare-card ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .compare-card li { margin: 4px 0; }
+  @media (max-width: 600px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>

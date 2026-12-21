@@ -2,136 +2,117 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="BB84 回路" description="量子鍵配送を量子回路として実装" section="量子暗号通信" hasMath hasCircuit>
 
-
 <p>
-  BB84 プロトコルを量子回路として動かしてみましょう。
-  今回の回路は、アリス、イブ、ボブそれぞれが操作する量子ビットを表現するために、ワイヤが 3
-  本あります。 一番上がアリスの量子ビット、真ん中がイブ、三番目がボブの量子ビットを表します。
+  <a href={href('bb84_protocol')}>前の節</a>で学んだ BB84 プロトコルの 1 ビット分のやり取りを、量子回路として動かしてみましょう。
+  今回の回路には 3 本のワイヤがあり、一番上が<strong>アリス</strong>、真ん中が<strong>イブ</strong>、一番下が<strong>ボブ</strong>の量子ビットを表します。
 </p>
 
 <p>
-  アリスは暗号鍵の 1 ビット分を表す量子ビットに <Ket label="0" /> または <Ket label="1" />
-  状態をセットし、ボブに送ろうとします。 イブはアリスとボブの中間 (真ん中のワイヤ)
-  で量子ビットを横取りし盗聴 <measurement-gate></measurement-gate>
-  した後、アリスになりすまして偽装した量子ビットをボブに送ります。
-  ボブは受け取った量子ビットにランダムに <h-gate></h-gate> を適用してから測定します。
+  アリスは送信ビットと基底をランダムに選んで量子ビットを送り、真ん中のワイヤにいるイブが横取りして <measurement-gate></measurement-gate> で盗聴し、測定結果から偽装した量子ビットをボブへ送ります。
+  ボブは届いた量子ビットにランダムに <h-gate></h-gate> をかけてから測定します。
 </p>
 
-<p>ランダムにゲートを適用するために、今回は Qni の新たな機能を使います。</p>
+<p>この回路では、Qni の次の記法を使っています。</p>
 
 <ul>
   <li>
-    <measurement-gate></measurement-gate> の上の文字列は、測定で得られた 0 または 1
-    を指定した変数にセットすることを表します。たとえば `aliceX` とラベルの付いた <measurement-gate></measurement-gate> が <Ket label="1" /> を測定した場合、変数 `aliceX` の値は 1 となります。
+    <strong>測定結果を変数に保存（<code>Measure&gt;変数名</code>）</strong>：<measurement-gate></measurement-gate> の上のラベルは、測定で得られた古典ビット <code>0</code> または <code>1</code> をその変数に保存することを表します。たとえば <code>aliceX</code> の付いた <measurement-gate></measurement-gate> が <code>1</code> を測定すると、変数 <code>aliceX</code> の値が <code>1</code> になります。
   </li>
   <li>
-    <x-gate></x-gate> や <h-gate></h-gate> の上の文字列は変数名を意味し、変数の値が 1
-    だった時のみゲートを適用することを意味します。 たとえば `aliceX` とラベルの付いた <x-gate></x-gate> は、同じく `aliceX` とラベルの付いた <measurement-gate></measurement-gate>
-    の測定結果が <Ket label="1" /> だった時のみ適用されます。
+    <strong>変数が 1 のときだけ実行（<code>if 変数名</code>）</strong>：<x-gate></x-gate> や <h-gate></h-gate> の上に <code>if aliceX</code> のように表示されるゲートは、変数の値が <code>1</code> のときだけ適用され、<code>0</code> のときは灰色になってスキップされます。
+  </li>
+  <li>
+    <strong>ワイヤ間の転送（SWAP と Bloch）</strong>：2 本のワイヤをつなぐ <code>×—×</code>（SWAP ゲート<Sidenote id="swap-preview" numbered>SWAP ゲートは 2 つの量子ビットの状態を入れ替えるゲートで、後の章「QPU 命令その 2」で詳しく学びます。ここではアリス→イブ→ボブへと量子ビットを受け渡す通信路の役割として使っています。</Sidenote>）で量子ビットを隣のワイヤへ渡し、途中 4 か所のブロッホ球マーカーで各段階の状態を確認できます。
   </li>
 </ul>
 
-<p>以上を頭に入れて、BB84 回路の動作をひとつひとつ確認していきましょう。</p>
+<p>
+  回路左上の<strong>再実行ボタン</strong>を押すたびに、新しい乱数で 1 ビット分の通信と盗聴をシミュレーションできます（スマートフォンなど幅が狭い画面では回路を横スクロールし、各ブロッホ球の列をクリックして状態を確認してください）。
+</p>
 
-<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{送信内容を決める2つの乱数を生成\"],[\"|0>\"],[\"H\"],[\"Measure>aliceX\"],[\"|0>\"],[\"H\"],[\"Measure>aliceH\"],[\"}\"],[\"|0>\"],[\"{|1⟩をセット\"],[\"X<aliceX\"],[\"}\"],[\"Bloch\"],[\"{Hを適用\"],[\"H<aliceH\"],[\"}\"],[\"Bloch\"],[\"Swap\",\"Swap\"],[\"{🕶イブ\"],[1,\"Measure>eveX\"],[1,\"|0>\"],[1,\"X<eveX\"],[1,\"Bloch\"],[\"}\"],[1],[\"{Hのための乱数を生成\"],[1,1,\"|0>\"],[1,1,\"H\"],[1,1,\"Measure>bobH\"],[\"}\"],[1,\"Swap\",\"Swap\"],[\"{Hを適用\"],[1,1,\"H<bobH\"],[\"}\"],[1,1,\"Bloch\"],[\"{測定\"],[1,1,\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+<qni-webgpu-circuit run-button max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{送信内容を決める2つの乱数を生成\"],[\"|0>\"],[\"H\"],[\"Measure>aliceX\"],[\"|0>\"],[\"H\"],[\"Measure>aliceH\"],[\"}\"],[\"|0>\"],[\"{|1⟩をセット\"],[\"X<aliceX\"],[\"}\"],[\"Bloch\"],[\"{Hを適用\"],[\"H<aliceH\"],[\"}\"],[\"Bloch\"],[\"Swap\",\"Swap\"],[\"{🕶イブ\"],[1,\"Measure>eveX\"],[1,\"|0>\"],[1,\"X<eveX\"],[1,\"Bloch\"],[\"}\"],[1],[\"{Hのための乱数を生成\"],[1,1,\"|0>\"],[1,1,\"H\"],[1,1,\"Measure>bobH\"],[\"}\"],[1,\"Swap\",\"Swap\"],[\"{Hを適用\"],[1,1,\"H<bobH\"],[\"}\"],[1,1,\"Bloch\"],[\"{測定\"],[1,1,\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
 
 <h2>アリス</h2>
 
 <p>
-  アリスはまず、盗聴を検出するための仕掛けを施した量子ビット <Ket label="0" /> または <Ket label="1" />
-  を作るためのランダム値を 2 つ作ります。 最初に、状態 <Ket label="0" /> または <Ket label="1" />
-  を決めるため、量子乱数ジェネレータ<Sidenote id="measurement-operation" numbered><a
-    href={`${base}measurement_operation/`}
-    >MEASUREMENT 命令</a
-  >を参照</Sidenote>で 0 または 1 を作り、変数
-  <code>aliceX</code> にセットします。同様に、<h-gate></h-gate>
-  を適用する/しないをランダムに決めるための変数
-  <code>aliceH</code> をもう一つの量子乱数ジェネレータでセットします。
+  アリスはまず、送信する 1 ビットの状態（<Ket label="0" />、<Ket label="1" />、<Ket label="+" />、<Ket label="-" /> の 4 通り）を決めるため、同じ一番上のワイヤを <write-gate data-value="0"></write-gate> で初期化し直しながら量子乱数ジェネレータ<Sidenote id="measurement-operation" numbered><a href={href('measurement_operation')}>MEASUREMENT 命令</a>を参照。なお Qni シミュレータ上の測定は疑似乱数でサンプリングしています。</Sidenote>を 2 回動かし、変数 <code>aliceX</code>（送信ビット）と <code>aliceH</code>（基底：<code>0</code> なら Z 基底、<code>1</code> なら X 基底）にセットします。
 </p>
 
 <p>
-  次に、このランダムな値 0 または 1 を持つ 2 つの変数 <code>aliceX</code> と
-  <code>aliceH</code> を使って、暗号鍵の 1 ビット分を作ります。 <Ket label="0" />
-  に初期化した量子ビットに対して、<code>aliceX == 1</code> の場合だけ <x-gate></x-gate>
-  を適用します。 これによって、アリスの量子ビットはランダムに <Ket label="0" /> または <Ket label="1" />
-  の状態を持ちます。 同様に、ランダムな変数 <code>aliceH</code> の値が 1 だった場合に <h-gate></h-gate> を適用します。 できあがった量子ビットを (イブにすぐ横取りされてしまうものの)
-  ボブへと送ります。
-</p>
-
-<p>
-  アリスが送信する量子ビットの状態は、左から 2 つめのブロッホ球で確認できます。 「<Ket label="0" /> または
-  <Ket label="1" />」の 2 通りと、「<h-gate></h-gate> を適用する/しない」の 2 通りがあるので、計 \(2
-  \times 2 = 4\) 通りの状態を取りうることを確認してください。
+  続いてもう一度 <Ket label="0" /> に初期化し、<code>aliceX == 1</code> のときだけ <x-gate></x-gate> を適用します（<strong>左から 1 つ目のブロッホ球</strong>で送信ビット <Ket label="0" /> または <Ket label="1" /> を確認できます）。
+  さらに <code>aliceH == 1</code> のときだけ <h-gate></h-gate> を適用し、<strong>左から 2 つ目のブロッホ球</strong>でアリスの送信状態（<Ket label="0" />, <Ket label="1" />, <Ket label="+" />, <Ket label="-" /> の 4 通り）を確認できます。
+  できあがった量子ビットは SWAP でイブのワイヤへ渡ってしまいます。
 </p>
 
 <h2>イブ</h2>
 
 <p>
-  イブは横取りした量子ビットを盗聴し、ボブへ偽装した量子ビットを送ります。
-  しかしイブはクローン禁止定理<Sidenote id="no-cloning-theorem" numbered><a
-    href={`${base}no_cloning_theorem/`}
-    >CLONE 命令!?</a
-  >を参照</Sidenote>によりアリスの量子ビットを複製できないため、測定して量子ビット状態を壊す以外に量子ビットの状態を推定することはできません。
-  さらにアリスが <Ket label="0" /> と <Ket label="1" /> のどちらを送ったのか、さらに <h-gate></h-gate>
-  を適用したかどうかが測定結果からは分からないため、<h-gate></h-gate>
-  を適用した量子ビットについては 50% でしか当たらず、全体では 75% でしか当てられません。
-  また横取りによってボブに量子ビットが届かないと盗聴行為がすぐにバレてしまうため、測定結果と同じビットを
-  <x-gate></x-gate> で作ってボブへと送ります。
+  イブは横取りした量子ビットを <a href={href('no_cloning_theorem')}>クローン禁止定理</a><Sidenote id="no-cloning-theorem" numbered><a href={href('no_cloning_theorem')}>CLONE 命令!?</a>を参照。</Sidenote>のために複製できないため、この回路では Z 基底で測定して再送する攻撃（測定・再送攻撃）を行います。
+  測定結果 <code>eveX</code> と同じ状態（<Ket label="0" /> または <Ket label="1" />）を <write-gate data-value="0"></write-gate> と <x-gate></x-gate> で作り直し、アリスのふりをしてボブへ送ります。
 </p>
 
 <p>
-  イブが送信する量子ビットの状態は、左から 3
-  つめのブロッホ球で確認できます。アリスが <h-gate></h-gate>
-  を適用した量子ビット（約半分）については、イブは <Ket label="0" /> か <Ket label="1" /> しか送れないため、およそ
-  1/2 の確率でアリスの送った状態と異なる量子ビットをボブに送ることになります。
+  イブが送り直す状態は<strong>左から 3 つ目のブロッホ球</strong>で確認できます。
+  アリスが <h-gate></h-gate> を適用した量子ビット（<Ket label="+" /> または <Ket label="-" />）に対して、イブは <Ket label="0" /> か <Ket label="1" /> しか送り直せないため、<strong>アリスとは必ず異なる状態</strong>をボブに送ることになります。
+  その結果、ボブがアリスと同じく <h-gate></h-gate> を適用して測定すると、<strong>1/2 の確率で誤ったビット</strong>が得られます。
 </p>
 
 <h2>ボブ</h2>
 
 <p>
-  ボブは BB84 プロトコルに従ってランダムに <h-gate></h-gate>
-  を適用し、アリスからの量子ビットを測定します。 そして <h-gate></h-gate>
-  を適用した/しないがアリスと一致する量子ビットのうち、半分の測定結果を突き合わせ、等しいかどうかを確認します。
-  このとき、イブが盗聴した影響でその約 4 分の 1 に不一致が起こるため、イブの盗聴が判明します。
+  ボブは自分のワイヤで乱数 <code>bobH</code> を作り、イブ経由で SWAP されてきた量子ビットに対して <code>bobH == 1</code> のときだけ <h-gate></h-gate> を適用して測定します（<strong>左から 4 つ目のブロッホ球</strong>が測定直前の状態です）。
+  この回路は 1 ビット分のやり取りを再現しているため、実際のプロトコルではこの手順を何千回も繰り返し、<code>aliceH == bobH</code> だったビットを集めてランダムな半分を突き合わせることで、約 4 分の 1 の不一致からイブの盗聴を見破ります。
 </p>
 
-<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<h2>ハンズオン：不一致を自分の目で確かめよう</h2>
+
+<p>
+  回路左上の再実行ボタンを何度か押し、次の 2 つのケースを見比べてみましょう。
+</p>
+
+<ol>
+  <li><code>aliceH = 0</code> かつ <code>bobH = 0</code>（Z 基底で一致）のとき：イブが盗聴していても、ボブの測定結果は常に <code>aliceX</code> と一致します。</li>
+  <li><code>aliceH = 1</code> かつ <code>bobH = 1</code>（X 基底で一致）のとき：4 つ目のブロッホ球が赤道（<Ket label="+" /> / <Ket label="-" />）に倒れ、約半分の確率でボブの測定結果が <code>aliceX</code> と食い違います。</li>
+</ol>
+
+<h2>まとめ</h2>
+
+<ul>
+  <li>BB84 回路は、量子乱数による <code>aliceX</code>・<code>aliceH</code>・<code>bobH</code> の生成と条件付きゲート（<code>if</code>）だけで 1 ビット分の鍵配送と盗聴モデルを表現できます。</li>
+  <li>4 つのブロッホ球を追うことで、イブの Z 基底測定が X 基底の状態（<Ket label="+" /> / <Ket label="-" />）を壊し、ボブの測定に誤りを生む様子を視覚的に確認できます。</li>
+</ul>
+
+<p>
+  これで 1 量子ビットの章は一通り完了です。次の章「<a href={href('multi_qubit_circle_notation')}>複数量子ビット</a>」では、2 つ以上の量子ビットを組み合わせた状態と量子もつれの世界へ進みましょう。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="BB84 回路で、Measure>aliceX と X<aliceX（if aliceX）はそれぞれ何を表す?"
+    answer="Measure>aliceX は測定結果（0 または 1）を変数 aliceX に保存し、X<aliceX は aliceX が 1 のときだけ X ゲートを適用する"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 回路にある 2 組の SWAP ゲートは何を表現している?"
+    answer="アリスからイブへ、イブからボブへ量子ビットを受け渡す通信路"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="アリスが X 基底（aliceH = 1）で送った量子ビットをイブが Z 基底で測定・再送すると、ボブに届く量子状態はアリスの状態と同じになり得る?"
+    answer="なり得ない。アリスは |+⟩ か |−⟩ を送ったのに対し、イブは |0⟩ か |1⟩ しか送れないため必ず異なる状態になる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="aliceH = 1 かつ bobH = 1 のとき、途中でイブが Z 基底で測定・再送していると、ボブの測定結果が aliceX と食い違う確率は?"
+    answer="50%（1/2）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 回路の左から 2 つ目のブロッホ球が取り得る状態は何通り?"
+    answer="4 通り（|0⟩, |1⟩, |+⟩, |−⟩）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
 </TutorialLayout>
-<style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
-  .h-12 { height:48px; } .w-12 { width:48px; } .h-12 :global(svg) { width:100%; height:100%; }
-  .text-purple-500 { color:#A855F7; } .font-bold { font-weight:700; }
-  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
-  .h-8 :global(svg) { width:100%; height:100%; }
-  .relative.h-8 :global(x-gate.qpu-operation-sm), .relative :global(measurement-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
-  .items-center > :global(phase-gate) { font-size:32px; }
-  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
-  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
-  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .items-center :global(quantum-circuit) { margin-block:20px; }
-  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
-</style>

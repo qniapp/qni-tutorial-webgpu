@@ -1,258 +1,430 @@
 ---
-import minusSvg from '../assets/cpu-minus.svg?raw'
-import arrowSvg from '../assets/cpu-arrow-right.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import Bb84Lab from '../components/Bb84Lab.astro'
+import transitionArrow from '../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../data/navigation'
+
+const equal = Math.SQRT1_2
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="BB84 プロトコル" description="量子力学を利用して暗号鍵の盗聴を検出する" section="量子暗号通信" hasMath>
 
-
 <p>
-  暗号の話を始める前に、登場人物を紹介しましょう。同じ小学校に通うアリスとボブ、イブの 3 人です<Sidenote id="alice-bob" numbered>暗号技術の解説記事や論文では、説明のためによくこの架空の 3
-  人が登場します。 たいていはアリス (Alice) がボブ (Bob) にメッセージを送り、悪いハッカーのイブ
-  (Eve) が盗聴を企てます。複雑な暗号の例になるとさらに、チャーリー (Charlie)、デイヴ
-  (Dave)、というように頭文字に A, B, C, D,... を持つキャラクター達が続々と登場します。</Sidenote>。
+  <a href={href('gate_combination')}>組み合わせゲート</a>で登場したボブとイブに加えて、同じ小学校に通う<strong>アリス</strong>を紹介します<Sidenote id="alice-bob" numbered>暗号技術の解説記事や論文では、説明のためによくこの架空の 3 人が登場します。たいていはアリス（Alice）がボブ（Bob）にメッセージを送り、盗聴者のイブ（Eve）が通信を覗き見ようとします。さらに登場人物が増えると、チャーリー（Charlie）、デイヴ（Dave）とアルファベット順に続きます。</Sidenote>。
   アリスは自宅ガレージで作った量子ドローンのファームウェアをボブに送ろうとしています。
-  イブは意地悪な天才ハッカーで、アリスの通信を盗聴し、ファームウェアにバックドアを仕掛けてドローンを乗っ取ってやろうともくろんでいます。
+  意地悪な天才ハッカーのイブは最新の量子コンピュータ QStation 7 を使って通信を盗聴し、ファームウェアを改ざんしてドローンを乗っ取ろうとたくらんでいます。
+</p>
+
+<figure class="story-figure" data-original-image>
+  <img
+    src={`${base}images/bb84/alice_eve_bob_qkd.jpg`}
+    alt="量子ドローンの送信機から量子ビットを送るアリス、途中で QStation 7 で盗聴を企てるイブ、QStation 5 mini で受信するボブの 3 人"
+    width="1120"
+    height="630"
+  />
+</figure>
+
+<p>
+  イブの盗聴を警戒しているアリスは、まずボブと安全に秘密鍵を共有するために <strong>BB84 プロトコル</strong>を使います。
+  共有した秘密鍵を使って通信の暗号化と改ざん検知（認証）を行えば、イブによる盗聴や乗っ取りを防げます。
+</p>
+
+<h2>鍵の素（ランダムなビット列）を作る</h2>
+
+<p>
+  暗号鍵には予測できない乱数が必要です。
+  通常のコンピュータでアルゴリズムから作る擬似乱数は、シード（種）や内部状態が推測されると再現されるおそれがあります。
+  そこでアリスは、量子測定のランダム性を使う量子乱数ジェネレータ<Sidenote id="measurement-operation" numbered><a href={href('measurement_operation')}>MEASUREMENT 命令</a>を参照。</Sidenote>で、<code>0</code> と <code>1</code> からなる 4,000 ビットのランダムなビット列（鍵の素）を生成します。
 </p>
 
 <p>
-  イブの盗聴をアリスは知っているので、ボブとの通信には絶対に破られない量子暗号通信を使います。
-  量子暗号通信は、アリスとボブが暗号鍵を安全に共有することを可能にします。
+  もしこのビット列を現行の公開鍵暗号でボブに送ると、大規模な量子コンピュータ（QStation 7）を持つイブに解読されてしまうかもしれません。
+  そこで、量子ビットそのものを使って鍵を共有する BB84 プロトコルを使います。
 </p>
 
-<h2>暗号鍵の共有</h2>
+<h2>BB84 プロトコルの手順</h2>
+
+<div class="timeline" data-original-image>
+  <div class="tl-band quantum">
+    <div class="tl-badge">量子チャネル（光ファイバなど）</div>
+    <ol class="tl-steps">
+      <li><strong>アリス</strong>：各ビットごとにランダムに基底（Z / X）を選び、4 状態のいずれかを送信</li>
+      <li><strong>ボブ</strong>：各量子ビットを受信したら<strong>すぐに</strong>ランダムな基底（Z / X）で測定して記録</li>
+    </ol>
+  </div>
+  <div class="tl-band classical">
+    <div class="tl-badge">認証された古典通信路（インターネットなど）</div>
+    <ol class="tl-steps" start="3">
+      <li><strong>基底の照合（ふるい分け）</strong>：使った基底のリストだけを公開し、一致した番号の測定結果だけを残す（約半分）</li>
+      <li><strong>盗聴チェック</strong>：残ったビットからランダムに半分を選んで公開し、一致するか確認する</li>
+      <li><strong>秘密鍵の確定</strong>：盗聴がなければ、公開していない残り半分を秘密の暗号鍵として使う</li>
+    </ol>
+  </div>
+</div>
+
+<h3>1. アリスの送信：Z 基底と X 基底をランダムに切り替える</h3>
 
 <p>
-  暗号鍵は通常、乱数で生成します。アリスが 0 と 1 をランダムに並べた長い文字列を作りボブに送ります。
-  ただし、もし普通のコンピュータでランダム文字列を生成してしまうと、イブがアリスの乱数生成アルゴリズムを突き止めることで暗号鍵を完璧に再現できてしまいます。
-  そこで、量子乱数ジェネレータ<Sidenote id="measurement-operation" numbered><a
-    href={`${base}measurement_operation/`}
-    >MEASUREMENT 命令</a
-  >を参照</Sidenote>を使って、原理的にまったく予測できない完璧な乱数を生成します。
-  今回、アリスは 4,000 文字の暗号鍵を量子乱数で生成したこととします。
+  アリスは、量子ビットを送受信できる<strong>量子チャネル</strong>（光ファイバで光子を送る通信路など）を通じて 4,000 個の量子ビットをボブに送ります。
+  このときアリスは、イブの盗聴を検出するための仕掛けを仕込みます<Sidenote id="qkd_trick" numbered>この仕掛けがなぜ盗聴を検出できるかは、後半の「イブの盗聴を検出する」で説明します。</Sidenote>。
 </p>
 
 <p>
-  今度は、生成した暗号鍵を盗聴されないようにボブへと送る必要があります。
-  しかしイブはアリスの通信をいつでも盗聴できる上、暗号解読が可能な最新の量子コンピュータまで持っています。
-  アリスが暗号鍵に普通の暗号をかけてボブにメールしようものなら、イブはたちどころに解除してしまうでしょう。
-  そこで BB84 プロトコルの出番です。
+  アリスは送信する 1 量子ビットごとに、量子乱数で <h-gate></h-gate> を適用するかどうかをランダムに決めます。
+  前章「<a href={href('basis_inner_product')}>基底と内積</a>」で学んだ言葉で言えば、<h-gate></h-gate> をかけない場合は <strong>Z 基底</strong>（<Ket label="0" /> / <Ket label="1" />）、<h-gate></h-gate> をかけた場合は <strong>X 基底</strong>（<Ket label="+" /> / <Ket label="-" />）でビットを符号化していることになります。
+  アリスはどの通し番号に <h-gate></h-gate> をかけたか（どの基底を選んだか）を手元にメモしておきます。
 </p>
 
-<h2>BB84 プロトコル</h2>
+<p>このときアリスが送る量子ビットは、次の 4 パターンのいずれかになります。</p>
 
-<p>
-  BB84 では、盗聴を検知するために量子チャンネルを使って暗号鍵データを送ります。
-  量子チャンネルとは量子ビットを送受信できる通信路で、現在の技術では光ファイバを通じて光子を量子ビットとして送ることで、これを実現できます。
-  アリスは量子チャンネルを通じて、0 と 1 からなる 4,000 文字の暗号鍵を、<Ket label="0" /> または <Ket label="1" /> の状態をもつ 4,000 個の量子ビットとしてボブに送ります。
-</p>
-
-<p>
-  量子ビットを送る際に、アリスはイブの盗聴を検出するための仕掛けを量子ビットに仕込んでおきます<Sidenote id="qkd_trick" numbered>この仕掛けの効果については、後半で説明します</Sidenote>。
-  アリスは、送信する 1 量子ビットごとにランダムに <h-gate></h-gate> を適用します。
-  適用するかしないかは、送信する 1 量子ビットごとに量子乱数 0 または 1 を作って決めます。 これがもし
-  1 だったら、量子ビットに <h-gate></h-gate> を適用してからボブに送ります。 そして、<h-gate></h-gate> を適用した量子ビットの通し番号 (382 番目など) をメモしておきます。 4,000
-  量子ビットをボブに送信し終った後、アリスの手元には <h-gate></h-gate>
-  を適用した量子ビット番号のリストが残ることになります。
-</p>
-
-<p>このときアリスの送る量子ビットは、次の 4 パターンのうちいずれか 1 つの状態になっています。</p>
-
-<div class="my-5 flex overflow-x-auto"><fit-content>
-  <div class="flex flex-col">
-    <div class="flex flex-row items-center">
-      <div class="mr-8">
-        <div class="flex flex-col">
-          <div class="whitespace-nowrap">ボブに <Ket label="0" /> を送る場合</div>
-          <div class="whitespace-nowrap">(<h-gate></h-gate> なし/あり)</div>
-        </div>
+<div class="qc-figure encode-figure">
+  <div class="encode-group">
+    <div class="encode-label">送信ビット <code>0</code></div>
+    <div class="encode-rows">
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <span class="op-tag bz">Z 基底（そのまま）</span>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="0" /></span>
       </div>
-
-      <div class="flex flex-col">
-        <div class="mb-8 flex flex-row items-center space-x-1">
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-          <div class="flex flex-row items-center">
-            <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-            <div class="text-xs">NOP</div>
-            <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-          </div>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-        </div>
-
-        <div class="flex flex-row items-center space-x-1">
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-          <div class="flex flex-row items-center">
-            <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-            <h-gate class="qpu-operation-sm"></h-gate>
-            <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-          </div>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <hr class="mt-8 mb-4" />
-
-    <div class="flex flex-row items-center">
-      <div class="mr-8">
-        <div class="flex flex-col">
-          <div>ボブに <Ket label="1" /> を送る場合</div>
-          <div>(<h-gate></h-gate> なし/あり)</div>
-        </div>
-      </div>
-
-      <div class="flex flex-col">
-        <div class="mb-8 flex flex-row items-center space-x-1">
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-          <div class="flex flex-row items-center">
-            <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-            <div class="text-xs">NOP</div>
-            <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-          </div>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-        </div>
-
-        <div class="mb-8 flex flex-row items-center space-x-1">
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-          <div class="flex flex-row items-center">
-            <span class="diagram-arrow size-6" set:html={minusSvg}></span>
-            <h-gate class="qpu-operation-sm"></h-gate>
-            <span class="diagram-arrow size-6" set:html={arrowSvg}></span>
-          </div>
-          <div class="flex flex-row space-x-2">
-            <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-          </div>
-        </div>
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <h-gate></h-gate>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude={equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="+" /></span>
       </div>
     </div>
   </div>
-</fit-content></div>
+
+  <hr class="encode-sep" />
+
+  <div class="encode-group">
+    <div class="encode-label">送信ビット <code>1</code></div>
+    <div class="encode-rows">
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <span class="op-tag bz">Z 基底（そのまま）</span>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="1" /></span>
+      </div>
+      <div class="qc-transition">
+        <span class="state-pair">
+          <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="qc-operation">
+          <Fragment set:html={transitionArrow} />
+          <h-gate></h-gate>
+        </span>
+        <span class="state-pair">
+          <qubit-circle data-amplitude={equal} data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+          <qubit-circle data-amplitude={-equal} data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        </span>
+        <span class="state-ket"><Ket label="-" /></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>2. ボブの受信と即時測定</h3>
 
 <p>
-  ボブはアリスがランダムに <h-gate></h-gate> をかけた <Ket label="0" /> または <Ket label="1" />
-  を正しく読み出す必要があります。 このために、ボブも 1
-  量子ビットを受信するごとに量子乱数でランダムに <h-gate></h-gate> を適用します。 そしてボブも
-  <h-gate></h-gate> を適用した量子ビットの通し番号を手元にメモしておきます。
-  アリスとボブは独立してランダムに <h-gate></h-gate>
-  を適用したので、お互いに異なる通し番号リストを持っていることに注意しましょう。
+  ボブも 1 量子ビットを受信するごとに、アリスとは独立に量子乱数で <h-gate></h-gate> を適用するかどうか（Z 基底で測るか、X 基底で測るか）をランダムに決めます。
+  そして選んだ基底で<strong>その場ですぐに測定し</strong>、測定結果（<code>0</code> または <code>1</code>）と「どの通し番号に <h-gate></h-gate> をかけたか」のリストの両方を手元に記録します。
 </p>
 
-<p>これによってボブはどんなデータを受け取ることができるか、詳しく見てみましょう。</p>
+<p>盗聴や雑音がないとき、アリスとボブの基底の組み合わせによって測定結果は次のようになります。</p>
 
 <ul>
   <li>
-    <p><strong>アリスとボブのどちらも <h-gate></h-gate> を適用しなかった場合</strong></p>
+    <p><strong>両者とも <h-gate></h-gate> を適用しなかった場合（Z 基底で一致）</strong></p>
     <p>
-      アリスが送った <Ket label="0" /> または <Ket label="1" />
-      をボブがそのまま受信するだけなので、測定すると正しいビットが得られます。
+      アリスが送った <Ket label="0" /> または <Ket label="1" /> をそのまま測定するため、アリスの送信ビットが 100% 正しく得られます。
     </p>
   </li>
-
   <li>
-    <p><strong>アリスとボブの両者が <h-gate></h-gate> を適用した場合</strong></p>
+    <p><strong>両者とも <h-gate></h-gate> を適用した場合（X 基底で一致）</strong></p>
     <p>
-      アリスが適用した <h-gate></h-gate> はボブの適用する <h-gate></h-gate>
-      によって打ち消されます。 よって、アリスが送った <Ket label="0" /> または <Ket label="1" />
-      をそのまま受信でき、測定すると正しいビットが得られます。
+      <a href={href('h_gate')}>H ゲート</a>は自分自身が逆演算（\(H^2 = I\)）なので、アリスの <h-gate></h-gate> はボブの <h-gate></h-gate> で打ち消されます。結果として元の <Ket label="0" /> または <Ket label="1" /> に戻り、100% 正しく得られます。
     </p>
   </li>
-
   <li>
-    <p><strong>アリスまたはボブの一方が <h-gate></h-gate> を適用した場合</strong></p>
+    <p><strong>どちらか一方だけが <h-gate></h-gate> を適用した場合（基底が不一致）</strong></p>
     <p>
-      ボブの量子ビットは等しい重ね合わせ状態になるため、測定すると <Ket label="0" /> または <Ket label="1" /> が
-      50% ずつの確率で得られます。 つまりアリスが <Ket label="0" /> または <Ket label="1" />
-      のどちらを送ったかは分かりません。
+      測定直前の状態が等確率の重ね合わせ <Ket label="+" /> または <Ket label="-" /> になるため、<code>0</code> と <code>1</code> が 50% ずつランダムに出ます。これではアリスの送信ビットは分かりません。
     </p>
   </li>
 </ul>
 
+<h3>3. 基底の照合（ふるい分け）と盗聴チェック</h3>
+
 <p>
-  ボブがアリスの送ったビット列を正しく読み出せるのは、<h-gate></h-gate>
-  を適用した/しないがお互いに一致した場合のみです。
-  そこで一致した量子ビットだけを得るために、アリスとボブはそれぞれの通し番号リストをインターネット上で交換し、一致した通し番号のリストを得ます。
-  ランダムな 0 と 1 が一致するのは確率的に大体 50% ですから、二人の手元にはもともと送った 4,000
-  量子ビットの半分、2,000 量子ビット分のリストが残ります。
-  この量子ビットをボブが測定すれば、アリスの送った <Ket label="0" /> または <Ket label="1" />
-  を正しく読み出すことができます。
+  4,000 量子ビットすべての受信と測定が終わった<strong>あと</strong>、アリスとボブは「どの通し番号に <h-gate></h-gate> をかけたか」の基底リストだけをインターネットなどの古典通信路で交換します<Sidenote id="auth-channel" numbered>基底リスト自体は誰に見られても秘密鍵の値は漏れません。ただし、相手が本当にアリス・ボブ本人であることを確かめられる<strong>認証された古典通信路</strong>が必要です。なりすましを許すと、イブがアリスとボブそれぞれと別々に鍵を共有する中間者攻撃（MITM）が成り立ってしまいます。</Sidenote>（測定したビットの値はまだ公開しません）。
+  独立にランダムに選んだ基底が一致する確率は 50% なので、2 人の手元には約 2,000 ビット分の測定結果が残ります（基底が合わなかった約半分は捨てます）。
 </p>
 
 <p>
-  最後に、イブによる盗聴がないことを確認するために答あわせをします。 アリスとボブは得られた 2,000
-  文字のうち最初の半分 1,000
-  文字をインターネット経由で交換し、完全に一致していることをお互いにチェックします。
-  もし一致していれば、アリスとボブは完全に一致する 2,000 文字を共有していると高い確率で判断できます。
-  そのうちインターネットに流していない残り 1,000 文字は、二人以外にはまだ見られていません。
-  そこで、これを秘密の暗号鍵として使うことができます。
+  最後に、イブによる盗聴がないか確かめるために答え合わせをします。
+  アリスとボブは残った約 2,000 ビットの中から<strong>ランダムに選んだ半分</strong>（約 1,000 ビット）の値を古典通信路で公開し、一致しているか照合します。
+  すべて一致していれば盗聴はなかったと極めて高い確率で判断でき<Sidenote id="miss-prob" numbered>イブが全ビットを盗聴していても 1,000 ビットすべてが偶然一致する確率は \((3/4)^{1000} \approx 10^{-125}\) で、実質ゼロです。実際の光ファイバでは雑音によるわずかな誤りも起きるため、誤り率が許容しきい値（約 11%）以下なら誤り訂正（情報和解）と秘匿性増強を行って最終的な秘密鍵を作ります。</Sidenote>、公開していない残り約 1,000 ビットを秘密の暗号鍵として使います。
 </p>
 
 <h2>イブの盗聴を検出する</h2>
 
 <p>
-  もしイブがアリスとボブの中間で量子ビットを盗聴していたら、結果はどう変わるでしょうか?
-  アリスの送った量子ビットをイブが <measurement-gate></measurement-gate>
-  で読み出そうとすると、アリスの送った量子ビットは <Ket label="0" /> または <Ket label="1" />
-  になってしまいます。 つまり、量子ビットの状態を壊さずに通信を覗き見ることはできません。また、
-  クローン禁止定理<Sidenote id="no-cloning-theorem" numbered><a href={`${base}no_cloning_theorem/`}
-    >CLONE 命令!?</a
-  >を参照</Sidenote>により、イブはアリスの送った量子ビットをそっくりそのまま複製しておいて後で解析するといったことも不可能です。
+  もしイブが量子チャネルの途中で量子ビットを横取りしていたら、何が起きるでしょうか。
+  <a href={href('no_cloning_theorem')}>クローン禁止定理</a>により、未知の量子状態を壊さずに丸ごとコピーしておくことはできません。
+  アリスが Z 基底と X 基底のどちらで送ったか分からない以上、イブは量子ビットを測定して推測するしかありません。
 </p>
 
 <p>
-  イブができることの一つは、アリスの送った量子ビットを測定して推測することです。
-  イブはアリスの量子ビットを横取りし <measurement-gate></measurement-gate> で測定することで、<Ket label="0" />
-  または <Ket label="1" /> を得ます。 ただしアリスは <h-gate></h-gate>
-  をランダムに適用しているので、アリスが <Ket label="0" /> と <Ket label="1" /> のどちらを送ったかは、<h-gate></h-gate>
-  を適用した量子ビットについては 50% でしか当たらず、全体では 75% でしか当てられません。
-  また盗聴がバレないようにするために、適当に作りあげたニセ量子ビットをアリスのふりをしてボブへと送る必要があります。
+  ここでは最も基本的な盗聴方法（<strong>測定・再送攻撃</strong>）を考えます。
+  イブは横取りしたすべての量子ビットを Z 基底（<measurement-gate></measurement-gate>）で測定し、得られた <code>0</code> または <code>1</code> と同じ状態（<Ket label="0" /> または <Ket label="1" />）を新しく作ってアリスのふりをしてボブへ送ります。
 </p>
 
+<ul>
+  <li>アリスが Z 基底（<h-gate></h-gate> なし）で送った場合：イブの測定で状態は変わらず、イブは 100% 正解します。ボブが Z 基底で測ったときの誤り率は <strong>0%</strong> です。</li>
+  <li>アリスが X 基底（<h-gate></h-gate> あり）で送った場合：<Ket label="+" /> または <Ket label="-" /> がイブの Z 測定で <Ket label="0" /> か <Ket label="1" /> に収縮してしまい、イブの正解率は 50% 止まりです（全体では 75%）。さらにボブが同じ X 基底で測ると、<Ket label="0" />・<Ket label="1" /> に <h-gate></h-gate> が掛かって重ね合わせになり、<strong>50% の確率で誤ったビット</strong>が出ます。</li>
+</ul>
+
+<div class="qber-table-wrap" data-original-image>
+  <table class="qber-table">
+    <thead>
+      <tr>
+        <th>アリスとボブの一致基底</th>
+        <th>割合</th>
+        <th>イブの測定・再送後</th>
+        <th>ボブの誤り率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Z 基底（H なし）</td>
+        <td>50%</td>
+        <td>状態は変わらず正しく届く</td>
+        <td>0%</td>
+      </tr>
+      <tr>
+        <td>X 基底（H あり）</td>
+        <td>50%</td>
+        <td><Ket label="0" /> か <Ket label="1" /> に収縮しボブの H で 50/50</td>
+        <td>50%</td>
+      </tr>
+      <tr class="total-row">
+        <td><strong>基底一致ビット全体</strong></td>
+        <td><strong>100%</strong></td>
+        <td>\(\tfrac{1}{2} \times 0\% + \tfrac{1}{2} \times 50\%\)</td>
+        <td><strong>25%</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 <p>
-  このように間にイブがはさまることで、ボブが受け取る量子ビットの測定結果に影響が出ます。
-  これは、アリスとボブが最終チェックで 1,000 文字の値を突き合わせる時に発覚します。
-  イブがでたらめに送った量子ビットのせいで、最後の答えあわせの際に 1,000 文字の約 4 分の 1、250
-  文字ほどが一致しなくなってしまうのです。
-  こうなるとアリスとボブは別の通信方法を採るしかありませんが、イブによる暗号鍵ハッキングは未然に防げることになります。
+  したがって、1,000 ビットをランダムに答え合わせすると、その約 4 分の 1 にあたる<strong>約 250 ビットで不一致</strong>が起きます<Sidenote id="eve-random-basis" numbered>イブが毎回ランダムに Z 基底・X 基底を切り替えて測定・再送した場合も、アリスと基底が外れる確率が 1/2、そのときボブが誤る確率が 1/2 なので、全体の誤り率は同じく 25% になります。</Sidenote>。
+  こうしてアリスとボブは盗聴に気づき、その鍵を破棄することでハッキングを未然に防げます。
 </p>
+
+<h2>実験：BB84 のふるい分けと盗聴検知</h2>
+
+<p>
+  下の実験パネルで「イブなし」と「イブあり（Z 基底）」を切り替え、8 ビット送信と 1,000 ビット一括送信を比べてみましょう。
+  イブありにすると基底一致ビットの約 25% に不一致（赤い <code>×</code>）が現れることが確かめられます。
+</p>
+
+<Bb84Lab />
 
 <h2>まとめ</h2>
 
+<ul>
+  <li>BB84 は、量子乱数・<h-gate></h-gate> の自己逆演算（\(H^2 = I\)）・測定による状態の収縮・クローン禁止定理を組み合わせた量子鍵配送プロトコルです。</li>
+  <li>ボブは<strong>基底を公開する前に受信直後すぐ測定する</strong>ことが重要で、公開した基底が一致したビットだけを残し（ふるい分け）、ランダムな半分で盗聴を検査します。</li>
+  <li>イブが測定・再送攻撃を行うと基底一致ビットの約 <strong>25%</strong> に不一致が生じ、盗聴が発覚します。すでに商用の QKD 装置も実用化されています。</li>
+</ul>
+
 <p>
-  BB84 は量子乱数の完全なランダム性や、<h-gate></h-gate> がそれ自身の逆演算であるという性質、<measurement-gate></measurement-gate>
-  による量子ビット状態の破壊やクローン禁止定理から来る制約を組合わせた、巧妙な量子暗号通信プロトコルです。
-  数種類の基本的な QPU
-  命令だけで量子暗号を実現できるので、汎用の量子コンピュータよりも早く商業化できることが期待されています。
+  次の節「<a href={href('bb84_circuit')}>BB84 回路</a>」では、この一連のやり取りを Qni の量子回路として実際に動かしてみます。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="BB84 でボブは、アリスと基底リストを交換する前と後のどちらで量子ビットを測定する?"
+    answer="基底リストを交換する前（受信した直後にランダムな基底で測定して結果を記録しておく）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 でアリスとボブが独立にランダムに Z 基底・X 基底を選ぶと、基底が一致する割合はおよそ何%?"
+    answer="約 50%"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="アリスとボブの両方が H ゲートを適用したとき、盗聴がなければ正しいビットが読み出せる理由は?"
+    answer="H ゲートは自分自身が逆演算（H² = I）なので、アリスの H がボブの H で打ち消されて元の |0⟩ または |1⟩ に戻るから"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="盗聴チェックで公開したビットは、その後の秘密鍵に使える?"
+    answer="使えない（古典通信路で公開したため盗聴者にも見えており、鍵候補から除外する）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="イブがすべての量子ビットを Z 基底で測定・再送したとき、アリスとボブの基底一致ビットに生じる誤り率はおよそ何%?"
+    answer="約 25%（Z 基底では 0%、X 基底では 50% の誤りが起きるため平均 25%）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 の盗聴チェックで照合するビットを「最初の半分」ではなく「ランダムに選んだ半分」にする理由は?"
+    answer="チェック位置が固定だと、後半だけ盗聴するイブを見逃してしまうため"
+  ></orbit-prompt>
+</orbit-reviewarea>
 
 </TutorialLayout>
 <style>
-  .my-5 { margin-block:20px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .space-x-1 { gap:4px; } .space-x-2 { gap:8px; }
-  .mr-8 { margin-right:32px; } .mb-8 { margin-bottom:32px; }
-  .mt-8 { margin-top:32px; } .mb-4 { margin-bottom:16px; }
-  hr { border:0; border-top:1px solid #DAD8CE; }
-  .whitespace-nowrap { white-space:nowrap; } .text-xs { font-size:12px; line-height:16px; }
-  .overflow-x-auto { overflow-x:auto; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .items-center :global(h-gate.qpu-operation-sm) { font-size:24px; margin-inline:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  .story-figure {
+    margin: 22px 0;
+  }
+  .story-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #DAD8CE;
+  }
+  .timeline {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .tl-band {
+    padding: 12px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .tl-band.quantum {
+    border-color: #24837B;
+    background: #F6FAF8;
+  }
+  .tl-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #575653;
+    margin-bottom: 6px;
+  }
+  .tl-band.quantum .tl-badge { color: #24837B; }
+  .tl-steps {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .tl-steps li { margin: 4px 0; }
+
+  .encode-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .encode-group {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .encode-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #575653;
+    white-space: nowrap;
+  }
+  .encode-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .encode-sep {
+    border: 0;
+    border-top: 1px solid #E6E4D9;
+    margin: 2px 0;
+  }
+  .state-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .op-tag {
+    position: relative;
+    z-index: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    font-size: 11px;
+    font-weight: 600;
+    color: #205EA6;
+    white-space: nowrap;
+  }
+  .state-ket {
+    margin-left: 4px;
+    font-size: 14px;
+    color: #100F0F;
+    white-space: nowrap;
+  }
+  .qber-table-wrap {
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+  .qber-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .qber-table th,
+  .qber-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E6E4D9;
+    text-align: left;
+  }
+  .qber-table thead th {
+    color: #575653;
+    border-bottom: 1px solid #DAD8CE;
+  }
+  .qber-table .total-row td {
+    background: #F6FAF8;
+    border-bottom: 1px solid #24837B;
+  }
+  @media (max-width: 600px) {
+    .encode-group {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
 </style>

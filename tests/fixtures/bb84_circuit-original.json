@@ -3,12 +3,34 @@
   "slug": "bb84_circuit",
   "description": "量子鍵配送を量子回路として実装",
   "sidenotes": [
+    "swap-preview",
     "measurement-operation",
     "no-cloning-theorem"
   ],
   "images": [],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 5,
+  "orbit": [
+    {
+      "question": "BB84回路で、Measure>aliceXとX<aliceX（ifaliceX）はそれぞれ何を表す?",
+      "answer": "Measure>aliceXは測定結果（0または1）を変数aliceXに保存し、X<aliceXはaliceXが1のときだけXゲートを適用する"
+    },
+    {
+      "question": "BB84回路にある2組のSWAPゲートは何を表現している?",
+      "answer": "アリスからイブへ、イブからボブへ量子ビットを受け渡す通信路"
+    },
+    {
+      "question": "アリスがX基底（aliceH=1）で送った量子ビットをイブがZ基底で測定・再送すると、ボブに届く量子状態はアリスの状態と同じになり得る?",
+      "answer": "なり得ない。アリスは|+⟩か|−⟩を送ったのに対し、イブは|0⟩か|1⟩しか送れないため必ず異なる状態になる"
+    },
+    {
+      "question": "aliceH=1かつbobH=1のとき、途中でイブがZ基底で測定・再送していると、ボブの測定結果がaliceXと食い違う確率は?",
+      "answer": "50%（1/2）"
+    },
+    {
+      "question": "BB84回路の左から2つ目のブロッホ球が取り得る状態は何通り?",
+      "answer": "4通り（|0⟩,|1⟩,|+⟩,|−⟩）"
+    }
+  ],
   "circuits": [
     {
       "cols": [
