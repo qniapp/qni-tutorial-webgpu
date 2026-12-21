@@ -56,6 +56,18 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'BB84 Circuit', slug: 'bb84_circuit' },
       ],
     },
+    {
+      title: 'Multiple Qubits',
+      pages: [
+        { title: 'State Vector Notation', slug: 'multi_qubit_circle_notation' },
+        { title: 'Superposition', slug: 'multi_qubit_superposition' },
+        { title: 'Multi-Qubit Operations', slug: 'multi_qubit_operation' },
+        { title: 'Operation Pairs', slug: 'operator_pair' },
+        { title: 'Random Byte Generator', slug: 'random_byte_generator' },
+        { title: 'PHASE Gate', slug: 'multi_qubit_phase_gate' },
+        { title: 'Single-Qubit Measurement', slug: 'partial_measurement' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -109,6 +121,18 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '量子密钥分发', slug: 'quantum_key_distribution' },
         { title: 'BB84 协议', slug: 'bb84_protocol' },
         { title: 'BB84 电路', slug: 'bb84_circuit' },
+      ],
+    },
+    {
+      title: '多量子比特',
+      pages: [
+        { title: '状态向量表示', slug: 'multi_qubit_circle_notation' },
+        { title: '叠加态', slug: 'multi_qubit_superposition' },
+        { title: '多量子比特上的运算', slug: 'multi_qubit_operation' },
+        { title: '运算对', slug: 'operator_pair' },
+        { title: '随机字节生成器', slug: 'random_byte_generator' },
+        { title: 'PHASE 门', slug: 'multi_qubit_phase_gate' },
+        { title: '单比特测量', slug: 'partial_measurement' },
       ],
     },
   ],

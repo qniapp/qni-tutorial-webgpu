@@ -1,90 +1,95 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="状態ベクトル表示" description="複数の量子ビットの可視化" section="複数量子ビット" hasMath>
 
+<p>
+  <a href={href('circle_notation')}>1 量子ビットの状態ベクトル表示</a>では 2 つの円を使いました。
+  この節では、量子ビットを 2 個・3 個と並べたときに状態の円がどう増えるかを確かめます。
+</p>
 
 <p>
-  複数の量子ビットを使うと、たくさんの状態を表すことができます。 たとえば 2
-  量子ビットを並べると、それぞれの量子ビットは <Ket label="0" /> および <Ket label="1" />
-  の状態を持つことができるため、その組合わせは次の 4 通りになります。
+  2 量子ビットを並べると、それぞれが <Ket label="0" /> または <Ket label="1" /> を取れるため、組み合わせは次の 4 通りになります。
 </p>
 
 <ul>
-  <li><Ket label="0" /> と <Ket label="0" /></li>
-  <li><Ket label="0" /> と <Ket label="1" /></li>
-  <li><Ket label="1" /> と <Ket label="0" /></li>
-  <li><Ket label="1" /> と <Ket label="1" /></li>
+  <li><Ket label="0" /> と <Ket label="0" /> → <Ket label="00" />（2 進数）→ <Ket label="0" />（10 進数）</li>
+  <li><Ket label="0" /> と <Ket label="1" /> → <Ket label="01" />（2 進数）→ <Ket label="1" />（10 進数）</li>
+  <li><Ket label="1" /> と <Ket label="0" /> → <Ket label="10" />（2 進数）→ <Ket label="2" />（10 進数）</li>
+  <li><Ket label="1" /> と <Ket label="1" /> → <Ket label="11" />（2 進数）→ <Ket label="3" />（10 進数）</li>
 </ul>
 
 <p>
-  スペースを節約するために、<Ket label="0" /> と <Ket label="0" /> のように量子ビットを並べたものを <Ket label="00" />
-  とまとめて書くことにしましょう。 すると、先ほどの 4 通りは次のように書けます。
+  Qni では、<strong>回路の一番上のワイヤ（1 ビット目）を 2 進数の右端（最下位ビット）</strong>に対応させます。
+  2 量子ビットの状態は <Ket label="0" />〜<Ket label="3" /> の 4 つの円で表され、確定状態ならどれか 1 つが塗りつぶされます。
 </p>
 
-<ul>
-  <li><Ket label="0" /> と <Ket label="0" /> → <Ket label="00" /></li>
-  <li><Ket label="0" /> と <Ket label="1" /> → <Ket label="01" /></li>
-  <li><Ket label="1" /> と <Ket label="0" /> → <Ket label="10" /></li>
-  <li><Ket label="1" /> と <Ket label="1" /> → <Ket label="11" /></li>
-</ul>
-
-<p>
-  ここで、書き直した中身の数字を 2 進数として見てみます。 すると、先ほどの 4
-  通りはさらに次のように書き換えることができます。
-</p>
-
-<ul>
-  <li><Ket label="0" /> と <Ket label="0" /> → <Ket label="00" /> (2 進数) → <Ket label="0" /> (10 進数)</li>
-  <li><Ket label="0" /> と <Ket label="1" /> → <Ket label="01" /> (2 進数) → <Ket label="1" /> (10 進数)</li>
-  <li><Ket label="1" /> と <Ket label="0" /> → <Ket label="10" /> (2 進数) → <Ket label="2" /> (10 進数)</li>
-  <li><Ket label="1" /> と <Ket label="1" /> → <Ket label="11" /> (2 進数) → <Ket label="3" /> (10 進数)</li>
-</ul>
-
-<p>
-  つまり、2 量子ビット使うと <Ket label="0" />, <Ket label="1" />, <Ket label="2" />, <Ket label="3" /> という 4
-  つの状態を表すことができます。 これは、Qni の状態ベクトル表示では次のように 4 つの円のうち、どれか
-  1 つを塗り潰した状態として表せます。
-</p>
-
-<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
 </div>
 
 <p>
-  さらに 3 量子ビットに増やすと円の数はどうなるでしょうか? 1 量子ビットでは円が 2 つ、2
-  量子ビットでは円が 4 つだったので、単純に円 6 個と考えるのは間違いです。 先ほどと同様に 3 桁の 2
-  進数を考えると、3 量子ビットでは <Ket label="0" /> から <Ket label="7" /> まで 8
-  通りの状態を表すことができます。 つまり、3 量子ビットを状態ベクトルとして表示すると丸が 8
-  個になります。
+  3 量子ビットに増やすと、3 桁の 2 進数で <Ket label="0" />（<Ket label="000" />）から <Ket label="7" />（<Ket label="111" />）まで 8 通りの状態を表せるため、円は 8 個になります。
+  一般に \(n\) 量子ビットでは {String.raw`\(2^n\)`} 個の円が並びます。
 </p>
 
-<div class="my-5 flex flex-col overflow-x-auto">
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    <qubit-circle data-amplitude="0" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
+<div class="circle-row circle-row-8">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
 </div>
 
 <p>
-  このようにビット数を増やすと表せる状態 (数)
-  が倍々になっていく現象は、実は古典ビットでもまったく同じです。 古典ビットは 0 と 1
-  の値を持つので、3 桁の 2 進数で考えると 0 から 7 まで 8 通りの数を表せるからです。
-  しかし複数の量子ビットでは、次に紹介するように 1
-  量子ビットの場合と同じく重ね合わせ状態を持つことができるという大きな違いがあります。
+  ビット数を増やすと表せる状態数が倍々に増える点は古典ビットと同じです。
+  しかし複数の量子ビットでは、次の節「<a href={href('multi_qubit_superposition')}>重ね合わせ状態</a>」で見るように、これら {String.raw`\(2^n\)`} 個の状態をすべて重ね合わせられます。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="3 量子ビットの状態ベクトル表示には、いくつの円が並ぶ?"
+    answer="8 個（2³ = 8 通り、|0⟩〜|7⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの状態ベクトル表示には、いくつの円が並ぶ?"
+    answer="16 個（2⁴ = 16 通り、|0⟩〜|15⟩）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 進数表記の |101⟩ は、10 進数のケット表記では何と書かれる?"
+    answer="|5⟩（4 + 0 + 1 = 5）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Qni では回路の一番上のワイヤ（1 ビット目）を、2 進数表記の{右端（最下位ビット）}に対応させる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
- .my-5 { margin-block:20px; } .flex { display:flex; } .flex-row { flex-direction:row; }
- .flex-col { flex-direction:column; } .justify-center { justify-content:center; } .space-x-2 { gap:8px; }
- .overflow-x-auto { overflow-x:auto; } .flex :global(qubit-circle) { flex:none; margin-right:0; }
- @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .circle-row {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .circle-row :global(qubit-circle) {
+    flex: none;
+    margin-right: 0;
+  }
 </style>

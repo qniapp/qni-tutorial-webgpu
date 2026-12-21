@@ -1,0 +1,73 @@
+---
+import KetPairs from '../../components/KetPairs.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="运算对" description="多量子比特运算的配对规则" section="多量子比特" locale="zh-cn" hasMath>
+
+<p>{String.raw`
+  <a href="${href('multi_qubit_operation', 'zh-cn')}">上一节</a>我们看到，在第 \(n\) 比特放置量子门时，相距 \(2^{n - 1}\) 的圆会两两配对。
+  本节用二进制来解释这条规则背后的原理。
+`}</p>
+
+<p>
+  以 3 量子比特电路为例，将最上方导线（第 1 比特）对应二进制最右侧（最低位），把 8 个圆的编号写成二进制：
+</p>
+
+<figure>
+  <KetPairs labelsOnly locale="zh-cn" />
+</figure>
+
+<p>
+  对第 1 比特施加门时，<strong>仅右数第 1 位不同</strong>的圆配成一对（点击下图任意圆可高亮其配对对象），十进制间隔为 \(2^0 = 1\)。
+</p>
+
+<figure>
+  <KetPairs bit={1} locale="zh-cn" />
+</figure>
+
+<p>
+  对第 2 比特施加门时，仅右数第 2 位不同的圆配对，十进制间隔为 \(2^1 = 2\)。
+</p>
+
+<figure>
+  <KetPairs bit={2} locale="zh-cn" />
+</figure>
+
+<p>
+  对第 3 比特施加门时，仅右数第 3 位不同的圆配对，十进制间隔为 \(2^2 = 4\)。
+</p>
+
+<figure>
+  <KetPairs bit={3} locale="zh-cn" />
+</figure>
+
+<p>{String.raw`
+  由于二进制右数第 \(n\) 位的权重为 \(2^{n - 1}\)，因此第 \(n\) 比特上的门总是配对相距 \(2^{n - 1}\) 的圆。
+  下一节《`}<a href={href('random_byte_generator', 'zh-cn')}>随机字节生成器</a>》将用这条规则追踪 8 量子比特随机数电路。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在 3 量子比特态中，对第 2 比特施加门时，与 |3⟩（二进制 011）配对的是哪个态？"
+    answer="|1⟩（二进制 001，仅翻转右数第 2 位）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`为什么第 $n$ 比特对应的运算对间隔恰好是 $2^{n - 1}$？`}
+    answer={String.raw`二进制中仅右数第 $n$ 位不同的两个数，在十进制下正好相差 $2^{n - 1}$。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对第 3 比特施加门时，与 |2⟩（010）配对的是哪个态？"
+    answer="|6⟩（110）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="第 1、2、3 比特的运算对间隔依次为 {1, 2, 4}，第 4 比特则为 {8}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

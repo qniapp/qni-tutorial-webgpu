@@ -1,15 +1,31 @@
 {
   "title": "PHASE ゲート",
   "slug": "multi_qubit_phase_gate",
-  "description": "複数量子ビットに PHASE ゲートを適用すると?",
+  "description": "複数量子ビットでの PHASE ゲート",
   "sidenotes": [],
   "images": [
     "images/phase_bit1_ket_pair.png",
     "images/phase_bit2_ket_pair.png",
     "images/phase_bit3_ket_pair.png"
   ],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "3 量子ビットの均等な重ね合わせで、2 ビット目に PHASE(π/4) を適用すると位相が回る 4 つの円は?",
+      "answer": "|2⟩, |3⟩, |6⟩, |7⟩（2 進数で右から 2 桁目が 1 の状態）"
+    },
+    {
+      "question": "3 量子ビットの均等な重ね合わせで、3 ビット目に PHASE(π/4) を適用すると位相が回る 4 つの円は?",
+      "answer": "|4⟩, |5⟩, |6⟩, |7⟩（後半 4 つの円）"
+    },
+    {
+      "question": "複数量子ビットに PHASE ゲートを適用すると、各円の測定確率（面積）は変化する?",
+      "answer": "変化しない（対象となる円の位相＝針の向きだけが回転する）"
+    },
+    {
+      "cloze": "複数量子ビットへの PHASE ゲートは、各演算ペアの{右側（対象ビットが 1）}の円だけ位相を回転させる"
+    }
+  ],
   "circuits": [
     {
       "cols": [
@@ -34,103 +50,23 @@
   ],
   "amplitudes": [
     {
-      "amplitude": "0.92388",
+      "amplitude": "0.7071067811865476",
       "ket": "0",
       "size": "lg"
     },
     {
-      "amplitude": "0.38268",
+      "amplitude": "0.7071067811865476",
       "ket": "1",
       "size": "lg"
     },
     {
-      "amplitude": "0.92388",
+      "amplitude": "0.7071067811865476",
       "ket": "0",
       "size": "lg"
     },
     {
-      "amplitude": "0.2706 + 0.2706i",
+      "amplitude": "0.5 + 0.5i",
       "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "2",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "3",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "4",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "5",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "6",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "7",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "0",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.25 + 0.25i",
-      "ket": "1",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "2",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.25 + 0.25i",
-      "ket": "3",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "4",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.25 + 0.25i",
-      "ket": "5",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.3535533905932738",
-      "ket": "6",
-      "size": "lg"
-    },
-    {
-      "amplitude": "0.25 + 0.25i",
-      "ket": "7",
       "size": "lg"
     },
     {
@@ -179,6 +115,86 @@
       "size": "lg"
     },
     {
+      "amplitude": "0.25 + 0.25i",
+      "ket": "1",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "2",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.25 + 0.25i",
+      "ket": "3",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "4",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.25 + 0.25i",
+      "ket": "5",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "6",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.25 + 0.25i",
+      "ket": "7",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "0",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "1",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "2",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "3",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "4",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "5",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "6",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "7",
+      "size": "lg"
+    },
+    {
+      "amplitude": "0.3535533905932738",
+      "ket": "0",
+      "size": "lg"
+    },
+    {
       "amplitude": "0.3535533905932738",
       "ket": "1",
       "size": "lg"
@@ -194,7 +210,7 @@
       "size": "lg"
     },
     {
-      "amplitude": "0.125",
+      "amplitude": "0.3535533905932738",
       "ket": "4",
       "size": "lg"
     },

@@ -1,15 +1,31 @@
 {
   "title": "複数量子ビットでの演算",
   "slug": "multi_qubit_operation",
-  "description": "状態ベクトルのペアで計算",
+  "description": "複数量子ビットに QPU 命令を適用する",
   "sidenotes": [],
   "images": [
     "images/X_bit1_ket_pair.png",
     "images/X_bit2_ket_pair.png",
     "images/X_bit3_ket_pair.png"
   ],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "複数量子ビット回路で $n$ ビット目に 1 量子ビットゲートを置くと、いくつ離れた円同士が演算ペアになる?",
+      "answer": "$2^{n - 1}$ 離れた円同士（1 ビット目なら 1、2 ビット目なら 2、3 ビット目なら 4）"
+    },
+    {
+      "question": "3 量子ビット回路で 3 ビット目に X ゲートを置いたとき、|1⟩ と入れ替わる相手はどの円?",
+      "answer": "|5⟩（4 つ離れた円同士がペアになるため）"
+    },
+    {
+      "question": "4 量子ビット回路で 4 ビット目にゲートを置くと、いくつ離れた円同士が演算ペアになる?",
+      "answer": "8 つ離れた円同士（2³ = 8）"
+    },
+    {
+      "cloze": "複数の量子ビットへの 1 量子ビットゲート適用は、ビット番号で{演算ペア}を決め、各ペアに 1 量子ビット演算を適用する 2 段階で考えられる"
+    }
+  ],
   "circuits": [
     {
       "cols": [

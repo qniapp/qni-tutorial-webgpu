@@ -2,72 +2,109 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="重ね合わせ状態" description="複数量子ビットでの重ね合わせ" section="複数量子ビット" hasMath hasCircuit>
 
-
 <p>
-  1 量子ビットの場合と同じく、複数量子ビットでも重ね合わせ状態を取ることができます。 ここでは 3
-  量子ビットのいろいろな状態を考えてみましょう。
+  <a href={href('multi_qubit_circle_notation')}>前の節</a>で見た 8 つの円は、1 量子ビットのときと同じように重ね合わせ状態を取れます。
+  ここでは 3 量子ビットの 3 つの例を順に見てみましょう。
 </p>
 
 <p>
-  次の状態では <Ket label="2" /> が確率 100% なので、3 量子ビットすべてを測定すると必ず <Ket label="2" />
-  が得られます。 <Ket label="2" /> 以外の確率はすべて 0% なので、これは重ね合わせ状態でありません。
+  次の状態では <Ket label="2" />（2 進数 <code>010</code>、2 ビット目に <code>X</code>）が確率 100% なので、3 量子ビットすべてを測定すると必ず <Ket label="2" /> が得られます。
+  <Ket label="2" /> 以外の確率はすべて 0% のため、これは重ね合わせ状態ではありません。
 </p>
 
-<div class="my-5 overflow-x-auto">
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    <qubit-circle data-amplitude="0" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
+<div class="circle-row">
+  <qubit-circle data-amplitude="0" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="1" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
 </div>
 
-<qni-webgpu-circuit palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[1,\"X\",1],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[1,\"X\",1],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
 
 <p>
-  次は <Ket label="0" />, <Ket label="2" />, <Ket label="4" />, <Ket label="6" /> がそれぞれ確率 25%
-  の重ね合わせ状態にあります。 3 量子ビットすべてを測定すると <Ket label="0" />, <Ket label="2" />, <Ket label="4" />,
-  <Ket label="6" /> のいずれかが確率 25% ずつ (つまり 1/4 の確率) で得られます。
-  重ね合わせではすべての確率を足すと必ず 100%
-  になり、この場合もそうなっていることを確認してください。
+  次は <Ket label="0" />, <Ket label="2" />, <Ket label="4" />, <Ket label="6" /> がそれぞれ確率 25%（振幅 0.5）の重ね合わせ状態です。
+  下の回路で測定の直前ステップをクリックすると上の円と同じ重ね合わせが見え、再実行ボタンを押すと 4 つの結果が 1/4 ずつの確率で出ます。
 </p>
 
-<div class="my-5 overflow-x-auto">
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0.5" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.5" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.5" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.5" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
 </div>
 
-<qni-webgpu-circuit palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{重ね合わせ状態の生成\"],[1,\"H\",\"H\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{重ね合わせ状態の生成\"],[1,\"H\",\"H\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
 
 <p>
-  最後はそれぞれの確率が異なり、さらに位相も異なる例です。
-  今までの例と同じく、それぞれの確率に応じて <Ket label="0" /> 〜 <Ket label="7" />
-  のいずれかが測定でき、すべての確率を足し合わせると 100% になります。
+  最後は 8 つの円それぞれの確率も位相も異なる例です。
+  どの重ね合わせでも、すべての円の確率を足し合わせると必ず 100% になります。
 </p>
 
-<div class="my-5 overflow-x-auto">
-  <div class="flex flex-row space-x-2">
-    <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 + 0.07322i" data-ket="5" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-  </div>
+<div class="circle-row">
+  <qubit-circle data-amplitude="0.42678 - 0.17678i" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 - 0.07322i" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.17678 + 0.42678i" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="0.07322 + 0.17678i" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.42678 + 0.17678i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 + 0.07322i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.17678 - 0.42678i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  <qubit-circle data-amplitude="-0.07322 - 0.17678i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
 </div>
 
 <p>
-  ここから分かるように、位相<Sidenote id="multi_qubit_superposition-note-1" numbered>位相の意味や使い途については<a href={`${base}phase/`}
-    >位相</a
-  >を参照。</Sidenote>と確率はそれぞれ独立した量子ビットのプロパティなので、
-  お互いに関係なく任意の値を取ることができます。
+  各基底状態の振幅は大きさと位相<Sidenote id="multi_qubit_superposition-note-1" numbered>位相の意味や使い途については<a href={href('phase')}>位相</a>を参照。</Sidenote>を別々に持っており、確率の合計が 100% という制約のもとで、それぞれの円が独立した位相を取れます。
 </p>
 
-<qni-webgpu-circuit palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{重ね合わせ状態の生成\"],[\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"Rx(π_2)\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+<qni-webgpu-circuit palette="[]" run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{重ね合わせ状態の生成\"],[\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"Rx(π_2)\"],[\"}\"],[\"Measure\",\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="3 量子ビットの重ね合わせ状態で、|0⟩〜|7⟩ の 8 つの測定確率をすべて足すといくつになる?"
+    answer="必ず 100%（1）になる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="複数量子ビットの重ね合わせで、ある円の振幅が 0.5 のとき、その状態が測定される確率は何%?"
+    answer="25%（0.5² = 0.25）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="各円の位相（針の向き）を変えた直後にすべての量子ビットを測定すると、測定確率は変わる?"
+    answer="変わらない（測定確率は円の大きさ＝振幅の絶対値の 2 乗だけで決まる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="2 ビット目と 3 ビット目に H ゲートをかけると、1 ビット目が 0 の偶数状態 {|0⟩, |2⟩, |4⟩, |6⟩} が 25% ずつの重ね合わせになる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
- .my-5 { margin-block:20px; } .flex { display:flex; } .flex-row { flex-direction:row; }
- .flex-col { flex-direction:column; } .justify-center { justify-content:center; } .space-x-2 { gap:8px; }
- .overflow-x-auto { overflow-x:auto; } .flex :global(qubit-circle) { flex:none; margin-right:0; }
- @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .circle-row {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .circle-row :global(qubit-circle) {
+    flex: none;
+    margin-right: 0;
+  }
 </style>
