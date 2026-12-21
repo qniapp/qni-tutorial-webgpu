@@ -5,75 +5,75 @@ import KetPairs from '../components/KetPairs.astro'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="CNOT ゲート" description="条件付き X ゲート" section="QPU 命令その 2" hasMath hasCircuit>
 
-
 <p>
-  CNOT ゲートは 2 量子ビットに作用する QPU 命令で、条件付きで X ゲートを適用します。 CNOT
-  ゲートは以下のように、条件となる量子ビットに置かれるコントロールゲートと、X ゲートの 2
-  つから構成されます。 コントロールゲートを置いたビットを コントロールビット、X
-  ゲートを置いたビットをターゲットビットと呼びます。 コントロールビットが 0
-  でないとき、ターゲットビットに置いた X ゲートが発動します。
+  <strong>CNOT ゲート</strong>は 2 量子ビットに作用し、片方のビットが 1 のときだけもう片方に X ゲートをかける条件付きゲートです。
+  コントロールビットが重ね合わせ状態を取れるため、量子ビット同士を結びつける重要な役割を担います。
 </p>
 
-<div class="my-5 md:mr-auto md:w-7/12">
-  <div class="flex flex-row justify-center">
-    <circuit-step class="no-rotation p-0">
-      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
-        <control-gate></control-gate>
-      </circuit-dropzone>
-      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
-        <x-gate></x-gate>
-      </circuit-dropzone>
-    </circuit-step>
-  </div>
+<h2>コントロールビットとターゲットビット</h2>
+
+<p>
+  CNOT ゲートは、条件となる<strong>コントロールビット</strong>に置くコントロールゲートと、反転対象の<strong>ターゲットビット</strong>に置く X ゲートの 2 つで構成されます。
+</p>
+
+<div class="gate-figure">
+  <circuit-step class="no-rotation p-0">
+    <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+      <control-gate></control-gate>
+    </circuit-dropzone>
+    <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+      <x-gate></x-gate>
+    </circuit-dropzone>
+  </circuit-step>
 </div>
 
 <p>
-  以下の回路は CNOT の基本的な動きを見るものです。 最初の CNOT はビット 1
-  をコントロールビット、ビット 2 をターゲットビットとして X ゲートを適用します。
-  コントロールビットは <Ket label="1" /> なので X ゲートが発動し、ターゲットビットが反転して <Ket label="0" />
-  から <Ket label="1" /> になっていることが分かります。 2 つめの CNOT では、コントロールビットは <Ket label="0" /> です。このため X ゲートは発動せず、ターゲットビットはそのままです。
+  下の回路で基本的な動きを確認しましょう。
+  前半の CNOT ではコントロールビット（1 ビット目）が <Ket label="1" /> なのでターゲット（2 ビット目）が <Ket label="0" /> から <Ket label="1" /> へ反転し、後半ではコントロールビットが <Ket label="0" /> なので変化しません。
 </p>
 
-<qni-webgpu-circuit palette={"[]"} circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"],[\"|0>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"],[\"|0>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>重ね合わせ状態への適用</h2>
 
 <p>
-  CNOT が量子ゲートたるゆえんは、コントロールビットが重ね合わせ状態を取れることです。
-  たとえば、次のようにコントロールビットを H ゲートで重ね合わせにした状態で CNOT
-  を適用することができます。この結果は <Ket label="0" /> と <Ket label="3" /> の等しい重ね合わせとなります。
+  CNOT が量子ゲートたるゆえんは、コントロールビットを重ね合わせ状態にできる点です。
+  1 ビット目へ H ゲートをかけてから CNOT を適用すると、<Ket label="0" />（<Ket label="00" />）と <Ket label="3" />（<Ket label="11" />）の等しい重ね合わせが得られます。
 </p>
 
 <qni-webgpu-circuit palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
 
 <p>
-  この動作を順を追って見ていきましょう。 ビット 1 に H ゲートを適用すると、演算ペアのルール<Sidenote id="operation-pair" numbered><a href={`${base}operator_pair/`}>演算ペア</a>を参照。</Sidenote>により <Ket label="0" /> <Ket label="1" /> のペアに H
-  ゲートが作用し、重ね合わせ状態ができます。
+  ステップごとに追ってみましょう。まず 1 ビット目へ H ゲートを適用すると、<a href={href('operator_pair')}>演算ペア</a>のルール<Sidenote id="operation-pair" numbered><a href={href('operator_pair')}>演算ペア</a>を参照。</Sidenote>により <Ket label="0" /> と <Ket label="1" /> のペアに作用します。
 </p>
 
-<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
-  <div class="flex flex-col items-center">
-    <div class="mb-4 flex flex-row space-x-2">
-      <qubit-circle data-amplitude="1" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
-
-    <div class="mb-4 flex flex-col items-center space-y-2">
-      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
-      <div>H ゲートを 1 ビット目に適用</div>
-      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
-    </div>
-
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="1" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>H ゲートを 1 ビット目に適用</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
   </div>
 </div>
 
 <p>
-  次にビット 1 をコントロールビット、ビット 2 をターゲットビットとする CNOT を適用します。
-  ターゲットはビット 2 なので、X ゲートの適用先は次の演算ペアとなります。
+  次に、1 ビット目をコントロール、2 ビット目をターゲットとする CNOT を適用します。
+  ターゲットが 2 ビット目なので候補となる演算ペアは次の 2 組です。
 </p>
 
 <figure>
@@ -81,75 +81,97 @@ const base = import.meta.env.BASE_URL
 </figure>
 
 <p>
-  ここで、コントロールビットであるビット 1 によって X ゲートを適用する演算ペアを選びます。
-  ビットで見るために <Ket label="0" />, <Ket label="1" />, <Ket label="2" />, <Ket label="3" /> をそれぞれ 2 進数で表すと <Ket label="00" />, <Ket label="01" />, <Ket label="10" />, <Ket label="11" /> となります。 このうちビット 1 が立っているのは
-  <Ket label="01" /> と <Ket label="11" /> (青色の円) だけなので、<Ket label="1" /> と <Ket label="3" /> のペアのみに X
-  ゲートを適用します。
+  このうちコントロールビット（1 ビット目＝2 進数の右端）が 1 なのは <Ket label="01" />（<Ket label="1" />）と <Ket label="11" />（<Ket label="3" />）の青色のペアだけなので、このペアだけ X ゲートで入れ替わります。
 </p>
 
-<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
-  <div class="flex flex-col items-center">
-    <div class="mb-4 flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
-
-    <div class="mb-4 flex flex-col items-center space-y-2">
-      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
-      <div>CNOT (コントロールビット 1, ターゲットビット 2) を適用</div>
-      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
-    </div>
-
-    <div class="flex flex-row space-x-2">
-      <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
-    </div>
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>CNOT（コントロール 1、ターゲット 2）を適用</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
   </div>
 </div>
 
-<p>以上より、確かに <Ket label="0" /> と <Ket label="3" /> の等しい重ね合わせが得られました。</p>
+<p>こうして、<Ket label="0" /> と <Ket label="3" /> の等しい重ね合わせが得られました。</p>
 
 <h2>CNOT の逆演算</h2>
 
 <p>
-  CNOT の逆演算は CNOT それ自身です。 以下のように CNOT を並べて見ると、2 つの X
-  ゲートは発動する条件 (コントロールビット) が同じであること、また X ゲートはそれ自体が X
-  ゲートの逆演算であることから、CNOT を並べると何もしないことが分かります。
+  CNOT を 2 回続けてかけると、同じ条件のもとで X ゲートが 2 回発動して打ち消し合うため、元の状態に戻ります。
+  つまり、<strong>CNOT の逆演算は CNOT 自身</strong>です。
 </p>
 
-<qni-webgpu-circuit palette={"[]"} circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
 
+<h2>クイズ</h2>
 
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="CNOT ゲートはどのような条件でターゲットビットを反転させる?"
+    answer="コントロールビットが 1 のときだけターゲットビットに X ゲートを適用する"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="状態 |00⟩ に対し、1 ビット目に H、続けて 1 ビット目コントロール・2 ビット目ターゲットの CNOT を適用するとどんな状態になる?"
+    answer="|0⟩（|00⟩）と |3⟩（|11⟩）の 50% ずつの重ね合わせになる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CNOT ゲートの逆演算はどのゲート?"
+    answer="CNOT ゲート自身（2 回連続で適用すると元に戻る）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="1 ビット目コントロール・2 ビット目ターゲットの CNOT は、2 量子ビットの状態ベクトルのうち {|1⟩ と |3⟩} のペアを入れ替える"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
-  .h-12 { height:48px; } .w-12 { width:48px; } .h-12 :global(svg) { width:100%; height:100%; }
-  .text-purple-500 { color:#A855F7; } .font-bold { font-weight:700; }
-  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
-  .h-8 :global(svg) { width:100%; height:100%; }
-  .relative.h-8 :global(x-gate.qpu-operation-sm), .relative :global(measurement-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
-  .items-center > :global(phase-gate) { font-size:32px; }
-  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
-  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
-  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#9CA3AF; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .items-center :global(quantum-circuit) { margin-block:20px; }
-  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .gate-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+  }
+  .transition-box {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .circle-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #575653;
+  }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+  .p-0 { padding: 0; }
 </style>

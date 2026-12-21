@@ -1,0 +1,144 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import KetPairs from '../../components/KetPairs.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="CNOT 门" description="条件 X 门" section="QPU 指令（二）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <strong>CNOT 门</strong>作用于两个量子比特，仅在其中一个比特为 1 时对另一个比特施加 X 门。
+  由于控制比特可以处于叠加态，CNOT 在把量子比特联系起来方面起着核心作用。
+</p>
+
+<h2>控制比特与目标比特</h2>
+
+<p>
+  CNOT 门由放在<strong>控制比特</strong>上的控制点与放在<strong>目标比特</strong>上的 X 门组成。
+</p>
+
+<div class="gate-figure">
+  <circuit-step class="no-rotation p-0">
+    <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+      <control-gate></control-gate>
+    </circuit-dropzone>
+    <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+      <x-gate></x-gate>
+    </circuit-dropzone>
+  </circuit-step>
+</div>
+
+<p>
+  下面电路中，前一个 CNOT 的控制比特为 <Ket label="1" />，目标比特从 <Ket label="0" /> 翻转为 <Ket label="1" />；后一个控制比特为 <Ket label="0" />，目标比特保持不变。
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"],[\"|0>\",\"|0>\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>对叠加态施加 CNOT</h2>
+
+<p>
+  CNOT 真正体现量子特性之处在于控制比特可以处于叠加态。
+  先对第 1 比特施加 H 门再施加 CNOT，会得到 <Ket label="0" />（<Ket label="00" />）与 <Ket label="3" />（<Ket label="11" />）的等概率叠加态。
+</p>
+
+<qni-webgpu-circuit palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  首先对第 1 比特施加 H 门，按<a href={href('operator_pair', 'zh-cn')}>运算对</a>规则<Sidenote id="operation-pair" numbered>参阅《<a href={href('operator_pair', 'zh-cn')}>运算对</a>》。</Sidenote>作用于 <Ket label="0" /> 与 <Ket label="1" />。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="1" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>对第 1 比特施加 H 门</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  接着以第 1 比特为控制、第 2 比特为目标施加 CNOT，候选运算对如下：
+</p>
+
+<figure>
+  <KetPairs bit={2} qubits={2} locale="zh-cn" />
+</figure>
+
+<p>
+  其中仅蓝色配对 <Ket label="01" />（<Ket label="1" />）与 <Ket label="11" />（<Ket label="3" />）的第 1 比特为 1，因此只有这对圆发生互换。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>施加 CNOT（控制 1、目标 2）</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="1" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0" data-ket="2" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.7071067811865476" data-ket="3" data-qubit-count="2" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>CNOT 的逆运算</h2>
+
+<p>
+  连续施加两次相同的 CNOT 会在同一条件下翻转两次并相互抵消，因此 <strong>CNOT 的逆运算是它自身</strong>。
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|1>\",\"|0>\"],[\"•\",\"X\"],[\"•\",\"X\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="CNOT 门在什么条件下翻转目标比特？"
+    answer="仅当控制比特为 1 时对目标比特施加 X 门。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 |00⟩ 先在第 1 比特施加 H 门，再施加控制 1、目标 2 的 CNOT，会得到什么状态？"
+    answer="|0⟩（|00⟩）与 |3⟩（|11⟩）各占 50% 的等概率叠加态。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CNOT 门的逆运算是哪个门？"
+    answer="CNOT 门自身（连续施加两次相互抵消）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="控制比特为 1、目标比特为 2 的 CNOT 门会互换 2 量子比特状态向量中的 {|1⟩ 与 |3⟩}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .gate-figure { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; justify-content: center; }
+  .transition-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #575653; }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+  .p-0 { padding: 0; }
+</style>

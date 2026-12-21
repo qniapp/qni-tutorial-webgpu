@@ -1,0 +1,215 @@
+---
+import KetPairs from '../../components/KetPairs.astro'
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="CPHASE 门" description="条件 PHASE 门" section="QPU 指令（二）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  与控制点组合在一起的 PHASE 门称为 <strong>CPHASE 门</strong>。
+  和 CNOT 门一样，它会按条件对量子态施加相位旋转。
+</p>
+
+<h2>对称性与两种等价写法</h2>
+
+<p>
+  CPHASE 门具有完全的<strong>对称性</strong>：无论互换控制与目标导线，还是直接连接两个相同角度的 PHASE 门，效果都完全一致（Qni 同时支持两种写法）。
+</p>
+
+<div class="eq-box">
+  <div class="eq-row">
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+  </div>
+</div>
+
+<h2>CPHASE 门的作用</h2>
+
+<p>
+  下面观察控制在第 1 比特、目标在第 3 比特的 CPHASE(π/4) 对 3 量子比特等概率叠加态的作用。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{叠加态\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  作为对比，先回顾无控制时仅对第 3 比特施加 PHASE(π/4) 会旋转后半 4 个圆（<Ket label="4" />, <Ket label="5" />, <Ket label="6" />, <Ket label="7" />）。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{叠加态\"],[\"H\",\"H\",\"H\"],[\"}\"],[1,1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<figure>
+  <KetPairs bit={3} swap gate="PHASE" locale="zh-cn" />
+</figure>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>对第 3 比特施加 PHASE(π/4)</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  在第 1 比特加上控制后，只有第 1 与第 3 比特均为 1 的 <Ket label="5" />（<code>101</code>）和 <Ket label="7" />（<code>111</code>）两个圆旋转。
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>CPHASE(π/4)（控制 1、目标 3）</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>动手实验</h2>
+
+<p>
+  搭出带两个控制点的 CCPHASE，确认只有 <Ket label="7" /> 旋转，再改写成 3 个相连的 PHASE(π/4) 验证效果相同。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/4)\",\"•\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{叠加态\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<h2>CZ 门</h2>
+
+<p>
+  角度为 π 的 <code>CPHASE(π)</code> 称为 <strong>CZ 门</strong>，可以用 Z 门或直接用两个相连的控制点表示。
+</p>
+
+<div class="eq-box">
+  <div class="eq-row">
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <z-gate></z-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+    </circuit-step>
+  </div>
+</div>
+
+<h2>动手实验</h2>
+
+<p>
+  分别用“控制+PHASE(π)”“控制+Z”“两个控制点”三种方式搭建 CZ 门，确认效果一致。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π)\",\"Z\",\"•\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{叠加态\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π)\"]]}"}></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="把 CPHASE 门的控制比特和目标比特上下互换后，效果会改变吗？"
+    answer="不会改变（CPHASE 仅对两比特同为 1 的态施加相位，因此完全对称）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 3 量子比特等概率叠加态上，对第 1、3 比特施加 CPHASE(π/4) 会旋转哪几个圆？"
+    answer="|5⟩（101）与 |7⟩（111），即第 1、3 比特均为 1 的状态。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CPHASE(π) 的别称是什么？在 Qni 中只用控制点怎么写？"
+    answer="称为 CZ 门，可以直接用同一列两个相连的控制点（•）表示。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="CPHASE 门每增加一个控制比特，发生相位旋转的圆数量就会变为原来的{一半}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .eq-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; overflow-x: auto; padding-block: 16px; }
+  .eq-row { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; min-width: max-content; margin-inline: auto; }
+  .transition-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-row { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #575653; }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+  .p-0 { padding: 0; }
+</style>

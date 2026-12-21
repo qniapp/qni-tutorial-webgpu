@@ -1,0 +1,215 @@
+---
+import KetPairs from '../../components/KetPairs.astro'
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="CPHASE Gate" description="Conditional PHASE gate" section="QPU Operations 2" locale="en" hasMath hasCircuit>
+
+<p>
+  A PHASE gate combined with a control dot is called a <strong>CPHASE gate</strong>.
+  Just like CNOT, it applies a PHASE rotation conditionally.
+</p>
+
+<h2>Symmetry and Equivalent Notations</h2>
+
+<p>
+  CPHASE is completely <strong>symmetric</strong>: swapping the control and target wires, or connecting two PHASE gates of the same angle, produces the exact same gate (Qni supports both notations).
+</p>
+
+<div class="eq-box">
+  <div class="eq-row">
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π/4"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+  </div>
+</div>
+
+<h2>How CPHASE Acts</h2>
+
+<p>
+  Let's see how CPHASE(π/4) with control on bit 1 and target on bit 3 acts on a 3-qubit equal superposition.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  For comparison, a plain PHASE(π/4) on bit 3 rotates the right half of its 4 operation pairs (<Ket label="4" />, <Ket label="5" />, <Ket label="6" />, <Ket label="7" />).
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\"],[\"}\"],[1,1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<figure>
+  <KetPairs bit={3} swap gate="PHASE" locale="en" />
+</figure>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>Apply PHASE(π/4) to bit 3</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<p>
+  Adding a control on bit 1 halves the rotated circles to just <Ket label="5" /> (<code>101</code>) and <Ket label="7" /> (<code>111</code>), where both bit 1 and bit 3 are 1.
+</p>
+
+<div class="transition-box">
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+  <div class="op-step">
+    <span class="diagram-arrow" set:html={dividerSvg}></span>
+    <span>CPHASE(π/4) (control 1, target 3)</span>
+    <span class="diagram-arrow" set:html={downSvg}></span>
+  </div>
+  <div class="circle-row">
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="0" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="1" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="2" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="3" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="4" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="5" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.3535533905932738" data-ket="6" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    <qubit-circle data-amplitude="0.25 + 0.25i" data-ket="7" data-qubit-count="3" data-size="lg" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+  </div>
+</div>
+
+<h2>Hands-on</h2>
+
+<p>
+  Build a two-control CCPHASE so only <Ket label="7" /> rotates, then rewrite it as three connected PHASE(π/4) gates to verify they behave identically.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π/4)\",\"•\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π/4)\"]]}"}></qni-webgpu-circuit>
+
+<h2>CZ Gate</h2>
+
+<p>
+  When the angle is π, <code>CPHASE(π)</code> is called the <strong>CZ gate</strong> and can be written with Z or simply two connected control dots.
+</p>
+
+<div class="eq-box">
+  <div class="eq-row">
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <phase-gate data-angle="π"></phase-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <z-gate></z-gate>
+      </circuit-dropzone>
+    </circuit-step>
+    <span>=</span>
+    <circuit-step class="no-rotation p-0">
+      <circuit-dropzone data-connect-bottom data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+      <circuit-dropzone data-connect-top data-input-wire-quantum data-output-wire-quantum>
+        <control-gate></control-gate>
+      </circuit-dropzone>
+    </circuit-step>
+  </div>
+</div>
+
+<h2>Hands-on</h2>
+
+<p>
+  Build a CZ gate in all three ways—control + PHASE(π), control + Z, and two control dots—and confirm they give the same result.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"P(π)\",\"Z\",\"•\"]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\"],[\"}\"],[\"•\",1,\"P(π)\"]]}"}></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What happens if you swap the control and target wires of a CPHASE gate?"
+    answer="Nothing changes—CPHASE is symmetric because it rotates only states where both bits are 1."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="On an equal 3-qubit superposition, which circles rotate under CPHASE(π/4) on bits 1 and 3?"
+    answer="|5⟩ (101) and |7⟩ (111), where both bit 1 and bit 3 are 1."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is CPHASE(π) called, and how can it be written using only control dots?"
+    answer="The CZ gate, written as two connected control dots (•) in the same column."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Each extra control bit added to CPHASE cuts the number of rotated circles in {half}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .eq-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; overflow-x: auto; padding-block: 16px; }
+  .eq-row { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; min-width: max-content; margin-inline: auto; }
+  .transition-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-row { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .circle-row :global(qubit-circle) { flex: none; margin-right: 0; }
+  .op-step { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: #575653; }
+  .diagram-arrow { display: inline-flex; width: 22px; height: 22px; color: #878580; }
+  .diagram-arrow :global(svg) { width: 100%; height: 100%; fill: currentColor; }
+  .p-0 { padding: 0; }
+</style>

@@ -1,0 +1,63 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="SWAP Puzzle" description="How can you build SWAP from CNOTs?" section="QPU Operations 2" locale="en" hasMath hasCircuit>
+
+<p>
+  Now that we know both <a href={href('swap_gate', 'en')}>SWAP</a> and <a href={href('cnot_gate', 'en')}>CNOT</a>, let's solve a hands-on circuit puzzle.
+  Your goal is to build an exact SWAP gate using only CNOT gates.
+</p>
+
+<h2>The Broken SWAP Key</h2>
+
+<p>
+  Way past bedtime, Alice is in her garage tuning a quantum Fourier transform circuit for tomorrow's school quantum club demo.
+  Bob pings her in chat—and as she reaches to reply, she spills milk across her custom quantum keyboard.
+  The SWAP key stops working, though the CNOT key still works fine.
+</p>
+
+<p>"Oh no, the SWAP key is dead! Wait… I can still build it out of CNOTs!"</p>
+
+<h2>Challenge: Build SWAP from CNOTs</h2>
+
+<p>
+  Combine CNOT gates to reproduce the SWAP gate, and verify with <code>Measure</code> that it swaps not only <code>|0⟩, |1⟩</code> but also <code>|1⟩, |0⟩</code> and <code>|1⟩, |1⟩</code>.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\", \"•\", \"Measure\"]"} circuit={"{\"cols\":[[\"|0>\",\"|1>\"]]}"}></qni-webgpu-circuit>
+
+<details class="hint-box">
+  <summary>Show hint / solution</summary>
+  <p>
+    Place <strong>three alternating CNOTs</strong> in a row: <code>[•, X] → [X, •] → [•, X]</code> (or the flipped order <code>[X, •] → [•, X] → [X, •]</code>).
+  </p>
+</details>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the minimum number of CNOT gates needed to build a SWAP gate?"
+    answer="3 CNOT gates."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How are the control and target bits arranged when building SWAP from 3 CNOTs?"
+    answer="They alternate direction: [•, X] → [X, •] → [•, X] (or [X, •] → [•, X] → [X, •])."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Is checking only the input |0⟩, |1⟩ enough to prove a circuit implements SWAP?"
+    answer="No—it must behave correctly on all four basis states (|00⟩, |01⟩, |10⟩, |11⟩) and superpositions."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="A SWAP gate can be completely replaced by {three alternating CNOT gates}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .hint-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 16px 0 24px; padding: 12px 14px; background: #F2F0E5; border: 1px solid #DAD8CE; border-radius: 8px; font-size: 14px; }
+  .hint-box summary { cursor: pointer; font-weight: 600; color: #205EA6; }
+  .hint-box p { margin: 10px 0 0; }
+</style>

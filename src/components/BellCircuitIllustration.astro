@@ -1,5 +1,11 @@
 ---
-const stages = ['初期化', 'H を適用', 'CNOT を適用']
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props
+const stages =
+  locale === 'en' ? ['Initialize', 'Apply H', 'Apply CNOT'] :
+  locale === 'zh-cn' ? ['初始化', '施加 H', '施加 CNOT'] :
+  ['初期化', 'H を適用', 'CNOT を適用']
 ---
 <div class="bell-illustration" data-original-image>
   <div class="columns">
@@ -35,8 +41,8 @@ const stages = ['初期化', 'H を適用', 'CNOT を適用']
   .bell-illustration { width:100%; max-width:180px; padding-block:4px; }
   .columns { display:flex; justify-content:center; gap:4px; }
   button { padding:2px; border:1px solid transparent; background:transparent; color:inherit; border-radius:4px; cursor:pointer; }
-  button[aria-pressed='true'] { border-color:#0EA5E9; }
-  button:focus-visible { outline:2px solid #0EA5E9; outline-offset:1px; }
+  button[aria-pressed='true'] { border-color:#205EA6; }
+  button:focus-visible { outline:2px solid #205EA6; outline-offset:1px; }
   .columns :global(circuit-step) { flex-direction:column; gap:0; padding:0; }
   .columns :global(circuit-dropzone) { width:32px; height:48px; }
   .columns :global(circuit-dropzone > :not(.circuit-wires)) { left:0; top:8px; font-size:32px; }

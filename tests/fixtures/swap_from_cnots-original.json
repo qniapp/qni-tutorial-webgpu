@@ -4,8 +4,24 @@
   "description": "CNOT から SWAP を作るには?",
   "sidenotes": [],
   "images": [],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "orbitPrompts": 4,
+  "orbit": [
+    {
+      "question": "SWAP ゲートを CNOT ゲートだけで構成するには、最小で何個の CNOT が必要?",
+      "answer": "3 個"
+    },
+    {
+      "question": "3 個の CNOT で SWAP ゲートを作るとき、コントロールビットとターゲットビットはどう並べる?",
+      "answer": "上下の向きを交互に入れ替えて並べる（[•, X] → [X, •] → [•, X] または [X, •] → [•, X] → [X, •]）"
+    },
+    {
+      "question": "入力が |0⟩, |1⟩ のときだけ確認すれば SWAP ゲートが完成したと言い切れる?",
+      "answer": "言い切れない（|00⟩, |01⟩, |10⟩, |11⟩ の全 4 パターン、または重ね合わせ状態でも正しく入れ替わる必要がある）"
+    },
+    {
+      "cloze": "SWAP ゲートは向きを交互にした {3 個の CNOT ゲート} で完全に置き換えられる"
+    }
+  ],
   "circuits": [
     {
       "cols": [

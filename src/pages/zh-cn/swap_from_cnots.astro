@@ -1,0 +1,62 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="SWAP 谜题" description="如何只用 CNOT 搭出 SWAP？" section="QPU 指令（二）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  学完 <a href={href('swap_gate', 'zh-cn')}>SWAP 门</a>与 <a href={href('cnot_gate', 'zh-cn')}>CNOT 门</a>后，来挑战一道动手谜题吧。
+  本节的目标是仅用 CNOT 门组合出与 SWAP 门完全等价的电路。
+</p>
+
+<h2>坏掉的 SWAP 键</h2>
+
+<p>
+  深夜，爱丽丝还在车库里调试量子傅里叶变换电路，准备明天小学量子计算机社团的展示。
+  鲍勃发来消息聊天，爱丽丝伸手回复时不小心把牛奶打翻在自制的量子键盘上——SWAP 键失灵了，好在 CNOT 键还能正常使用。
+</p>
+
+<p>“糟了，SWAP 键按不动了！不过只要有 CNOT，应该能自己搭出来……”</p>
+
+<h2>题目：如何用 CNOT 搭出 SWAP？</h2>
+
+<p>
+  请组合若干个 CNOT 门实现 SWAP 门的效果，并用 <code>Measure</code> 验证输入为 <code>|0⟩, |1⟩</code>、<code>|1⟩, |0⟩</code>、<code>|1⟩, |1⟩</code> 时都能正确互换。
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\", \"•\", \"Measure\"]"} circuit={"{\"cols\":[[\"|0>\",\"|1>\"]]}"}></qni-webgpu-circuit>
+
+<details class="hint-box">
+  <summary>查看提示与答案</summary>
+  <p>
+    上下方向交替放置 <strong>3 个 CNOT 门</strong>即可实现 SWAP（<code>[•, X] → [X, •] → [•, X]</code>，或反过来的 <code>[X, •] → [•, X] → [X, •]</code>）。
+  </p>
+</details>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="仅用 CNOT 门构造一个 SWAP 门，最少需要几个 CNOT 门？"
+    answer="3 个。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="用 3 个 CNOT 门构造 SWAP 时，控制比特与目标比特的方向应如何排列？"
+    answer="上下方向交替排列（[•, X] → [X, •] → [•, X] 或 [X, •] → [•, X] → [X, •]）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="只验证输入 |0⟩, |1⟩ 能否说明电路一定等价于 SWAP 门？"
+    answer="不能，必须对全部四种基态（|00⟩, |01⟩, |10⟩, |11⟩）及叠加态都正确互换。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="SWAP 门可以完全等价地替换为方向交替的 {3 个 CNOT 门}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>
+<style>
+  .hint-box { box-sizing: border-box; width: 100%; max-width: var(--prose-width, 560px); margin: 16px 0 24px; padding: 12px 14px; background: #F2F0E5; border: 1px solid #DAD8CE; border-radius: 8px; font-size: 14px; }
+  .hint-box summary { cursor: pointer; font-weight: 600; color: #205EA6; }
+  .hint-box p { margin: 10px 0 0; }
+</style>

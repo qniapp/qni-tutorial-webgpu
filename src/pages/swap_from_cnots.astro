@@ -1,13 +1,15 @@
 ---
-import dividerSvg from '../assets/diagram-divider.svg?raw'
-import downSvg from '../assets/diagram-down.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-import Sidenote from '../components/Sidenote.astro'
-import Ket from '../components/Ket.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="SWAP パズル" description="CNOT から SWAP を作るには?" section="QPU 命令その 2" hasMath hasCircuit>
 
+<p>
+  <a href={href('swap_gate')}>SWAP ゲート</a>と <a href={href('cnot_gate')}>CNOT ゲート</a>を学んだところで、手を動かすパズルに挑戦しましょう。
+  ここでは CNOT ゲートだけを組み合わせて、SWAP ゲートとまったく同じ働きをする回路を作ります。
+</p>
+
+<h2>壊れた SWAP キー</h2>
 
 <p>
   いつもならとっくに寝ているはずの時間ですが、アリスは自宅ガレージで量子フーリエ変換回路の調整にいそしんでいます。
@@ -17,58 +19,66 @@ const base = import.meta.env.BASE_URL
 <p>「そっちはどんな調子?」</p>
 
 <p>
-  同じクラブのボブから、チャットが飛び込みました。
-  返信しようとした瞬間、アリスは飲んでいた牛乳をカスタムキーボードの上にこぼしてしまいました。
-  これは自作量子コンピュータを操作するための特製キーボードで、 量子ゲートを入力するための CNOT や
-  SWAP といった特別なキーが並んでいます。
+  同じクラブのボブからチャットが飛び込み、返信しようとした瞬間、アリスは牛乳を特製キーボードへこぼしてしまいました。
+  量子ゲートを入力するキーのうち SWAP キーが動かなくなってしまいましたが、幸い CNOT キーはまだ生きています。
 </p>
 
-<p>「あっ、SWAP キーが動かなくなっちゃった!」</p>
-
-<p>SWAP キーが動かなければ、明日のデモはできません。 幸いなことに、CNOT キーはまだ生きています。</p>
+<p>「あっ、SWAP キーが動かなくなっちゃった! でも CNOT があれば作れるはず…」</p>
 
 <h2>問題: CNOT から SWAP を作るには?</h2>
 
 <p>
-  CNOT を何度か組合わせて SWAP と同じ働きをする量子回路を作ってください。 完成したら MEASUREMENT
-  命令を使って、確かにビットが入れ替わっていることを確認してください。
+  CNOT を何度か組み合わせて SWAP と同じ働きをする量子回路を作りましょう。
+  完成したら <code>Measure</code> を使って、入力が <code>|0⟩, |1⟩</code> のときだけでなく <code>|1⟩, |0⟩</code> や <code>|1⟩, |1⟩</code> でも正しく入れ替わるか確かめてみてください。
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[\"X\", \"•\", \"Measure\"]"} circuit={"{\"cols\":[[\"|0>\",\"|1>\"]]}"}></qni-webgpu-circuit>
 
+<details class="hint-box">
+  <summary>ヒント・答えを見る</summary>
+  <p>
+    上下の向きを交互に変えながら <strong>CNOT を 3 回</strong>並べると SWAP と同じ働きになります（<code>[•, X] → [X, •] → [•, X]</code>、または逆の <code>[X, •] → [•, X] → [X, •]</code>）。
+  </p>
+</details>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="SWAP ゲートを CNOT ゲートだけで構成するには、最小で何個の CNOT が必要?"
+    answer="3 個"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="3 個の CNOT で SWAP ゲートを作るとき、コントロールビットとターゲットビットはどう並べる?"
+    answer="上下の向きを交互に入れ替えて並べる（[•, X] → [X, •] → [•, X] または [X, •] → [•, X] → [X, •]）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="入力が |0⟩, |1⟩ のときだけ確認すれば SWAP ゲートが完成したと言い切れる?"
+    answer="言い切れない（|00⟩, |01⟩, |10⟩, |11⟩ の全 4 パターン、または重ね合わせ状態でも正しく入れ替わる必要がある）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="SWAP ゲートは向きを交互にした {3 個の CNOT ゲート} で完全に置き換えられる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 </TutorialLayout>
 <style>
-  .my-5, .mt-5 { margin-top:20px; } .my-5 { margin-bottom:20px; } .mb-8 { margin-bottom:32px; }
-  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
-  .items-center { align-items:center; } .justify-center { justify-content:center; } .justify-start { justify-content:flex-start; }
-  .space-x-1 { gap:4px; } .space-x-2 { gap:8px; } .space-x-4 { gap:16px; }
-  .relative { position:relative; } .absolute { position:absolute; } .inset-0 { inset:0; } .m-auto { margin:auto; }
-  .h-12 { height:48px; } .w-12 { width:48px; } .h-12 :global(svg) { width:100%; height:100%; }
-  .text-purple-500 { color:#A855F7; } .font-bold { font-weight:700; }
-  .h-8 { height:32px; } .w-16 { width:64px; } .text-zinc-300 { color:#DAD8CE; }
-  .h-8 :global(svg) { width:100%; height:100%; }
-  .relative.h-8 :global(x-gate.qpu-operation-sm), .relative :global(measurement-gate.qpu-operation-sm) { font-size:24px; width:24px; height:24px; }
-  .items-center > :global(phase-gate) { font-size:32px; }
-  .mb-4 { margin-bottom:16px; } .space-y-4 { row-gap:16px; } .items-end { align-items:flex-end; }
-  .text-2xl { font-size:24px; line-height:32px; } .mx-auto { margin-inline:auto; } .p-0 { padding:0; }
-  .p-4 { padding:16px; } .border-l-4 { border-left:4px solid #60A5FA; } .bg-blue-50 { background:#EFF6FF; }
-  .mt-4 { margin-top:16px; } .mb-2 { margin-bottom:8px; }
-  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
-  .size-6 { width:24px; height:24px; } .size-4 { width:16px; height:16px; }
-  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
-  .whitespace-nowrap { white-space:nowrap; }
-  .rounded { border-radius:4px; } .bg-emerald-500 { background:#3AA99F; color:#FFFCF0; padding:8px; }
-  .text-sm { font-size:14px; line-height:20px; } .text-xs { font-size:12px; line-height:16px; }
-  .items-center :global(quantum-circuit) { margin-block:20px; }
-  :global(main quantum-circuit h-gate), :global(main .items-center > write-gate) { font-size:32px; margin:0; }
-  .flex :global(qubit-circle) { margin-right:0; flex:none; }
-  :global(main qubit-circle.magnitude-lime [data-part='disc']) { fill:#84CC16; }
-  .overflow-auto, .overflow-x-auto { overflow:auto; }
-  .list-decimal { list-style-type:decimal; }
-  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
-  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
-  td { padding:8px; border-bottom:1px solid #DAD8CE; }
-  th:first-child,td:first-child { padding-left:0; } td.align-middle { vertical-align:middle; }
-  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+  .hint-box {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 16px 0 24px;
+    padding: 12px 14px;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .hint-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #205EA6;
+  }
+  .hint-box p { margin: 10px 0 0; }
 </style>
