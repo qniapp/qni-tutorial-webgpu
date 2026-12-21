@@ -6,6 +6,13 @@ import { href } from '../../data/navigation'
 <TutorialLayout title="Quantum Key Distribution" description="A protocol for sharing secret encryption keys securely" section="Quantum Cryptography" locale="en">
 
 <p>
+  Up through the <a href={href('unitary_observable', 'en')}>previous chapter</a>, we learned how to manipulate a single qubit and switch measurement bases.
+  In this section, we introduce <strong>Quantum Key Distribution (QKD)</strong> and compare how it shares secret encryption keys with conventional public-key methods.
+</p>
+
+<h2>The Key-Sharing Problem</h2>
+
+<p>
   Online shopping, banking, and messaging apps all rely on secure communication.
   To keep messages private from third parties, the sender and receiver share a secret bit string (an <strong>encryption key</strong>) and use it to encrypt their data.
   Even if an eavesdropper intercepts the ciphertext, they cannot read the original message without the secret key<Sidenote id="otp" numbered>With a <em>one-time pad</em>—a truly random key at least as long as the message, used only once—it is mathematically proven that the ciphertext reveals zero information (information-theoretic security). In practice, shared keys are also commonly used with symmetric ciphers such as AES, which provide computational security.</Sidenote>.
@@ -87,11 +94,15 @@ import { href } from '../../data/navigation'
     answer="The BB84 protocol"
   ></orbit-prompt>
 </orbit-reviewarea>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
   .italic { font-style: italic; }
   .compare-grid {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;

@@ -12,6 +12,13 @@ const base = import.meta.env.BASE_URL
 <TutorialLayout title="BB84 协议" description="利用量子力学检测加密密钥是否遭到窃听" section="量子密码通信" locale="zh-cn" hasMath>
 
 <p>
+  <a href={href('quantum_key_distribution', 'zh-cn')}>上一节</a>我们了解了量子密钥分发（QKD）如何在检测窃听的同时共享秘密密钥。
+  本节详细走一遍经典的 <strong>BB84 协议</strong>，看清 Z 基与 X 基的切换为何会让窃听留下约 25% 的误码痕迹。
+</p>
+
+<h2>登场人物：爱丽丝、鲍勃与伊芙</h2>
+
+<p>
   除了在<a href={href('gate_combination', 'zh-cn')}>组合门</a>中登场过的鲍勃和伊芙之外，再介绍他们的同校同学<strong>爱丽丝</strong><Sidenote id="alice-bob" numbered>密码学文献中常以爱丽丝（Alice，发送方）、鲍勃（Bob，接收方）和伊芙（Eve，窃听者）为例，更多角色时按字母顺序称为查理（Charlie）、戴夫（Dave）等。</Sidenote>。
   爱丽丝打算把自己在车库里做的量子无人机固件发给鲍勃。
   坏心眼的天才黑客伊芙手里有最新款量子计算机 QStation 7，正企图窃听通信并篡改固件，好劫持这架无人机。
@@ -293,10 +300,14 @@ const base = import.meta.env.BASE_URL
     answer="如果抽检位置固定，伊芙只窃听后半段就能逃过检测"
   ></orbit-prompt>
 </orbit-reviewarea>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
   .story-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     margin: 22px 0;
   }
   .story-figure img {
@@ -307,6 +318,9 @@ const base = import.meta.env.BASE_URL
     border: 1px solid #DAD8CE;
   }
   .timeline {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     display: grid;
     gap: 10px;
     margin: 20px 0;
@@ -338,15 +352,24 @@ const base = import.meta.env.BASE_URL
   .tl-steps li { margin: 4px 0; }
 
   .encode-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 20px 0;
+    padding: 16px 14px;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    background: #FFFCF0;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    overflow-x: auto;
   }
   .encode-group {
     display: grid;
-    grid-template-columns: 100px minmax(0, 1fr);
+    grid-template-columns: 92px minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
   .encode-label {
     font-size: 13.5px;
@@ -358,6 +381,31 @@ const base = import.meta.env.BASE_URL
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  .qc-transition {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .qc-operation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 32px;
+    flex: none;
+    color: #DAD8CE;
+  }
+  .qc-operation > :global(svg) {
+    position: absolute;
+    width: 100%;
+    height: 13px;
+  }
+  .qc-operation :global(h-gate) {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
   }
   .encode-sep {
     border: 0;
@@ -388,6 +436,9 @@ const base = import.meta.env.BASE_URL
     white-space: nowrap;
   }
   .qber-table-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
     margin: 20px 0;
     overflow-x: auto;
   }
