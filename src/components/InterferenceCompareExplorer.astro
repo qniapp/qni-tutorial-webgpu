@@ -1,0 +1,273 @@
+---
+import { interferenceCompareStrings } from '../i18n/explorers'
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+const s = interferenceCompareStrings[locale]
+---
+
+<interference-compare-explorer data-strings={JSON.stringify(s)} data-original-image>
+  <div class="seg-row" role="group" aria-label={s.modeAria}>
+    <button type="button" data-mode="coin" aria-pressed="false">{s.coinBtn}</button>
+    <button type="button" data-mode="h" aria-pressed="true">{s.hBtn}</button>
+  </div>
+
+  <div class="card">
+    <svg viewBox="0 0 520 228" role="img" aria-label={s.svgAria}>
+      <!-- Column headers -->
+      <text x="54" y="20" text-anchor="middle" class="col-label">{s.startLabel}</text>
+      <text x="210" y="20" text-anchor="middle" class="col-label" data-step1-label>{s.step1H}</text>
+      <text x="412" y="20" text-anchor="middle" class="col-label" data-step2-label>{s.step2H}</text>
+
+      <!-- Step 1 edges -->
+      <line x1="80" y1="114" x2="178" y2="66" class="edge" />
+      <line x1="80" y1="114" x2="178" y2="162" class="edge" />
+      <text x="122" y="79" text-anchor="middle" class="edge-label" data-e1-top>+1/√2</text>
+      <text x="122" y="156" text-anchor="middle" class="edge-label" data-e1-bot>+1/√2</text>
+
+      <!-- Step 2 edges (4 paths) -->
+      <line x1="236" y1="66" x2="334" y2="66" class="edge edge-pos" data-e2-00 />
+      <line x1="236" y1="162" x2="334" y2="76" class="edge edge-pos" data-e2-10 />
+      <line x1="236" y1="66" x2="334" y2="152" class="edge edge-pos" data-e2-01 />
+      <line x1="236" y1="162" x2="334" y2="162" class="edge edge-neg" data-e2-11 />
+
+      <text x="285" y="57" text-anchor="middle" class="edge-label edge-pos-text" data-l2-00>+½</text>
+      <text x="267" y="96" text-anchor="middle" class="edge-label edge-pos-text edge-halo" data-l2-10>+½</text>
+      <text x="267" y="142" text-anchor="middle" class="edge-label edge-pos-text edge-halo" data-l2-01>+½</text>
+      <text x="285" y="180" text-anchor="middle" class="edge-label edge-neg-text" data-l2-11>−½</text>
+
+      <!-- Start node -->
+      <circle cx="54" cy="114" r="24" class="node" />
+      <text x="54" y="119" text-anchor="middle" class="node-text" data-node-start>|0⟩</text>
+
+      <!-- Middle nodes -->
+      <circle cx="204" cy="66" r="24" class="node" />
+      <text x="204" y="71" text-anchor="middle" class="node-text" data-node-m0>|0⟩</text>
+      <circle cx="204" cy="162" r="24" class="node" />
+      <text x="204" y="167" text-anchor="middle" class="node-text" data-node-m1>|1⟩</text>
+
+      <!-- Outcome cards -->
+      <rect x="340" y="34" width="172" height="64" rx="8" class="out-box out-top" data-out-top />
+      <text x="352" y="56" class="out-ket" data-out-ket0>|0⟩</text>
+      <text x="500" y="56" text-anchor="end" class="out-badge out-badge-pos" data-badge0>{s.reinforce}</text>
+      <text x="352" y="80" class="out-sum" data-sum0>{s.hZeroSum}</text>
+
+      <rect x="340" y="130" width="172" height="64" rx="8" class="out-box out-bot" data-out-bot />
+      <text x="352" y="152" class="out-ket" data-out-ket1>|1⟩</text>
+      <text x="500" y="152" text-anchor="end" class="out-badge out-badge-neg" data-badge1>{s.cancel}</text>
+      <text x="352" y="176" class="out-sum" data-sum1>{s.hOneSum}</text>
+    </svg>
+    <p class="caption" data-caption>{s.hCaption}</p>
+  </div>
+</interference-compare-explorer>
+
+<script>
+  class InterferenceCompareExplorer extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return
+      this.dataset.ready = '1'
+      const s = JSON.parse(this.dataset.strings || '{}')
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-mode]')]
+
+      const setText = (sel: string, val: string) => {
+        const el = this.querySelector(sel)
+        if (el) el.textContent = val
+      }
+
+      const render = (mode: 'coin' | 'h') => {
+        const isH = mode === 'h'
+        this.dataset.active = mode
+        for (const btn of buttons) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
+        }
+        setText('[data-step1-label]', isH ? s.step1H : s.step1Coin)
+        setText('[data-step2-label]', isH ? s.step2H : s.step2Coin)
+        setText('[data-node-start]', isH ? '|0⟩' : '0')
+        setText('[data-node-m0]', isH ? '|0⟩' : '0')
+        setText('[data-node-m1]', isH ? '|1⟩' : '1')
+        setText('[data-out-ket0]', isH ? '|0⟩' : '0')
+        setText('[data-out-ket1]', isH ? '|1⟩' : '1')
+        setText('[data-e1-top]', isH ? '+1/√2' : '50%')
+        setText('[data-e1-bot]', isH ? '+1/√2' : '50%')
+        setText('[data-l2-00]', isH ? '+½' : '25%')
+        setText('[data-l2-10]', isH ? '+½' : '25%')
+        setText('[data-l2-01]', isH ? '+½' : '25%')
+        setText('[data-l2-11]', isH ? '−½' : '25%')
+        setText('[data-sum0]', isH ? s.hZeroSum : s.coinZeroSum)
+        setText('[data-sum1]', isH ? s.hOneSum : s.coinOneSum)
+        setText('[data-badge0]', isH ? s.reinforce : '')
+        setText('[data-badge1]', isH ? s.cancel : '')
+        setText('[data-caption]', isH ? s.hCaption : s.coinCaption)
+      }
+
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          render(btn.dataset.mode === 'coin' ? 'coin' : 'h')
+        })
+      }
+      render('h')
+    }
+  }
+
+  if (!customElements.get('interference-compare-explorer')) {
+    customElements.define('interference-compare-explorer', InterferenceCompareExplorer)
+  }
+</script>
+
+<style>
+  interference-compare-explorer {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+  }
+
+  .seg-row {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 9px;
+    background: #F2F0E5;
+    border: 1px solid #DAD8CE;
+    margin-bottom: 10px;
+  }
+
+  .seg-row button {
+    border: none;
+    background: transparent;
+    color: #575653;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .seg-row button[aria-pressed='true'] {
+    background: #FFFCF0;
+    color: #100F0F;
+    box-shadow: 0 1px 2px rgba(16, 15, 15, 0.08);
+  }
+
+  .card {
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+    padding: 14px 12px 12px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .col-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #6F6E69;
+  }
+
+  .edge {
+    stroke: #B7B5AC;
+    stroke-width: 1.8;
+  }
+
+  interference-compare-explorer[data-active='h'] .edge-pos {
+    stroke: #4385BE;
+  }
+
+  interference-compare-explorer[data-active='h'] .edge-neg {
+    stroke: #BC5215;
+    stroke-dasharray: 5 3;
+  }
+
+  .edge-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #575653;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edge-halo {
+    paint-order: stroke;
+    stroke: #FFFCF0;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+
+  interference-compare-explorer[data-active='h'] .edge-pos-text {
+    fill: #205EA6;
+  }
+
+  interference-compare-explorer[data-active='h'] .edge-neg-text {
+    fill: #BC5215;
+  }
+
+  .node {
+    fill: #F2F0E5;
+    stroke: #CECDC3;
+    stroke-width: 1.5;
+  }
+
+  .node-text {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #100F0F;
+  }
+
+  .out-box {
+    fill: #F2F0E5;
+    stroke: #DAD8CE;
+    stroke-width: 1.5;
+  }
+
+  interference-compare-explorer[data-active='h'] .out-top {
+    fill: #EEF4FA;
+    stroke: #4385BE;
+  }
+
+  interference-compare-explorer[data-active='h'] .out-bot {
+    fill: #FDF3EC;
+    stroke: #DA702C;
+  }
+
+  .out-ket {
+    font-size: 14px;
+    font-weight: 700;
+    fill: #100F0F;
+  }
+
+  .out-badge {
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .out-badge-pos {
+    fill: #205EA6;
+  }
+
+  .out-badge-neg {
+    fill: #BC5215;
+  }
+
+  .out-sum {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: #100F0F;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption {
+    margin: 10px 4px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #575653;
+  }
+</style>
