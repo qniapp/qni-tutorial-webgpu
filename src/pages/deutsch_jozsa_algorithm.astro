@@ -57,10 +57,10 @@ import { href } from '../data/navigation'
 </ul>
 
 <qni-webgpu-circuit
-  cols='[["|0>","|0>","|0>"],[1,1,"X"],["H","H","H"],["•",1,"X"],[1,"•","X"],["H","H",1]]'
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],[1,1,"X"],["H","H","H"],["•",1,"X"],[1,"•","X"],["H","H",1]]}'
   palette='["H","X","•"]'
   selected-step="5"
-  circuit-label="2 入力ドイッチュ＝ジョサ回路（均衡オラクル）"
 ></qni-webgpu-circuit>
 
 <p>

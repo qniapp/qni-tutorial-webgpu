@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import BitFlipErrorRateExplorer from '../components/BitFlipErrorRateExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ビット反転誤り訂正" description="クローン禁止定理を破らずに 3 量子ビットでエラーを守る" section="ノイズと量子誤り訂正" hasCircuit hasMath>
+
+<p>
+  古典コンピュータでビット反転（<code>0 ↔ 1</code>）のノイズを防ぐもっとも簡単な方法は、1 ビットを 3 つにコピーして（<code>0 → 000</code>, <code>1 → 111</code>）多数決をとることです。
+  しかし量子ビットには<a href={href('no_cloning_theorem')}>クローン禁止定理</a>があり、未知の状態 {String.raw`\(|\psi\rangle\)`} を {String.raw`\(|\psi\rangle|\psi\rangle|\psi\rangle\)`} へコピーすることはできません。
+  それでも、もつれを使うことでビット反転エラーを完璧に直せます。
+</p>
+
+<h2>コピーではなく「もつれ」で符号化する</h2>
+
+<p>
+  未知の状態 {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} を 1 本目のワイヤに置き、初期化した 2 本目・3 本目のワイヤへ CNOT をかけると、コピーではなく次の 3 量子ビットもつれ状態になります。
+</p>
+
+<p class="formula">
+  {String.raw`\[ (\alpha|0\rangle + \beta|1\rangle)|00\rangle \longrightarrow \alpha|000\rangle + \beta|111\rangle \]`}
+</p>
+
+<p>
+  これはクローン禁止定理に違反しません。
+  もし 3 本のうち <strong>どれか 1 本だけ</strong>にビット反転エラー（<x-gate></x-gate>）が起きても、あとから同じ 2 つの CNOT で復号すると、エラーが起きた場所の情報が下 2 本のワイヤ（シンドローム）だけに集まり、1 本目の量子状態 {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} を直接測定せずに修復できます。
+</p>
+
+<h2>3 量子ビット符号で誤り率はどれだけ下がるか</h2>
+
+<p>
+  1 量子ビットあたりの誤り率を \(p\) とすると、3 ビット符号が失敗するのは「2 ビット以上同時に反転したとき」だけで、確率は {String.raw`\(3p^2 - 2p^3\)`} になります。
+  下のスライダーで \(p\) を動かして、符号あり・なしの誤り率を比べてみてください。
+</p>
+
+<BitFlipErrorRateExplorer />
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の回路は、上のワイヤに作った状態（<code>H → P(π/2)</code>）を 2 つの CNOT で 3 量子ビットへ符号化し、中央で 1 本目のワイヤにビット反転エラー（<x-gate></x-gate>）を入れたあと、復号 CNOT とトフォリゲートで修復する回路です。
+</p>
+
+<ul>
+  <li>最終ステップを見ると、1 本目のワイヤがエラー前の状態（<code>H → P(π/2)</code>）へ完全に復元されていることを確認しましょう。</li>
+  <li>中央のエラー <x-gate></x-gate> を 2 本目や 3 本目のワイヤへ動かしたり外したりしても、1 本目のワイヤがつねに元の状態へ戻ることを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["X",1,1],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["X","H","•"]'
+  selected-step="8"
+></qni-webgpu-circuit>
+
+<p>
+  ただし、量子ビットにはビット反転（<x-gate></x-gate>）だけでなく<strong>位相反転（<code>Z</code>）</strong>のエラーも起きます。
+  次の節「<a href={href('phase_flip_code')}>位相反転誤り訂正</a>」では、ここまでの回路を <h-gate></h-gate> で挟むだけで位相エラーも直せることを見ます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`3 量子ビットのビット反転符号で、状態 $\alpha|0\rangle + \beta|1\rangle$ をどのように符号化する?`}
+    answer={String.raw`CNOT を 2 回使って、もつれ状態 $\alpha|000\rangle + \beta|111\rangle$ に符号化する`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この符号化はクローン禁止定理に違反しない? その理由は?"
+    answer={String.raw`違反しない。未知の状態を独立に 3 個複製（$|\psi\rangle|\psi\rangle|\psi\rangle$）しているのではなく、基底 $|0\rangle, |1\rangle$ に沿ってもつれさせているだけだから`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 ビットあたりの誤り率 p が 50% 未満のとき、3 量子ビット多数決符号の論理誤り率はもとの p より小さくなる?"
+    answer="小さくなる（失敗するのは 2 ビット以上同時に誤る 3p² − 2p³ の場合だけなので、p < 0.5 なら必ず改善する）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子誤り訂正では、データ本体の重ね合わせ状態を直接測定せず、補助ビットに集めた{エラーの場所の情報（シンドローム）}だけを使って修復する"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

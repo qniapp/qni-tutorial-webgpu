@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL
 const newOnly = new Set([
   'tensor_product_state', 'entangled_state',
   'deutsch_algorithm', 'deutsch_jozsa_algorithm', 'simons_algorithm',
+  'decoherence', 'bit_flip_code', 'phase_flip_code',
 ])
 
 export const isAvailable = (slug: string, locale: Locale = defaultLocale): boolean => {

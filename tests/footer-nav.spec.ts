@@ -38,8 +38,8 @@ test('qpu links to previous and next pages', async ({ page }) => {
 test('last page links only to the previous page', async ({ page }) => {
   const links = await footerLinks(page, 'no_cloning_theorem_proof/')
   await expect(links).toHaveCount(1)
-  await expect(title(links)).toHaveText('周期パターンの読み出し')
-  await expect(links).toHaveAttribute('href', `${base}shor_qft/`)
+  await expect(title(links)).toHaveText('位相反転誤り訂正')
+  await expect(links).toHaveAttribute('href', `${base}phase_flip_code/`)
   await expect(links).not.toHaveClass(/page-footer-next/)
 })
 

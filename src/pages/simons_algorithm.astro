@@ -66,10 +66,10 @@ import { href } from '../data/navigation'
 </ul>
 
 <qni-webgpu-circuit
-  cols='[["|0>","|0>","|0>","|0>"],["H","H",1,1],["•",1,1,"X"],[1,"•",1,"X"],["H","H",1,1]]'
+  max-wire-count="4"
+  circuit='{"cols":[["|0>","|0>","|0>","|0>"],["H","H",1,1],["•",1,1,"X"],[1,"•",1,"X"],["H","H",1,1]]}'
   palette='["H","•","X"]'
   selected-step="4"
-  circuit-label="2 ビット版サイモンのアルゴリズム（秘密 s = 11）"
 ></qni-webgpu-circuit>
 
 <p>

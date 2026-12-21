@@ -1,0 +1,86 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="位相反転誤り訂正" description="H ゲートで挟んで位相ノイズもビット反転と同じ仕組みで直す" section="ノイズと量子誤り訂正" hasCircuit hasMath>
+
+<p>
+  <a href={href('bit_flip_code')}>前の節</a>では、ビット反転エラー（<x-gate></x-gate>）を 3 量子ビットで修復する仕組みを学びました。
+  しかし量子ビットには、0 と 1 は変わらないまま符号だけが反転する<strong>位相反転エラー</strong>（<code>Z</code>）も起きます。
+  この節では、<a href={href('gate_combination')}>組み合わせゲート</a>で学んだ関係を使って位相反転エラーを直します。
+</p>
+
+<h2>HZH = X で位相反転をビット反転に変える</h2>
+
+<p>
+  組み合わせゲートの節で、<code>Z</code> ゲートを両側から <h-gate></h-gate> で挟むと <x-gate></x-gate> になる（<code>H Z H = X</code>）ことを確かめました。
+  この性質をそのまま 3 量子ビット符号に応用します。
+</p>
+
+<p>
+  符号化の直後に 3 本すべてのワイヤへ <h-gate></h-gate> をかけておくと、状態は次のように <Ket label="+" /> / <Ket label="-" /> のもつれ状態へ移ります。
+</p>
+
+<p class="formula">
+  {String.raw`\[ \alpha|000\rangle + \beta|111\rangle \xrightarrow{H^{\otimes 3}} \alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle \]`}
+</p>
+
+<p>
+  この状態でどれか 1 本に位相反転エラー（<code>Z</code>）が起きると、そのワイヤだけ <Ket label="+" /> と <Ket label="-" /> が入れ替わります。
+  復号の直前にもう一度 3 本すべてに <h-gate></h-gate> をかけると、<code>H Z H = X</code> によって位相反転エラーが<strong>ちょうどビット反転エラーへ変換される</strong>ため、前節とまったく同じ復号回路で修復できます。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の回路は、前節のビット反転誤り訂正を <h-gate></h-gate> の層で挟んだ 3 量子ビット位相反転符号です。
+  中央で 1 本目のワイヤに位相反転エラー（<code>Z</code>）が入っています。
+</p>
+
+<ul>
+  <li>最終ステップで、1 本目のワイヤがエラー前の状態（<code>H → P(π/2)</code>）へ完全に復元されることを確認しましょう。</li>
+  <li>中央の <code>Z</code> エラーを 2 本目や 3 本目のワイヤへ移しても、1 本目のワイヤが正しく修復されることを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["H","H","H"],["Z",1,1],["H","H","H"],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["Z","H","•"]'
+  selected-step="10"
+></qni-webgpu-circuit>
+
+<h2>ショアの 9 量子ビット符号、そして表面符号へ</h2>
+
+<p>
+  ビット反転符号（3 量子ビット）と位相反転符号（3 量子ビット）を入れ子にして組み合わせると、3 × 3 = <strong>9 量子ビット</strong>でビット反転と位相反転の両方を同時に直せます（<strong>ショアの 9 量子ビット符号</strong>）。
+  しかも任意の 1 量子ビットノイズは <code>I, X, Z, XZ</code> の重ね合わせとして表せるため、この 2 種類を直せれば<strong>どんな連続的な微小ノイズもまとめて訂正できる</strong>ことが知られています。
+</p>
+
+<p>
+  現代の誤り耐性量子コンピュータ（FTQC）の研究では、この考え方を 2 次元格子へ発展させた<strong>表面符号（Surface Code）</strong>などを用いて、大規模な量子計算の実現を目指しています。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="3 量子ビットのビット反転符号を、位相反転（Z）エラー対応に変えるために追加するゲートは?"
+    answer="エラーが起きうる区間の前後で、3 本すべてのワイヤに H ゲートを挟む（HZH = X を利用する）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`位相反転符号では、$\alpha|0\rangle + \beta|1\rangle$ はどの 3 量子ビット状態に符号化される?`}
+    answer={String.raw`$\alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="ビット反転符号と位相反転符号を入れ子に組み合わせた 9 量子ビットの符号は、{ショアの 9 量子ビット符号}と呼ばれる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ビット反転（X）と位相反転（Z）の 2 種類を訂正できるだけで、連続的な角度ズレなどの任意の 1 量子ビットエラーまで直せる理由は?"
+    answer="任意の 1 量子ビットエラーは I, X, Z, XZ の線形結合で表され、シンドローム測定によって離散的な X/Z エラーへ射影されて訂正できるため"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

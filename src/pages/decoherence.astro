@@ -1,0 +1,73 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="デコヒーレンス" description="環境ともつれると量子干渉が消えてしまう理由" section="ノイズと量子誤り訂正" hasCircuit hasMath>
+
+<p>
+  ここまで理想的な量子回路でショアの因数分解まで見てきました。
+  しかし現実の量子コンピュータでは、量子ビットが外部の熱や電磁波（<strong>環境</strong>）とわずかに相互作用してしまい、重ね合わせや干渉が壊れます。
+  この現象が<strong>デコヒーレンス</strong>（decoherence）です。
+</p>
+
+<h2>環境ビット 1 個ともつれるだけで干渉が消える</h2>
+
+<p>
+  <a href={href('entangled_state')}>積に分けられない状態</a>で見たように、2 つの量子ビットがもつれると、片方の量子ビットだけを見た状態は純粋な重ね合わせではなくなります。
+  デコヒーレンスも本質は同じで、<strong>計算に使っている量子ビットが、気づかないうちに環境側の量子ビットともつれてしまうこと</strong>として理解できます。
+</p>
+
+<p>
+  <a href={href('quantum_interference')}>量子干渉</a>で学んだ <code>H → H</code> の回路を思い出してください。
+  環境との相互作用がなければ、2 回の <h-gate></h-gate> で <Ket label="0" /> は必ず確率 100% で <Ket label="0" /> に戻ります。
+  ところが途中で環境ビット（下のワイヤ）へ CNOT が 1 回入ると、計算ビットが <Ket label="0" /> だったか <Ket label="1" /> だったかの記録が環境へ漏れてもつれてしまい、2 回目の <h-gate></h-gate> で打ち消し合いが起きなくなります。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の 2 量子ビット回路では、上のワイヤが「計算ビット」、下のワイヤが「環境ビット」です。
+  中央の CNOT が環境との相互作用を表しています。
+</p>
+
+<ul>
+  <li>このまま最終ステップを見ると、計算ビット（上のビット）の <Ket label="0" /> と <Ket label="1" /> が 50% ずつになり、干渉が消えていることを確認しましょう（全 4 状態のうち <code>00, 01, 10, 11</code> が 25% ずつ）。</li>
+  <li>中央の CNOT を外して環境から切り離すと、上のビットが 100% <Ket label="0" /> に戻り、量子干渉が復活することを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="3"
+></qni-webgpu-circuit>
+
+<p>
+  デコヒーレンスは「環境がこっそり計算ビットを測定してしまう」のと同じ効果を持ちます。
+  次の節「<a href={href('bit_flip_code')}>ビット反転誤り訂正</a>」では、このノイズによって生じるエラーを量子状態を壊さずに検出・修復する仕組みを学びます。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子計算におけるデコヒーレンス（decoherence）の本質を、量子もつれの言葉で一言で表すと?"
+    answer="計算用の量子ビットが外部の環境と意図せずもつれてしまい、重ね合わせの干渉性が失われる現象"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="H → H の途中に環境ビットへの CNOT が入ると、計算ビットの測定確率はどう変わる?"
+    answer="本来 100% |0⟩ に戻るはずが、干渉が消えて |0⟩ 50%・|1⟩ 50%（古典コインと同じ）になる"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="計算ビットの状態が環境へ漏れると、環境が途中で計算ビットを{測定}したのと同じ効果が生じ、量子干渉が壊れる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="現実の量子コンピュータで大規模なアルゴリズム（ショアの因数分解など）を動かすために不可欠な技術は?"
+    answer="ノイズで生じたエラーを訂正しながら計算を続ける量子誤り訂正（QEC）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

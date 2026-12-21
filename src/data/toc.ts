@@ -188,6 +188,14 @@ export const toc: TocChapter[] = [
     ],
   },
   {
+    title: 'ノイズと量子誤り訂正',
+    pages: [
+      { title: 'デコヒーレンス', slug: 'decoherence' },
+      { title: 'ビット反転誤り訂正', slug: 'bit_flip_code' },
+      { title: '位相反転誤り訂正', slug: 'phase_flip_code' },
+    ],
+  },
+  {
     title: 'ふろく',
     pages: [
       { title: 'クローン禁止定理の証明', slug: 'no_cloning_theorem_proof' },

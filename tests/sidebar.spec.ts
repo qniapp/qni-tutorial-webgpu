@@ -28,6 +28,14 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
       { title: 'サイモンのアルゴリズム', slug: 'simons_algorithm' },
     ],
   }],
+  ['ショアの因数分解', {
+    title: 'ノイズと量子誤り訂正',
+    pages: [
+      { title: 'デコヒーレンス', slug: 'decoherence' },
+      { title: 'ビット反転誤り訂正', slug: 'bit_flip_code' },
+      { title: '位相反転誤り訂正', slug: 'phase_flip_code' },
+    ],
+  }],
 ]
 // Individual pages added inside existing original chapters: [chapterTitle, afterSlug, page].
 const addedPagesInChapters: [string, string, { title: string, slug: string }][] = [
