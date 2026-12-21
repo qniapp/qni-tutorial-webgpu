@@ -5,36 +5,34 @@ import AmplificationIllustration from '../components/AmplificationIllustration.a
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="折り返し変換" description="位相を大きさに変換する" section="グローバー探索" hasMath hasCircuit>
 
+<p>
+  位相論理演算で答えの振幅だけ位相を反転しても、そのまま測定しただけでは答えは取り出せません。
+  この節では、位相の反転を確率の大きさへ変換する<strong>折り返し変換</strong>を学びます。
+</p>
+
+<h2>位相の反転を確率へ変換する</h2>
 
 <p>
-  前節では、位相論理演算を使って計算結果を位相に出力する方法を見てきました。
-  たとえば充足可能性問題では、目指す論理式が true となるような変数の値 true/false
-  の組合わせを探します。
-  これを位相論理演算で計算し、論理式を満たす振幅の位相を反転することで答が求まります。
+  <a href={href('sat')}>充足可能性問題（SAT）</a>で見たように、位相論理演算を使えば条件を満たす答えの振幅だけ位相を反転できます。
+  しかし測定 <measurement-gate></measurement-gate> の結果は確率（振幅の大きさの 2 乗）だけで決まるため、位相に埋め込んだ答えをそのまま取り出すことはできません。
 </p>
 
 <p>
-  しかし位相に埋め込んだ計算結果は簡単には取り出せません。 結果を取り出す唯一の手段は <measurement-gate></measurement-gate> であり、測定結果は確率 (振幅の大きさ) によってのみ決まるからです。
-  そこで位相から計算結果を取り出すには、位相の反転を確率の大きさに変換する必要があります。
-</p>
-
-<p>
-  <strong>折り返し変換</strong>は位相の差を確率の差に変換するアルゴリズムです<Sidenote id="grover_iam" numbered>折り返し変換の内容と動作については、<a href="https://qniapp.github.io/qni/grover_iam_indetail.html"
-    >折り返し変換の仕組み</a
-  >で説明します。</Sidenote>。
-  論理位相演算によって反転した位相を折り返し変換にかけることで、位相反転でマークした振幅の確率を増幅させることができます。
-  この「位相反転→折り返し変換」を<strong>振幅増幅</strong>と呼び、量子探索であるグローバーのアルゴリズムの中心部分を担っています。
+  <strong>折り返し変換</strong>は位相の差を確率の差に変換するアルゴリズムです<Sidenote id="grover_iam" numbered>折り返し変換の内容と動作については、<a href={href('grover_iam_indetail')}>折り返しの仕組み</a>で説明します。</Sidenote>。
+  位相論理演算によって反転した位相を折り返し変換にかけることで、位相反転でマークした振幅の確率を増幅できます。
+  この「位相反転 → 折り返し変換」を<strong>振幅増幅</strong>と呼び、量子探索であるグローバーのアルゴリズムの中心部分を担っています。
 </p>
 
 <figure>
   <AmplificationIllustration />
 </figure>
 
-<p>今回はこの繰り返し変換を見ていきましょう。</p>
+<p>今回はこの折り返し変換の使いかたを見ていきましょう。</p>
 
 <h2>折り返し変換</h2>
 
@@ -58,7 +56,6 @@ const base = import.meta.env.BASE_URL
 
   <li>
     <p><strong>AND の結果を位相に書き込む</strong></p>
-    <p></p>
     <p>
       <code>上位ビット & 下位ビット = true</code> は位相論理演算の AND (pAND)
       ひとつで簡単に実装できます。
@@ -117,6 +114,28 @@ const base = import.meta.env.BASE_URL
   によって読み出せる確実性も高まります。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="位相論理演算で答えの位相を反転しただけでは、測定して答えを取り出せないのはなぜですか？"
+    answer="測定結果は振幅の位相ではなく大きさ（確率）だけで決まるため、位相の違いを振幅の大きさの差へ変換する操作が必要だからです。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="「位相反転（位相論理演算）→ 折り返し変換」の組を何と呼びますか？"
+    answer="振幅増幅（グローバー探索の中心操作）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 量子ビットの均等な重ね合わせで |11⟩ だけ位相を反転し、折り返し変換を 1 回適用すると |11⟩ の確率はいくつになりますか？"
+    answer="100%（他の 3 つの状態はすべて 0%）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの均等な重ね合わせで 1 つの状態だけ位相を反転し、折り返し変換を 1 回適用するとその状態の確率はおよそいくつになりますか？"
+    answer="約 47.3%（その他の状態はそれぞれ約 3.5%）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

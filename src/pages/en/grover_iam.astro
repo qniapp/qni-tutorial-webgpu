@@ -1,0 +1,128 @@
+---
+import AmplificationIllustration from '../../components/AmplificationIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Inversion About the Mean" description="Converting phase flips into measurable probabilities" section="Grover's Search" locale="en" hasMath hasCircuit>
+
+<p>
+  Even if phase logic flips the phase of the answer amplitude, measuring right away cannot reveal it.
+  In this section, we learn <strong>inversion about the mean</strong> (reflection) to convert phase flips into probability.
+</p>
+
+<h2>Turning Phase Flips into Probabilities</h2>
+
+<p>
+  As we saw in <a href={href('sat', 'en')}>Boolean Satisfiability (SAT)</a>, phase logic can mark the satisfying answer by flipping its phase.
+  However, a measurement <measurement-gate></measurement-gate> depends only on probability (magnitude squared), so a result hidden solely in phase cannot be read out directly.
+</p>
+
+<p>
+  <strong>Inversion about the mean</strong> is an operation that turns phase differences into probability differences<Sidenote id="grover_iam" numbered>We explain the geometric mechanism behind inversion about the mean in <a href={href('grover_iam_indetail', 'en')}>How Reflection Works</a>.</Sidenote>.
+  Applying it after phase logic amplifies the probability of the phase-flipped amplitude.
+  This pair—"phase flip → inversion about the mean"—is called <strong>amplitude amplification</strong> and forms the core of Grover's quantum search algorithm.
+</p>
+
+<figure>
+  <AmplificationIllustration locale="en" />
+</figure>
+
+<p>Let's see how to use inversion about the mean in practice.</p>
+
+<h2>Inversion About the Mean</h2>
+
+<p>
+  Consider a 2-qubit example where we want to find the value satisfying <code>upper bit &amp; lower bit = true</code>.
+  Among the four states <Ket label="00" />, <Ket label="01" />, <Ket label="10" />, and <Ket label="11" />, only <Ket label="11" /> satisfies this condition.
+  So we succeed if inversion about the mean boosts the probability of <Ket label="11" />.
+</p>
+
+<p>We implement this by combining three blocks:</p>
+
+<ul>
+  <li>
+    <p><strong>Prepare superposition</strong></p>
+    <p>
+      Apply <h-gate></h-gate> to each qubit so that <Ket label="00" />, <Ket label="01" />, <Ket label="10" />, and <Ket label="11" /> each have an equal 25% probability.
+    </p>
+  </li>
+
+  <li>
+    <p><strong>Mark the AND result in phase</strong></p>
+    <p>
+      <code>upper bit &amp; lower bit = true</code> is implemented directly with a single phase AND (pAND) gate.
+    </p>
+  </li>
+
+  <li>
+    <p><strong>Inversion about the mean</strong></p>
+    <p>
+      Applying the reflection block amplifies the phase-flipped amplitude and suppresses the others.
+    </p>
+  </li>
+</ul>
+
+<p>
+  Running the circuit below brings the probability of the answer <Ket label="11" /> to 100%, while all other states drop to 0%.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\"],[\"X\",\"X\"],[\"•\",\"•\"],[\"X\",\"X\"],[\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Scaling to More Qubits</h2>
+
+<p>
+  Because the reflection block has a fixed pattern, it scales naturally to more qubits.
+  For a 4-qubit AND (whose answer is <Ket label="1111" />), we simply extend each layer across all four wires.
+  After one reflection, the probability of <Ket label="1111" /> rises to about 47.3%, while each of the other 15 states drops to about 3.5%.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Let's also append the same 4-qubit reflection block to the SAT circuit from the previous chapter.
+  Adding it at the end makes the unique satisfying assignment <Ket label="00000000001000" /> stand out in probability.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[Superposition\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"]\"],[1],[\"{Ancillas\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1],[\"{t1 = B4 ∨ A4\"],[1,1,1,1,\"X\"],[1,\"◦\",1,\"◦\",\"X\"],[\"}\"],[1],[\"{t2 = B4 ∨ A4 ∨ A1\"],[1,1,1,1,1,\"X\"],[\"◦\",\"◦\",1,\"◦\",1,\"X\"],[\"}\"],[1],[\"{t3 = ¬A1 ∨ ¬A4\"],[1,1,1,1,1,1,\"X\"],[\"•\",\"•\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t4 = ¬A4 ∨ B1\"],[1,1,1,1,1,1,1,\"X\"],[1,\"•\",\"◦\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t5 = ¬A4 ∨ ¬B4\"],[1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,\"X\"],[\"}\"],[1],[\"{t6 = ¬A1 ∨ B1\"],[1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,\"◦\",1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t7 = B4 ∨ A4 ∨ B1\"],[1,1,1,1,1,1,1,1,1,1,\"X\"],[1,\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t8 = B4 ∨ B1\"],[1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,1,\"◦\",\"◦\",1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t9 = ¬A1 ∨ ¬B4\"],[1,1,1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{t10 = ¬A1 ∧ ¬A4 ∧ ¬B1\"],[\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,1,1,1,1,\"X\"],[\"}\"],[1],[\"{pAND t*\"],[1,1,1,1,1,\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Uncompute ancillas\"],[\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,1,\"•\",1,1,1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,1,\"◦\",\"◦\",1,1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,1,\"X\"],[1,\"◦\",\"◦\",\"◦\",1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,1,\"X\"],[\"•\",1,\"◦\",1,1,1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",1,\"•\",1,1,1,1,\"X\"],[1,1,1,1,1,1,1,1,\"X\"],[1,\"•\",\"◦\",1,1,1,1,\"X\"],[1,1,1,1,1,1,1,\"X\"],[\"•\",\"•\",1,1,1,1,\"X\"],[1,1,1,1,1,1,\"X\"],[\"◦\",\"◦\",1,\"◦\",1,\"X\"],[1,1,1,1,1,\"X\"],[1,\"◦\",1,\"◦\",\"X\"],[1,1,1,1,\"X\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Using inversion about the mean is that straightforward: append the reflection block after a phase-logic oracle running on a uniform superposition to amplify the marked probability.
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  We learned how to use inversion about the mean to extract a result stored in phase.
+  Together, phase logic and inversion about the mean form <strong>amplitude amplification</strong>, boosting the answer's probability so it can be read out.
+</p>
+
+<p>
+  In the next section, we repeat amplitude amplification to push the probability close to 100%, making <measurement-gate></measurement-gate> reliably return the right answer.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why can't we simply measure after phase logic flips the answer's phase?"
+    answer="Measurement outcomes depend only on amplitude magnitude (probability), not phase, so the phase difference must first be converted into a magnitude difference."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the combination of phase flip (phase logic) followed by inversion about the mean called?"
+    answer="Amplitude amplification (the core step of Grover's search algorithm)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In a 2-qubit uniform superposition where |11⟩ has its phase flipped, what is the probability of |11⟩ after one inversion about the mean?"
+    answer="100% (all other three states drop to 0%)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In a 4-qubit uniform superposition with one marked state, roughly what probability does the marked state reach after a single inversion about the mean?"
+    answer="About 47.3% (with each of the other 15 states dropping to about 3.5%)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

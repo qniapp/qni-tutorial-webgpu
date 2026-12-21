@@ -1,0 +1,100 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Grover Iteration" description="Finding the optimal number of repetitions to maximize probability" section="Grover's Search" locale="en" hasMath hasCircuit>
+
+<p>
+  In the <a href={href('grover_iam', 'en')}>previous section</a>, a single 4-qubit reflection boosted the probability of <Ket label="1111" /> to about 47.3%.
+  Here we learn <strong>Grover iteration</strong>—repeating amplitude amplification—and its optimal iteration count.
+</p>
+
+<h2>Repeating Amplitude Amplification</h2>
+
+<p>
+  After one reflection, each non-answer state such as <Ket label="0000" /> still retains about 3.5% probability.
+  Can we transfer more of that probability onto <Ket label="1111" />?
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Yes—repeating amplitude amplification boosts the probability further.
+  This repetition is called <strong>Grover iteration</strong>.
+  Repeating it twice raises the probability of <Ket label="1111" /> to about 90.8%, while each non-answer drops to 0.6%.
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>Is there a limit to how many times we should iterate? Here are the results for 3 and 4 iterations:</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"{Superposition\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{pAND\"],[\"•\",\"•\",\"•\",\"•\"],[\"}\"],[1],[\"{Reflection\"],[\"H\",\"H\",\"H\",\"H\"],[\"X\",\"X\",\"X\",\"X\"],[\"•\",\"•\",\"•\",\"•\"],[\"X\",\"X\",\"X\",\"X\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  At 3 iterations, the probability of <Ket label="1111" /> climbs to about 96.1%.
+  At the 4th iteration, however, it falls back down to 58.2%.
+  Continuing further makes it drop through iteration 6, then rise again to 99.2% at iteration 9 before falling again—the probability oscillates.
+</p>
+
+<p>
+  Stopping at the right moment is therefore essential: iterating too far lowers the success probability.
+  For \(n\) qubits with one marked answer, the first peak occurs at:
+</p>
+
+<p class="flex justify-center">{String.raw`\(N_{iter} = \lfloor\frac{\pi}{4}\sqrt{2^n}\rfloor\)`}</p>
+
+<p>
+  For \(n = 4\) qubits, where 3 iterations gave about 96.1% for <Ket label="1111" />, the formula yields exactly 3:
+</p>
+
+<p>{String.raw`
+  \[ N_{iter} = \lfloor\frac{\pi}{4}\sqrt{2^4}\rfloor = \lfloor\frac{\pi}{4} \times 4 \rfloor = \lfloor \pi \rfloor = 3 \]
+`}</p>
+
+<h2>Complexity of Grover's Search</h2>
+
+<p>Let's compare the efficiency of Grover's search against classical search.</p>
+
+<p>
+  In classical linear search over \(n\) unstructured items, finding the target takes up to \(n\) steps in the worst case—a time complexity of \(O(n)\).
+</p>
+
+<p>{String.raw`
+  In Grover's search on \(q\) qubits, the required iterations are \(\lfloor\frac{\pi}{4}\sqrt{2^q}\rfloor\).
+  Setting \(n = 2^q\) as the number of items gives \(\lfloor\frac{\pi}{4}\sqrt{n}\rfloor\) iterations.
+  Dropping the constant factor \(\frac{\pi}{4}\), Grover's search runs in \(O(\sqrt{n})\)—a <strong>quadratic speedup</strong> over classical \(O(n)\) search.
+`}</p>
+
+<p>{String.raw`
+  This difference grows dramatic for large \(n\).
+  Finding a specific entry in a 25,000,000-entry phonebook takes up to 25,000,000 checks classically, whereas Grover's search needs only on the order of \(\sqrt{25{,}000{,}000} = 5{,}000\) iterations.
+`}</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="For 4 qubits with one marked answer, what happens if you run more than 3 Grover iterations (for example, 4)?"
+    answer="The success probability decreases (probability oscillates with the iteration count, so you must stop at the optimal count)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What is the formula for the optimal number of Grover iterations \(N_{iter}\) for \(n\) qubits with a single marked answer?`}
+    answer={String.raw`\(N_{iter} = \lfloor \frac{\pi}{4}\sqrt{2^n} \rfloor\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What are the query complexities of classical linear search vs. Grover's search over n unstructured items?"
+    answer={String.raw`Classical linear search is \(O(n)\), while Grover's search is \(O(\sqrt{n})\) (a quadratic speedup).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="For 4 qubits (16 items) with 1 marked answer, what is the optimal iteration count and approximate success probability?"
+    answer="3 iterations, giving a probability of about 96.1%."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .flex { display:flex; } .justify-center { justify-content:center; }
+</style>

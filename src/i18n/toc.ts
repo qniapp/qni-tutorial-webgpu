@@ -133,6 +133,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: "Simon's Algorithm", slug: 'simons_algorithm' },
       ],
     },
+    {
+      title: "Grover's Search",
+      pages: [
+        { title: 'Inversion About the Mean', slug: 'grover_iam' },
+        { title: 'Grover Iteration', slug: 'grover_iteration' },
+        { title: 'Multiple Marked Values', slug: 'multiple_marked_values' },
+        { title: 'How Reflection Works', slug: 'grover_iam_indetail' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -263,6 +272,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '多伊奇算法', slug: 'deutsch_algorithm' },
         { title: '多伊奇-约萨算法', slug: 'deutsch_jozsa_algorithm' },
         { title: '西蒙算法', slug: 'simons_algorithm' },
+      ],
+    },
+    {
+      title: '格罗弗搜索',
+      pages: [
+        { title: '均值翻折变换', slug: 'grover_iam' },
+        { title: '格罗弗迭代', slug: 'grover_iteration' },
+        { title: '放大多个振幅', slug: 'multiple_marked_values' },
+        { title: '翻折的原理', slug: 'grover_iam_indetail' },
       ],
     },
   ],

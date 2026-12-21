@@ -1,0 +1,93 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import GroverReflectionIllustration from '../../components/GroverReflectionIllustration.astro'
+---
+<TutorialLayout title="翻折的原理" description="均值翻折变换的几何直观解释" section="格罗弗搜索" locale="zh-cn" hasMath>
+
+<p>
+  前面我们一直把均值翻折变换当作黑盒来使用，它究竟为何能只放大反相的振幅？
+  本节借助圆表示的几何直观，拆解<strong>均值翻折变换</strong>的工作原理。
+</p>
+
+<h2>初始状态</h2>
+
+<p>
+  先看施加翻折变换前的 2 量子比特状态向量：4 个振幅概率均为 25%，其中 1 个相位反转。
+  如图所示，先标出每个圆中指针端点（蓝色圆周与相位线的交点）的坐标。
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={0} locale="zh-cn" />
+</figure>
+
+<h2>求平均值</h2>
+
+<p>
+  接下来求 4 个点的平均坐标。
+  所有点的 \(x\) 坐标都是 0，因此平均 \(x\) 为 0；\(y\) 坐标的平均值为 \((0.5 + 0.5 + 0.5 - 0.5) / 4 = 0.25\)。
+  我们用红点在每个圆中标出这个平均坐标。
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={1} locale="zh-cn" />
+</figure>
+
+<h2>关于平均值翻折</h2>
+
+<p>
+  接着以平均坐标（红点）为中心，取每个原始坐标（白点）的对称点——这正是“均值翻折”名称的由来。
+  左侧 3 个朝上的振幅离平均值很近，翻折后落点靠近原点；而唯一朝下的反相振幅离平均值很远，翻折后会被甩到另一侧很远的地方。
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={2} locale="zh-cn" />
+</figure>
+
+<p>
+  根据翻折后的坐标重新画出振幅大小和相位，左侧 3 个振幅缩小为 0，最右侧的振幅变为 1 且相位朝上。
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={3} locale="zh-cn" />
+</figure>
+
+<p>
+  于是，对 2 量子比特中单个反相振幅施加均值翻折变换后，最终状态如下图所示：只有被标记的振幅概率被放大到了 100%。
+</p>
+
+<figure>
+  <GroverReflectionIllustration stage={4} locale="zh-cn" />
+</figure>
+
+<h2>小结</h2>
+
+<p>
+  均值翻折变换本质上就是“先求平均，再关于平均值翻折”。
+  因为唯一反相的振幅离平均值最远，关于平均值对称翻折后会显著拉开差距。
+  只要按合适的次数重复这一操作，就能把相位差高效转化为概率大小的差。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="从几何上看，均值翻折变换对各个振幅点做了什么操作？"
+    answer="先求出所有振幅坐标的平均值，再以该平均值为中心把每个振幅点对称翻折到另一侧。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当 2 量子比特中有 3 个振幅位于 [0, 0.5]、1 个位于 [0, -0.5] 时，4 个点的平均坐标是多少？"
+    answer="[0, 0.25]（(0.5 + 0.5 + 0.5 - 0.5) / 4 = 0.25）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="以平均值 [0, 0.25] 为中心翻折后，[0, 0.5] 和 [0, -0.5] 分别落到哪里？"
+    answer="[0, 0.5] 落到 [0, 0]（概率 0%），[0, -0.5] 落到 [0, 1]（概率 100%）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么只有相位反转的振幅会在翻折变换中被大幅放大？"
+    answer="因为它独自远离平均值，以平均值为中心对称翻折时会被大幅弹向相反一侧。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
