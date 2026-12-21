@@ -1,0 +1,92 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ドイッチュ＝ジョサのアルゴリズム" description="入力が n ビットに増えてもたった 1 回の問い合わせで判定する" section="はじめての量子アルゴリズム" hasCircuit hasMath>
+
+<p>
+  <a href={href('deutsch_algorithm')}>前の節</a>では、1 ビット入力の関数が「定数」か「均衡」かを 1 回の問い合わせで見分けるドイッチュのアルゴリズムを学びました。
+  この節では、同じ考え方を \(n\) ビット入力へ広げた<strong>ドイッチュ＝ジョサのアルゴリズム</strong>（Deutsch–Jozsa algorithm）を見ます。
+</p>
+
+<h2>入力が n ビットに増えると何が起きるか</h2>
+
+<p>
+  今度は \(n\) ビットの入力 \(x\) に対して 0 か 1 を返す関数 \(f(x)\) を考えます。
+  約束として、\(f\) は次のどちらか一方であることが保証されています。
+</p>
+
+<ul>
+  <li><strong>定数（Constant）</strong>：全 {String.raw`\(2^n\)`} 通りの入力すべてに対して 0、またはすべてに対して 1 を返す</li>
+  <li><strong>均衡（Balanced）</strong>：全 {String.raw`\(2^n\)`} 通りのうち、ちょうど半分の入力で 0、残り半分で 1 を返す</li>
+</ul>
+
+<p>
+  古典コンピュータで確実に判定するには、最悪の場合、半分より 1 つ多い {String.raw`\(2^{n-1} + 1\)`} 回の問い合わせが必要です（たとえば \(n=20\) なら約 52 万回）。
+  ところが量子コンピュータでは、\(n\) がどれだけ大きくても<strong>問い合わせはたった 1 回</strong>で終わります。
+</p>
+
+<h2>全ビット一斉の H ゲートと干渉</h2>
+
+<p>
+  手順は 1 ビット版とまったく同じです。
+  \(n\) 個の入力ビットすべてに <h-gate></h-gate> をかけて全 {String.raw`\(2^n\)`} 通りの重ね合わせを作り、補助ビットを <Ket label="-" /> にしてオラクルを 1 回通したあと、再び全入力ビットに <h-gate></h-gate> をかけます。
+</p>
+
+<ul>
+  <li><strong>定数関数なら</strong>：全 {String.raw`\(2^n\)`} 個の振幅の符号がすべて揃うため、最後の <h-gate></h-gate> で <Ket label="00...0" /> の振幅が強め合って <strong>確率 100%</strong> になります。</li>
+  <li><strong>均衡関数なら</strong>：半分がプラス、半分がマイナスになるため、<Ket label="00...0" /> に集まる経路がちょうど半数ずつ打ち消し合い、<Ket label="00...0" /> の確率は <strong>完全に 0%</strong> になります。</li>
+</ul>
+
+<p>
+  つまり、入力ビットを測定して「すべて 0 なら定数、1 つでも 1 が出たら均衡」と 1 回で 100% 判定できます。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の回路は、入力 2 ビット（上 2 本）＋補助 1 ビット（一番下）のドイッチュ＝ジョサ回路です。
+  オラクルは 2 つの CNOT による均衡関数 \(f(x_0, x_1) = x_0 \oplus x_1\) になっています。
+</p>
+
+<ul>
+  <li>そのまま最終ステップを見ると、入力 2 ビットが <Ket label="11" />（すべて 0 ではない → 均衡）になることを確認しましょう。</li>
+  <li>2 つの CNOT をどちらも外す（定数関数 \(f = 0\)）と、入力 2 ビットが <Ket label="00" />（100% → 定数）に戻ることを確かめましょう。</li>
+  <li>CNOT を 1 本だけ残した関数（\(f(x_0, x_1) = x_0\)、これも均衡）でも <Ket label="00" /> にはならないことを試してみましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>","|0>","|0>"],[1,1,"X"],["H","H","H"],["•",1,"X"],[1,"•","X"],["H","H",1]]'
+  palette='["H","X","•"]'
+  selected-step="5"
+  circuit-label="2 入力ドイッチュ＝ジョサ回路（均衡オラクル）"
+></qni-webgpu-circuit>
+
+<p>
+  次の節「<a href={href('simons_algorithm')}>サイモンのアルゴリズム</a>」では、関数の「隠れた周期」を指数的に速く見つけるアルゴリズムを見ていきます。これはのちの<a href={href('shor_hsp')}>ショアの因数分解</a>の直接の土台になります。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`$n$ ビット入力の関数が定数か均衡かを古典コンピュータで確実に判定するには、最悪で何回問い合わせが必要?`}
+    answer={String.raw`$2^{n-1} + 1$ 回（半分を調べて全部同じでも、次の 1 回で決まるため）`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ドイッチュ＝ジョサのアルゴリズムでは、入力ビット数 n が増えてもオラクルへの問い合わせは何回で済む?"
+    answer="つねに 1 回"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="ドイッチュ＝ジョサのアルゴリズムで入力ビットを測定したとき、すべて 0（|00...0⟩）なら{定数関数}、1 つでも 1 が含まれていれば{均衡関数}と判定できる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="均衡関数のときに |00...0⟩ の測定確率が 0% になる理由は?"
+    answer="|00...0⟩ に合流する振幅の半分がプラス、半分がマイナスになり、すべて打ち消し合うため"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

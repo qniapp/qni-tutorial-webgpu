@@ -1,0 +1,97 @@
+---
+import TutorialLayout from '../layouts/TutorialLayout.astro'
+import Ket from '../components/Ket.astro'
+import DeutschOracleExplorer from '../components/DeutschOracleExplorer.astro'
+import { href } from '../data/navigation'
+---
+<TutorialLayout title="ドイッチュのアルゴリズム" description="1 回の問い合わせで関数の性質を見抜く最小の量子アルゴリズム" section="はじめての量子アルゴリズム" hasCircuit hasMath>
+
+<p>
+  <a href={href('sat')}>前の章</a>では、量子回路の位相を使って条件に合う入力へ印を付ける方法を学びました。
+  この章では、その仕組みと<a href={href('quantum_interference')}>量子干渉</a>を組み合わせて、古典コンピュータより少ない回数で答えを出す<strong>量子アルゴリズム</strong>を 3 つ順に見ます。
+  最初は、もっともシンプルな<strong>ドイッチュのアルゴリズム</strong>（Deutsch's algorithm）です。
+</p>
+
+<h2>問題：定数か、均衡か</h2>
+
+<p>
+  1 ビットを入力すると 1 ビットを返すブラックボックス関数 \(f(x)\) があります。
+  ありえる関数は次の 4 種類だけです。
+</p>
+
+<ul>
+  <li><strong>定数（Constant）</strong>：\(f(0)=f(1)=0\)、または \(f(0)=f(1)=1\)（出力がつねに同じ）</li>
+  <li><strong>均衡（Balanced）</strong>：\(f(0)=0, f(1)=1\)、または \(f(0)=1, f(1)=0\)（0 と 1 が半々）</li>
+</ul>
+
+<p>
+  私たちの目的は、中身を見ずに「\(f\) は定数か、均衡か」を判定することです。
+  古典コンピュータでは、\(f(0)\) を調べただけでは判定できず、必ず \(f(0)\) と \(f(1)\) の<strong>2 回</strong>問い合わせる必要があります。
+  ところが量子コンピュータなら、<strong>たった 1 回の問い合わせ</strong>で 100% 見分けられます。
+</p>
+
+<h2>位相キックバック＋干渉の仕組み</h2>
+
+<p>
+  鍵になるのは、出力用ビット（補助ビット）をあらかじめ <Ket label="-" /> に準備しておくことです。
+  するとオラクル（ブラックボックス回路）を 1 回通すだけで、\(f(x)=1\) となる入力 <Ket label="x" /> の振幅だけにマイナス符号が付きます（<a href={href('phase_logic')}>位相論理演算</a>と同じ位相マークです）。
+</p>
+
+<p>
+  下の図で 4 つの関数を切り替え、オラクル直後の符号と、最後の <h-gate></h-gate> をかけたあとの測定結果を確かめてください。
+</p>
+
+<DeutschOracleExplorer />
+
+<p>
+  定数関数なら <Ket label="0" /> と <Ket label="1" /> の符号が揃うため、最後の <h-gate></h-gate> で <Ket label="0" /> に強め合って 100% になります。
+  均衡関数なら 2 つの符号が逆になるため、最後の <h-gate></h-gate> で <Ket label="1" /> に強め合って 100% になります。
+</p>
+
+<h2>ハンズオン</h2>
+
+<p>
+  下の回路は、均衡関数 \(f(x)=x\) をオラクル（中央の CNOT）として組み込んだドイッチュのアルゴリズムです。
+  上の量子ビット（入力ビット）に注目してください。
+</p>
+
+<ul>
+  <li>そのまま実行すると、最後のステップで上のビットが確実に <Ket label="1" />（均衡）になることを確認しましょう。</li>
+  <li>中央の CNOT を外す（定数関数 \(f(x)=0\)）と、上のビットが確実に <Ket label="0" />（定数）に戻ることを確かめましょう。</li>
+</ul>
+
+<qni-webgpu-circuit
+  cols='[["|0>","|0>"],[1,"X"],["H","H"],["•","X"],["H",1]]'
+  palette='["H","X","•"]'
+  selected-step="4"
+  circuit-label="ドイッチュのアルゴリズム（均衡オラクル f(x)=x）"
+></qni-webgpu-circuit>
+
+<p>
+  1 ビット入力では「2 回 → 1 回」の差ですが、入力が \(n\) ビットに増えると差は劇的に広がります。
+  次の節「<a href={href('deutsch_jozsa_algorithm')}>ドイッチュ＝ジョサのアルゴリズム</a>」で、\(n\) ビット版を見てみましょう。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="1 ビット入力のブラックボックス関数が「定数」か「均衡」かを、古典コンピュータで確実に判定するには最低何回問い合わせが必要?"
+    answer="2 回（f(0) と f(1) の両方を調べる必要があるため）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ドイッチュのアルゴリズムで、補助ビットをあらかじめ |-⟩ にしておく理由は?"
+    answer="オラクルを 1 回通すだけで f(x)=1 の入力状態にマイナス符号（位相反転）を書き込むため"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="ドイッチュのアルゴリズムの最後に H ゲートをかけて入力ビットを測定すると、定数関数なら {|0⟩}、均衡関数なら {|1⟩} が確率 100% で得られる"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="f(x)=1 の定数関数では |0⟩ と |1⟩ の両方に −1 が付くのに、測定結果が f(x)=0 と同じ |0⟩ になる理由は?"
+    answer="両方にかかる −1 は全体位相であり、2 つの振幅の相対的な符号は揃ったままだから"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

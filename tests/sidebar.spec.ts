@@ -20,6 +20,14 @@ const addedChapters: [string, { title: string, pages: { title: string, slug: str
       { title: '積に分けられない状態', slug: 'entangled_state' },
     ],
   }],
+  ['論理演算', {
+    title: 'はじめての量子アルゴリズム',
+    pages: [
+      { title: 'ドイッチュのアルゴリズム', slug: 'deutsch_algorithm' },
+      { title: 'ドイッチュ＝ジョサのアルゴリズム', slug: 'deutsch_jozsa_algorithm' },
+      { title: 'サイモンのアルゴリズム', slug: 'simons_algorithm' },
+    ],
+  }],
 ]
 // Individual pages added inside existing original chapters: [chapterTitle, afterSlug, page].
 const addedPagesInChapters: [string, string, { title: string, slug: string }][] = [

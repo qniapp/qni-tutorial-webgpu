@@ -143,6 +143,14 @@ export const toc: TocChapter[] = [
     ],
   },
   {
+    title: 'はじめての量子アルゴリズム',
+    pages: [
+      { title: 'ドイッチュのアルゴリズム', slug: 'deutsch_algorithm' },
+      { title: 'ドイッチュ＝ジョサのアルゴリズム', slug: 'deutsch_jozsa_algorithm' },
+      { title: 'サイモンのアルゴリズム', slug: 'simons_algorithm' },
+    ],
+  },
+  {
     title: 'グローバー探索',
     pages: [
       { title: '折り返し変換', slug: 'grover_iam' },
