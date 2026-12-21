@@ -1,0 +1,133 @@
+---
+import DroneFieldIllustration from '../../components/DroneFieldIllustration.astro'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="Discriminating Bell States" description="Encoding 2 classical bits into a single transmitted qubit" section="Superdense Coding" locale="en" hasMath>
+
+<p>
+  Using the four Bell states and Bell measurement from the previous section, sending just 1 qubit can convey 2 classical bits.
+  In this section, we explore <strong>superdense coding</strong> through the story of Alice's lost quantum drone.
+</p>
+
+<h2>Sending Four Zones with One Qubit</h2>
+
+<p>
+  Alice's quantum drone has crash-landed somewhere in her grandfather's vast farm, which is divided into four zones: A, B, C, and D. Where did the drone go down?
+</p>
+
+<figure>
+  <DroneFieldIllustration locale="en" />
+</figure>
+
+<p>
+  If Alice at least knows which zone the drone landed in, the whole family can search that zone and recover it before sunset.
+  If they do not find it before dark, wild raccoons and foxes will chew it up overnight.
+</p>
+
+<p>
+  Fortunately, the drone has a quantum radio that can exchange qubits with Alice.
+  However, its battery is nearly dead—it only has enough power to receive 1 qubit from Alice and send 1 qubit back.
+  How can the drone tell Alice which of the four zones it is in?
+</p>
+
+<p>
+  Representing four zones (A, B, C, D) requires 2 classical bits: 00, 01, 10, and 11.
+  Normally, sending 2 classical bits with a single unentangled qubit is impossible.
+</p>
+
+<p>
+  Alice, a lifelong "quantum native," realizes she can use <strong>superdense coding</strong>—a quantum protocol that sends 2 classical bits by transmitting just 1 qubit.
+  With it, the drone can report its 2-bit zone ID in a single qubit transmission.
+</p>
+
+<p>
+  First, Alice prepares two qubits, entangles them with a Bell circuit, and sends one half of the Bell pair to the drone.
+  Now Alice holds one qubit of the entangled pair and the drone holds the other.
+</p>
+
+<p>
+  Upon receiving its qubit, the drone applies a single-qubit gate corresponding to its zone (A, B, C, or D) to put the pair into one of the four Bell states:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>Zone</th>
+        <th>Gate applied</th>
+        <th>Bell measurement output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A</td>
+        <td>None</td>
+        <td>00</td>
+      </tr>
+      <tr>
+        <td>B</td>
+        <td>Z</td>
+        <td>01</td>
+      </tr>
+      <tr>
+        <td>C</td>
+        <td>X</td>
+        <td>10</td>
+      </tr>
+      <tr>
+        <td>D</td>
+        <td>Y</td>
+        <td>11</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  For example, if the drone crashed in Zone B (01), it applies a Z gate to its qubit and sends that single qubit back to Alice (using up the last of its battery).
+</p>
+
+<p>
+  Alice then performs a Bell measurement on the returned qubit together with the qubit she kept.
+  Because the drone applied Z, her Bell measurement returns 01—pinpointing Zone B!
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  Superdense coding transmits 2 classical bits by sending only 1 qubit.
+  The sender encodes 2 bits into one of the four Bell states, and the receiver decodes them with a Bell measurement.
+  Although both parties must share an entangled pair beforehand, that pair can be prepared independently of the message to be sent.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="Manipulating one half of a pre-shared Bell pair and sending it to convey 2 classical bits with 1 qubit is called {superdense coding}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What resource must sender and receiver share beforehand to perform superdense coding?"
+    answer="One qubit each from an entangled Bell pair"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If the drone is in Zone B (01), which gate does it apply to its qubit before sending it back to Alice?"
+    answer="The Z gate (PHASE(π))"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does Alice extract the 2-bit message once she receives the drone's qubit?"
+    answer="By performing a Bell measurement (inverse Bell circuit + measurement) on both qubits"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

@@ -9,6 +9,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="ベル状態の判別" description="1 量子ビットで 2 古典ビット分のデータを表す" section="超密度符号化" hasMath>
 
+<p>
+  前節の 4 つのベル状態とベル測定を使えば、1 量子ビットの送信だけで 2 古典ビットの情報を伝えられます。
+  この節では、墜落したドローンを探す物語を通して<strong>超密度符号化</strong>の仕組みを学びます。
+</p>
+
+<h2>4 つの区画を 1 量子ビットで伝える</h2>
 
 <p>
   アリスの操縦する量子ドローンが、おじいさんの広い畑のどこかに墜落してしまいました。
@@ -99,7 +105,7 @@ const base = import.meta.env.BASE_URL
 
 <p>
   アリスはドローンから受け取った量子ビットと自分の量子ビットをベル測定し、2 ビットのデータを得ます。
-  ドローンは Z ゲートを適用したので、アリスはベル測定によって 01 という値が得ます。
+  ドローンは Z ゲートを適用したので、アリスはベル測定によって 01 という値を得ます。
   これによって、ドローンが墜落した区画を見事特定できました!
 </p>
 
@@ -112,6 +118,27 @@ const base = import.meta.env.BASE_URL
   送信側と受信側はあらかじめ、もつれた量子ビットを共有している必要があるものの、送受信するデータには関係なく準備することができます。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    cloze="あらかじめ共有したベルペアの片方を操作して送ることで、1 量子ビットの送信だけで 2 古典ビットを伝える手法を {超密度符号化}（スーパーデンス・コーディング）と呼ぶ。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="超密度符号化を行うために、送信側と受信側があらかじめ共有しておく必要があるものは？"
+    answer="もつれた 2 量子ビット（ベルペア）の片方ずつ"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ドローンが区画 B（01）にいるとき、アリスから受け取った量子ビットにどのゲートを適用して送り返す？"
+    answer="Z ゲート（PHASE(π) ゲート）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="受信側（アリス）は、送り返されてきた量子ビットと手元の量子ビットに対して何を行って 2 ビットを取り出す？"
+    answer="ベル測定（逆ベル回路でもつれをほどいてから測定する）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

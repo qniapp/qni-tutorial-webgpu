@@ -86,6 +86,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Non-Factorable States', slug: 'entangled_state' },
       ],
     },
+    {
+      title: 'Superdense Coding',
+      pages: [
+        { title: 'Disentangling', slug: 'disentangle' },
+        { title: 'Operating on Entanglement', slug: 'entanglement_operation' },
+        { title: 'Discriminating Bell States', slug: 'discriminating_bell_states' },
+        { title: 'Superdense Coding Circuit', slug: 'superdense_coding_circuit' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -169,6 +178,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '积态的振幅表', slug: 'tensor_product_state' },
         { title: '门的张量积', slug: 'tensor_product_gates' },
         { title: '不可分解的状态', slug: 'entangled_state' },
+      ],
+    },
+    {
+      title: '超密集编码',
+      pages: [
+        { title: '解开纠缠', slug: 'disentangle' },
+        { title: '操作纠缠态', slug: 'entanglement_operation' },
+        { title: '区分贝尔态', slug: 'discriminating_bell_states' },
+        { title: '超密集编码电路', slug: 'superdense_coding_circuit' },
       ],
     },
   ],

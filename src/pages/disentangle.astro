@@ -8,11 +8,15 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="もつれをほどく" description="量子もつれ状態を元に戻す回路" section="超密度符号化" hasMath hasCircuit>
 
+<p>
+  量子もつれ状態は、作った回路の逆演算を適用するともつれのない元の状態に戻せます。
+  この節では、<strong>ベル回路</strong>の逆演算である<strong>逆ベル回路</strong>の作り方を確認します。
+</p>
+
+<h2>もつれ回路の逆演算を作る</h2>
 
 <p>
-  量子もつれ状態は、ほどいてもつれのない状態に戻すことができます。
-  元に戻すには、量子もつれを作る回路の逆演算となる回路を作ります。
-  逆演算回路を作るために、元の量子回路をもう一度よく見てみましょう。
+  逆演算回路を作るために、元の量子もつれを作る回路をもう一度よく見てみましょう。
 </p>
 
 <div class="my-5 md:mr-auto md:w-7/12">
@@ -45,7 +49,7 @@ const base = import.meta.env.BASE_URL
   <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"H\"]]}"}></qni-webgpu-circuit>
 </div>
 
-すると 2 個の H ゲートが消え、もつれ回路は消えました。
+<p>すると 2 個の H ゲートが消え、もつれ回路は消えました。</p>
 
 <div class="my-5 md:mr-auto md:w-7/12">
   <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"]]}"}></qni-webgpu-circuit>
@@ -60,6 +64,8 @@ const base = import.meta.env.BASE_URL
 <div class="my-5 md:mr-auto md:w-7/12">
   <qni-webgpu-circuit max-wire-count="1" palette="[]" circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"{もつれを作る\"],[\"H\"],[\"•\",\"X\"],[\"}\"],[1],[\"{もつれをほどく\"],[\"•\",\"X\"],[\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
 </div>
+
+<h2>ベル回路と逆ベル回路</h2>
 
 <p>
   量子もつれを作る H と CNOT の量子回路をベル回路<Sidenote id="bell" numbered>物理学者ジョン・スチュアート・ベルに由来します。ベルは量子もつれが存在することを決定付けることとなったベルの不等式とベル実験の考案者として有名です。</Sidenote>と呼び、ベル回路によってできる量子もつれ状態をベル状態またはベルペアと呼びます。
@@ -83,6 +89,27 @@ const base = import.meta.env.BASE_URL
   もつれに対して行うゲート操作については、次の節で詳しく説明します。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="H ゲートと CNOT ゲートで作る量子もつれ回路を何と呼ぶ？"
+    answer="ベル回路（その出力状態をベル状態、またはベルペアと呼ぶ）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ベル回路（H → CNOT）のもつれをほどく逆ベル回路は、どの順番でゲートを並べる？"
+    answer="CNOT → H の順（元の回路と逆順に各ゲートの逆演算を並べる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="CNOT の逆演算は {CNOT}、H ゲートの逆演算は {H ゲート} なので、ベル回路の直後に逆ベル回路を並べると互いに打ち消し合って元の状態に戻る。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="逆ベル回路は、量子アルゴリズムの中で主にどんな目的で使われる？"
+    answer="もつれをほどいて、もつれ状態に対して行ったゲート操作の結果を取り出すため"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

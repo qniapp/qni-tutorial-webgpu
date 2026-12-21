@@ -1,0 +1,72 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="超密集编码电路" description="在 Qni 中运行超密集编码电路" section="超密集编码" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  让我们在 Qni 中亲自运行超密集编码量子电路。
+  通过 4 个模块依次观察贝尔对准备、2 比特生成、编码以及贝尔测量解码的全过程。
+</p>
+
+<h2>运行电路并查看各模块</h2>
+
+<qni-webgpu-circuit max-wire-count="1" palette="[]" run-button circuit={"{\"cols\":[[1,1,1,\"|0>\",\"|0>\"],[\"{贝尔电路\"],[1,1,1,\"H\"],[1,1,1,\"•\",\"X\"],[\"}\"],[1,1,\"Swap\",\"Swap\"],[1,1,1,1,\"Swap\",1,\"Swap\"],[\"{生成待发送的 2 比特\"],[\"|0>\",\"|0>\"],[\"H\",\"H\"],[\"Measure>bit1\",\"Measure>bit2\"],[\"}\"],[1],[\"|0>\",\"|0>\"],[\"{按发送比特生成贝尔态\"],[\"X<bit1\",\"X<bit2\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[\"}\"],[\"Measure\",\"Measure\"],[1,1,\"Swap\",1,1,\"Swap\"],[\"{贝尔测量\"],[1,1,1,1,1,\"•\",\"X\"],[1,1,1,1,1,\"H\"],[1,1,1,1,1,\"Measure\",\"Measure\"],[\"}\"],[1]],\"title\":\"Superdense Coding\"}"}></qni-webgpu-circuit>
+
+<p>
+  第 1 个模块用贝尔电路生成贝尔对，并分别交给发送方（电路上方）和接收方（电路下方）各 1 个量子比特。
+</p>
+
+<p>
+  第 2 个模块用两组 H 门和测量指令，让发送方随机生成要发送的 2 个经典比特。
+</p>
+
+<p>
+  第 3 个模块根据这 2 个随机比特控制 X 门和 Z 门的开关，将信息编码成对应的贝尔态：
+</p>
+
+<ul>
+  <li>
+    <p><strong>发送 00 时</strong></p>
+    <p>不做任何操作</p>
+  </li>
+  <li>
+    <p><strong>发送 01 时</strong></p>
+    <p>施加 Z 门</p>
+  </li>
+  <li>
+    <p><strong>发送 10 时</strong></p>
+    <p>施加 X 门</p>
+  </li>
+  <li>
+    <p><strong>发送 11 时</strong></p>
+    <p>施加 X 门 + Z 门（= Y 门）</p>
+  </li>
+</ul>
+
+<p>
+  最后一个模块中，接收方将收到的量子比特与自己的量子比特合在一起做贝尔测量，准确读出发送的 2 比特信息。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="超密集编码电路的第 1 个模块生成什么并分配给发送方和接收方？"
+    answer="用贝尔电路生成的一对纠缠量子比特（贝尔对）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在该电路中发送 11 时，发送方需要对手头的量子比特施加哪些门？"
+    answer="同时施加 X 门和 Z 门（等价于 Y 门）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="最后一个模块中，接收方将收到的量子比特与自己的量子比特合在一起执行{贝尔测量}，从而解码出 2 比特。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="每次运行电路时，接收方最后测得的 2 比特与发送方随机生成的 2 比特有什么关系？"
+    answer="每次都与发送方随机生成的 2 比特完全一致"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
