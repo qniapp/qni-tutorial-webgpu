@@ -1,0 +1,100 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import SimonSieveExplorer from '../../components/SimonSieveExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Simon's Algorithm" description="Finding a hidden period s in exponentially fewer queries" section="First Quantum Algorithms" locale="en" hasCircuit hasMath>
+
+<p>
+  Following the <a href={href('deutsch_jozsa_algorithm', 'en')}>previous section</a>, <strong>Simon's algorithm</strong> achieves an exponential speedup even over randomized classical algorithms.
+  Here we see how quantum interference extracts a function's hidden period \(s\).
+</p>
+
+<h2>Problem: Finding a Hidden Period s</h2>
+
+<p>
+  A black-box function \(f(x)\) maps \(n\)-bit strings to \(n\)-bit strings and hides a secret bitstring \(s\) such that for every input \(x\):
+</p>
+
+<p class="formula">
+  {String.raw`\[ f(x \oplus s) = f(x) \]`}
+</p>
+
+<p>
+  where \(\oplus\) is bitwise XOR. Every pair \(x\) and \(x \oplus s\) produces the exact same output.
+  Classically, finding a colliding pair requires about {String.raw`\(2^{n/2}\)`} queries even with the birthday paradox.
+</p>
+
+<h2>Interference Leaves Only Strings Orthogonal to s</h2>
+
+<p>
+  Simon's circuit puts the \(n\) input qubits in superposition with <h-gate></h-gate>, evaluates \(f(x)\) into \(n\) output qubits via the oracle, applies <h-gate></h-gate> to the input qubits again, and measures them.
+</p>
+
+<p>
+  Interference occurs between each pair <Ket label="x" /> and <Ket label="x⊕s" /> that shares the same output \(f(x)\), so every measured bitstring \(y\) is guaranteed to satisfy:
+  (In <a href={href('uncompute', 'en')}>Uncomputation</a> we saw that entangling with an output register breaks interference across different outputs—here, because each \(f(x)\) is shared by exactly one pair <Ket label="x" />, <Ket label="x⊕s" />, the interference inside each pair is preserved!)
+</p>
+
+<p class="formula">
+  {String.raw`\[ y \cdot s = y_0 s_0 \oplus \cdots \oplus y_{n-1} s_{n-1} = 0 \pmod 2 \]`}
+</p>
+
+<p>
+  Each measurement gives a linear constraint that cuts the remaining candidates for \(s\) in half.
+  Try the interactive sieve below to see candidates vanish as you measure.
+</p>
+
+<SimonSieveExplorer locale="en" />
+
+<p>
+  For general \(n\) bits, roughly \(n\) measurements provide enough linear equations to solve for \(s\) classically—an exponential speedup from {String.raw`\(O(2^{n/2})\)`} to \(O(n)\) queries.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  The 4-qubit circuit below is a 2-bit Simon circuit (top 2 input wires, bottom 2 output wires) whose two CNOTs implement a function with hidden period <code>s = 11</code> (<code>00</code> and <code>11</code> share an output; <code>01</code> and <code>10</code> share an output):
+</p>
+
+<ul>
+  <li>Inspect the final state vector: the input qubits (top 2 bits) only ever take <code>00</code> or <code>11</code>—<code>01</code> and <code>10</code> have 0% probability.</li>
+  <li>Measuring <code>y = 11</code> means \(1\cdot s_0 \oplus 1\cdot s_1 = 0\), which immediately singles out <code>s = 11</code> from <code>01, 10, 11</code>.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="4"
+  circuit='{"cols":[["|0>","|0>","|0>","|0>"],["H","H",1,1],["•",1,1,"X"],[1,"•",1,"X"],["H","H",1,1]]}'
+  palette='["H","•","X"]'
+  selected-step="4"
+></qni-webgpu-circuit>
+
+<p>
+  We have now seen single-shot interference (Deutsch–Jozsa) and period finding (Simon).
+  In the next chapter—Grover's Search—we iterate interference repeatedly to amplify solutions even when a search problem has no hidden structure.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In Simon's problem, what property does the black-box function f(x) satisfy for a hidden bitstring s?"
+    answer="f(x ⊕ s) = f(x) for every input x (pairs x and x ⊕ s share the same output)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What condition must every measured bitstring $y$ satisfy in Simon's algorithm?`}
+    answer={String.raw`$y \cdot s = 0 \pmod 2$ (the bitwise dot product with $s$ is even).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="For an n-bit input, Simon's problem takes roughly 2^(n/2) queries classically, but only about {n} (polynomially many) queries on a quantum computer."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which famous quantum algorithm grew out of Simon's idea of extracting a hidden period via interference?"
+    answer="Shor's factoring algorithm (generalizing period finding with the Quantum Fourier Transform)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

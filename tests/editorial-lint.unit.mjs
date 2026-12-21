@@ -9,9 +9,6 @@ const PAGES_DIR = join(process.cwd(), 'src/pages')
 // are subject to the strict editorial lint rules. Legacy unported-yet-to-be-polished JA pages
 // are automatically opted in as soon as they are localized into EN/ZH-CN.
 const EXTRA_ENFORCED_JA = [
-  'deutsch_algorithm.astro',
-  'deutsch_jozsa_algorithm.astro',
-  'simons_algorithm.astro',
   'decoherence.astro',
   'bit_flip_code.astro',
   'phase_flip_code.astro',

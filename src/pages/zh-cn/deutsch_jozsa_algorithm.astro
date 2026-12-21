@@ -1,0 +1,88 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="多伊奇-约萨算法" description="即使输入扩展到 n 比特也只需查询 1 次" section="初识量子算法" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('deutsch_algorithm', 'zh-cn')}>上一节</a>的多伊奇算法用 1 次查询解决了 1 比特问题。
+  本节将其推广到 \(n\) 比特输入的<strong>多伊奇-约萨算法</strong>。
+</p>
+
+<h2>输入扩展到 n 比特后会发生什么</h2>
+
+<p>
+  现在考虑将 \(n\) 比特输入 \(x\) 映射到 0 或 1 的函数 \(f(x)\)，并保证它必为以下两者之一：
+</p>
+
+<ul>
+  <li><strong>常数（Constant）</strong>：对全部 {String.raw`\(2^n\)`} 个输入都返回 0，或都返回 1</li>
+  <li><strong>均衡（Balanced）</strong>：对恰好一半输入返回 0，另一半返回 1</li>
+</ul>
+
+<p>
+  经典确定性算法在最坏情况下需要 {String.raw`\(2^{n-1} + 1\)`} 次查询（\(n=20\) 时超过 52 万次）；而量子计算机无论 \(n\) 多大，依然<strong>只需 1 次查询</strong>。
+</p>
+
+<h2>全比特并行 H 门与干涉</h2>
+
+<p>
+  步骤与 1 比特版完全相同：对全部 \(n\) 个输入比特施加 <h-gate></h-gate> 构造 {String.raw`\(2^n\)`} 状态的均匀叠加态，辅助比特置于 <Ket label="-" />，调用 1 次预言机后再对所有输入比特施加 <h-gate></h-gate>。
+</p>
+
+<ul>
+  <li><strong>常数函数</strong>：全部 {String.raw`\(2^n\)`} 个振幅符号一致，最后的 <h-gate></h-gate> 在 <Ket label="00...0" /> 处相长干涉，概率为 <strong>100%</strong>。</li>
+  <li><strong>均衡函数</strong>：一半为正、一半为负，汇入 <Ket label="00...0" /> 的路径正好完全抵消，概率为 <strong>0%</strong>。</li>
+</ul>
+
+<p>
+  因此只需测 1 次输入比特：全为 0 即常数函数，只要出现任意一个 1 即均衡函数。
+</p>
+
+<h2>动手体验</h2>
+
+<p>
+  下方是 2 比特输入（上 2 根导线）＋1 比特辅助（最下方）的多伊奇-约萨电路，预言机是由两个 CNOT 构成的均衡函数 \(f(x_0, x_1) = x_0 \oplus x_1\)：
+</p>
+
+<ul>
+  <li>直接查看最后一步：输入 2 比特为 <Ket label="11" />（非全 0 → 均衡）。</li>
+  <li>删掉全部 2 个 CNOT（常数 \(f = 0\)）：输入 2 比特回到 <Ket label="00" />（100% → 常数）。</li>
+  <li>只保留 1 个 CNOT（\(f(x_0, x_1) = x_0\)，同样均衡）：确认 <Ket label="00" /> 的概率依然为 0%。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],[1,1,"X"],["H","H","H"],["•",1,"X"],[1,"•","X"],["H","H",1]]}'
+  palette='["H","X","•"]'
+  selected-step="5"
+></qni-webgpu-circuit>
+
+<p>
+  下一节《<a href={href('simons_algorithm', 'zh-cn')}>西蒙算法</a>》将展示如何以指数级加速找出函数的隐藏周期，它也是后续肖尔质因数分解算法的直接基础。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`对于 $n$ 比特输入的函数，经典确定性算法在最坏情况下需要查询几次才能确定它是常数还是均衡?`}
+    answer={String.raw`$2^{n-1} + 1$ 次（查完一半全相同时，仍需再查 1 次才能确定）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当输入位数 n 增大时，多伊奇-约萨算法需要调用几次预言机?"
+    answer="始终只需 1 次。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在多伊奇-约萨算法中测量输入比特，全为 0（|00...0⟩）代表{常数函数}，只要出现至少一个 1 就代表{均衡函数}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="均衡函数时为什么测得 |00...0⟩ 的概率恰好为 0%?"
+    answer="因为汇入 |00...0⟩ 的振幅一半为正、一半为负，彼此完全抵消。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

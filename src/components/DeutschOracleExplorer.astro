@@ -1,7 +1,166 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+
+const copy: Record<Locale, {
+  groupAria: string
+  truthLabel: string
+  stageBefore: string
+  stageAfter: string
+  cases: Record<'const0' | 'const1' | 'id' | 'not', {
+    f0: string
+    f1: string
+    kind: string
+    isBalanced: boolean
+    beforeH: string
+    afterH: string
+    caption: string
+  }>
+}> = {
+  ja: {
+    groupAria: 'ブラックボックス関数を選択',
+    truthLabel: '真理値表',
+    stageBefore: 'オラクル直後（位相マーク）',
+    stageAfter: '最後の H のあと（測定結果）',
+    cases: {
+      const0: {
+        f0: '0',
+        f1: '0',
+        kind: '定数（Constant）',
+        isBalanced: false,
+        beforeH: '+1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: '|0⟩ を 100% 測定',
+        caption: 'f(0) と f(1) がどちらも 0 で符号が揃うため、最後の H で |0⟩ に強め合います。',
+      },
+      const1: {
+        f0: '1',
+        f1: '1',
+        kind: '定数（Constant）',
+        isBalanced: false,
+        beforeH: '−1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: '|0⟩ を 100% 測定',
+        caption: '両方に −1 が付きますが全体位相なので符号の揃い方は同じです。最後の H で |0⟩ が 100% 出ます。',
+      },
+      id: {
+        f0: '0',
+        f1: '1',
+        kind: '均衡（Balanced）',
+        isBalanced: true,
+        beforeH: '+1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: '|1⟩ を 100% 測定',
+        caption: '|1⟩ だけに −1 が付いて |−⟩ に変わるため、最後の H で |1⟩ が 100% 出ます。',
+      },
+      not: {
+        f0: '1',
+        f1: '0',
+        kind: '均衡（Balanced）',
+        isBalanced: true,
+        beforeH: '−1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: '|1⟩ を 100% 測定',
+        caption: '|0⟩ だけに −1 が付いて逆符号になるため、最後の H でやはり |1⟩ が 100% 出ます。',
+      },
+    },
+  },
+  en: {
+    groupAria: 'Choose black-box function',
+    truthLabel: 'Truth table',
+    stageBefore: 'Right after oracle (phase mark)',
+    stageAfter: 'After final H (measurement)',
+    cases: {
+      const0: {
+        f0: '0',
+        f1: '0',
+        kind: 'Constant',
+        isBalanced: false,
+        beforeH: '+1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: 'Measure |0⟩ with 100%',
+        caption: 'Both f(0) and f(1) are 0, so the amplitudes share the same sign and interfere constructively at |0⟩ after the final H.',
+      },
+      const1: {
+        f0: '1',
+        f1: '1',
+        kind: 'Constant',
+        isBalanced: false,
+        beforeH: '−1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: 'Measure |0⟩ with 100%',
+        caption: 'Both amplitudes get −1, which is a global phase; their signs still match, so the final H yields |0⟩ with 100% probability.',
+      },
+      id: {
+        f0: '0',
+        f1: '1',
+        kind: 'Balanced',
+        isBalanced: true,
+        beforeH: '+1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: 'Measure |1⟩ with 100%',
+        caption: 'Only |1⟩ gets −1, turning the state into |−⟩, so the final H yields |1⟩ with 100% probability.',
+      },
+      not: {
+        f0: '1',
+        f1: '0',
+        kind: 'Balanced',
+        isBalanced: true,
+        beforeH: '−1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: 'Measure |1⟩ with 100%',
+        caption: 'Only |0⟩ gets −1, giving opposite signs, so the final H still yields |1⟩ with 100% probability.',
+      },
+    },
+  },
+  'zh-cn': {
+    groupAria: '选择黑盒函数',
+    truthLabel: '真值表',
+    stageBefore: '通过预言机后（相位标记）',
+    stageAfter: '最后一个 H 之后（测量结果）',
+    cases: {
+      const0: {
+        f0: '0',
+        f1: '0',
+        kind: '常数（Constant）',
+        isBalanced: false,
+        beforeH: '+1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: '100% 测得 |0⟩',
+        caption: 'f(0) 与 f(1) 同为 0，两个振幅符号相同，经最后一个 H 后在 |0⟩ 处相长干涉。',
+      },
+      const1: {
+        f0: '1',
+        f1: '1',
+        kind: '常数（Constant）',
+        isBalanced: false,
+        beforeH: '−1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: '100% 测得 |0⟩',
+        caption: '两项都乘以 −1 只是全局相位，符号依然一致，因此最后一个 H 后仍 100% 测得 |0⟩。',
+      },
+      id: {
+        f0: '0',
+        f1: '1',
+        kind: '均衡（Balanced）',
+        isBalanced: true,
+        beforeH: '+1/√2 |0⟩ − 1/√2 |1⟩',
+        afterH: '100% 测得 |1⟩',
+        caption: '只有 |1⟩ 获得 −1 变成 |−⟩，经最后一个 H 后 100% 测得 |1⟩。',
+      },
+      not: {
+        f0: '1',
+        f1: '0',
+        kind: '均衡（Balanced）',
+        isBalanced: true,
+        beforeH: '−1/√2 |0⟩ + 1/√2 |1⟩',
+        afterH: '100% 测得 |1⟩',
+        caption: '只有 |0⟩ 获得 −1，两项符号相反，经最后一个 H 后同样 100% 测得 |1⟩。',
+      },
+    },
+  },
+}
+
+const t = copy[locale]
+const init = t.cases.const0
 ---
-<deutsch-oracle-explorer data-original-image>
-  <div class="seg-row" role="group" aria-label="ブラックボックス関数を選択">
+<deutsch-oracle-explorer data-original-image data-cases={JSON.stringify(t.cases)}>
+  <div class="seg-row" role="group" aria-label={t.groupAria}>
     <button type="button" data-fn="const0" aria-pressed="true">f(x) = 0</button>
     <button type="button" data-fn="const1" aria-pressed="false">f(x) = 1</button>
     <button type="button" data-fn="id" aria-pressed="false">f(x) = x</button>
@@ -11,85 +170,54 @@
   <div class="card">
     <div class="top-row">
       <div class="truth">
-        <span class="label">真理値表</span>
+        <span class="label">{t.truthLabel}</span>
         <div class="pills">
-          <span class="pill">f(0) = <strong data-f0>0</strong></span>
-          <span class="pill">f(1) = <strong data-f1>0</strong></span>
+          <span class="pill">f(0) = <strong data-f0>{init.f0}</strong></span>
+          <span class="pill">f(1) = <strong data-f1>{init.f1}</strong></span>
         </div>
       </div>
-      <span class="kind-badge" data-kind-badge>定数（Constant）</span>
+      <span class="kind-badge" data-kind-badge>{init.kind}</span>
     </div>
 
     <div class="stage-grid">
       <div class="stage">
-        <p class="stage-title">オラクル直後（位相マーク）</p>
-        <p class="stage-expr" data-before-h>+1/√2 |0⟩ + 1/√2 |1⟩</p>
+        <p class="stage-title">{t.stageBefore}</p>
+        <p class="stage-expr" data-before-h>{init.beforeH}</p>
       </div>
       <div class="stage stage-result">
-        <p class="stage-title">最後の H のあと（測定結果）</p>
-        <p class="stage-out" data-after-h>|0⟩ を 100% 測定</p>
+        <p class="stage-title">{t.stageAfter}</p>
+        <p class="stage-out" data-after-h>{init.afterH}</p>
       </div>
     </div>
 
-    <p class="caption" data-caption>
-      f(0) と f(1) の値が同じなので 2 つの振幅の符号が揃い、最後の H ゲートで |0⟩ に強め合います。
-    </p>
+    <p class="caption" data-caption>{init.caption}</p>
   </div>
 </deutsch-oracle-explorer>
 
 <script>
-  const CASES = {
-    const0: {
-      f0: '0',
-      f1: '0',
-      kind: '定数（Constant）',
-      isBalanced: false,
-      beforeH: '+1/√2 |0⟩ + 1/√2 |1⟩',
-      afterH: '|0⟩ を 100% 測定',
-      caption: 'f(0) と f(1) がどちらも 0 で符号が揃うため、最後の H で |0⟩ に強め合います。',
-    },
-    const1: {
-      f0: '1',
-      f1: '1',
-      kind: '定数（Constant）',
-      isBalanced: false,
-      beforeH: '−1/√2 |0⟩ − 1/√2 |1⟩',
-      afterH: '|0⟩ を 100% 測定',
-      caption: '両方に −1 が付きますが全体位相なので符号の揃い方は同じです。最後の H で |0⟩ が 100% 出ます。',
-    },
-    id: {
-      f0: '0',
-      f1: '1',
-      kind: '均衡（Balanced）',
-      isBalanced: true,
-      beforeH: '+1/√2 |0⟩ − 1/√2 |1⟩',
-      afterH: '|1⟩ を 100% 測定',
-      caption: '|1⟩ だけに −1 が付いて |−⟩ に変わるため、最後の H で |1⟩ が 100% 出ます。',
-    },
-    not: {
-      f0: '1',
-      f1: '0',
-      kind: '均衡（Balanced）',
-      isBalanced: true,
-      beforeH: '−1/√2 |0⟩ + 1/√2 |1⟩',
-      afterH: '|1⟩ を 100% 測定',
-      caption: '|0⟩ だけに −1 が付いて逆符号になるため、最後の H でやはり |1⟩ が 100% 出ます。',
-    },
-  } as const
-
-  type CaseKey = keyof typeof CASES
+  type CaseData = {
+    f0: string
+    f1: string
+    kind: string
+    isBalanced: boolean
+    beforeH: string
+    afterH: string
+    caption: string
+  }
 
   class DeutschOracleExplorer extends HTMLElement {
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = '1'
+      const cases: Record<string, CaseData> = JSON.parse(this.dataset.cases || '{}')
       const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-fn]')]
       const set = (sel: string, val: string) => {
         const el = this.querySelector(sel)
         if (el) el.textContent = val
       }
-      const render = (key: CaseKey) => {
-        const c = CASES[key]
+      const render = (key: string) => {
+        const c = cases[key]
+        if (!c) return
         this.dataset.balanced = String(c.isBalanced)
         for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.fn === key))
         set('[data-f0]', c.f0)
@@ -100,7 +228,7 @@
         set('[data-caption]', c.caption)
       }
       for (const b of buttons) {
-        b.addEventListener('click', () => render(b.dataset.fn as CaseKey))
+        b.addEventListener('click', () => render(b.dataset.fn || 'const0'))
       }
       render('const0')
     }
