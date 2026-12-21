@@ -1,0 +1,109 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Increment Circuit" description="Adding +1 to numbers in superposition" section="Arithmetic" locale="en" hasMath hasCircuit>
+
+<p>
+  In this chapter, we build quantum circuits that perform arithmetic on numbers encoded in qubits.
+  We start with an <strong>increment circuit</strong> that adds +1 to every number in a superposition at once.
+</p>
+
+<h2>Parallel Computation on Superpositions</h2>
+
+<p>
+  One key strength of quantum computers is executing operations directly on superpositions.
+  Imagine a stack of 100 cards numbered 1 through 100: a classical computer must process them one by one, whereas a quantum circuit can evaluate an operation (such as "remainder modulo 3") across a superposition of all cards in a single pass.
+</p>
+
+<p>
+  Building quantum arithmetic uses the same binary logic as classical digital circuits, replacing classical NOT and AND gates with reversible quantum gates such as <x-gate></x-gate> and <control-gate></control-gate>.
+  Once built out of reversible quantum gates, the circuit automatically works on superpositions too.
+</p>
+
+<h2>Building the Increment (+1) Circuit</h2>
+
+<p>
+  To add +1 to 0, we simply flip 0 → 1 using an <x-gate></x-gate> gate:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{0\"],[\"|0>\"],[\"}\"],[1],[\"{Increment\"],[\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  To increment 1 (<code>01</code>) to 2 (<code>10</code>), we flip bit 1 whenever bit 0 is 1 (handling the <strong>carry</strong> with a CNOT gate), and then flip bit 0 with <x-gate></x-gate>.
+  This two-gate circuit handles both 0 → 1 and 1 → 2:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{1\"],[\"|0>\",\"|0>\"],[\"X\"],[\"}\"],[1],[\"{Increment\"],[\"•\",\"X\"],[\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Extending the same carry pattern to 3-bit numbers (0–7) uses multi-controlled NOT gates. Try moving the input X gate to test different inputs from 0 to 7:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"{3-bit input\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[\"}\"],[1],[\"{Increment\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Feeding a Superposition Input</h2>
+
+<p>
+  Placing <x-gate></x-gate> on bit 0 and <h-gate></h-gate> on bit 2 prepares a superposition of 1 and 5.
+  Passing it through the increment circuit outputs a superposition of 2 and 6:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} circuit={"{\"cols\":[[\"{Superposition of 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{Increment\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Hands-on</h2>
+
+<p>
+  Rearrange <x-gate></x-gate> and <h-gate></h-gate> in the input block to increment different superpositions:
+</p>
+
+<ul>
+  <li>How do you prepare a superposition of 5 and 7?</li>
+  <li>How do you prepare a superposition of all numbers from 0 to 7?</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} circuit={"{\"cols\":[[\"{3-bit input\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{Increment\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Caveat: You Cannot Read Out the Whole Superposition</h2>
+
+<p>
+  Although Qni's simulator lets us inspect the full superposition, a real quantum computer only yields <strong>one</strong> probabilistic outcome when measured with <measurement-gate></measurement-gate>:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} run-button circuit={"{\"cols\":[[\"{Superposition of 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{Increment\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1],[\"{Measure\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  To make parallelism useful, algorithms such as Grover's search (introduced in <a href={href('', 'en')}>Getting Started</a>) follow a two-step pattern:
+</p>
+
+<ul class="list-decimal">
+  <li>Evaluate a condition in parallel across a superposition to mark matching items.</li>
+  <li>Use <strong>amplitude amplification</strong> to boost the probability of measuring the marked items.</li>
+</ul>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Which gates handle binary carry propagation (flipping a higher bit when all lower bits are 1) in a quantum increment circuit?"
+    answer="Multi-controlled NOT gates (CNOT, CCNOT, etc., with lower bits as controls)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Passing a superposition of 1 and 5 into the increment circuit produces what output state?"
+    answer="A superposition of 2 and 6 (+1 applied to every component in parallel)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Even after computing on a superposition of many values in parallel, how many values can you obtain from a single measurement?"
+    answer="Only one probabilistically sampled value"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Grover's algorithm marks matching states in parallel on a superposition and then boosts their measurement probability using {amplitude amplification}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .list-decimal { list-style-type:decimal; }
+</style>

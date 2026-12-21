@@ -1,0 +1,96 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="减法电路" description="翻转加法电路并用补码表示负数" section="算术运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  把上一节的加法电路（{String.raw`\(a \mathrel{+}= b\)`}）左右翻转取逆，就能直接得到支持叠加态的<strong>减法电路</strong>。
+  本节运行减法电路，并介绍结果为负时的<strong>二进制补码</strong>表示。
+</p>
+
+<h2>将加法电路取逆得到减法电路</h2>
+
+<p>
+  就像翻转自增电路得到自减电路一样，把加法电路中的门左右逆序排列，就得到自动支持叠加态的减法电路：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a=4与6的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,\"X\"],[1,\"H\"],[\"}\"],[1],[\"{b=2与3的叠加态\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,1,\"X\"],[1,1,1,1,\"H\"],[\"}\"],[1],[\"{a-=b → 1,2,3,4\"],[1,1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[\"X\",1,1,1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>负数与二进制补码</h2>
+
+<p>{String.raw`
+  当 \(b > a\) 时，\(a \mathrel{-}= b\) 会得到负数，在二进制中采用<strong>二进制补码</strong>（2 的补码）表示。
+  例如在 3 位二进制中，<code>001</code>（1）加上 <code>111</code> 恰好进位为 <code>1000</code>（模 8 为 0），因此 <code>111</code> 表示 −1。
+`}</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>十进制</th>
+        <th>二进制</th>
+        <th>二进制补码（负数）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>0001</td><td>1111</td></tr>
+      <tr><td>2</td><td>0010</td><td>1110</td></tr>
+      <tr><td>3</td><td>0011</td><td>1101</td></tr>
+      <tr><td>4</td><td>0100</td><td>1100</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  补码表示中，负数的最高位恒为 <code>1</code>。求一个正整数的相反数（补码）只需两步：
+</p>
+
+<ul class="list-decimal">
+  <li>按位取反（全部比特翻转）。</li>
+  <li>加 <code>1</code>。</li>
+</ul>
+
+<p>反向操作（先减 <code>1</code> 再按位取反）即可把负补码还原为正数。</p>
+
+<p>
+  运行下面 \(b > a\) 的减法电路，确认低 4 位输出了补码表示的 \(-1, -2, -3\) 叠加态：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a=2与3的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"H\"],[\"}\"],[1],[\"{b=4与5的叠加态\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,1,1,\"X\"],[1,1,1,1,\"H\"],[\"}\"],[1],[\"{a-=b → -1,-2,-3\"],[1,1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[\"X\",1,1,1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  二进制补码等经典数据编码可以直接用于量子算术，而且还能在叠加态上并行计算。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="从 a += b 加法电路构造 a -= b 减法电路最简单的方法是什么？"
+    answer="将加法电路的所有门左右逆序排列（构造其逆电路）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 4 位二进制补码中，-1 和 -2 分别写作什么？"
+    answer="-1 为 1111，-2 为 1110"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在二进制补码中，求一个正整数的相反数需要先{按位取反}，再{+1}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在二进制补码表示中，看哪一位就能立刻判断该数是否为负数？"
+    answer="最高位（1 表示负数，0 表示非负数）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  .list-decimal { list-style-type:decimal; }
+  table { width:100%; border-collapse:collapse; font-size:14px; line-height:24px; }
+  th { text-align:left; padding:0 8px 8px; border-bottom:1px solid #DAD8CE; }
+  td { padding:8px; border-bottom:1px solid #DAD8CE; }
+  th:first-child,td:first-child { padding-left:0; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

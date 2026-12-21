@@ -1,0 +1,101 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="自减电路" description="用自增电路的逆运算实现减 1" section="算术运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  将上一节的<a href={href('increment_circuit', 'zh-cn')}>自增电路</a>（+1）取逆运算，就能直接得到给数字减 1 的<strong>自减电路</strong>。
+  本节演示逆电路的构造方法，并说明量子算术为何必须只使用可逆门。
+</p>
+
+<h2>用逆运算构造自减电路</h2>
+
+<p>
+  正如《<a href={href('disentangle', 'zh-cn')}>解开纠缠</a>》中的逆贝尔电路一样，我们从右到左依次抵消 3 比特自增电路中的每一个门：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"{3比特输入\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\"],[\"}\"],[1],[\"{自增\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  由于 <x-gate></x-gate> 的逆运算就是它自身，先在最右侧再放一个 <x-gate></x-gate>：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"X\"],[\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>两个 <x-gate></x-gate> 门相互抵消：</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>同理再放一个 CNOT 抵消掉 CNOT：</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\"],[\"•\",\"X\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>CNOT 被消去：</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>
+  按同样方式抵消所有门，就得到完整的逆自增电路：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <qni-webgpu-circuit max-wire-count="4" palette={"[]"} circuit={"{\"cols\":[[\"{逆自增\"],[\"X\"],[\"•\",\"X\"],[\"•\",\"•\",\"X\"],[\"•\",\"•\",\"•\",\"X\"],[\"}\"]]}"}></qni-webgpu-circuit>
+</div>
+
+<p>来实验一下，把 1 与 5 的叠加态输入这个电路：</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{1与5的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{自减?\"],[\"X\"],[\"•\",\"X\"],[\"•\",\"•\",\"X\"],[\"•\",\"•\",\"•\",\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  结果确实输出了 0 与 4 的叠加态！
+</p>
+
+<h2>为什么必须只用可逆门</h2>
+
+<p>
+  在量子电路中，只要原电路全部由 <x-gate></x-gate>、<h-gate></h-gate> 等可逆门构成，把电路取逆就能直接得到逆算术运算。
+</p>
+
+<p>
+  但 <measurement-gate></measurement-gate>、<write-gate data-value="0"></write-gate>、<write-gate data-value="1"></write-gate> 属于不可逆指令，会把叠加态强行坍缩或重置为确定的 <Ket label="0" /> 或 <Ket label="1" />，因此无法用于保持叠加态的量子算术电路内部。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="为什么把自增电路的门按相反顺序排列就能得到自减电路？"
+    answer="X 门与多控 NOT 门都是自逆的可逆门，逆序执行正好构成 +1 的逆运算（-1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="把 1 与 5 的叠加态输入自减电路，输出什么叠加态？"
+    answer="0 与 4 的叠加态"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="要构造一个量子电路的逆运算电路，原电路必须全部由{可逆}门构成。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么不能在保持叠加态的量子算术电路内部使用 MEASUREMENT 或 WRITE 指令？"
+    answer="它们是不可逆指令，会破坏叠加态并将其重置为确定的 |0⟩ 或 |1⟩"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  @media(min-width:768px) { [class~='md:w-7/12'] { width:var(--prose-width); margin-right:auto; } }
+</style>

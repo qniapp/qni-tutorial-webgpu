@@ -1,0 +1,107 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="自增电路" description="对叠加态中的数字统一加 1" section="算术运算" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  从本章开始，我们学习在量子比特表示的数字上执行加减乘等算术运算的量子电路。
+  首先搭建最基础的<strong>自增电路</strong>，一次性对叠加态中的所有数字加 1。
+</p>
+
+<h2>叠加态上的并行计算</h2>
+
+<p>
+  量子计算机的一大优势，就是能直接在叠加态上执行运算。
+  假设有一叠写着 1 到 100 的卡片：经典计算机需要逐张计算，而量子电路可以对所有卡片的叠加态一次性完成运算（例如计算除以 3 的余数）。
+</p>
+
+<p>
+  量子算术电路沿用经典数字电路的二进制逻辑，只是把 NOT、AND 等经典门换成 <x-gate></x-gate>、<control-gate></control-gate> 等可逆量子门。
+  一旦用可逆量子门搭好电路，它就会自动支持叠加态输入。
+</p>
+
+<h2>搭建自增（+1）电路</h2>
+
+<p>
+  把 0 加 1 变成 1，只需一个 <x-gate></x-gate> 门翻转即可：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{0\"],[\"|0>\"],[\"}\"],[1],[\"{自增\"],[\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  把 1（<code>01</code>）加 1 变成 2（<code>10</code>），需要先用 CNOT 门在比特 0 为 1 时翻转比特 1（处理<strong>进位</strong>），再用 <x-gate></x-gate> 翻转比特 0。这个电路同时涵盖 0 → 1 与 1 → 2：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{1\"],[\"|0>\",\"|0>\"],[\"X\"],[\"}\"],[1],[\"{自增\"],[\"•\",\"X\"],[\"X\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  用同样的多控 NOT 进位规则扩展到 3 比特（0〜7），可以移动输入区的 X 门来测试不同输入：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\"]"} circuit={"{\"cols\":[[\"{3比特输入\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[\"}\"],[1],[\"{自增\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>输入叠加态</h2>
+
+<p>
+  在比特 0 放 <x-gate></x-gate>、比特 2 放 <h-gate></h-gate> 即可构造 1 与 5 的叠加态。通过自增电路后，会并行输出 2 与 6 的叠加态：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} circuit={"{\"cols\":[[\"{1与5的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{自增\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>动手实验</h2>
+
+<p>
+  调整输入区中 <x-gate></x-gate> 与 <h-gate></h-gate> 的位置，尝试对不同叠加态执行自增：
+</p>
+
+<ul>
+  <li>如何构造 5 与 7 的叠加态？</li>
+  <li>如何构造 0〜7 全部数字的叠加态？</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} circuit={"{\"cols\":[[\"{3比特输入\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{自增\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>注意：叠加态无法直接全部读出</h2>
+
+<p>
+  虽然模拟器 Qni 可以展示完整叠加态，但真实量子计算机必须用 <measurement-gate></measurement-gate> 测量，每次只能按概率读出<strong>其中 1 个</strong>结果：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[\"X\",\"H\"]"} run-button circuit={"{\"cols\":[[\"{1与5的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",1,1,1],[1,1,\"H\",1],[\"}\"],[1],[\"{自增\"],[\"•\",\"•\",\"•\",\"X\"],[\"•\",\"•\",\"X\",1],[\"•\",\"X\",1,1],[\"X\",1,1,1],[\"}\"],[1],[\"{测量\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  为了发挥并行优势，<a href={href('', 'zh-cn')}>前言</a>中提到的格罗弗搜索算法采用两步策略：
+</p>
+
+<ul class="list-decimal">
+  <li>在叠加态上并行判断条件，为符合目标的数据做标记。</li>
+  <li>通过<strong>振幅放大</strong>提高被标记数据的测量概率，再执行测量。</li>
+</ul>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在量子自增电路中，用什么门来处理二进制进位（低位全为 1 时翻转高位）？"
+    answer="多控 NOT 门（CNOT、CCNOT 等，以低位作为控制位）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="把 1 与 5 的叠加态输入自增电路后，输出是什么叠加态？"
+    answer="2 与 6 的叠加态（每个分量同时加 1）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="即使在叠加态上并行计算了大量数值，单次测量最多能取出几个结果？"
+    answer="按概率随机选出的 1 个结果"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="格罗弗算法先在叠加态上并行标记符合条件的数据，再用{振幅放大}提高其出现概率后再测量。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .list-decimal { list-style-type:decimal; }
+</style>

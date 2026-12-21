@@ -8,6 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="引き算回路" description="足し算回路をひっくり返す" section="算術演算" hasMath hasCircuit>
 
+<p>
+  前節の足し算回路（{String.raw`\(a \mathrel{+}= b\)`}）を左右反転して逆演算にすると、そのまま重ね合わせ対応の<strong>引き算回路</strong>になります。
+  この節では引き算回路の動作と、結果が負になったときの<strong>2 の補数表現</strong>を確認します。
+</p>
+
+<h2>足し算回路の逆演算で引き算を作る</h2>
 
 <p>
   インクリメント回路をひっくり返すだけでデクリメント回路ができたように、足し算回路をひっくり返すだけで引き算回路ができます。
@@ -99,6 +105,27 @@ const base = import.meta.env.BASE_URL
   そして、量子コンピュータ上ではさらに重ね合わせて計算できてしまうのがおもしろいところです。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="a += b の足し算回路から a -= b の引き算回路を作る最も簡単な方法は？"
+    answer="足し算回路のゲートを左右逆順に並べる（逆演算回路にする）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 ビットの 2 の補数表現で -1 と -2 は二進数でそれぞれどう表される？"
+    answer="-1 は 1111、-2 は 1110"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="2 の補数表現で正の整数を -1 倍するには、すべてのビットを{反転}してから {+1} する。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 の補数表現において、ある二進数が負の数かどうかを見分けるにはどのビットを見ればよい？"
+    answer="最上位ビット（1 なら負の数、0 なら 0 以上）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

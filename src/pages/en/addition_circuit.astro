@@ -1,0 +1,86 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="Addition Circuit" description="Adding arbitrary numbers in superposition" section="Arithmetic" locale="en" hasMath hasCircuit>
+
+<p>
+  Building on +1 and -1, we now construct a reversible <strong>addition circuit</strong> ({String.raw`\(a \mathrel{+}= b\)`}) for arbitrary numbers.
+  We also see what happens when both operands are in superposition.
+</p>
+
+<h2>Why We Use the Form a += b</h2>
+
+<p>
+  A classical mapping \(a + b = c\) that overwrites both inputs with \(c\) is not reversible, because \(c\) alone does not uniquely determine \(a\) and \(b\).
+</p>
+
+<p>{String.raw`
+  Instead, we implement \(a \mathrel{+}= b\), which adds \(b\) into \(a\) while keeping \(b\) unchanged.
+  Because \(a \mathrel{-}= b\) uniquely recovers the original \(a\), this form is completely reversible.
+`}</p>
+
+<h2>The Addition Circuit</h2>
+
+<p>{String.raw`
+  Below, \(a\) (the lower 4 qubits) holds a superposition of 1 and 5, and \(b\) (the upper 3 qubits) holds 3.
+  After \(a \mathrel{+}= b\), \(a\) holds a superposition of 4 and 8 while \(b\) remains 3:
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a = 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\"],[1,1,\"H\"],[\"}\"],[1],[\"{b = 3\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"X\",\"X\"],[\"}\"],[1],[\"{a += b (a = 4 and 8)\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"X\",1,1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,1,\"X\",1,1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Notice how to read the combined 7-qubit state vector: because the upper 3 bits stay fixed at \(b = 3\) (<code>011</code>, i.e., +48), the circles at 52 (<code>0110100</code>) and 56 (<code>0111000</code>) correspond to \(a = 4\) (<code>0100</code>) and \(a = 8\) (<code>1000</code>) once you ignore the upper 3 bits.
+</p>
+
+<h2>How a += b Works</h2>
+
+<p>
+  Look closely and you will see three shifted copies of the increment circuit, each controlled by one bit of \(b\) via <control-gate></control-gate>:
+</p>
+
+<ul class="list-decimal">
+  <li>If bit 0 of \(b\) is 1, increment \(a\) at bit 0 (+1).</li>
+  <li>If bit 1 of \(b\) is 1, increment \(a\) at bit 1 (+2).</li>
+  <li>If bit 2 of \(b\) is 1, increment \(a\) at bit 2 (+4).</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a = 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\"],[1,1,\"H\"],[\"}\"],[1],[\"{b = 3\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"X\",\"X\"],[\"}\"],[1],[\"{Bit 0\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"X\",1,1,1,\"•\"],[\"}\"],[1],[\"{Bit 1\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[\"}\"],[1],[\"{Bit 2\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,1,\"X\",1,1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Adding Two Superpositions</h2>
+
+<p>{String.raw`
+  What if \(b\) is also in superposition—for example, \(a \in \{1, 5\}\) and \(b \in \{2, 6\}\)?
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a = 1 and 5\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\"],[1,1,\"H\"],[\"}\"],[1],[\"{b = 2 and 6\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,1,\"X\"],[1,1,1,1,1,1,\"H\"],[\"}\"],[1],[\"{a += b\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"X\",1,1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,1,\"X\",1,1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Ignoring the upper 3 bits of \(b\) (<code>010</code> or <code>110</code>) in the output states 35, 39, 103, and 107 leaves the lower 4-bit sums <code>0011</code> (3 = 1+2), <code>0111</code> (7 = 1+6 or 5+2), and <code>1011</code> (11 = 5+6)—all pairwise sums computed in parallel!
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Why do quantum circuits implement a += b (keeping b intact) instead of overwriting both inputs with a + b = c?"
+    answer="Because c alone cannot uniquely recover a and b (irreversible), whereas keeping b allows reversing via a -= b"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which basic circuit is repeated with bit shifts and controls from b to build the a += b circuit?"
+    answer="The increment circuit controlled by each bit of b"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If a is a superposition of {1, 5} and b is a superposition of {2, 6}, what sums appear in the lower 4 bits after a += b?"
+    answer="3 (1+2), 7 (1+6 and 5+2), and 11 (5+6)"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="After a += b executes, the input register b remains unchanged, so reading a from the combined state vector requires ignoring {the upper bits belonging to b}."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .list-decimal { list-style-type:decimal; }
+</style>

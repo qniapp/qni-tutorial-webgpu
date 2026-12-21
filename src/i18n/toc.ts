@@ -104,6 +104,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: "Bell's Inequality & E91", slug: 'bell_inequality_e91' },
       ],
     },
+    {
+      title: 'Arithmetic',
+      pages: [
+        { title: 'Increment Circuit', slug: 'increment_circuit' },
+        { title: 'Decrement Circuit', slug: 'decrement_circuit' },
+        { title: 'Addition Circuit', slug: 'addition_circuit' },
+        { title: 'Subtraction Circuit', slug: 'subtraction_circuit' },
+        { title: 'Multiplication Circuit', slug: 'multiplication_circuit' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -205,6 +215,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '多级隐形传态', slug: 'cascading_teleportation' },
         { title: '远距离量子纠缠', slug: 'long_distance_entanglement' },
         { title: '贝尔不等式与 E91', slug: 'bell_inequality_e91' },
+      ],
+    },
+    {
+      title: '算术运算',
+      pages: [
+        { title: '自增电路', slug: 'increment_circuit' },
+        { title: '自减电路', slug: 'decrement_circuit' },
+        { title: '加法电路', slug: 'addition_circuit' },
+        { title: '减法电路', slug: 'subtraction_circuit' },
+        { title: '乘法电路', slug: 'multiplication_circuit' },
       ],
     },
   ],
