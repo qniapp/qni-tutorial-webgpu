@@ -11,6 +11,8 @@ import { href } from '../data/navigation'
   今回の回路には 3 本のワイヤがあり、一番上が<strong>アリス</strong>、真ん中が<strong>イブ</strong>、一番下が<strong>ボブ</strong>の量子ビットを表します。
 </p>
 
+<h2>回路のしくみ</h2>
+
 <p>
   アリスは送信ビットと基底をランダムに選んで量子ビットを送り、真ん中のワイヤにいるイブが横取りして <measurement-gate></measurement-gate> で盗聴し、測定結果から偽装した量子ビットをボブへ送ります。
   ボブは届いた量子ビットにランダムに <h-gate></h-gate> をかけてから測定します。

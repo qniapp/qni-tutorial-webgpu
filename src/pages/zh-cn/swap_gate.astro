@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="SWAP 门" description="交换两个量子比特的状态" section="QPU 指令（二）" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  从本章开始，我们学习同时作用于两个量子比特的 QPU 指令。
+  第一个是 <strong>SWAP 门</strong>，顾名思义，用来将两个量子比特的状态完全互换。
+</p>
+
+<h2>交换两个量子比特</h2>
+
+<p>
+  下面的电路用 SWAP 门交换第 1 比特的 <Ket label="0" /> 和第 2 比特的 <Ket label="1" />。
+  在状态向量中，<Ket label="00" /> 与 <Ket label="11" /> 保持不变，而 <Ket label="01" />（<Ket label="1" />）与 <Ket label="10" />（<Ket label="2" />）互换。
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|1>\"],[\"Swap\",\"Swap\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>放置规则与逆运算</h2>
+
+<p>
+  SWAP 门必须<strong>在同一列成对放置 2 个</strong>才会生效。
+  单独放 1 个或错开放在不同列都不会发生交换，如下方未生效的电路所示。
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|1>\"],[\"Swap\",1],[1,\"Swap\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  连续交换两次就会回到原状，因此 SWAP 门的逆运算就是它自身。
+  下一节《<a href={href('cnot_gate', 'zh-cn')}>CNOT 门</a>》将学习另一个最重要的两量子比特门。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="SWAP 门对两个量子比特执行什么操作？"
+    answer="互换两个量子比特的状态（交换 |01⟩ 与 |10⟩，保持 |00⟩ 与 |11⟩ 不变）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 Qni 中，SWAP 门必须怎样放置才会生效？"
+    answer="必须在同一列成对放置 2 个 SWAP 门。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="SWAP 门的逆运算是哪个门？"
+    answer="SWAP 门自身（连续作用两次回到原状态）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="对 |01⟩ 施加 SWAP 门会得到 {|10⟩}，对 |11⟩ 施加则仍为 {|11⟩}。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

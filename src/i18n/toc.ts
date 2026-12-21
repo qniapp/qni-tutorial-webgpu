@@ -68,6 +68,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Single-Qubit Measurement', slug: 'partial_measurement' },
       ],
     },
+    {
+      title: 'QPU Operations 2',
+      pages: [
+        { title: 'SWAP Gate', slug: 'swap_gate' },
+        { title: 'CNOT Gate', slug: 'cnot_gate' },
+        { title: 'SWAP Puzzle', slug: 'swap_from_cnots' },
+        { title: 'CPHASE Gate', slug: 'cphase' },
+        { title: 'Entanglement', slug: 'entanglement' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -133,6 +143,16 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '随机字节生成器', slug: 'random_byte_generator' },
         { title: 'PHASE 门', slug: 'multi_qubit_phase_gate' },
         { title: '单比特测量', slug: 'partial_measurement' },
+      ],
+    },
+    {
+      title: 'QPU 指令（二）',
+      pages: [
+        { title: 'SWAP 门', slug: 'swap_gate' },
+        { title: 'CNOT 门', slug: 'cnot_gate' },
+        { title: 'SWAP 谜题', slug: 'swap_from_cnots' },
+        { title: 'CPHASE 门', slug: 'cphase' },
+        { title: '量子纠缠', slug: 'entanglement' },
       ],
     },
   ],

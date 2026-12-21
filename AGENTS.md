@@ -2,9 +2,9 @@
 
 These rules are enforced by `tests/editorial-lint.unit.mjs` (`pnpm run test:unit`) and Playwright CI.
 
-## 1. Section Opening Intro (Mandatory)
-- Every section MUST begin with a `<p>` immediately after `<TutorialLayout ...>` (before the first `<h2>`).
-- Keep it to **2 sentences, 2–3 lines max**:
+## 1. Section Opening Intro & First Heading (Mandatory)
+- Every section MUST begin with **exactly one `<p>`** immediately after `<TutorialLayout ...>`, followed **immediately by an `<h2>`** before the main body begins (no second `<p>`, figure, or circuit before the first `<h2>`).
+- Keep the opening `<p>` to **2 sentences, 2–3 lines max**:
   - JA / ZH-CN: **≤ 2 sentences**, **≤ 140 characters** (plain text, excluding HTML/TeX).
   - EN: **≤ 2 sentences**, **≤ 250 characters**.
 - Briefly connect from the previous section and state what this section covers.

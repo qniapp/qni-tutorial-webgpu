@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="SWAP Gate" description="Swapping two qubits" section="QPU Operations 2" locale="en" hasMath hasCircuit>
+
+<p>
+  In this chapter we introduce QPU operations that act across two qubits at once.
+  First is the <strong>SWAP gate</strong>, which exchanges the states of two qubits.
+</p>
+
+<h2>Swapping Two Qubits</h2>
+
+<p>
+  In the circuit below, the SWAP gate exchanges <Ket label="0" /> on bit 1 with <Ket label="1" /> on bit 2.
+  In the state vector, <Ket label="00" /> and <Ket label="11" /> stay unchanged while <Ket label="01" /> (<Ket label="1" />) and <Ket label="10" /> (<Ket label="2" />) swap.
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|1>\"],[\"Swap\",\"Swap\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<h2>Placement Rule and Inverse</h2>
+
+<p>
+  SWAP gates always work as a <strong>pair in the same column</strong>.
+  A single SWAP or two SWAPs in different columns do nothing, as shown in the inactive circuit below.
+</p>
+
+<qni-webgpu-circuit palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|1>\"],[\"Swap\",1],[1,\"Swap\"],[\"Measure\",\"Measure\"]]}"} max-wire-count="1"></qni-webgpu-circuit>
+
+<p>
+  Swapping two qubits twice returns them to their original states, so the inverse of SWAP is SWAP itself.
+  Next, in <a href={href('cnot_gate', 'en')}>CNOT Gate</a>, we meet another essential two-qubit gate.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What does the SWAP gate do to two qubits?"
+    answer="It exchanges their states (swapping |01⟩ and |10⟩ while leaving |00⟩ and |11⟩ unchanged)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How must SWAP gates be placed in Qni to take effect?"
+    answer="As a pair of two SWAP gates in the same column."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the inverse of the SWAP gate?"
+    answer="The SWAP gate itself (applying it twice restores the original state)."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Applying SWAP to |01⟩ produces {|10⟩}, while applying it to |11⟩ leaves {|11⟩} unchanged."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

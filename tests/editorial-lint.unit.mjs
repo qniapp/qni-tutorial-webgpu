@@ -63,7 +63,7 @@ function countSentences(text, locale) {
   return withoutQuotes.split(/[。！？?!]+/).filter(s => s.trim().length > 0).length
 }
 
-test('all enforced tutorial pages have a concise 1-2 sentence opening intro', () => {
+test('all enforced tutorial pages have a concise 1-2 sentence opening intro followed immediately by <h2>', () => {
   const failures = []
   for (const page of collectEnforcedPages()) {
     const src = readFileSync(page.path, 'utf8')
@@ -72,11 +72,22 @@ test('all enforced tutorial pages have a concise 1-2 sentence opening intro', ()
       failures.push(`${page.rel}: missing <TutorialLayout>`)
       continue
     }
+    if (!/<h2\b/.test(afterLayout)) {
+      failures.push(`${page.rel}: missing <h2> heading after opening intro`)
+      continue
+    }
     const beforeH2 = afterLayout.split(/<h2\b/)[0]
     const pMatch = beforeH2.match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/)
     if (!pMatch) {
       failures.push(`${page.rel}: missing opening <p> intro before first <h2>`)
       continue
+    }
+    const remainder = beforeH2
+      .replace(/<p(?:\s[^>]*)?>[\s\S]*?<\/p>/, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .trim()
+    if (remainder.length > 0) {
+      failures.push(`${page.rel}: opening intro must be followed immediately by <h2> (extra content before first <h2>: "${remainder.slice(0, 60).replace(/\s+/g, ' ')}")`)
     }
     const plain = stripToPlainText(pMatch[1])
     const sents = countSentences(plain, page.locale)
