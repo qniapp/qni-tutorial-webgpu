@@ -46,6 +46,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Unitaries and Observables', slug: 'unitary_observable' },
       ],
     },
+    {
+      title: 'Quantum Cryptography',
+      pages: [
+        { title: 'Quantum Key Distribution', slug: 'quantum_key_distribution' },
+        { title: 'BB84 Protocol', slug: 'bb84_protocol' },
+        { title: 'BB84 Circuit', slug: 'bb84_circuit' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -89,6 +97,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '基与内积', slug: 'basis_inner_product' },
         { title: '矩阵与伴随', slug: 'matrix_adjoint' },
         { title: '幺正矩阵与观测量', slug: 'unitary_observable' },
+      ],
+    },
+    {
+      title: '量子密码通信',
+      pages: [
+        { title: '量子密钥分发', slug: 'quantum_key_distribution' },
+        { title: 'BB84 协议', slug: 'bb84_protocol' },
+        { title: 'BB84 电路', slug: 'bb84_circuit' },
       ],
     },
   ],

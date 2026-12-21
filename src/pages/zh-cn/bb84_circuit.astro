@@ -1,0 +1,112 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="BB84 电路" description="用量子电路实现量子密钥分发" section="量子密码通信" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  现在把<a href={href('bb84_protocol', 'zh-cn')}>上一节</a>学到的 BB84 协议（单比特版本）放进量子电路实际运行。
+  电路共有三条量子线：最上方是<strong>爱丽丝</strong>，中间是<strong>伊芙</strong>，最下方是<strong>鲍勃</strong>。
+</p>
+
+<p>
+  爱丽丝随机选择比特与基并发送量子比特；中间线的伊芙将其截获，用 <measurement-gate></measurement-gate> 窃听后再伪造量子比特发给鲍勃；鲍勃收到后随机施加 <h-gate></h-gate> 并测量。
+</p>
+
+<p>本电路用到了 Qni 的三项记法：</p>
+
+<ul>
+  <li>
+    <strong>将测量结果存入变量（<code>Measure&gt;变量名</code>）</strong>：<measurement-gate></measurement-gate> 上方的标签表示把测得的经典比特 <code>0</code> 或 <code>1</code> 存入该变量。例如标有 <code>aliceX</code> 的 <measurement-gate></measurement-gate> 测得 <code>1</code> 时，变量 <code>aliceX</code> 就等于 <code>1</code>。
+  </li>
+  <li>
+    <strong>仅当变量为 1 时执行（<code>if 变量名</code>）</strong>：标有 <code>if aliceX</code> 的 <x-gate></x-gate> 或 <h-gate></h-gate> 只在变量为 <code>1</code> 时生效，为 <code>0</code> 时会变灰并跳过。
+  </li>
+  <li>
+    <strong>跨线传递量子比特（SWAP 与 Bloch）</strong>：连接两条线的 <code>×—×</code>（SWAP 门<Sidenote id="swap-preview" numbered>SWAP 门用于交换两个量子比特的状态，将在后续“QPU 指令（二）”章节详细介绍。这里用来模拟量子比特从爱丽丝传到伊芙、再传到鲍勃的信道。</Sidenote>）把量子比特传到相邻线，途中 4 个布洛赫球标记可用来观察各阶段的状态。
+  </li>
+</ul>
+
+<p>
+  点击电路左上角的<strong>重新运行按钮</strong>即可用新随机数模拟一次 1 比特传输与窃听（在手机等窄屏设备上可横向滚动电路，并点击各布洛赫球所在列查看状态）。
+</p>
+
+<qni-webgpu-circuit run-button max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{生成2个随机比特\"],[\"|0>\"],[\"H\"],[\"Measure>aliceX\"],[\"|0>\"],[\"H\"],[\"Measure>aliceH\"],[\"}\"],[\"|0>\"],[\"{设置比特\"],[\"X<aliceX\"],[\"}\"],[\"Bloch\"],[\"{施加H门\"],[\"H<aliceH\"],[\"}\"],[\"Bloch\"],[\"Swap\",\"Swap\"],[\"{🕶伊芙\"],[1,\"Measure>eveX\"],[1,\"|0>\"],[1,\"X<eveX\"],[1,\"Bloch\"],[\"}\"],[1],[\"{生成H用随机比特\"],[1,1,\"|0>\"],[1,1,\"H\"],[1,1,\"Measure>bobH\"],[\"}\"],[1,\"Swap\",\"Swap\"],[\"{施加H门\"],[1,1,\"H<bobH\"],[\"}\"],[1,1,\"Bloch\"],[\"{测量\"],[1,1,\"Measure\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>爱丽丝</h2>
+
+<p>
+  爱丽丝先在最上方量子线上反复用 <write-gate data-value="0"></write-gate> 重置，并运行两次量子随机数发生器<Sidenote id="measurement-operation" numbered>参见<a href={href('measurement_operation', 'zh-cn')}>MEASUREMENT 指令</a>。注：Qni 模拟器中使用伪随机数采样来模拟测量结果。</Sidenote>，分别设定 <code>aliceX</code>（要发送的比特）和 <code>aliceH</code>（<code>0</code> 表示 Z 基，<code>1</code> 表示 X 基）。
+</p>
+
+<p>
+  接着再次重置为 <Ket label="0" />，仅在 <code>aliceX == 1</code> 时施加 <x-gate></x-gate>（<strong>左数第 1 个布洛赫球</strong>显示 <Ket label="0" /> 或 <Ket label="1" />）。
+  再在 <code>aliceH == 1</code> 时施加 <h-gate></h-gate>（<strong>左数第 2 个布洛赫球</strong>显示爱丽丝发出的 4 种状态之一：<Ket label="0" />、<Ket label="1" />、<Ket label="+" />、<Ket label="-" />）。
+  随后量子比特经 SWAP 落入伊芙手中。
+</p>
+
+<h2>伊芙</h2>
+
+<p>
+  受<a href={href('no_cloning_theorem', 'zh-cn')}>不可克隆定理</a><Sidenote id="no-cloning-theorem" numbered>参见<a href={href('no_cloning_theorem', 'zh-cn')}>CLONE 指令！？</a>。</Sidenote>限制，伊芙无法复制量子比特，因此在本电路中执行 Z 基拦截-重发攻击：测量得到 <code>eveX</code> 后，用 <write-gate data-value="0"></write-gate> 和 <x-gate></x-gate> 制备对应的 <Ket label="0" /> 或 <Ket label="1" />，冒充爱丽丝发给鲍勃。
+</p>
+
+<p>
+  <strong>左数第 3 个布洛赫球</strong>显示伊芙重发的状态。
+  凡是爱丽丝施加了 <h-gate></h-gate> 的量子比特（<Ket label="+" /> 或 <Ket label="-" />），伊芙只能重发 <Ket label="0" /> 或 <Ket label="1" />，因此<strong>发送给鲍勃的状态一定与爱丽丝原本的不同</strong>。
+  于是当鲍勃也施加 <h-gate></h-gate> 再测量时，会有 <strong>1/2 的概率得到错误比特</strong>。
+</p>
+
+<h2>鲍勃</h2>
+
+<p>
+  鲍勃在最下方量子线上生成随机比特 <code>bobH</code>，通过 SWAP 接收来自伊芙的量子比特，仅在 <code>bobH == 1</code> 时施加 <h-gate></h-gate>（<strong>左数第 4 个布洛赫球</strong>为测量前状态），然后测量。
+  本电路模拟的是单个比特的交互；完整协议会把这一过程重复数千次，筛选出 <code>aliceH == bobH</code> 的比特并随机抽检一半，凭借约 25% 的不一致揪出伊芙。
+</p>
+
+<h2>动手试一试：亲眼观察不一致</h2>
+
+<p>多点几次电路左上角的重新运行按钮，对比以下两种情形：</p>
+
+<ol>
+  <li><code>aliceH = 0</code> 且 <code>bobH = 0</code>（Z 基一致）：即便伊芙在窃听，鲍勃的测量结果也始终与 <code>aliceX</code> 相同。</li>
+  <li><code>aliceH = 1</code> 且 <code>bobH = 1</code>（X 基一致）：第 4 个布洛赫球倒在赤道（<Ket label="+" /> / <Ket label="-" />）上，鲍勃测得的结果大约有一半会与 <code>aliceX</code> 不一致。</li>
+</ol>
+
+<h2>小结</h2>
+
+<ul>
+  <li>单比特 BB84 窃听电路只需量子随机数（<code>aliceX</code>、<code>aliceH</code>、<code>bobH</code>）和条件门（<code>if</code>）即可搭出。</li>
+  <li>顺着 4 个布洛赫球观察，可以直观看到伊芙的 Z 基测量如何破坏 X 基状态（<Ket label="+" /> / <Ket label="-" />）并在鲍勃端引发误码。</li>
+</ul>
+
+<p>
+  至此单量子比特部分告一段落，接下来我们将迈入多量子比特与量子纠缠的世界。
+</p>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在 BB84 电路中，Measure>aliceX 与 X<aliceX（if aliceX）分别表示什么？"
+    answer="Measure>aliceX 把测得的比特（0 或 1）存入变量 aliceX；X<aliceX 表示仅当 aliceX 为 1 时施加 X 门"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 电路中的两组 SWAP 门代表什么？"
+    answer="表示把量子比特从爱丽丝传给伊芙、再从伊芙传给鲍勃的量子信道"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="爱丽丝用 X 基（aliceH = 1）发送量子比特、伊芙用 Z 基拦截重发时，伊芙发给鲍勃的量子态可能与爱丽丝的相同吗？"
+    answer="不可能。爱丽丝发出的是 |+⟩ 或 |−⟩，而伊芙只能重发 |0⟩ 或 |1⟩，两者一定不同"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当 aliceH = 1 且 bobH = 1，途中伊芙执行 Z 基拦截-重发时，鲍勃测出与 aliceX 不同结果的概率是多少？"
+    answer="50%（1/2）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="BB84 电路左数第 2 个布洛赫球可能出现几种状态？"
+    answer="4 种（|0⟩、|1⟩、|+⟩、|−⟩）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+</TutorialLayout>

@@ -6,92 +6,57 @@
     "alice-bob",
     "measurement-operation",
     "qkd_trick",
-    "no-cloning-theorem"
+    "auth-channel",
+    "miss-prob",
+    "eve-random-basis"
   ],
-  "images": [],
-  "orbitPrompts": 0,
-  "orbit": [],
+  "images": [
+    "images/bb84/alice_eve_bob_qkd.jpg"
+  ],
+  "orbitPrompts": 6,
+  "orbit": [
+    {
+      "question": "BB84でボブは、アリスと基底リストを交換する前と後のどちらで量子ビットを測定する?",
+      "answer": "基底リストを交換する前（受信した直後にランダムな基底で測定して結果を記録しておく）"
+    },
+    {
+      "question": "BB84でアリスとボブが独立にランダムにZ基底・X基底を選ぶと、基底が一致する割合はおよそ何%?",
+      "answer": "約50%"
+    },
+    {
+      "question": "アリスとボブの両方がHゲートを適用したとき、盗聴がなければ正しいビットが読み出せる理由は?",
+      "answer": "Hゲートは自分自身が逆演算（H²=I）なので、アリスのHがボブのHで打ち消されて元の|0⟩または|1⟩に戻るから"
+    },
+    {
+      "question": "盗聴チェックで公開したビットは、その後の秘密鍵に使える?",
+      "answer": "使えない（古典通信路で公開したため盗聴者にも見えており、鍵候補から除外する）"
+    },
+    {
+      "question": "イブがすべての量子ビットをZ基底で測定・再送したとき、アリスとボブの基底一致ビットに生じる誤り率はおよそ何%?",
+      "answer": "約25%（Z基底では0%、X基底では50%の誤りが起きるため平均25%）"
+    },
+    {
+      "question": "BB84の盗聴チェックで照合するビットを「最初の半分」ではなく「ランダムに選んだ半分」にする理由は?",
+      "answer": "チェック位置が固定だと、後半だけ盗聴するイブを見逃してしまうため"
+    }
+  ],
   "circuits": [],
   "amplitudes": [
-    {
-      "amplitude": "1",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "1",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "1",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "1",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "1",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "0",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "1",
-      "ket": "1",
-      "size": "base"
-    },
-    {
-      "amplitude": "0.7071067811865476",
-      "ket": "0",
-      "size": "base"
-    },
-    {
-      "amplitude": "-0.7071067811865476",
-      "ket": "1",
-      "size": "base"
-    }
+    { "amplitude": "1", "ket": "0", "size": "base" },
+    { "amplitude": "0", "ket": "1", "size": "base" },
+    { "amplitude": "1", "ket": "0", "size": "base" },
+    { "amplitude": "0", "ket": "1", "size": "base" },
+    { "amplitude": "1", "ket": "0", "size": "base" },
+    { "amplitude": "0", "ket": "1", "size": "base" },
+    { "amplitude": "0.7071067811865476", "ket": "0", "size": "base" },
+    { "amplitude": "0.7071067811865476", "ket": "1", "size": "base" },
+    { "amplitude": "0", "ket": "0", "size": "base" },
+    { "amplitude": "1", "ket": "1", "size": "base" },
+    { "amplitude": "0", "ket": "0", "size": "base" },
+    { "amplitude": "1", "ket": "1", "size": "base" },
+    { "amplitude": "0", "ket": "0", "size": "base" },
+    { "amplitude": "1", "ket": "1", "size": "base" },
+    { "amplitude": "0.7071067811865476", "ket": "0", "size": "base" },
+    { "amplitude": "-0.7071067811865476", "ket": "1", "size": "base" }
   ]
 }
