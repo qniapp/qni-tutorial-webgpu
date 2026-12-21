@@ -1,7 +1,45 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props
+const copy = {
+  ja: {
+    aria: '2 量子ビットゲートを選択',
+    matTitle: '4×4 行列（基底順 00, 01, 10, 11）',
+    pairTitle: '2×2 振幅表での演算ペア',
+    ixLegend: '横ペア（|00⟩↔|01⟩、|10⟩↔|11⟩）を入れ替え',
+    ixCaption: 'I ⊗ X：上位ビットは変えず、下位ビットだけに X を適用。対角に X ブロックが 2 つ並びます。',
+    hiLegend: '縦ペア（|00⟩↔|10⟩、|01⟩↔|11⟩）を混ぜる',
+    hiCaption: 'H ⊗ I：上位ビットに H を適用。2 つ離れた縦ペアに H が作用します。',
+    cnotLegend: '下段の横ペア（|10⟩↔|11⟩）だけを入れ替え',
+    cnotCaption: 'CNOT：上段は I、下段は X。1 量子ビットゲートのテンソル積 A ⊗ B には分解できません。',
+  },
+  en: {
+    aria: 'Select a 2-qubit gate',
+    matTitle: '4×4 Matrix (basis 00, 01, 10, 11)',
+    pairTitle: 'Operation Pairs on 2×2 Table',
+    ixLegend: 'Swaps horizontal pairs (|00⟩↔|01⟩, |10⟩↔|11⟩)',
+    ixCaption: 'I ⊗ X: applies X to the lower bit only, placing two X blocks along the diagonal.',
+    hiLegend: 'Mixes vertical pairs (|00⟩↔|10⟩, |01⟩↔|11⟩)',
+    hiCaption: 'H ⊗ I: applies H to the upper bit, mixing pairs spaced 2 apart vertically.',
+    cnotLegend: 'Swaps only the bottom row pair (|10⟩↔|11⟩)',
+    cnotCaption: 'CNOT: top block is I, bottom block is X—cannot be factored into any A ⊗ B.',
+  },
+  'zh-cn': {
+    aria: '选择 2 量子比特门',
+    matTitle: '4×4 矩阵（基序 00, 01, 10, 11）',
+    pairTitle: '2×2 振幅表中的运算对',
+    ixLegend: '互换水平对（|00⟩↔|01⟩、|10⟩↔|11⟩）',
+    ixCaption: 'I ⊗ X：仅对低位施加 X，对角线上排列两个相同的 X 块。',
+    hiLegend: '混合竖直对（|00⟩↔|10⟩、|01⟩↔|11⟩）',
+    hiCaption: 'H ⊗ I：仅对高位施加 H，混合竖直方向间隔为 2 的配对。',
+    cnotLegend: '仅互换下方一行（|10⟩↔|11⟩）',
+    cnotCaption: 'CNOT：上块为 I、下块为 X，无法分解为任何单比特门的张量积 A ⊗ B。',
+  },
+}[locale]
 ---
-<gate-tensor-explorer data-original-image>
-  <div class="seg-row" role="group" aria-label="2 量子ビットゲートを選択">
+<gate-tensor-explorer data-original-image data-copy={JSON.stringify(copy)}>
+  <div class="seg-row" role="group" aria-label={copy.aria}>
     <button type="button" data-op="ix" aria-pressed="true">I ⊗ X</button>
     <button type="button" data-op="hi" aria-pressed="false">H ⊗ I</button>
     <button type="button" data-op="cnot" aria-pressed="false">CNOT</button>
@@ -10,12 +48,12 @@
   <div class="card">
     <div class="panels">
       <div class="panel">
-        <p class="panel-title">4×4 行列（基底順 00, 01, 10, 11）</p>
+        <p class="panel-title">{copy.matTitle}</p>
         <div class="mat-grid" data-matrix></div>
       </div>
 
       <div class="panel">
-        <p class="panel-title">2×2 振幅表での演算ペア</p>
+        <p class="panel-title">{copy.pairTitle}</p>
         <div class="pair-grid" data-pairs>
           <div class="cell" data-c="00"><span>|00⟩</span></div>
           <div class="cell" data-c="01"><span>|01⟩</span></div>
@@ -93,8 +131,9 @@
         for (const el of cells) {
           el.dataset.tone = spec.pairClass[el.dataset.c!] || ''
         }
-        legendEl.textContent = spec.legend
-        captionEl.textContent = spec.caption
+        const copy = JSON.parse(this.dataset.copy || '{}')
+        legendEl.textContent = copy[`${key}Legend`] || spec.legend
+        captionEl.textContent = copy[`${key}Caption`] || spec.caption
       }
 
       for (const b of buttons) {

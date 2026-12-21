@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import EntangledStateExplorer from '../../components/EntangledStateExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Non-Factorable States" description="Testing entanglement via the amplitude table and reduced subsystem state" section="Multi-Qubit Math" locale="en" hasMath hasCircuit>
+
+<p>
+  In <a href={href('tensor_product_state', 'en')}>Product-State Amplitude Table</a> we formed four amplitudes by multiplying row and column factors.
+  Here we learn the algebraic test for <strong>entangled states</strong> that cannot be factored, and examine what a single subsystem looks like on its own.
+</p>
+
+<h2>Comparing the Two Diagonal Products</h2>
+
+<p>
+  Move the slider <code>t</code> from 0 (a product state) to π/2 (the Bell state {String.raw`\(|\Phi^+\rangle = (|00\rangle+|11\rangle)/\sqrt{2}\)`}) and watch the difference between the two cross-products grow from 0 to 0.5.
+</p>
+
+<EntangledStateExplorer view="table" locale="en" />
+
+<h2>Zero Difference Means a Product State</h2>
+
+<p>
+  For any normalized pure 2-qubit state with amplitudes {String.raw`\(a_{00}, a_{01}, a_{10}, a_{11}\)`}, the state factors into a product state if and only if<Sidenote id="entangled-state-factorization" numbered>Equivalently, the 2×2 amplitude matrix has rank 1: one column is a complex scalar multiple of the other.</Sidenote>:
+</p>
+
+<p class="math-display">{String.raw`\[ D = a_{00}a_{11} - a_{01}a_{10} = 0 \]`}</p>
+
+<p>
+  For the Bell state, \(D = 0.5 \neq 0\), proving mathematically that it cannot be written as any single-qubit tensor product.
+</p>
+
+<h2>Looking Only at q0</h2>
+
+<p>
+  Even though q0 always measures 0 or 1 with 50% probability for every <code>t</code>, moving <code>t</code> toward π/2 pulls q0's Bloch vector from the surface into the center of the Bloch sphere (length \(\cos t \to 0\)).
+</p>
+
+<EntangledStateExplorer view="reduced" locale="en" />
+
+<p>
+  A subsystem of an entangled pure state is a <strong>mixed state</strong> described by a reduced density matrix {String.raw`\(\rho_0 = \tfrac{1}{2}\begin{pmatrix}1 & \cos t \\ \cos t & 1\end{pmatrix}\)`}.
+  Applying H to q0 reveals the difference: at \(t=0\) you get 0 with 100% probability, while for the Bell state (\(t=\pi/2\)) you still get 50/50.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  Inspect the Bell state in Qni with <code>Amps2</code>, <code>Probability</code>, <code>Bloch</code>, and <code>Density</code>, then remove the <code>X</code> of CNOT to compare with the unentangled product state.
+</p>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  selected-step="2"
+  show-state-panel="true"
+  palette={'["H","Ry(π/3)","Ry(π/2)","•","X"]'}
+  circuit={'{"cols":[["|0>","|0>"],["H"],["•","X"],["Amps2"],["Probability","Probability"],["Bloch","Bloch"],["Density","Density"]]}'}
+></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What amplitude-table condition determines whether a normalized pure 2-qubit state is a product state?"
+    answer="a00 × a11 − a01 × a10 = 0 (using amplitudes, not probabilities)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the value of a00 × a11 − a01 × a10 for the Bell state (|00⟩ + |11⟩)/√2?"
+    answer="1/2 (0.5), which is nonzero—so it is entangled."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the length of q0's Bloch vector in the Bell state (|00⟩ + |11⟩)/√2?"
+    answer="0 (q0 alone is in a maximally mixed state)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If you apply H to q0 and measure, how do pure |+⟩ and q0 of the Bell state (|00⟩ + |11⟩)/√2 differ?"
+    answer="Pure |+⟩ gives 0 with 100% probability, whereas q0 of the Bell state still gives 0 and 1 at 50% each."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

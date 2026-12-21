@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import TensorProductExplorer from '../../components/TensorProductExplorer.astro'
+import TensorFactorsExplorer from '../../components/TensorFactorsExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Product-State Amplitude Table" description="Multiplying amplitudes of two independent qubits into a 4-entry table" section="Multi-Qubit Math" locale="en" hasMath hasCircuit>
+
+<p>
+  One qubit uses two amplitude circles, whereas two independently prepared qubits combine into four amplitudes.
+  Here we learn the <strong>tensor product</strong> that multiplies individual amplitudes into the full 2×2 amplitude table.
+</p>
+
+<h2>Arranging Two Qubits in a Table</h2>
+
+<p>
+  In Qni, the top wire is q0 and the second wire is q1, written as <Ket label="q1 q0" /> (so q0 is the rightmost digit, matching <a href={href('multi_qubit_circle_notation', 'en')}>State Vector Notation</a>).
+  Rows correspond to q1 and columns to q0; move the θ0 and θ1 sliders below to see how each cell equals the product of its row and column amplitudes.
+</p>
+
+<TensorProductExplorer locale="en" />
+
+<h2>Which Two Factors Multiply?</h2>
+
+<p>
+  Consider q1 = (0.8, 0.6) and q0 = (0.6, 0.8). Notice that <Ket label="01" /> multiplies <code>0.8 × 0.8 = 0.64</code> while <Ket label="10" /> multiplies <code>0.6 × 0.6 = 0.36</code>.
+  Use the slider below to trace each cell back to its row and column factor.
+</p>
+
+<TensorFactorsExplorer locale="en" />
+
+<p>
+  This multiplication is called the <strong>tensor product</strong> (\(\otimes\)), written \(b \otimes a\) for q1 state \(b=(b_0,b_1)\) and q0 state \(a=(a_0,a_1)\):
+</p>
+
+<p class="math-display">{String.raw`\[
+  b \otimes a = \begin{pmatrix}b_0\\b_1\end{pmatrix} \otimes \begin{pmatrix}a_0\\a_1\end{pmatrix} = \begin{pmatrix}b_0a_0\\b_0a_1\\b_1a_0\\b_1a_1\end{pmatrix}
+\]`}</p>
+
+<h2>Probabilities Multiply Too</h2>
+
+<p>
+  Because {String.raw`\(|b_i a_j|^2 = |b_i|^2 |a_j|^2\)`}, each cell's measurement probability equals the product of its row and column probabilities.
+  To find the marginal probability of q0 = 1, sum the probabilities (not amplitudes) in the right column: e.g. \(40.96\% + 23.04\% = 64\%\).
+  Next, in <a href={href('tensor_product_gates', 'en')}>Tensor Product of Gates</a>, we extend the tensor product to 4×4 gate matrices.
+</p>
+
+<h2>Hands-on</h2>
+
+<p>
+  Verify the initial values (q0: <code>Ry(π/3)</code>, q1: <code>Ry(π/2)</code>) in Qni below, then try replacing <code>Ry(π/3)</code> with <code>H</code> or inserting <code>X</code> and <code>Swap</code>.
+</p>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  selected-step="0"
+  show-state-panel="true"
+  palette={'["Ry(π/3)","Ry(π/2)","H","X","Swap"]'}
+  circuit={'{"cols":[["Ry(π/3)","Ry(π/2)"],["Amps2"],["Probability2"]]}'}
+></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In Qni's 2-qubit state labels, in what left-to-right wire order are q0 and q1 written?"
+    answer="q1 q0 (q0 is the rightmost, least significant digit)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In a product state where q1 has amplitude 0.6 for |1⟩ and q0 has amplitude 0.6 for |0⟩, what is the amplitude of |10⟩?"
+    answer="0.36 (multiply the row factor 0.6 by the column factor 0.6)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How do you compute the probability that q0 measures 1 from a 2-qubit amplitude table?"
+    answer="Sum the probabilities (squared magnitudes) of |01⟩ and |11⟩, not their raw amplitudes."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Multiplying two independent single-qubit states into a 4-component state vector is called the {tensor product} (written ⊗)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

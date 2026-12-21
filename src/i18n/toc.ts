@@ -78,6 +78,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Entanglement', slug: 'entanglement' },
       ],
     },
+    {
+      title: 'Multi-Qubit Math',
+      pages: [
+        { title: 'Product-State Amplitude Table', slug: 'tensor_product_state' },
+        { title: 'Tensor Product of Gates', slug: 'tensor_product_gates' },
+        { title: 'Non-Factorable States', slug: 'entangled_state' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -153,6 +161,14 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'SWAP 谜题', slug: 'swap_from_cnots' },
         { title: 'CPHASE 门', slug: 'cphase' },
         { title: '量子纠缠', slug: 'entanglement' },
+      ],
+    },
+    {
+      title: '多量子比特的数学',
+      pages: [
+        { title: '积态的振幅表', slug: 'tensor_product_state' },
+        { title: '门的张量积', slug: 'tensor_product_gates' },
+        { title: '不可分解的状态', slug: 'entangled_state' },
       ],
     },
   ],

@@ -1,41 +1,78 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props { locale?: Locale }
+const { locale = defaultLocale } = Astro.props
+const copy = {
+  ja: {
+    intro: '|00⟩ から出発し、q0 と q1 にそれぞれ Ry をかけます。θ0・θ1 を動かして各マスの振幅がどう変わるか確かめましょう。',
+    q0Label: 'q0 の回転角 θ0',
+    q1Label: 'q1 の回転角 θ1',
+    rangeNote: '（0 から π）',
+    caption: '行は q1、列は q0。|q1 q0⟩ の振幅 = b行 × a列',
+    ampWord: '振幅',
+    probWord: '確率',
+    sumWord: '確率の合計',
+    hint: '外側の円は振幅 1。塗った円の半径は |b行 × a列|、面積は確率です。',
+  },
+  en: {
+    intro: 'Starting from |00⟩, apply Ry(θ0) to q0 and Ry(θ1) to q1. Move the sliders to see how each cell amplitude updates.',
+    q0Label: 'q0 rotation θ0',
+    q1Label: 'q1 rotation θ1',
+    rangeNote: ' (0 to π)',
+    caption: 'Rows: q1, Columns: q0. Amplitude of |q1 q0⟩ = b_row × a_col',
+    ampWord: 'Amp',
+    probWord: 'Prob',
+    sumWord: 'Total prob',
+    hint: 'Outer circle = amplitude 1. Shaded radius = |b_row × a_col|; area = probability.',
+  },
+  'zh-cn': {
+    intro: '从 |00⟩ 出发，分别对 q0 与 q1 施加 Ry(θ0) 和 Ry(θ1)。拖动滑块观察各格振幅如何变化。',
+    q0Label: 'q0 旋转角 θ0',
+    q1Label: 'q1 旋转角 θ1',
+    rangeNote: '（0 到 π）',
+    caption: '行为 q1，列为 q0。|q1 q0⟩ 的振幅 = b行 × a列',
+    ampWord: '振幅',
+    probWord: '概率',
+    sumWord: '概率之和',
+    hint: '外圆代表振幅 1，填充圆半径为 |b行 × a列|，面积为概率。',
+  },
+}[locale]
 const a = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)]
 const b = [Math.cos(Math.PI / 4), Math.sin(Math.PI / 4)]
 const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
 ---
-<tensor-product-explorer data-original-image>
-  <p>|00⟩ から出発し、q0 と q1 にそれぞれ Ry をかけます。q0 だけを回すと、各行の振幅はどうなるでしょうか? 「q0 の回転角 θ0」スライダーを動かし、左右の振幅の変化を確認しましょう。</p>
-  <label>q0 の回転角 θ0：<span data-angle-label="0">π/3</span>（0 から π、刻み π/60）
+<tensor-product-explorer data-original-image data-copy={JSON.stringify(copy)}>
+  <p>{copy.intro}</p>
+  <label>{copy.q0Label}：<span data-angle-label="0">π/3</span>{copy.rangeNote}
     <input data-angle="0" type="range" min="0" max="60" step="1" value="20" aria-valuetext="θ0 = π/3" />
   </label>
-  <label>q1 の回転角 θ1：<span data-angle-label="1">π/2</span>（0 から π、刻み π/60）
+  <label>{copy.q1Label}：<span data-angle-label="1">π/2</span>{copy.rangeNote}
     <input data-angle="1" type="range" min="0" max="60" step="1" value="30" aria-valuetext="θ1 = π/2" />
   </label>
   <output aria-live="polite" aria-atomic="true">
-    <span data-single="0">q0：θ0 = π/3、a0 = cos(θ0/2) = 0.8660、a1 = sin(θ0/2) = 0.5000</span>
-    <span data-single="1">q1：θ1 = π/2、b0 = cos(θ1/2) = 0.7071、b1 = sin(θ1/2) = 0.7071</span>
-    <span data-summary>|00⟩：振幅 0.6124、確率 37.5%；|01⟩：振幅 0.3536、確率 12.5%；|10⟩：振幅 0.6124、確率 37.5%；|11⟩：振幅 0.3536、確率 12.5%。確率の合計 = 100%</span>
+    <span data-single="0">q0: θ0 = π/3, a0 = 0.8660, a1 = 0.5000</span>
+    <span data-single="1">q1: θ1 = π/2, b0 = 0.7071, b1 = 0.7071</span>
+    <span data-summary></span>
   </output>
   <table>
-    <caption>行は q1、列は q0。|q1 q0⟩ の振幅 = b行 × a列</caption>
+    <caption>{copy.caption}</caption>
     <thead><tr><th scope="col">q1 ＼ q0</th><th scope="col">q0 = 0</th><th scope="col">q0 = 1</th></tr></thead>
     <tbody>{b.map((row, r) => <tr>
       <th scope="row">q1 = {r}</th>
       {a.map((col, c) => <td data-cell={`${r}${c}`}>
-        <svg viewBox="0 0 120 132" role="img" aria-label={`|${r}${c}⟩。塗った円の半径は振幅の大きさ、面積は確率を表します。`}>
+        <svg viewBox="0 0 120 132" role="img" aria-label={`|${r}${c}⟩`}>
           <circle class="surface" cx="60" cy="56" r="48" />
           <circle class="disc" data-disc cx="60" cy="56" r={48 * Math.abs(row * col)} />
           <circle class="rim" cx="60" cy="56" r="48" />
           <text x="60" y="126" text-anchor="middle">|{r}{c}⟩</text>
         </svg>
         <span>b{r} × a{c}</span>
-        <span>振幅 <b data-amplitude>{(row * col).toFixed(4)}</b></span>
-        <span>確率 <b data-probability>{percent((row * col) ** 2)}</b></span>
+        <span>{copy.ampWord} <b data-amplitude>{(row * col).toFixed(4)}</b></span>
+        <span>{copy.probWord} <b data-probability>{percent((row * col) ** 2)}</b></span>
       </td>)}
     </tr>)}</tbody>
   </table>
-  <p class="hint">外側の円は振幅 1。塗った円の半径は |b行 × a列|、面積は確率です。</p>
-  <p class="hint">初期値は「q0 の回転角 θ0」が π/3、「q1 の回転角 θ1」が π/2 です。</p>
+  <p class="hint">{copy.hint}</p>
 </tensor-product-explorer>
 
 <script>
@@ -43,6 +80,7 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = 'true'
+      const copy = JSON.parse(this.dataset.copy || '{}')
       const inputs = [0, 1].map(i => this.querySelector<HTMLInputElement>(`[data-angle="${i}"]`)!)
       const gcd = (a: number, b: number): number => b === 0 ? a : gcd(b, a % b)
       const angle = (n: number) => {
@@ -58,7 +96,7 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
           input.setAttribute('aria-valuetext', `θ${i} = ${angle(n)}`)
           this.querySelector(`[data-angle-label="${i}"]`)!.textContent = angle(n)
           const letter = i === 0 ? 'a' : 'b'
-          this.querySelector(`[data-single="${i}"]`)!.textContent = `q${i}：θ${i} = ${angle(n)}、${letter}0 = cos(θ${i}/2) = ${values[0].toFixed(4)}、${letter}1 = sin(θ${i}/2) = ${values[1].toFixed(4)}`
+          this.querySelector(`[data-single="${i}"]`)!.textContent = `q${i}: θ${i} = ${angle(n)}, ${letter}0 = ${values[0].toFixed(4)}, ${letter}1 = ${values[1].toFixed(4)}`
           return values
         })
         let sum = 0
@@ -70,9 +108,9 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
           cell.querySelector('[data-disc]')!.setAttribute('r', String(48 * Math.abs(amplitude)))
           cell.querySelector('[data-amplitude]')!.textContent = amplitude.toFixed(4)
           cell.querySelector('[data-probability]')!.textContent = percent(probability)
-          summary.push(`|${r}${c}⟩：振幅 ${amplitude.toFixed(4)}、確率 ${percent(probability)}`)
+          summary.push(`|${r}${c}⟩: ${copy.ampWord} ${amplitude.toFixed(4)}, ${copy.probWord} ${percent(probability)}`)
         }
-        this.querySelector('[data-summary]')!.textContent = `${summary.join('；')}。確率の合計 = ${percent(sum)}`
+        this.querySelector('[data-summary]')!.textContent = `${summary.join(' / ')} (${copy.sumWord} = ${percent(sum)})`
       }
       inputs.forEach(input => input.addEventListener('input', update))
       update()
@@ -82,7 +120,7 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
 </script>
 
 <style>
-  tensor-product-explorer { display:block; box-sizing:border-box; width:100%; max-width:540px; margin:1.5rem auto; margin-inline:0 auto; padding:1rem; color:#100F0F; background:#FFFCF0; border:1px solid #4385BE; border-radius:8px; font:inherit; }
+  tensor-product-explorer { display:block; box-sizing:border-box; width:100%; max-width:var(--prose-width, 560px); margin:1.5rem auto; margin-inline:0 auto; padding:1rem; color:#100F0F; background:#FFFCF0; border:1px solid #DAD8CE; border-radius:10px; font:inherit; }
   p { line-height:1.6; }
   label, output, output > span, td > span { display:block; }
   label { margin-top:0.5rem; }
@@ -90,9 +128,9 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
   input[type="range"]:focus, input[type="range"]:focus-visible { outline:none; }
   input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px #24837B; }
   input[type="range"]:focus-visible::-moz-range-thumb { box-shadow:0 0 0 3px #24837B; }
-  output { margin:1rem 0; padding:0.75rem; background:#F2F0E5; border-radius:6px; line-height:1.7; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  output { margin:1rem 0; padding:0.75rem; background:#F2F0E5; border-radius:6px; line-height:1.7; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; font-size:0.9em; }
   table { width:100%; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  caption { margin-bottom:0.5rem; line-height:1.6; }
+  caption { margin-bottom:0.5rem; line-height:1.6; font-size:0.9em; color:#575653; }
   th, td { padding:0.4rem 0.2rem; border:1px solid #DAD8CE; text-align:center; }
   th:first-child { width:19%; }
   th { font-size:0.85em; font-weight:normal; }
@@ -100,7 +138,7 @@ const percent = (value: number) => `${Number((value * 100).toFixed(2))}%`
   svg { display:block; width:100%; height:auto; max-width:150px; margin:auto; }
   .surface { fill:#FFFCF0; }
   .disc { fill:#92BFDB; }
-  .rim { fill:none; stroke:#4385BE; }
+  .rim { fill:none; stroke:#205EA6; }
   text { fill:#100F0F; font:16px system-ui,sans-serif; }
-  .hint { color:#6F6E69; font-size:0.9em; }
+  .hint { color:#6F6E69; font-size:0.9em; margin-bottom:0; }
 </style>

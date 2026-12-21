@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import TensorProductExplorer from '../../components/TensorProductExplorer.astro'
+import TensorFactorsExplorer from '../../components/TensorFactorsExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="积态的振幅表" description="将两个独立量子比特的振幅相乘排成 4 格振幅表" section="多量子比特的数学" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  单量子比特用 2 个圆表示振幅，而两个独立制备的量子比特合在一起有 4 个振幅。
+  本节学习把各比特振幅相乘构成 2×2 振幅表的<strong>张量积</strong>。
+</p>
+
+<h2>把两个量子比特排成表</h2>
+
+<p>
+  在 Qni 中，上方导线为 q0、下方导线为 q1，两位标签写作 <Ket label="q1 q0" />（右侧为 q0，与《<a href={href('multi_qubit_circle_notation', 'zh-cn')}>状态向量表示</a>》一致）。
+  拖动下方滑块 θ0 与 θ1，观察每一格的振幅如何等于对应行因子与列因子的乘积。
+</p>
+
+<TensorProductExplorer locale="zh-cn" />
+
+<h2>哪两个因子相乘？</h2>
+
+<p>
+  以 q1 = (0.8, 0.6)、q0 = (0.6, 0.8) 为例：<Ket label="01" /> 对应 <code>0.8 × 0.8 = 0.64</code>，而 <Ket label="10" /> 对应 <code>0.6 × 0.6 = 0.36</code>。
+  拖动下方滑块逐格追踪相乘的行与列因子。
+</p>
+
+<TensorFactorsExplorer locale="zh-cn" />
+
+<p>
+  这种乘法称为<strong>张量积</strong>（\(\otimes\)），q1 的态 \(b=(b_0,b_1)\) 与 q0 的态 \(a=(a_0,a_1)\) 记作 \(b \otimes a\)：
+</p>
+
+<p class="math-display">{String.raw`\[
+  b \otimes a = \begin{pmatrix}b_0\\b_1\end{pmatrix} \otimes \begin{pmatrix}a_0\\a_1\end{pmatrix} = \begin{pmatrix}b_0a_0\\b_0a_1\\b_1a_0\\b_1a_1\end{pmatrix}
+\]`}</p>
+
+<h2>概率同样相乘</h2>
+
+<p>
+  由于 {String.raw`\(|b_i a_j|^2 = |b_i|^2 |a_j|^2\)`}，每格的测量概率也等于行概率与列概率之积。
+  要计算子系统 q0 = 1 的概率，应将右列的概率（而非振幅）相加，例如 \(40.96\% + 23.04\% = 64\%\)。
+  下一节《<a href={href('tensor_product_gates', 'zh-cn')}>门的张量积</a>》将把张量积推广到 4×4 量子门矩阵。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  在下方 Qni 电路中验证初始设置（q0: <code>Ry(π/3)</code>、q1: <code>Ry(π/2)</code>），并尝试把 <code>Ry(π/3)</code> 换成 <code>H</code> 或插入 <code>X</code>、<code>Swap</code>。
+</p>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  selected-step="0"
+  show-state-panel="true"
+  palette={'["Ry(π/3)","Ry(π/2)","H","X","Swap"]'}
+  circuit={'{"cols":[["Ry(π/3)","Ry(π/2)"],["Amps2"],["Probability2"]]}'}
+></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在 Qni 的 2 量子比特状态标签中，q0 和 q1 从左到右按什么顺序排列？"
+    answer="按 q1 q0 排列（q0 在最右侧，对应最低位）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在积态中，若 q1 的 |1⟩ 振幅为 0.6、q0 的 |0⟩ 振幅为 0.6，则 |10⟩ 的振幅是多少？"
+    answer="0.36（行因子 0.6 与列因子 0.6 相乘）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="如何从 2 量子比特振幅表中求出 q0 测得 1 的概率？"
+    answer="将 |01⟩ 与 |11⟩ 的概率（振幅模的平方）相加，而不是直接把振幅相加。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="将两个独立单量子比特态相乘得到 4 分量状态向量的运算称为{张量积}（符号 ⊗）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</TutorialLayout>

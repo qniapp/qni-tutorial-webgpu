@@ -7,9 +7,8 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="積状態の振幅表" description="独立に用意した 2 量子ビットの振幅を掛け合わせ、4 個の振幅を表に並べる" section="複数量子ビットの数学" hasMath hasCircuit>
   <p>
-    1 量子ビットでは、2 個の円で振幅を表し、振幅の大きさの 2 乗が確率になるのでした。
-    独立に用意した 2 個の量子ビットを、ひとまとまりの状態として見るとどうなるでしょうか?
-    ここでは、各量子ビットの振幅から、全体の 4 個の振幅を作る方法を見ていきましょう。
+    1 量子ビットでは 2 個の円で振幅を表しましたが、独立に用意した 2 量子ビットでは 4 個の振幅を扱います。
+    ここでは各量子ビットの振幅を掛け合わせて全体の振幅表を作る<strong>テンソル積</strong>を学びます。
   </p>
 
   <h2>2 個の量子ビットを表に並べる</h2>
@@ -137,6 +136,7 @@ const base = import.meta.env.BASE_URL
     <orbit-prompt question="Qni の 2 量子ビットの状態ラベルは、ワイヤ名を使うと左からどの順に並びますか?" answer="q1 q0 の順です。"></orbit-prompt>
     <orbit-prompt question="積状態で q1 の 1 の振幅が 0.6、q0 の 0 の振幅が 0.6 なら、|10⟩ の振幅は?" answer="0.36。行の因子と列の因子を掛けます。"></orbit-prompt>
     <orbit-prompt question="2 量子ビットの振幅表から q0 が 1 の確率を求めるには?" answer="|01⟩ と |11⟩ の確率を足します。振幅ではなく、大きさを 2 乗した値を足します。"></orbit-prompt>
+    <orbit-prompt cloze="独立に用意した 2 量子ビットの状態を掛け合わせて全体の 4 成分を作る演算を{テンソル積}（記号 ⊗）と呼ぶ"></orbit-prompt>
   </orbit-reviewarea>
 
   <h2>まとめ</h2>
