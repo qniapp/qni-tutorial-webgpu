@@ -6,8 +6,8 @@ import { href } from '../data/navigation'
 <TutorialLayout title="ゴミビットとアンコンピュート" description="途中の作業ビットが残ると量子干渉が壊れる理由と戻し方" section="論理演算" hasCircuit hasMath>
 
 <p>
-  <a href={href('quantum_logic')}>前の節</a>で見たように、量子ゲートはすべて可逆でなければならないため、AND などの論理演算を量子回路で作るときは出力用・途中計算用の<strong>補助ビット（作業ビット）</strong>を追加します。
-  ところが、計算が終わったあとに途中結果を書き込んだままのビット（<strong>ゴミビット</strong>）を放置すると、重ね合わせの干渉が壊れてしまいます。
+  <a href={href('quantum_logic')}>前の節</a>で追加した途中計算用の作業ビット（<strong>ゴミビット</strong>）は、放置すると量子干渉を壊してしまいます。
+  ここでは逆演算でゴミを戻す<strong>アンコンピュート</strong>の必要性を確かめます。
 </p>
 
 <h2>なぜゴミビットを放置すると干渉が壊れるのか</h2>
