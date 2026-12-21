@@ -2,11 +2,7 @@
   "title": "ランダムバイトジェネレータ",
   "slug": "random_byte_generator",
   "description": "8 量子ビットを使った 0〜255 の乱数生成",
-  "sidenotes": [
-    "quantum-random-generator",
-    "multi-qubit-operation",
-    "h-gate"
-  ],
+  "sidenotes": [],
   "images": [
     "images/H_bit1_ket_pair.png",
     "images/H_bit2_ket_pair.png",
