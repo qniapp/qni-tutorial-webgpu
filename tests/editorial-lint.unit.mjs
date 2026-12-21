@@ -16,7 +16,6 @@ const EXTRA_ENFORCED_JA = [
   'bit_flip_code.astro',
   'phase_flip_code.astro',
   'uncompute.astro',
-  'bell_inequality_e91.astro',
   'complexity_classes.astro',
 ]
 

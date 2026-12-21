@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="Cascading Teleportation" description="Repeating quantum teleportation across multiple hops" section="Quantum Teleportation" locale="en" hasMath hasCircuit>
+
+<p>
+  By chaining quantum teleportation across intermediate nodes, a qubit can reach someone with whom you do not directly share entanglement.
+  In this section, <strong>cascading teleportation</strong> illustrates that entanglement is a consumable resource.
+</p>
+
+<h2>Relaying from Bob to Carol via Alice</h2>
+
+<p>
+  Suppose Bob, Alice, and Carol share entanglement links as follows:
+</p>
+
+<p>{String.raw`$$\text{Bob} \longleftarrow\longrightarrow \text{Alice} \longleftarrow\longrightarrow \text{Carol}$$`}</p>
+
+<p>
+  Here \(\longleftarrow\longrightarrow\) denotes a shared Bell pair: Bob and Alice share one entangled pair, and Alice and Carol share a second entangled pair.
+  Running teleportation twice—Bob → Alice, then Alice → Carol—delivers Bob's qubit to Carol:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,\"H\"],[1,\"•\",\"X\"],[\"}\"],[\"|0>\"],[\"{Bob's qubit\"],[\"H\"],[\"T\"],[\"H\"],[\"Bloch\"],[\"}\"],[1],[\"{Teleport (Bob→Alice)\"],[\"•\",\"X\"],[\"H\"],[\"Measure\",\"Measure\"],[1,\"•\",\"X\"],[\"•\",1,\"Z\"],[1,1,\"Bloch\"],[\"}\"],[1,1,1,\"|0>\",\"|0>\"],[\"{Prepare entanglement\"],[1,1,1,\"H\"],[1,1,1,\"•\",\"X\"],[\"}\"],[1],[\"{Teleport (Alice→Carol)\"],[1,1,\"•\",\"X\"],[1,1,\"H\"],[1,1,\"Measure\",\"Measure\"],[1,1,1,\"•\",\"X\"],[1,1,\"•\",1,\"Z\"],[1,1,1,1,\"Bloch\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Each teleportation hop requires its own Bell pair.
+  Because Bell measurement destroys the entanglement to extract 2 classical bits, an entangled pair cannot be reused—just as superdense coding consumes 1 Bell pair per 2 classical bits.
+</p>
+
+<p>
+  In quantum programming, entanglement is therefore treated as a consumable <strong>resource</strong> ("fuel"): protocols always include a step to generate fresh Bell pairs whenever more hops or transmissions are needed.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="How many Bell pairs are required to perform a two-hop teleportation from Bob → Alice → Carol?"
+    answer="2 (one shared between Bob and Alice, and another between Alice and Carol)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Can a Bell pair used in one quantum teleportation be reused for the next teleportation?"
+    answer="No—the Bell measurement destroys and consumes the entanglement"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Because every teleportation or superdense coding run consumes entanglement, quantum programming treats entanglement as a {resource} (fuel)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When Bob's qubit reaches Carol in this circuit, how do the three Bloch spheres compare?"
+    answer="Bob's initial state, Alice's relayed state, and Carol's final state all point in the exact same direction"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

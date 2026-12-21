@@ -8,6 +8,12 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="テレポーテーション回路" description="2 つの古典ビットで 1 量子ビットを送る" section="量子テレポーテーション" hasMath hasCircuit>
 
+<p>
+  前章の超密度符号化とは逆に、共有したもつれと 2 つの古典ビットを使って 1 量子ビットの状態を離れた場所へ送れます。
+  この節では、テスト駆動のステップで<strong>量子テレポーテーション回路</strong>を組み上げます。
+</p>
+
+<h2>古典回線で量子ビットを送るには</h2>
 
 <p>
   量子コンピュータクラブでは今、ボブが開発した量子コンピュータゲーム「クオンタム・バトルシップ」が流行っています。
@@ -152,6 +158,27 @@ const base = import.meta.env.BASE_URL
   台の量子コンピュータを作るのは技術的にも金銭的にも大変なので、小〜中規模の量子コンピュータをたくさんつなげて、分散計算しようというわけです。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子テレポーテーションで 1 量子ビットの状態を離れた相手へ送るには、あらかじめ共有したベルペアのほかに何を送る必要がある？"
+    answer="ベル測定で得られた 2 つの古典ビット（古典通信路で送る）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子テレポーテーションで受信側（アリス）が「文字化け」を直すために条件付きで適用する 2 つのゲートは？"
+    answer="X ゲート（2 ビット目が 1 のとき）と Z ゲート（1 ビット目が 1 のとき）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子テレポーテーションは送信側の元の量子状態を {ベル測定} で破壊しながら受信側へ移すため、クローン禁止定理に違反しない。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子テレポーテーションは光速を超えて瞬時に情報を伝えられる？"
+    answer="できない（受信側が補正を行うには古典ビット 2 つが通常の通信で届く必要があるため）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

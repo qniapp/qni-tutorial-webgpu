@@ -1,0 +1,68 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import BellChshExplorer from '../../components/BellChshExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Bell's Inequality & E91" description="Quantum correlations beyond the classical limit and entanglement-based key distribution" section="Quantum Teleportation" locale="en" hasMath>
+
+<p>
+  In the <a href={href('long_distance_entanglement', 'en')}>previous section</a>, we saw how distant parties can share entanglement.
+  Here we explore <strong>Bell's inequality</strong>, which proves quantum correlations beat any classical limit, and its application to the <strong>E91 protocol</strong>.
+</p>
+
+<h2>The CHSH Game and the Classical Limit S ≤ 2</h2>
+
+<p>
+  Suppose distant Alice and Bob each randomly pick one of two measurement angles, record outcomes (\(+1\) or \(-1\)), and compute a correlation score \(S\) across the four angle pairs (the <strong>CHSH test</strong>).
+  If the particles merely followed pre-agreed hidden instructions ("local hidden variables"), no classical strategy can ever exceed:
+</p>
+
+<p class="formula">
+  {String.raw`\[ S \le 2 \quad \text{(Bell–CHSH inequality)} \]`}
+</p>
+
+<p>
+  Yet when Alice and Bob share a genuine entangled Bell pair and measure at optimal angles, the score reaches {String.raw`\(S = 2\sqrt{2} \approx 2.83\)`}, decisively breaking the classical ceiling of 2.00.
+</p>
+
+<BellChshExplorer locale="en" />
+
+<h2>The E91 Protocol: Catching Eavesdroppers with Bell's Inequality</h2>
+
+<p>
+  Proposed by Artur Ekert in 1991, the <strong>E91 protocol</strong> uses Bell violations for quantum key distribution alongside <a href={href('bb84_protocol', 'en')}>BB84</a>:
+</p>
+
+<ul>
+  <li>Alice and Bob measure their shared entangled pairs at randomly chosen angles.</li>
+  <li>Rounds where their angles match become the <strong>secret key</strong>.</li>
+  <li>Rounds with mismatched angles are used to compute the <strong>CHSH score \(S\)</strong>.</li>
+</ul>
+
+<p>
+  If eavesdropper Eve intercepts or replaces the qubits with classical fakes, the entanglement breaks and \(S\) drops to \(S \le 2\), immediately exposing her presence.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is the maximum CHSH score S achievable by any classical local hidden-variable model?"
+    answer="S ≤ 2 (the Bell–CHSH inequality)"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the theoretical maximum CHSH score S using an entangled Bell state?"
+    answer="2√2 (about 2.83), clearly exceeding the classical limit of 2"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The entanglement-based quantum key distribution protocol that uses mismatched measurement rounds to check the CHSH score S for eavesdropping is called the {E91 protocol}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In the E91 protocol, what happens to the CHSH score S if Eve measures the qubits in transit?"
+    answer="Entanglement is destroyed and S drops to S ≤ 2, revealing the eavesdropping"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

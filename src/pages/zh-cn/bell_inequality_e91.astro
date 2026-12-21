@@ -1,0 +1,68 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import BellChshExplorer from '../../components/BellChshExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="贝尔不等式与 E91" description="突破经典上限的量子纠缠关联及其在密钥分发中的应用" section="量子隐形传态" locale="zh-cn" hasMath>
+
+<p>
+  <a href={href('long_distance_entanglement', 'zh-cn')}>上一节</a>我们了解了如何在远方两点间共享量子纠缠。
+  本节学习证明量子关联超越经典极限的<strong>贝尔不等式</strong>，以及将其用于密钥分发的 <strong>E91 协议</strong>。
+</p>
+
+<h2>CHSH 博弈与经典上限 S ≤ 2</h2>
+
+<p>
+  相隔遥远的爱丽丝和鲍勃各自从两个测量角度中随机选一个进行测量，得到 \(+1\) 或 \(-1\)，并统计 4 种角度组合的相关得分 \(S\)（<strong>CHSH 实验</strong>）。
+  如果粒子只是照着出发前写好的“隐藏说明书（局域隐变量）”作答，无论采取什么经典策略，得分 \(S\) 都不可能超过：
+</p>
+
+<p class="formula">
+  {String.raw`\[ S \le 2 \quad \text{（贝尔–CHSH 不等式）} \]`}
+</p>
+
+<p>
+  然而，当两人共享真实的量子纠缠态（贝尔态）并选择合适的测量角度时，理论得分可达 {String.raw`\(S = 2\sqrt{2} \approx 2.83\)`}，明显突破 2.00 的经典上限。
+</p>
+
+<BellChshExplorer locale="zh-cn" />
+
+<h2>E91 协议：用贝尔不等式检测窃听</h2>
+
+<p>
+  阿图尔·埃克特于 1991 年提出的 <strong>E91 协议</strong>，将这一特性应用于与 <a href={href('bb84_protocol', 'zh-cn')}>BB84</a> 不同的量子密钥分发：
+</p>
+
+<ul>
+  <li>爱丽丝和鲍勃用随机角度测量共享的纠缠对。</li>
+  <li>角度一致的轮次保留为<strong>共享密钥</strong>。</li>
+  <li>角度不一致的轮次用来计算 <strong>CHSH 得分 \(S\)</strong>。</li>
+</ul>
+
+<p>
+  如果窃听者伊芙中途拦截测量或替换成经典伪造粒子，纠缠就会被破坏，使 \(S\) 跌回 \(S \le 2\)，从而当场暴露窃听行为。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="任何局域隐变量经典模型所能达到的 CHSH 得分 S 上限是多少？"
+    answer="S ≤ 2（贝尔–CHSH 不等式）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="使用量子纠缠（贝尔态）时，CHSH 得分 S 的理论最大值是多少？"
+    answer="2√2（约 2.83），远高于经典上限 2"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="利用共享纠缠对，并通过角度不一致轮次的 CHSH 得分 S 来检测窃听的量子密钥分发协议称为{E91 协议}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 E91 协议中，如果伊芙中途测量了量子比特，CHSH 得分 S 会怎样变化？"
+    answer="纠缠遭到破坏，得分跌落至经典上限 S ≤ 2 以内，从而暴露窃听"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

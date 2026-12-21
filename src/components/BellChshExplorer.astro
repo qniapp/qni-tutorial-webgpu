@@ -1,32 +1,93 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+
+const copy: Record<Locale, {
+  modeAria: string
+  classicalBtn: string
+  quantumBtn: string
+  runBtn: string
+  meterHead: string
+  limitTitle: string
+  scaleLimit: string
+  initialVerdict: string
+  brokenTemplate: string
+  withinTemplate: string
+}> = {
+  ja: {
+    modeAria: '実験モードを選択',
+    classicalBtn: '古典モデル（上限 2.00）',
+    quantumBtn: '量子もつれ（理論 2.83）',
+    runBtn: '1,000 回実験する',
+    meterHead: 'CHSH スコア S（古典の限界：2.00）',
+    limitTitle: '古典の上限 S = 2',
+    scaleLimit: '古典上限 2.0',
+    initialVerdict: 'S = 2.83 > 2.00：ベルの不等式を破っています！量子もつれによる非古典的な相関が確認できました。',
+    brokenTemplate: 'S = {S} > 2.00：ベルの不等式を破っています！盗聴者イブが割り込んでいない本物の量子もつれです。',
+    withinTemplate: 'S = {S} ≤ 2.00：古典モデル（隠れた変数）の上限以内です。E91 でここまで下がると盗聴を検知できます。',
+  },
+  en: {
+    modeAria: 'Select experiment mode',
+    classicalBtn: 'Classical model (limit 2.00)',
+    quantumBtn: 'Entangled pair (theory 2.83)',
+    runBtn: 'Run 1,000 trials',
+    meterHead: 'CHSH score S (classical limit: 2.00)',
+    limitTitle: 'Classical limit S = 2',
+    scaleLimit: 'Classical limit 2.0',
+    initialVerdict: 'S = 2.83 > 2.00: Bell inequality violated! Non-classical quantum correlation confirmed.',
+    brokenTemplate: 'S = {S} > 2.00: Bell inequality violated! Genuine entanglement with no eavesdropping by Eve.',
+    withinTemplate: 'S = {S} ≤ 2.00: Within the classical (hidden-variable) limit. Dropping here in E91 flags eavesdropping.',
+  },
+  'zh-cn': {
+    modeAria: '选择实验模式',
+    classicalBtn: '经典模型（上限 2.00）',
+    quantumBtn: '量子纠缠（理论 2.83）',
+    runBtn: '运行 1,000 次实验',
+    meterHead: 'CHSH 得分 S（经典上限：2.00）',
+    limitTitle: '经典上限 S = 2',
+    scaleLimit: '经典上限 2.0',
+    initialVerdict: 'S = 2.83 > 2.00：违背了贝尔不等式！证实了量子纠缠带来的非经典关联。',
+    brokenTemplate: 'S = {S} > 2.00：违背了贝尔不等式！说明这是未被伊芙窃听的真实量子纠缠。',
+    withinTemplate: 'S = {S} ≤ 2.00：落在经典（隐变量）模型上限以内。在 E91 协议中跌到此处即可检测出窃听。',
+  },
+}
+
+const t = copy[locale]
 ---
-<bell-chsh-explorer data-original-image>
+<bell-chsh-explorer
+  data-original-image
+  data-broken-template={t.brokenTemplate}
+  data-within-template={t.withinTemplate}
+>
   <div class="controls">
-    <div class="seg-row" role="group" aria-label="実験モードを選択">
-      <button type="button" data-mode="classical" aria-pressed="false">古典モデル（上限 2.00）</button>
-      <button type="button" data-mode="quantum" aria-pressed="true">量子もつれ（理論 2.83）</button>
+    <div class="seg-row" role="group" aria-label={t.modeAria}>
+      <button type="button" data-mode="classical" aria-pressed="false">{t.classicalBtn}</button>
+      <button type="button" data-mode="quantum" aria-pressed="true">{t.quantumBtn}</button>
     </div>
-    <button type="button" class="run-btn" data-run>1,000 回実験する</button>
+    <button type="button" class="run-btn" data-run>{t.runBtn}</button>
   </div>
 
   <div class="card">
     <div class="meter-head">
-      <span>CHSH スコア S（古典の限界：2.00）</span>
+      <span>{t.meterHead}</span>
       <strong class="score" data-score>2.83</strong>
     </div>
     <div class="track">
-      <div class="limit-mark" style="left: 66.67%" title="古典の上限 S = 2"></div>
+      <div class="limit-mark" style="left: 66.67%" title={t.limitTitle}></div>
       <div class="fill" data-bar style="width: 94.3%"></div>
     </div>
     <div class="scale">
       <span>0</span>
-      <span>古典上限 2.0</span>
+      <span>{t.scaleLimit}</span>
       <span>3.0</span>
     </div>
 
-    <p class="verdict" data-verdict>
-      S = 2.83 &gt; 2.00：ベルの不等式を破っています！量子もつれによる非古典的な相関が確認できました。
-    </p>
+    <p class="verdict" data-verdict>{t.initialVerdict}</p>
   </div>
 </bell-chsh-explorer>
 
@@ -40,25 +101,23 @@
       const scoreEl = this.querySelector<HTMLElement>('[data-score]')!
       const barEl = this.querySelector<HTMLElement>('[data-bar]')!
       const verdictEl = this.querySelector<HTMLElement>('[data-verdict]')!
+      const brokenTpl = this.dataset.brokenTemplate || 'S = {S} > 2.00'
+      const withinTpl = this.dataset.withinTemplate || 'S = {S} ≤ 2.00'
 
       const show = (sVal: number) => {
         const clamped = Math.max(0, Math.min(3, sVal))
+        const formatted = sVal.toFixed(2)
         this.dataset.broken = String(sVal > 2.0)
-        scoreEl.textContent = sVal.toFixed(2)
+        scoreEl.textContent = formatted
         barEl.style.width = `${(clamped / 3) * 100}%`
-        if (sVal > 2.0) {
-          verdictEl.textContent = `S = ${sVal.toFixed(2)} > 2.00：ベルの不等式を破っています！盗聴者イブが割り込んでいない本物の量子もつれです。`
-        } else {
-          verdictEl.textContent = `S = ${sVal.toFixed(2)} ≤ 2.00：古典モデル（隠れた変数）の上限以内です。E91 でここまで下がると盗聴を検知できます。`
-        }
+        verdictEl.textContent = (sVal > 2.0 ? brokenTpl : withinTpl).replace('{S}', formatted)
       }
 
       const simulate = () => {
-        // Empirical CHSH over 4 settings × 250 trials = 1,000 trials.
         const trialsPerSetting = 250
         const corr = mode === 'quantum'
           ? [Math.SQRT1_2, Math.SQRT1_2, Math.SQRT1_2, -Math.SQRT1_2]
-          : [1, 1, 1, 1] // Optimal deterministic classical strategy gives |1+1+1-1| = 2.
+          : [1, 1, 1, 1]
         const est = corr.map(c => {
           const pSame = (1 + c) / 2
           let sum = 0

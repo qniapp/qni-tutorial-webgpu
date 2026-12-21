@@ -8,9 +8,14 @@ const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="多段テレポーテーション" description="量子テレポーテーションを複数回行う" section="量子テレポーテーション" hasMath hasCircuit>
 
+<p>
+  前節の量子テレポーテーションを中継しながら繰り返すと、直接もつれを共有していない相手へも量子ビットを届けられます。
+  この節では、<strong>多段テレポーテーション</strong>を通して量子もつれが消費されるリソースであることを確認します。
+</p>
+
+<h2>アリス経由でキャロルへ届ける</h2>
 
 <p>
-  前回紹介した量子テレポーテーションを繰り返せば、直感的にはどんなに離れた人同士でも通信できそうです。
   たとえばボブとアリス、それにキャロルが次の状況にあるとします。
 </p>
 
@@ -43,6 +48,27 @@ const base = import.meta.env.BASE_URL
   リソースがなくなると計算できないので、量子アルゴリズムには「必要な量子もつれを作る」というステップが必ず存在します。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="ボブ → アリス → キャロルの 2 段テレポーテーションを行うには、量子もつれ（ベルペア）はいくつ必要？"
+    answer="2 つ（ボブ–アリス間で 1 つ、アリス–キャロル間で 1 つ）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 回の量子テレポーテーションで使った量子もつれは、次のテレポーテーションで再利用できる？"
+    answer="できない（ベル測定によってもつれが破壊・消費されるため）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子テレポーテーションや超密度符号化を実行するたびに消費されるため、量子プログラミングでは量子もつれを{リソース}（燃料）として扱う。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ボブの量子ビットがキャロルへ届いたとき、回路の 3 つのブロッホ球表示はどうなっている？"
+    answer="ボブの元の状態・アリスの中継状態・キャロルの最終状態がすべて同じ向きになる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

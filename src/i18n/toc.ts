@@ -95,6 +95,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Superdense Coding Circuit', slug: 'superdense_coding_circuit' },
       ],
     },
+    {
+      title: 'Quantum Teleportation',
+      pages: [
+        { title: 'Teleportation Circuit', slug: 'teleportation_circuit' },
+        { title: 'Cascading Teleportation', slug: 'cascading_teleportation' },
+        { title: 'Long-Distance Entanglement', slug: 'long_distance_entanglement' },
+        { title: "Bell's Inequality & E91", slug: 'bell_inequality_e91' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -187,6 +196,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '操作纠缠态', slug: 'entanglement_operation' },
         { title: '区分贝尔态', slug: 'discriminating_bell_states' },
         { title: '超密集编码电路', slug: 'superdense_coding_circuit' },
+      ],
+    },
+    {
+      title: '量子隐形传态',
+      pages: [
+        { title: '量子隐形传态电路', slug: 'teleportation_circuit' },
+        { title: '多级隐形传态', slug: 'cascading_teleportation' },
+        { title: '远距离量子纠缠', slug: 'long_distance_entanglement' },
+        { title: '贝尔不等式与 E91', slug: 'bell_inequality_e91' },
       ],
     },
   ],

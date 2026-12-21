@@ -1,0 +1,65 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+---
+<TutorialLayout title="远距离量子纠缠" description="利用量子隐形传态建立远距离量子纠缠" section="量子隐形传态" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  量子纠缠长距离直接传输时极易破坏，但把纠缠对的一半进行隐形传态，就能在远方两点间直接建立纠缠。
+  本节学习用短距离纠缠拼接出<strong>远距离量子纠缠</strong>（纠缠交换）的电路。
+</p>
+
+<h2>将纠缠对的一半进行隐形传态</h2>
+
+<p>
+  在多级隐形传态中，我们像接力赛一样把量子比特依次中继：
+</p>
+
+<p>{String.raw`$$\text{鲍勃} \longleftarrow\longrightarrow \text{爱丽丝} \longleftarrow\longrightarrow \text{卡罗尔}$$`}</p>
+
+<p>
+  怎样在相隔遥远的鲍勃和卡罗尔之间直接建立量子纠缠呢？
+  只需让爱丽丝用“爱丽丝–卡罗尔”的短距离纠缠，把自己手中属于“鲍勃–爱丽丝”纠缠对的那一半量子比特隐形传态给卡罗尔。
+  完成后，从未直接接触过的鲍勃与卡罗尔就会共享一对纠缠比特。
+</p>
+
+<p>
+  下面电路中，比特 1 与 2 构成鲍勃–爱丽丝的纠缠对，比特 3 与 4 构成爱丽丝–卡罗尔的纠缠对。
+  爱丽丝将比特 2 隐形传态到卡罗尔（比特 4），最终使比特 1 与比特 4 产生远距离纠缠：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"|0>\",\"|0>\"],[\"H\"],[\"•\",\"X\"],[1,1,\"|0>\",\"|0>\"],[1,1,\"H\"],[1,1,\"•\",\"X\"],[1,\"•\",\"X\"],[1,\"H\"],[1,\"Measure\",\"Measure\"],[1,1,\"•\",\"X\"],[1,\"•\",1,\"Z\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  查看最后一步的状态向量可以看到，所有非零概率的基态（如 <Ket label="0000" /> 与 <Ket label="1001" />，或 <Ket label="0110" /> 与 <Ket label="1111" />）中，比特 1 和比特 4 始终相同，证明二者确实纠缠在了一起。
+</p>
+
+<h2>挑战</h2>
+
+<p>
+  试着在 <a href="https://qniapp.net/">Qni</a> 中搭一个远距离隐形传态电路：先像上面那样消耗 2 对短纠缠建立远距离纠缠，再利用它传送一个量子比特。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="如何利用“鲍勃–爱丽丝”和“爱丽丝–卡罗尔”两对短纠缠，建立“鲍勃–卡罗尔”之间的直接纠缠？"
+    answer="用爱丽丝–卡罗尔的纠缠，把爱丽丝手中属于鲍勃–爱丽丝纠缠对的那一半隐形传态给卡罗尔"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="从最后一步的状态向量中如何看出比特 1 和比特 4 已经纠缠？"
+    answer="所有概率不为 0 的基态（例如 |0000⟩ 和 |1001⟩）里，比特 1 与比特 4 的取值总是相同"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="由于直接远距离运输纠缠比特容易损坏，我们可以通过对短纠缠对的一半执行{隐形传态}来建立远距离纠缠。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="建立一对鲍勃–卡罗尔之间的远距离量子纠缠，需要先准备几对短距离贝尔对？"
+    answer="2 对（鲍勃–爱丽丝 1 对，爱丽丝–卡罗尔 1 对）"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
