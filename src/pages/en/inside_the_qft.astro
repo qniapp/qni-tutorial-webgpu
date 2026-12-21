@@ -1,0 +1,147 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="Inside the QFT" description="Understanding how the QFT circuit works block by block" section="Quantum Fourier Transform (QFT)" locale="en" hasMath hasCircuit>
+
+<p>
+  The easiest way to understand the QFT is to trace its inverse, the inverse QFT.
+  Here we use the frequency-2 example to break down how the inverse QFT builds a periodic phase pattern block by block.
+</p>
+
+<h2>Building a Phase Rotation Pattern from a Frequency</h2>
+
+<p>
+  Consider the inverse QFT circuit from the previous section with frequency 2 as input:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Input 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{Inverse QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  In <a href={href('readout_of_patterns', 'en')}>Reading Out Patterns</a>, we prepared the exact same state vector with a much shorter circuit.
+  Analyzing this shorter circuit reveals what the inverse QFT is doing inside:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[Prepare freq 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\"],[\"]\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Only the 4th qubit lacks a <phase-gate></phase-gate>. Adding a no-op \(2\pi\) phase rotation gives an equivalent circuit:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"[Prepare freq 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"P(π_4)\",\"P(π_2)\",\"P(π)\",\"P(2π)\"],[\"]\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Rewriting the gates in separate columns exposes the pattern: each <phase-gate></phase-gate>{String.raw` rotates its qubit by a power-of-two multiple of \(\frac{\pi}{4}\) (`}1×, 2×, 4×, 8× from least to most significant qubit):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Superposition\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{1xπ/4\"],[\"P(π_4)\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"P(π_2)\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"P(π)\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"P(2π)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`
+  Here \(\frac{\pi}{4}\) is the `}<strong>phase step for frequency 2</strong>{String.raw`: advancing adjacent circles by \(\frac{\pi}{4}\) produces a wave of frequency 2 across 16 states:
+`}</p>
+
+<div class="my-5 flex overflow-x-auto">
+  <div class="pattern-row flex flex-row items-center space-x-2">
+    {freq2Amps.map((amp, i) => (
+      <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    ))}
+  </div>
+</div>
+
+<p>{String.raw`
+  In general, for \(N\) qubits and frequency \(n\), the unit phase step is \(n \times \frac{2\pi}{2^N}\).
+  Applying rotations of \(1\times\), \(2\times\), \(4\times\), \(\dots\) this unit step to successive qubits produces frequency \(n\).
+`}</p>
+
+<p>{String.raw`
+  For example, on 4 qubits with frequency 3, the phase step is \(3 \times \frac{2\pi}{2^4} = \frac{6\pi}{16}\), giving this circuit:
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Superposition\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{1x6π/16\"],[\"P(6π_16)\"],[\"}\"],[1],[\"{2x6π/16\"],[1,\"P(12π_16)\"],[\"}\"],[1],[\"{4x6π/16\"],[1,1,\"P(24π_16)\"],[\"}\"],[1],[\"{8x6π/16\"],[1,1,1,\"P(48π_16)\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Tracing the Inverse QFT Block by Block</h2>
+
+<p>
+  With that pattern in mind, let's split the inverse QFT circuit for frequency 2 into five blocks (after preparing the input 2):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Input 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{4(0100)\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"}\"],[1],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  First, the two <swap-gate></swap-gate> pairs reverse the qubit order, turning <code>2 (0010)</code> into <code>4 (0100)</code> (the 3rd wire from the top is now <Ket label="1" />):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Input 4\"],[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"}\"],[1],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`Now look at the \(1 \times \frac{\pi}{4}\) block:`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{1xπ/4\"],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  The <h-gate></h-gate>{String.raw` puts wire 1 in superposition, followed by controlled phase gates of \(\frac{\pi}{2}, \frac{\pi}{4}, \frac{\pi}{8}\). Because only wire 3 is 1, only the \(\frac{\pi}{4}\) gate fires—leaving wire 1 in an equal superposition rotated by \(\frac{\pi}{4}\).`}
+</p>
+
+<p>{String.raw`
+  The \(2 \times \frac{\pi}{4}\) block works the same way: its `}<h-gate></h-gate>{String.raw` puts wire 2 into superposition and the active controlled phase gate rotates it by \(\frac{\pi}{2} = 2 \times \frac{\pi}{4}\):
+`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{2xπ/4\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>{String.raw`The \(4 \times \frac{\pi}{4}\) block has a neat twist:`}</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{4xπ/4\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Because wire 3 starts in <Ket label="1" />, applying <h-gate></h-gate> both creates an equal superposition and flips the phase of <Ket label="1" /> by {String.raw`\(\pi = 4 \times \frac{\pi}{4}\)`} in a single gate!
+</p>
+
+<p>The final <h-gate></h-gate> block likewise performs superposition and rotation together (here a \(2\pi\) rotation, which is equivalent to 0°):</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|1>\",\"|0>\"],[\"{8xπ/4\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Summary</h2>
+
+<p>
+  Tracing the inverse QFT shows how <h-gate></h-gate> and CPHASE gates compactly generate both the superposition and the power-of-two phase rotations for any input frequency and qubit count.
+  That makes the QFT and inverse QFT versatile, plug-and-play subroutines across quantum algorithms.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`For \(N\) qubits and frequency \(n\), what is the unit phase step between adjacent amplitudes?`}
+    answer={String.raw`\(n \times \frac{2\pi}{2^N}\) (for example, \(\frac{\pi}{4}\) when \(N=4, n=2\)).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When building a frequency-n phase pattern with one PHASE gate per qubit, how do the rotation angles scale from lower to higher qubits?"
+    answer="By powers of 2: 1×, 2×, 4×, 8×, ... of the unit phase step."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What do the initial SWAP gates at the start of the 4-qubit inverse QFT circuit do?"
+    answer="They reverse the bit order of the qubits (for example, turning input 2 = 0010 into 4 = 0100)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In an inverse QFT block, what two jobs does the H gate perform simultaneously when its input wire is |1⟩?"
+    answer="It creates an equal superposition and rotates the |1⟩ amplitude's phase by π at the same time."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  .overflow-x-auto { overflow-x:auto; }
+</style>

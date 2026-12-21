@@ -142,6 +142,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'How Reflection Works', slug: 'grover_iam_indetail' },
       ],
     },
+    {
+      title: 'Quantum Fourier Transform (QFT)',
+      pages: [
+        { title: 'Reading Out Patterns', slug: 'readout_of_patterns' },
+        { title: 'Inverse QFT', slug: 'inverse_qft' },
+        { title: 'Inside the QFT', slug: 'inside_the_qft' },
+        { title: 'QFT Adder', slug: 'qft_adder' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -281,6 +290,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '格罗弗迭代', slug: 'grover_iteration' },
         { title: '放大多个振幅', slug: 'multiple_marked_values' },
         { title: '翻折的原理', slug: 'grover_iam_indetail' },
+      ],
+    },
+    {
+      title: '量子傅里叶变换 (QFT)',
+      pages: [
+        { title: '读取周期模式', slug: 'readout_of_patterns' },
+        { title: '逆 QFT', slug: 'inverse_qft' },
+        { title: 'QFT 的内部', slug: 'inside_the_qft' },
+        { title: 'QFT 加法', slug: 'qft_adder' },
       ],
     },
   ],

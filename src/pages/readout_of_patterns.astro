@@ -4,20 +4,14 @@ import downSvg from '../assets/diagram-down.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="パターンの読み出し" description="状態ベクトルから周波数を取り出す" section="量子フーリエ変換 (QFT)" hasMath hasCircuit>
 
-
 <p>
-  振幅増幅は位相に埋め込まれた情報を取り出すためのサブルーチンの 1 つでした。
-  位相の差を振幅の大きさに変換することで、位相で「マーク」を付けた値を取り出すことができます。
-</p>
-
-<p>
-  今回紹介する量子フーリエ変換 (QFT)
-  は、状態ベクトルに埋め込まれた<strong>パターン情報</strong>を取り出すためのサブルーチンです。
-  パターンとはどのようなもので、それが何の役に立つかを見ていきましょう。
+  振幅増幅は位相でマークした値を取り出すサブルーチンでした。
+  この章では、状態ベクトルに埋め込まれた周期的な<strong>パターン情報（周波数）</strong>を取り出す<strong>量子フーリエ変換（QFT）</strong>を学びます。
 </p>
 
 <h2>パターンの例</h2>
@@ -88,7 +82,7 @@ const base = import.meta.env.BASE_URL
   QFT を使って周波数を取り出す回路は次のようになります。 最初のブロックでは <h-gate></h-gate>
   によって等しい重ね合わせを作り、続く 3 つの <phase-gate></phase-gate> によって位相の回転を 2
   回繰り返す入力を作ります<Sidenote id="preparewave" numbered>なぜこの回路が周波数 2
-  の位相回転を作ることができるかは、<a href="https://qniapp.github.io/qni/inside_the_qft.html">QFT の内部</a>で見ていきます。</Sidenote>。 次のブロックでは QFT によって周波数を確率に変換し、最終的に <Ket label="2" /> が
+  の位相回転を作ることができるかは、<a href={href('inside_the_qft')}>QFT の内部</a>で見ていきます。</Sidenote>。 次のブロックでは QFT によって周波数を確率に変換し、最終的に <Ket label="2" /> が
   100% の状態を作ることができます。
 </p>
 
@@ -101,6 +95,28 @@ const base = import.meta.env.BASE_URL
   の定型です。
 </p>
 
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子フーリエ変換（QFT）は、状態ベクトルの中からどのような情報を取り出すためのサブルーチンですか？"
+    answer="状態ベクトルの位相に周期的に埋め込まれたパターン情報（周波数）を、測定可能な確率分布として取り出す。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの全 16 状態が等確率（6.25%）で位相だけ 45° ずつ回転している状態（周波数 2）をそのまま測定するとどうなりますか？"
+    answer="0 から 15 までが等確率でランダムに出るだけで、周波数 2 は取り出せない。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットで位相が 2 周期分回転する状態（周波数 2）に QFT を適用すると、どの状態の確率が 100% になりますか？"
+    answer="|2⟩（4 量子ビットを測定すると確率 100% で 2 が得られる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QFT の標準的な回路は、主にどの 3 種類のゲートを組み合わせて構成されますか？"
+    answer="H ゲート、CPHASE（制御 PHASE）ゲート、および最後のビット反転用 SWAP ゲート。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

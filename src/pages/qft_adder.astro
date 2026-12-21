@@ -4,16 +4,20 @@ import downSvg from '../assets/diagram-down.svg?raw'
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Sidenote from '../components/Sidenote.astro'
 import Ket from '../components/Ket.astro'
+import { href } from '../data/navigation'
 const base = import.meta.env.BASE_URL
 ---
 <TutorialLayout title="QFT 足し算" description="位相の回転で足し算を行う" section="量子フーリエ変換 (QFT)" hasMath hasCircuit>
 
+<p>
+  QFT をサブルーチンとして使うと、算術演算を位相の回転だけで実装できます。
+  この節では、<a href={href('addition_circuit')}>足し算回路</a>を QFT で書き換える <strong>QFT 足し算</strong>の仕組みと利点を学びます。
+</p>
+
+<h2>デジタル加算回路と QFT 足し算の比較</h2>
 
 <p>
-  QFT をサブルーチンとして捉えると、様々な回路を QFT を使って書くことができます。 一例として、<a
-    href={`${base}addition_circuit/`}
-    >足し算回路</a
-  >で紹介した次の加算回路を考えてみましょう。
+  一例として、以前紹介したデジタル論理演算ベースの加算回路を考えてみましょう。
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{a=3\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"X\",\"X\"],[\"}\"],[1],[\"{b=1\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"X\"],[\"}\"],[1],[\"{a+=b\"],[\"•\",\"•\",\"•\",\"X\",\"•\"],[\"•\",\"•\",\"X\",1,\"•\"],[\"•\",\"X\",1,1,\"•\"],[\"X\",1,1,1,\"•\"],[1,\"•\",\"•\",\"X\",1,\"•\"],[1,\"•\",\"X\",1,1,\"•\"],[1,\"X\",1,1,1,\"•\"],[1,1,\"•\",\"X\",1,1,\"•\"],[1,1,\"X\",1,1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
@@ -89,6 +93,29 @@ const base = import.meta.env.BASE_URL
   位相回転の世界から周波数の世界へ移動する QFT と、その逆を行う逆 QFT
   の役割をよく理解しておきましょう。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="QFT 版足し算回路（a += b）の大まかな 3 ステップは何ですか？"
+    answer="① a を逆 QFT で位相回転の世界へ移す、② b の値を条件付き位相回転（CPHASE）として a に加算する、③ QFT で周波数の世界へ戻す。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="従来のデジタル論理ベースの量子加算回路と比べて、QFT 版足し算のコア部分にはどのような利点がありますか？"
+    answer="制御点（特に多重制御 NOT）を大幅に減らせ、CPHASE ゲートだけで構成できるため、大きな演算ほど総ゲート数を削減できる。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QFT 足し算回路を QFT 引き算回路に変えるには、コア部分のどこを変更すればよいですか？"
+    answer="加算コア部分の各 CPHASE ゲートの回転角度の符号をマイナスにするだけ。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="足し算を 1 回だけ行う小さな回路では、QFT 版と従来版でどちらが単純ですか？"
+    answer="従来版のほうが単純。QFT 版は前後の逆 QFT／QFT のオーバーヘッドを上回るほど演算が大きくなるほど有利になる。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

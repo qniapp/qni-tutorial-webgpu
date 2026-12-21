@@ -1,0 +1,114 @@
+---
+import dividerSvg from '../../assets/diagram-divider.svg?raw'
+import downSvg from '../../assets/diagram-down.svg?raw'
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="逆 QFT" description="向状态向量写入周期变化的相位模式" section="量子傅里叶变换 (QFT)" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  正如加法电路有对应的减法电路，QFT 也有执行反向变换的<strong>逆 QFT</strong>。
+  本节学习如何用逆 QFT 把频率写入状态向量的周期性相位旋转模式中。
+</p>
+
+<h2>把频率转换为相位旋转模式</h2>
+
+<p>
+  对表示频率的状态向量施加<strong>逆 QFT</strong>，就会得到如下的周期性相位旋转状态：
+</p>
+
+<div class="my-5 flex overflow-x-auto">
+  <div class="flex flex-col items-center">
+    <div class="pattern-row mb-4 flex flex-row items-center space-x-2">
+      {Array.from({ length: 16 }, (_, i) => (
+        <qubit-circle data-amplitude={i === 2 ? '1' : '0'} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      ))}
+    </div>
+
+    <div class="flex flex-col items-center space-y-2">
+      <span class="diagram-arrow size-6" set:html={dividerSvg}></span>
+      <div>逆 QFT</div>
+      <span class="diagram-arrow size-6 mb-8" set:html={downSvg}></span>
+    </div>
+
+    <div class="pattern-row flex flex-row items-center space-x-2">
+      {freq2Amps.map((amp, i) => (
+        <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="lg" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      ))}
+    </div>
+  </div>
+</div>
+
+<p>
+  逆 QFT 正好是 QFT 的逆运算：输入 2 这样的频率，就会在状态向量上生成按该频率周期旋转的均匀叠加态。
+</p>
+
+<h2>逆 QFT 电路</h2>
+
+<p>
+  只需基于 QFT 电路做两步改动，就能得到相互抵消的逆 QFT 电路：
+</p>
+
+<ul>
+  <li>将 QFT 电路中所有门的左右顺序完全颠倒</li>
+  <li>将所有 CPHASE 门的角度符号由负改为正</li>
+</ul>
+
+<p>
+  向这样搭好的逆 QFT 电路输入频率 2，就能得到相位周期变化的叠加态：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{输入 2\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,\"X\"],[\"}\"],[1],[\"{逆QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\",1],[\"H\",1,1,1],[\"P(π_2)\",\"•\",1,1],[\"P(π_4)\",1,\"•\",1],[\"P(π_8)\",1,1,\"•\"],[1,\"H\",1,1],[1,\"P(π_2)\",\"•\",1],[1,\"P(π_4)\",1,\"•\"],[1,1,\"H\",1],[1,1,\"P(π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>QFT 与逆 QFT 各自扮演的角色可以概括为：</p>
+
+<ul>
+  <li><strong>QFT</strong>：从相位旋转的世界转换到频率的世界</li>
+  <li><strong>逆 QFT</strong>：从频率的世界转换到相位旋转的世界</li>
+</ul>
+
+<p>
+  不同教材或量子计算库有时会把正变换（QFT）和逆变换（逆 QFT）的叫法反过来；本教程统一把“相位旋转 → 频率”称为 QFT，“频率 → 相位旋转”称为逆 QFT。
+  接下来我们将用它们实现 QFT 加法、量子相位估计与肖尔质因数分解算法。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="逆 QFT 接收什么输入，又会生成怎样的状态向量？"
+    answer="接收频率（如 |2⟩），生成振幅大小相等、相位按该频率周期旋转的叠加态。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="把 QFT 电路改造成逆 QFT 电路需要哪两个步骤？"
+    answer="① 将所有门的左右顺序颠倒；② 将全部 CPHASE 门的角度符号由负号改为正号。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="按本教程的约定，QFT 与逆 QFT 分别在“相位旋转的世界”和“频率的世界”之间做什么转换？"
+    answer="QFT：相位旋转 → 频率；逆 QFT：频率 → 相位旋转。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对某个量子态先施加逆 QFT，再紧接着施加 QFT，最终状态会怎样？"
+    answer="互为逆电路完全抵消，恢复到原来的量子态。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+  .my-5 { margin-top:20px; margin-bottom:20px; } .mb-4 { margin-bottom:16px; } .mb-8 { margin-bottom:32px; }
+  .flex { display:flex; } .flex-row { flex-direction:row; } .flex-col { flex-direction:column; }
+  .items-center { align-items:center; } .space-x-2 { gap:8px; } .space-y-2 { row-gap:8px; }
+  .diagram-arrow { display:inline-flex; flex:none; color:#A3A3A3; }
+  .size-6 { width:24px; height:24px; }
+  .diagram-arrow :global(svg) { width:100%; height:100%; fill:currentColor; }
+  .flex :global(qubit-circle) { margin-right:0; flex:none; }
+  .overflow-x-auto { overflow-x:auto; }
+</style>
