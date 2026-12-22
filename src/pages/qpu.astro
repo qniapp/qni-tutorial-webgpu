@@ -22,7 +22,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  量子コンピュータが得意なタスクは、実はまだあまり多くは知られていません。従来のアルゴリズムより速く解けると期待される量子アルゴリズムは、<a
+  量子コンピュータが得意なタスクは、実はまだ多くは見つかっていません。従来のアルゴリズムより速く解ける見込みのある量子アルゴリズムは、<a
     href="https://quantumalgorithmzoo.org/"
     >Quantum Algorithm Zoo</a
   >
@@ -44,7 +44,7 @@ const base = import.meta.env.BASE_URL
     >Quantum Algorithm for Linear Systems of Equations</a
   >
   (2008)</Sidenote>
-  といった量子アルゴリズムは幅広い応用が研究されており、条件が合えば高速化が見込めるため、特定タスク向けアクセラレータとしての量子コンピュータが期待されているのです。
+  といった量子アルゴリズムでは幅広い応用の研究が進んでおり、条件が合えば高速化が見込めるため、特定タスク向けアクセラレータとしての量子コンピュータに期待が集まっているのです。
 </p>
 
 <table class="task-comparison" role="table">
@@ -65,7 +65,7 @@ const base = import.meta.env.BASE_URL
     <tr role="row">
       <th scope="row" role="rowheader">動画編集・データベース集計</th>
       <td role="cell"><span class="mobile-label" aria-hidden="true">得意な装置</span>従来のコンピュータ</td>
-      <td role="cell"><strong>向かない</strong>大量データの読み込みと結果の取り出しに時間がかかり、計算の速さが打ち消される。</td>
+      <td role="cell"><strong>向かない</strong>大量データの読み込みと結果の取り出しに時間がかかり、計算の速さを打ち消す。</td>
     </tr>
     <tr class="quantum-tasks" role="row">
       <th scope="row" role="rowheader">量子探索・量子因数分解・HHL など</th>
@@ -105,7 +105,7 @@ const base = import.meta.env.BASE_URL
   <li>
     <p><strong>プログラムの処理すべてを GPU 上で実行することは非常にまれ。</strong></p>
     <p>
-      プログラムのメイン処理は通常 CPU 上で実行されます。CPU で実行するメインプログラムが一部のタスクを GPU で実行し、実行結果を回収しながら処理を進めます。
+      通常、CPU がプログラムのメイン処理を実行します。CPU 上のメインプログラムが一部のタスクを GPU に任せ、実行結果を回収しながら処理を進めます。
     </p>
   </li>
   <li>
@@ -123,6 +123,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/qpu_gpu_vs_qpu.svg`}
     alt="GPU と QPU の類似性。どちらも CPU から適した仕事の一部を任され、専用の開発環境を使う。GPU は同じ計算をいっせいに実行し、開発環境には CUDA や OpenACC がある。QPU は量子ビットの状態を操作し、開発にはシミュレータなどを使う。"
   />
+  <figcaption>GPU と QPU の類似性</figcaption>
 </figure>
 
 <p>

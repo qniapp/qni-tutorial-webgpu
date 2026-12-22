@@ -13,7 +13,7 @@ for (const width of [1280, 390]) {
       before: el.previousElementSibling?.textContent,
       after: el.nextElementSibling?.textContent,
     }))).toEqual({
-      before: expect.stringContaining('特定タスク向けアクセラレータとしての量子コンピュータが期待されている'),
+      before: expect.stringContaining('特定タスク向けアクセラレータとしての量子コンピュータに期待が集まっている'),
       after: expect.stringContaining('特定のタスク向けの設計を'),
     })
     const bounds = await table.boundingBox()

@@ -181,7 +181,7 @@ const base = import.meta.env.BASE_URL
   <li>
     <p><strong>両者とも <h-gate></h-gate> を適用した場合（X 基底で一致）</strong></p>
     <p>
-      <a href={href('h_gate')}>H ゲート</a>は自分自身が逆演算（\(H^2 = I\)）なので、アリスの <h-gate></h-gate> はボブの <h-gate></h-gate> で打ち消されます。結果として元の <Ket label="0" /> または <Ket label="1" /> に戻り、100% 正しく得られます。
+      <a href={href('h_gate')}>H ゲート</a>は自分自身が逆演算（\(H^2 = I\)）なので、ボブの <h-gate></h-gate> がアリスの <h-gate></h-gate> を打ち消します。結果として元の <Ket label="0" /> または <Ket label="1" /> に戻り、100% 正しく得られます。
     </p>
   </li>
   <li>

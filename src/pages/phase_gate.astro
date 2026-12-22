@@ -22,7 +22,7 @@ const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 
 <p>
   <phase-gate></phase-gate> は、回転角 \(\varphi\)（ラジアン）をパラメータに 1 つ持つゲートです。
-  たとえば位相を \(\pi/2\) 回転するゲートは、アイコンの上に角度が付いて <phase-gate data-angle="π/2"></phase-gate> と表示されます。
+  たとえば位相を \(\pi/2\) 回転するゲートは、アイコンの上に角度を付けて <phase-gate data-angle="π/2"></phase-gate> と表します。
   文中では <span class="nowrap">PHASE(\(\pi/2\))</span>（一般には <span class="nowrap">PHASE(\(\varphi\))</span>）、Qni のパレットでは <code>P(π/2)</code> のように <code>P</code> と表記します。
 </p>
 
@@ -77,13 +77,13 @@ const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 </div>
 
 <p>
-  3 段目の \(13\pi/8\)（292.5°）の円にカーソルを合わせると、ポップアップの位相は <strong>−67.50°</strong> と表示されます。
+  3 段目の \(13\pi/8\)（292.5°）の円にカーソルを合わせると、ポップアップは位相を <strong>−67.50°</strong> と表示します。
   円は \(2\pi\)（360°）で 1 周するため、反時計回りに 292.5° 回すのと時計回りに 67.5°（\(-3\pi/8\)）回すのは同じ針の向きになります。
 </p>
 
 <p>
   また、<phase-gate></phase-gate> は位相だけを回転させるため、振幅の大きさ（円の半径と面積）は一切変わりません。
-  したがって、適用直後に 0 と 1 が測定される<strong>確率も変化しません</strong>。
+  したがって、適用直後に 0 と 1 を測定する<strong>確率も変化しません</strong>。
   回転する角度も振幅の大きさには依存せず、次のように確率が偏った重ね合わせ状態でも同じ角度だけ回転します<Sidenote id="phase-and-amplitude-norm" numbered>量子ビットの振幅の大きさと位相は独立したパラメータです（<a href={href('circle_notation')}>状態ベクトル表示</a>を参照）。なお、確定状態 <Ket label="1" /> 単独に適用すると全体位相だけが変わるため観測上の違いは出ませんが、重ね合わせ状態に適用すると <Ket label="0" /> と <Ket label="1" /> の<strong>相対位相</strong>が変わり、後続の H ゲートなどの干渉結果に現れます（詳しくは後の章「<a href={href('global_relative_phase')}>全体位相と相対位相</a>」を参照）。</Sidenote>。
 </p>
 
@@ -169,7 +169,7 @@ const unequalPi4 = `${sinPi8 * equal} + ${sinPi8 * equal}i`
 <h2>ハンズオン</h2>
 
 <p>
-  下の回路にはあらかじめ H ゲートで作った重ね合わせ状態 <Ket label="+" /> が用意されています。
+  下の回路にはあらかじめ H ゲートで作った重ね合わせ状態 <Ket label="+" /> を用意しています。
   パレットの <code>P(π/2)</code> を回路に置いて、次の 4 つを確かめてみましょう。
   角度を変えるときは<strong>回路上に置いたゲートの上部に表示された角度（<code>π/2</code> など）をクリック</strong>して書き換え、Enter キーで確定します。
 </p>
