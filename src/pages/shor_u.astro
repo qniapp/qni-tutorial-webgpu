@@ -9,27 +9,25 @@ import VedralCircuitDiagram from '../components/VedralCircuitDiagram.astro'
 ---
 <TutorialLayout title={String.raw`\(a^xmod(N)\) の実装`} description="べき剰余の実装方法" section="ショアの因数分解" hasMath hasCircuit>
 
-
 <p>
-  今回はいよいよ、{String.raw`\(a^x\,mod(N)\)`} を実際に計算できる回路を実装します。
-  前々回では、ブラックボックスである U ゲートをいくつも使った場合の実装を見てきました。
-  この実装では、U ゲートの一つひとつは現在の値を {String.raw`\(a\)`} 倍し、{String.raw`\(mod(N)\)`} した値を書き込むのでした。 今回は、これらの連続した U
-  と同じ動作をする一つの {String.raw`\(a^xmod(N)\)`} 回路 (べき剰余回路) の実装を考えます。
+  ここまでは {String.raw`\(a^x\,mod(N)\)`} をブラックボックスのゲート U で表してきました。
+  この節では、{String.raw`\(N = 15, a = 2\)`} の<strong>べき剰余回路</strong>をシフト演算とラップアラウンドで Qni 上に実装します。
 </p>
-
-<figure>
-  <ShorPowerDiagram variant="controlled" />
-</figure>
 
 <h2>まともに実装した場合</h2>
 
 <p>
-  べき剰余回路は、まともに実装すると非常に大きくなります。 V. Vedral らの論文<Sidenote id="vedral">V. Vedral, A. Barenco, A. Ekert,
+  前々回では、現在の値を {String.raw`\(a\)`} 倍して {String.raw`\(mod(N)\)`} を取る U ゲートをいくつも並べる構成を見ました。
+  しかしべき剰余回路を一般の {String.raw`\(a, N\)`} でまともに実装すると非常に大きくなります。V. Vedral らの論文<Sidenote id="vedral">V. Vedral, A. Barenco, A. Ekert,
   <a href="https://arxiv.org/abs/quant-ph/9511018" class="italic"
     >Quantum Networks for Elementary Arithmetic Operations</a
   >
   (1996) </Sidenote>には、べき剰余回路の実装方法が詳しく載っています。
 </p>
+
+<figure>
+  <ShorPowerDiagram variant="controlled" />
+</figure>
 
 <figure>
   <img src={`${import.meta.env.BASE_URL}images/axmodN.png`} class="h-auto w-full" />
@@ -136,5 +134,28 @@ import VedralCircuitDiagram from '../components/VedralCircuitDiagram.astro'
 <figure>
   <ShorMod15Graph />
 </figure>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`\(2^x\) の計算で底に \(a = 2\) を選ぶと、量子回路上でどのような簡単な操作に置き換えられますか？`}
+    answer="SWAP ゲートを使ったビットの左シフト演算。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`4 ビットの左シフトで最上位ビットを最下位ビットへ戻すラップアラウンドは、どの剰余演算に対応しますか？`}
+    answer={String.raw`\(\bmod 15\)（例：\(8 \times 2 = 16 \equiv 1 \pmod{15}\) より、1000 が 0001 になる）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(2^x \bmod 15\) の回路で、\(x\) の最下位ビット（\(2^0\) の位）が 1 のとき、\(f(x)\) レジスタにはどの操作を行いますか？`}
+    answer="1 ビットの左シフト mod 15（値を 2 倍して mod 15）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(2^x \bmod 15\) の回路で、\(x\) の 2 ビット目（\(2^1\) の位）が 1 のとき、\(f(x)\) レジスタにはどの操作を行いますか？`}
+    answer="2 ビットの左シフト mod 15（値を 4 倍して mod 15）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>

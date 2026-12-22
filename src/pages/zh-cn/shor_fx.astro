@@ -1,0 +1,91 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorPowerDiagram from '../../components/ShorPowerDiagram.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title={String.raw`计算 \(a^x \bmod N\)`} description="计算模幂运算的量子电路" section="肖尔因数分解" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  肖尔算法的量子部分由“在叠加态上计算 {String.raw`\(f(x) = a^x \bmod N\)`}”与“读出周期 {String.raw`\(r\)`}”两步组成。
+  本节用受控黑盒门 U 搭建计算模幂的量子电路框架。
+</p>
+
+<h2>在叠加态上计算 {String.raw`\(f(x) = a^x \bmod N\)`}</h2>
+
+<p>
+  先对初始化为 <Ket label="0" /> 的 4 个量子比特施加 <h-gate></h-gate>，制备 {String.raw`\(x = 0, 1, \dots, 15\)`} 的均匀叠加态：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{0..15的叠加态\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  在其下方准备 4 个输出量子比特用于存放 {String.raw`\(f(x)\)`}。由于 {String.raw`\(f(0) = a^0 \bmod N = 1\)`}，将输出寄存器初始化为 <Ket label="1" />：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{x\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{a^x mod(N)\"],[1,1,1,1,\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  假设存在一个黑盒门 U，它把输出寄存器的当前值乘以 {String.raw`\(a\)`} 再对 {String.raw`\(N\)`} 取余。
+  连续施加 {String.raw`\(x\)`} 次 U，就能在输出寄存器中得到 {String.raw`\(a^x \bmod N\)`}：
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="repeated" locale="zh-cn" />
+</figure>
+
+<p>
+  因为 {String.raw`\(x\)`} 以二进制保存在上方 4 个量子比特中（各位权值为 {String.raw`\(2^0, 2^1, 2^2, 2^3\)`}），只需分别以各位为控制位依次放置 1、2、4、8 个受控 U 门：
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="controlled" locale="zh-cn" />
+</figure>
+
+<p>
+  由于 {String.raw`\(x\)`} 处于 0〜15 的叠加态，下方 4 个量子比特也会一次性写入所有 {String.raw`\(a^x \bmod N\)`} 值的叠加态。
+</p>
+
+<h2>与量子相位估计的关系</h2>
+
+<p>
+  这种受控幂次排列与<a href={href('quantum_phase_estimation_circuit', 'zh-cn')}>量子相位估计电路</a>的前半部分如出一辙。
+  在上方寄存器末尾接上 QFT 读出周期 {String.raw`\(r\)`} 后，整条电路在数学上与量子相位估计完全等价<Sidenote id="qiskit_shor">关于求周期与相位估计之间数学等价性的推导，可参考 Qiskit 教材的肖尔算法章节。</Sidenote>：
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="qft" locale="zh-cn" />
+</figure>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<p>下一节我们看看如何通过 QFT 从这个周期叠加态中读出周期 {String.raw`\(r\)`}。</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`在计算 \(a^x \bmod N\) 的量子电路中，为什么输出寄存器要初始化为 \(|1\rangle\)？`}
+    answer={String.raw`因为 \(f(0) = a^0 \bmod N = 1\)，在此基础上乘以 \(x\) 次 \(a \bmod N\) 就能得到 \(a^x \bmod N\)。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="黑盒门 U 对输出寄存器执行什么运算？"
+    answer={String.raw`把寄存器当前值乘以 \(a\) 并对 \(N\) 取余（\(\times a \bmod N\)）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="从 x 的最低位到最高位，每个控制比特分别控制多少次受控 U 门？"
+    answer="按 2 的幂次依次为 1、2、4、8 次（2^0, 2^1, 2^2, 2^3）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="受控 U 门的幂次阵列加上后半部分的 QFT，在数学上等价于上一章学过的哪条电路？"
+    answer="量子相位估计（QPE）电路。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

@@ -5,9 +5,15 @@ import ShorQftPeaks from '../components/ShorQftPeaks.astro'
 ---
 <TutorialLayout title={String.raw`周期 \(r\) を求める`} description="QFT でパターンを取り出す" section="ショアの因数分解" hasMath>
 
+<p>
+  重ね合わせ上に書き込んだ {String.raw`\(f(x) = a^x\,mod(N)\)`} の周期 {String.raw`\(r\)`} は、QFT の出力から推定します。
+  この節では、QFT の測定ピークから連分数アルゴリズムと gcd で因数を求める流れを確認します。
+</p>
+
+<h2>QFT のピークと連分数アルゴリズム</h2>
 
 <p>
-  周期 {String.raw`\(r\)`} を求めるには、パターンを取り出すツールである QFT を使います。 たとえば {String.raw`\(N = 15\)`}, {String.raw`\(a
+  たとえば {String.raw`\(N = 15\)`}, {String.raw`\(a
   = 2\)`} の場合、後で実際に実行して確認しますが、{String.raw`\(2^x\,mod(15)\)`} の値を持つ状態ベクトルに QFT
   を適用し測定すると、次のような確率のピークがいくつか得られます。
 </p>
@@ -42,5 +48,28 @@ import ShorQftPeaks from '../components/ShorQftPeaks.astro'
   非自明な因数が得られたら、{String.raw`\(N\)`} をその因数で割ってもう一つの因数を求めます。
   これらは古典コンピュータで簡単にでき、{String.raw`\(r = 4\)`} の場合因数 3 と 5 がみつかるので、計算は終了です。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`\(N = 15, a = 2\) の 4 量子ビット QFT で得られる 4 つの測定ピークは何ですか？`}
+    answer="0, 4, 8, 12（各 25% の確率で均等に現れる）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QFT の測定結果（1 つの整数）から周期 r の候補を古典コンピュータで計算するアルゴリズムを何と呼びますか？"
+    answer="連分数アルゴリズム（continued fraction algorithm）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの QFT で測定値 12 が得られたとき、12 / 16 を既約分数にすると周期 r の候補はいくつになりますか？"
+    answer="4（12 / 16 = 3 / 4 より分母の 4 が候補となる）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QFT の測定結果が 0 だった場合はどう対処しますか？"
+    answer="0 からは有用な周期候補が得られないため、量子回路の実行・測定をやり直す。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>

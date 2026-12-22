@@ -160,6 +160,17 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'QPE Output', slug: 'qpe_output' },
       ],
     },
+    {
+      title: "Shor's Factoring Algorithm",
+      pages: [
+        { title: 'Reducing Factoring to Period Finding', slug: 'shor_hsp' },
+        { title: 'Computing aˣ mod N', slug: 'shor_fx' },
+        { title: 'Finding the Period r', slug: 'shor_r' },
+        { title: 'Implementing aˣ mod N', slug: 'shor_u' },
+        { title: 'Reading Out the Period Pattern', slug: 'shor_qft' },
+        { title: 'Map of Complexity Classes', slug: 'complexity_classes' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -317,6 +328,17 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '量子相位估计电路', slug: 'quantum_phase_estimation_circuit' },
         { title: '相位回踢', slug: 'phase_kickback' },
         { title: '量子相位估计的输出', slug: 'qpe_output' },
+      ],
+    },
+    {
+      title: '肖尔因数分解',
+      pages: [
+        { title: '归约到另一个问题', slug: 'shor_hsp' },
+        { title: '计算 aˣ mod N', slug: 'shor_fx' },
+        { title: '求周期 r', slug: 'shor_r' },
+        { title: '实现 aˣ mod N', slug: 'shor_u' },
+        { title: '读取周期模式', slug: 'shor_qft' },
+        { title: '计算复杂度类的地图', slug: 'complexity_classes' },
       ],
     },
   ],

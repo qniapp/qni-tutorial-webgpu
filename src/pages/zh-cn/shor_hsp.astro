@@ -1,0 +1,106 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="归约到另一个问题" description="把因数分解转化为寻找周期（阶）的问题" section="肖尔因数分解" locale="zh-cn" hasMath>
+
+<p>
+  肖尔因数分解算法能在多项式时间内分解公钥密码所依赖的大整数。
+  本节介绍如何把因数分解问题归约为<strong>寻找周期（阶）的问题</strong>。
+</p>
+
+<h2>为什么因数分解备受瞩目</h2>
+
+<p>
+  如<a href={href('', 'zh-cn')}>前言</a>所述，高速因数分解能够攻破支撑互联网通信与数字签名的公钥密码。
+  目前已知最快的经典因数分解算法（普通数域筛法）需要输入位数的亚指数时间，而肖尔算法只需多项式时间。
+</p>
+
+<h2>把因数分解归约为求周期</h2>
+
+<p>
+  许多数论难题只要归约到等价问题就会豁然开朗。肖尔算法把整数因数分解归约为下面的求周期问题：
+</p>
+
+<div class="definition">
+  <p><strong>寻找周期（阶）的问题</strong></p>
+  <p>
+    设 {String.raw`\(N\)`} 为要分解的整数。选取一个小于 {String.raw`\(N\)`} 且与 {String.raw`\(N\)`} 互质的整数 {String.raw`\(a\)`}，考虑以整数 {String.raw`\(x\)`} 为自变量的函数：
+  </p>
+  <p class="flex justify-center">
+    <fit-content>{String.raw`\(f(x) = a^x \bmod N\)`}</fit-content>
+  </p>
+  <p>这是一个周期函数，求出它的周期 {String.raw`\(r\)`} 就能推出 {String.raw`\(N\)`} 的因数。</p>
+</div>
+
+<p>
+  代入具体数值来看：取 {String.raw`\(N = 15\)`}、{String.raw`\(a = 2\)`}（小于 15 且与 15 互质）：
+</p>
+
+<p class="flex justify-center"><fit-content>{String.raw`\(f(x) = 2^x \bmod 15\)`}</fit-content></p>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<p>
+  图像清晰地显示每过 4 步波形就完全重复，因此周期为 {String.raw`\(r = 4\)`}。
+  只要得到偶数周期 {String.raw`\(r\)`}，就可以用经典计算机极快算出的最大公约数 <code>gcd</code> 求出 {String.raw`\(N\)`} 的两个因数候选：
+</p>
+
+<ul>
+  <li><fit-content>{String.raw`\(\gcd(N, a^{r/2} + 1) = \gcd(15, 2^{4/2} + 1) = \gcd(15, 5) = 5\)`}</fit-content></li>
+  <li><fit-content>{String.raw`\(\gcd(N, a^{r/2} - 1) = \gcd(15, 2^{4/2} - 1) = \gcd(15, 3) = 3\)`}</fit-content></li>
+</ul>
+
+<p>成功算出 {String.raw`\(15 = 5 \times 3\)`}！</p>
+
+<div class="caution">
+  <strong>注意：</strong>上述公式要求周期 {String.raw`\(r\)`} 为偶数；即便 {String.raw`\(r\)`} 是偶数，<code>gcd</code> 有时也会给出 1 或 {String.raw`\(N\)`} 这类平凡因数。因此实际运行肖尔算法时，会随机重试不同的 {String.raw`\(a\)`}，直到求得偶数 {String.raw`\(r\)`} 且得到介于 1 与 {String.raw`\(N\)`} 之间的非平凡因数。
+</div>
+
+<h2>用经典计算机求周期会怎样？</h2>
+
+<p>
+  由于 {String.raw`\(f(x)\)`} 在一个周期内不会出现重复值，经典计算机可以从 {String.raw`\(x = 1\)`} 起逐个计算，直到 {String.raw`\(f(x)\)`} 再次回到 1 来找到 {String.raw`\(r\)`}：
+</p>
+
+<figure>
+  <ShorMod15Graph markedPeriod />
+</figure>
+
+<p>
+  但随着 {String.raw`\(N\)`} 的位数增加，周期 {String.raw`\(r\)`} 可能呈指数级增长，经典顺序查找在最坏情况下仍需指数时间——因此肖尔算法把求周期这一核心步骤交给量子计算机完成。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="肖尔算法把整数 N 的因数分解归约为了什么问题？"
+    answer={String.raw`寻找模幂函数 \(f(x) = a^x \bmod N\) 的周期（阶）\(r\) 的问题。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`当 \(N = 15, a = 2\) 时，函数 \(f(x) = 2^x \bmod 15\) 的周期 \(r\) 是多少？`}
+    answer="4（函数值按 1, 2, 4, 8, 1, 2, 4, 8, ... 每 4 步循环一次）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`求得偶数周期 \(r\) 后，用经典计算机算出 \(N\) 的因数候选的两个公式是什么？`}
+    answer={String.raw`\(\gcd(N, a^{r/2} + 1)\) 与 \(\gcd(N, a^{r/2} - 1)\)。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="肖尔算法中真正由量子计算机加速执行的是哪一步？"
+    answer={String.raw`寻找 \(f(x) = a^x \bmod N\) 的周期 \(r\)（选取 \(a\) 和计算 gcd 均在经典计算机上完成）。`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.flex {display:flex}.justify-center {justify-content:center}
+.definition,.caution {border-left:4px solid #60a5fa;background:#eff6ff;padding:4px 16px;min-width:0}
+.caution {margin-block:20px;padding:16px}
+@media(min-width:768px) {.definition,.caution {width:var(--prose-width);margin-right:auto}}
+</style>

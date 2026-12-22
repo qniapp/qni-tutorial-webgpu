@@ -2,11 +2,11 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import { href } from '../data/navigation'
 ---
-<TutorialLayout title="計算量クラスの地図" description="P・NP・BPP・BQP の関係と量子コンピュータの得意・不得意" section="グローバー探索" hasMath>
+<TutorialLayout title="計算量クラスの地図" description="P・NP・BPP・BQP の関係と量子コンピュータの得意・不得意" section="ショアの因数分解" hasMath>
 
 <p>
-  ここまで、2 次高速化のグローバー探索と指数的高速化のサイモンのアルゴリズムを学びました。
-  ここでは量子コンピュータの得意・不得意を<strong>計算量クラス</strong>（P・NP・BPP・BQP）の地図で整理します。
+  ここまで、2 次高速化のグローバー探索と指数的高速化のサイモン・ショアのアルゴリズムを学びました。
+  量子コンピュータの得意・不得意を<strong>計算量クラス</strong>（P・NP・BPP・BQP）の地図で整理します。
 </p>
 
 <h2>P・BPP・BQP・NP の関係</h2>
@@ -57,11 +57,11 @@ import { href } from '../data/navigation'
 
 <ul>
   <li>構造のない探索（SAT をそのまま総当たりする問題）に対しては、グローバー探索の<strong>2 次高速化（{String.raw`\(O(\sqrt{2^n}) = O(2^{n/2})\)`}）が理論上の限界</strong>であり、依然として指数時間がかかります。</li>
-  <li>量子コンピュータが<strong>指数的な高速化</strong>を発揮できるのは、サイモンのアルゴリズムや次の章以降で学ぶ<strong>量子フーリエ変換（QFT）・ショアの因数分解</strong>のように、問題に隠れた周期や対称性を干渉で取り出せる場合です。</li>
+  <li>量子コンピュータが<strong>指数的な高速化</strong>を発揮できるのは、サイモンのアルゴリズムや<strong>量子フーリエ変換（QFT）・ショアの因数分解</strong>のように、問題に隠れた周期や対称性を干渉で取り出せる場合です。</li>
 </ul>
 
 <p>
-  次の章「<a href={href('readout_of_patterns')}>量子フーリエ変換 (QFT)</a>」からは、まさにその指数的高速化の主役である「周期パターンの読み出し」に入っていきます。
+  ここまで理想的な量子ビットを前提にしてきましたが、次の章「<a href={href('decoherence')}>ノイズと量子誤り訂正</a>」では、現実の量子コンピュータが直面するエラーとその対策を学びます。
 </p>
 
 <h2>クイズ</h2>

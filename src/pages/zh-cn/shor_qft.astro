@@ -1,0 +1,51 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import ShorModMatrix from '../../components/ShorModMatrix.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="读取周期模式" description="对 x 寄存器施加 QFT 完成肖尔因数分解" section="肖尔因数分解" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  上一节我们已经把 {String.raw`\(2^x \bmod 15\)`} 的周期模式编码到了状态向量中。
+  最后只对 {String.raw`\(x\)`} 寄存器施加 QFT 并测量，完成 {String.raw`\(15 = 3 \times 5\)`} 的因数分解。
+</p>
+
+<h2>只对 x 寄存器施加 QFT</h2>
+
+<p>
+  这里很容易误以为要对全部 8 个量子比特做 QFT，其实不对。观察下方振幅网格，每 4 步重复一次的周期模式是沿着竖直的 {String.raw`\(x\)`} 轴出现的，因此只需对表示 {String.raw`\(x\)`} 的 4 个量子比特施加 QFT：
+</p>
+
+<ShorModMatrix stage="shift2" locale="zh-cn" />
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[存放 f(x)\"],[\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"]\"],[1],[\"[x=0〜15\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"H\",\"H\",\"H\",\"H\"],[\"]\"],[1],[\"[左移1位 mod 15\"],[1,1,\"Swap\",\"Swap\",\"•\"],[1,\"Swap\",\"Swap\",1,\"•\"],[\"Swap\",\"Swap\",1,1,\"•\"],[\"]\"],[1],[\"[左移2位 mod 15\"],[1,\"Swap\",1,\"Swap\",1,\"•\"],[\"Swap\",1,\"Swap\",1,1,\"•\"],[\"]\"],[1],[\"{QFT\"],[1,1,1,1,1,1,1,\"H\"],[1,1,1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,1,\"P(-π_4)\",1,\"•\"],[1,1,1,1,\"P(-π_8)\",1,1,\"•\"],[1,1,1,1,1,1,\"H\"],[1,1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,\"P(-π_4)\",1,\"•\"],[1,1,1,1,1,\"H\"],[1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,\"H\"],[1,1,1,1,\"Swap\",1,1,\"Swap\"],[1,1,1,1,1,\"Swap\",\"Swap\"],[\"}\"],[1],[1,1,1,1,\"Measure\",\"Measure\",\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  运行电路确认 {String.raw`\(x\)`} 寄存器的测量结果必为 0、4、8、12 之一。
+  将其代入<a href={href('shor_r', 'zh-cn')}>求周期 r</a>介绍的连分数算法与 <code>gcd</code>，即可由 {String.raw`\(r = 4\)`} 算出因数 3 和 5，完整跑通分解 {String.raw`\(15 = 3 \times 5\)`} 的肖尔算法！
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在肖尔因数分解电路中，QFT 应该施加在全部量子比特上，还是只施加在 x 寄存器上？"
+    answer="只施加在包含周期模式的 x 寄存器上。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在 \(N = 15, a = 2\) 的肖尔电路中，测量 x 寄存器会等概率（各 25%）得到哪 4 个值？`}
+    answer="0、4、8、12。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对 4 比特 x 寄存器的测量值 4（或 12）使用连分数算法，得到的周期 r 是多少？"
+    answer="r = 4（由 4/16 = 1/4、12/16 = 3/4 的分母得出）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`为什么不测量 \(f(x)\) 寄存器也不会破坏 x 寄存器上的 QFT 峰值分布？`}
+    answer="因为每个 f(x) 的取值都对应一组以相同周期 r 等间隔排列的 x 状态，各个分支经过 QFT 后都会产生完全相同的峰值概率分布。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

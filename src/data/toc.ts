@@ -161,7 +161,6 @@ export const toc: TocChapter[] = [
       { title: 'グローバー反復', slug: 'grover_iteration' },
       { title: '複数の振幅を増幅', slug: 'multiple_marked_values' },
       { title: '折り返しの仕組み', slug: 'grover_iam_indetail' },
-      { title: '計算量クラスの地図', slug: 'complexity_classes' },
     ],
   },
   {
@@ -190,6 +189,7 @@ export const toc: TocChapter[] = [
       { title: '周期 \\(r\\) を求める', slug: 'shor_r', label: '周期 r を求める', new: true },
       { title: '\\(a^xmod(N)\\) の実装', slug: 'shor_u', label: 'aˣ mod(N) の実装', new: true },
       { title: '周期パターンの読み出し', slug: 'shor_qft', new: true },
+      { title: '計算量クラスの地図', slug: 'complexity_classes' },
     ],
   },
   {

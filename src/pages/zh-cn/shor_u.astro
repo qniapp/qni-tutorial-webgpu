@@ -1,0 +1,105 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorPowerDiagram from '../../components/ShorPowerDiagram.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import ShorModMatrix from '../../components/ShorModMatrix.astro'
+import VedralCircuitDiagram from '../../components/VedralCircuitDiagram.astro'
+---
+<TutorialLayout title={String.raw`实现 \(a^x \bmod N\)`} description="模幂电路的实现方法" section="肖尔因数分解" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  此前我们一直用黑盒门 U 表示 {String.raw`\(a^x \bmod N\)`}。
+  本节利用移位与回绕运算，在 Qni 上实现 {String.raw`\(N = 15, a = 2\)`} 的紧凑<strong>模幂电路</strong>。
+</p>
+
+<h2>通用的模幂实现</h2>
+
+<p>
+  对于一般的 {String.raw`\(a, N\)`}，直接构建通用模幂电路非常庞大。V. Vedral 等人的论文<Sidenote id="vedral">V. Vedral, A. Barenco, A. Ekert, <a href="https://arxiv.org/abs/quant-ph/9511018" class="italic">Quantum Networks for Elementary Arithmetic Operations</a> (1996)</Sidenote>展示了它如何分层拆解为受控模乘（<code>Ctrl MULT MOD</code>）与模加（<code>ADDER MOD</code>）模块：
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="controlled" locale="zh-cn" />
+</figure>
+
+<figure>
+  <img src={`${import.meta.env.BASE_URL}images/axmodN.png`} alt="通用模幂量子电路示意图" class="h-auto w-full" />
+</figure>
+
+<p>注：图中的输出标签 {String.raw`\(x^a \bmod N\)`} 应为 {String.raw`\(a^x \bmod N\)`}。</p>
+
+<figure>
+  <VedralCircuitDiagram />
+</figure>
+
+<p>
+  直接照搬通用结构会轻易超过 Qni 的 16 量子比特上限，因此这里针对 {String.raw`\(N = 15, a = 2\)`} 采用精简实现。
+</p>
+
+<h2>针对 {String.raw`\(2^x \bmod 15\)`} 的精简实现</h2>
+
+<p>
+  选取 {String.raw`\(a = 2\)`} 时，乘以 2 就是把二进制向左移 1 位，用 <swap-gate></swap-gate> 门就能轻松完成。
+  在 4 比特上将最高位回绕到最低位（循环左移），正好自动实现 {String.raw`\(\bmod 15\)`}：例如 <code>1000</code>（8）左移回绕变为 <code>0001</code>（1），对应 {String.raw`\(16 \bmod 15 = 1\)`}。
+</p>
+
+<h2>模幂电路</h2>
+
+<p>
+  下面是用循环左移实现 {String.raw`\(2^x \bmod 15\)`} 的完整电路<Sidenote id="register_order">为便于观察，这里将存放 {String.raw`\(2^x \bmod 15\)`} 的 4 个量子比特放在上方，存放 {String.raw`\(x\)`} 的 4 个量子比特放在下方。</Sidenote>：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{存放 f(x)\"],[\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1],[\"{x=0〜15\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{左移1位 mod 15\"],[1,1,\"Swap\",\"Swap\",\"•\"],[1,\"Swap\",\"Swap\",1,\"•\"],[\"Swap\",\"Swap\",1,1,\"•\"],[\"}\"],[1],[\"{左移2位 mod 15\"],[1,\"Swap\",1,\"Swap\",1,\"•\"],[\"Swap\",1,\"Swap\",1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  刚对 {String.raw`\(x\)`} 寄存器施加完 <h-gate></h-gate> 时，把 256 个振幅排成 16×16 网格（行号 = {String.raw`\(x\)`}，列号 = {String.raw`\(f(x)\)`}），所有非零振幅都在第 1 列（<Ket label="1" />）：
+</p>
+
+<ShorModMatrix stage="initial" locale="zh-cn" />
+
+<p>
+  第一个受控左移块在 {String.raw`\(x\)`} 最低位为 1（奇数 {String.raw`\(x\)`}）时把 {String.raw`\(f(x)\)`} 乘以 2 取模 15：
+</p>
+
+<ShorModMatrix stage="shift1" locale="zh-cn" />
+
+<p>
+  第二个受控左移块在 {String.raw`\(x\)`} 次低位为 1 时把 {String.raw`\(f(x)\)`} 乘以 4 取模 15：
+</p>
+
+<ShorModMatrix stage="shift2" locale="zh-cn" />
+
+<p>
+  可以看到，网格中非零振幅的分布正是 {String.raw`\(2^x \bmod 15\)`} 曲线旋转 90° 后的图形！接下来只需对其施加 QFT 即可读出周期。
+</p>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`为什么选取底数 \(a = 2\) 可以大大简化量子电路中的 \(2^x\) 计算？`}
+    answer="乘以 2 对应二进制左移运算，可直接用 SWAP 门实现。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 4 比特左移中把最高位回绕到最低位（循环左移），对应哪一个取模运算？"
+    answer={String.raw`\(\bmod 15\)（例如 \(8 \times 2 = 16 \equiv 1 \pmod{15}\)，1000 变为 0001）。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在 \(2^x \bmod 15\) 电路中，当 \(x\) 的最低位（\(2^0\) 位）为 1 时，对 \(f(x)\) 寄存器执行什么操作？`}
+    answer="循环左移 1 位（即乘以 2 取模 15）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`当 \(x\) 的次低位（\(2^1\) 位）为 1 时，对 \(f(x)\) 寄存器执行什么操作？`}
+    answer="循环左移 2 位（即乘以 4 取模 15）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

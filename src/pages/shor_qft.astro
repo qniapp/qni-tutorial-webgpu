@@ -1,13 +1,19 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import ShorModMatrix from '../components/ShorModMatrix.astro'
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="周期パターンの読み出し" description="周期 r を決めるためのパターンを QFT で調べる" section="ショアの因数分解" hasMath hasCircuit>
 
+<p>
+  前の節で、状態ベクトル上に {String.raw`\(2^x mod(15)\)`} の周期パターンを重ね合わせとして展開できました。
+  最後に {String.raw`\(x\)`} レジスタへ QFT を掛けて測定し、{String.raw`\(15 = 3 \times 5\)`} の因数分解を完成させます。
+</p>
+
+<h2>x レジスタだけに QFT を掛ける</h2>
 
 <p>
-  あとは状態ベクトルに展開された {String.raw`\(2^x mod(15)\)`} の周期パターンを QFT で読み出すだけです。 ここで
-  QFT をなんとなく回路全体に適用したくなりますが、それは間違いです。 QFT
+  ここで QFT をなんとなく回路全体に適用したくなりますが、それは間違いです。QFT
   で取り出したいパターンがどのように状態ベクトル中に埋め込まれているか、もう一度確認してみましょう。
 </p>
 
@@ -23,13 +29,31 @@ import ShorModMatrix from '../components/ShorModMatrix.astro'
 
 <p>
   最後の測定で 0, 4, 8, 12 のいずれかが求まることを確認してください。
-  これを連分数アルゴリズムにかければ、{String.raw`\(r\)`} の候補として 2 と 4 が得られます。
-  測定値 4、8、12 を 16 で割って既約分数にすると、分母はそれぞれ 4、2、4 になります。
-  測定値 0 からは有用な候補が得られないので、測定をやり直します。
-  そして gcd を計算して、結果が 1 より大きく {String.raw`\(N = 15\)`} より小さい非自明な因数かチェックします。
-  非自明な因数が得られたら、{String.raw`\(N\)`} をその因数で割ってもう一つの因数を求めます。
-  {String.raw`\(r = 4\)`} の場合因数 3 と 5 がみつかります。 長い道程でしたが、{String.raw`\(15 = 3 \times 5\)`}
-  の因数分解を実行するショアのアルゴリズムができました!
+  ここに<a href={href('shor_r')}>周期 r を求める</a>で見た連分数アルゴリズムと gcd の手順を当てはめると、{String.raw`\(r = 4\)`} から因数 3 と 5 が見つかります。
+  長い道程でしたが、{String.raw`\(15 = 3 \times 5\)`} の因数分解を実行するショアのアルゴリズムが完成しました!
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="ショアの因数分解回路で QFT を適用するのは、回路全体ですか、それとも一部のレジスタだけですか？"
+    answer="周期パターンが現れている x レジスタ（入力側）だけに適用する。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(N = 15, a = 2\) のショア回路で x レジスタを測定すると、どの 4 つの値が等確率（各 25%）で出ますか？`}
+    answer="0, 4, 8, 12。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="x レジスタの測定値 4（または 12）から連分数アルゴリズムで得られる周期 r はいくつですか？"
+    answer="r = 4（4/16 = 1/4、12/16 = 3/4 の分母）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`ショアの回路で \(f(x)\) レジスタを測定せずそのまま残しても、x レジスタの QFT 結果に影響しないのはなぜですか？`}
+    answer="f(x) レジスタを環境として見ても、同じ f(x) の値ごとに x レジスタが周期 r の等間隔状態へ分かれるため、どの値でも同じ QFT ピーク分布が得られるから。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>

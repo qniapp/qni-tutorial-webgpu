@@ -1,22 +1,21 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import ShorMod15Graph from '../components/ShorMod15Graph.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="別問題に帰着する" description="因数分解を反復周期 (位数) 発見問題として解く" section="ショアの因数分解" hasMath>
 
-
 <p>
-  ショアの因数分解アルゴリズムは、量子コンピュータが得意とする計算のうち最も有名なものの 1 つです。
-  <a href={base}>はじめに</a
-  >で述べたように、因数分解が高速にできると、公開鍵暗号を現実的な時間のうちに解くことができます。
-  公開鍵暗号はインターネット通信やビットコイン技術等の拠り所であるため、これが解けてしまうというインパクトは相当なものです。
+  ショアの因数分解アルゴリズムは、公開鍵暗号の根拠である大きな数の因数分解を多項式時間で解きます。
+  この節では、因数分解を<strong>反復周期（位数）の発見問題</strong>へ帰着する仕組みを学びます。
 </p>
 
+<h2>なぜ因数分解が注目されるのか</h2>
+
 <p>
-  ショアの因数分解アルゴリズムはどれほど速いのでしょうか。
-  古典の因数分解アルゴリズムである「一般数体ふるい法」の実行時間は、入力のビット数に対して準指数時間と見積もられます。
-  一方でショアのアルゴリズムは、入力のビット数に対して多項式時間で実行できます。
+  <a href={href('')}>はじめに</a
+  >で述べたように、因数分解を高速に解けると、インターネット通信や暗号資産などの拠り所である公開鍵暗号を現実的な時間で破れます。
+  古典の代表的な因数分解アルゴリズム「一般数体ふるい法」の実行時間は入力のビット数に対して準指数時間ですが、ショアのアルゴリズムは多項式時間で実行できます。
 </p>
 
 <h2>因数分解を別問題として解く</h2>
@@ -77,7 +76,7 @@ const base = import.meta.env.BASE_URL
 
 <ul>
   <li><fit-content>{String.raw`\(gcd(N, a^{r/2} + 1) = gcd(15, 2^{4/2} + 1) = gcd(15, 5) = 5\)`}</fit-content></li>
-  <li><fit-content>{String.raw`\(gcd(N, a^{r/2} - 1) = gcd(15, a^{4/2} - 1) = gcd(15, 3) = 3\)`}</fit-content></li>
+  <li><fit-content>{String.raw`\(gcd(N, a^{r/2} - 1) = gcd(15, 2^{4/2} - 1) = gcd(15, 3) = 3\)`}</fit-content></li>
 </ul>
 
 <p>たしかに {String.raw`\(15 = 5 \times 3\)`} が求まりました!</p>
@@ -119,6 +118,29 @@ const base = import.meta.env.BASE_URL
   この周期を順に値を調べて求める古典的な方法は、最悪の場合に入力のビット数に対して指数時間がかかるため、量子コンピュータを使います。
   求めた周期を使って古典コンピュータで gcd を計算することで、{String.raw`\(N\)`} の因数が求まります。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="ショアのアルゴリズムでは、整数 N の因数分解をどのような別問題に帰着させますか？"
+    answer={String.raw`関数 \(f(x) = a^x \bmod N\) の反復周期（位数）\(r\) を見つける問題。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`\(N = 15, a = 2\) のとき、関数 \(f(x) = 2^x \bmod 15\) の反復周期 \(r\) はいくつですか？`}
+    answer="4（値が 1, 2, 4, 8, 1, 2, 4, 8, ... と 4 つごとに繰り返す）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`偶数の周期 \(r\) が見つかったあと、古典コンピュータで \(N\) の因数の候補を求める 2 つの式は何ですか？`}
+    answer={String.raw`\(\gcd(N, a^{r/2} + 1)\) と \(\gcd(N, a^{r/2} - 1)\)。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ショアのアルゴリズムで量子コンピュータが担当するのは、どの部分ですか？"
+    answer={String.raw`古典では最悪指数時間かかる、\(f(x) = a^x \bmod N\) の周期 \(r\) を見つける部分（\(a\) の選択や gcd 計算は古典コンピュータで行う）。`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

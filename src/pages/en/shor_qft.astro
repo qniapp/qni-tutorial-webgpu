@@ -1,0 +1,51 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import ShorModMatrix from '../../components/ShorModMatrix.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Reading Out the Period Pattern" description="Applying the QFT to the x register to finish Shor's algorithm" section="Shor's Factoring Algorithm" locale="en" hasMath hasCircuit>
+
+<p>
+  In the previous section, we encoded the periodic pattern of {String.raw`\(2^x \bmod 15\)`} into the state vector.
+  Now we apply the QFT to the {String.raw`\(x\)`} register alone and measure to complete the factorization {String.raw`\(15 = 3 \times 5\)`}.
+</p>
+
+<h2>Applying the QFT Only to the x Register</h2>
+
+<p>
+  It can be tempting to apply the QFT across all 8 qubits, but that would be wrong. Looking at the amplitude grid below, the repeating 4-step pattern runs vertically along the {String.raw`\(x\)`} axis—so we apply the QFT exclusively to the 4 qubits representing {String.raw`\(x\)`}:
+</p>
+
+<ShorModMatrix stage="shift2" locale="en" />
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[f(x) register\"],[\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"]\"],[1],[\"[x=0..15\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"H\",\"H\",\"H\",\"H\"],[\"]\"],[1],[\"[Left shift mod 15\"],[1,1,\"Swap\",\"Swap\",\"•\"],[1,\"Swap\",\"Swap\",1,\"•\"],[\"Swap\",\"Swap\",1,1,\"•\"],[\"]\"],[1],[\"[Left shift x2 mod 15\"],[1,\"Swap\",1,\"Swap\",1,\"•\"],[\"Swap\",1,\"Swap\",1,1,\"•\"],[\"]\"],[1],[\"{QFT\"],[1,1,1,1,1,1,1,\"H\"],[1,1,1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,1,\"P(-π_4)\",1,\"•\"],[1,1,1,1,\"P(-π_8)\",1,1,\"•\"],[1,1,1,1,1,1,\"H\"],[1,1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,\"P(-π_4)\",1,\"•\"],[1,1,1,1,1,\"H\"],[1,1,1,1,\"P(-π_2)\",\"•\"],[1,1,1,1,\"H\"],[1,1,1,1,\"Swap\",1,1,\"Swap\"],[1,1,1,1,1,\"Swap\",\"Swap\"],[\"}\"],[1],[1,1,1,1,\"Measure\",\"Measure\",\"Measure\",\"Measure\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Run the circuit and verify that measuring the {String.raw`\(x\)`} register always yields one of 0, 4, 8, or 12.
+  Feeding that outcome into the continued-fraction and <code>gcd</code> steps from <a href={href('shor_r', 'en')}>Finding the Period r</a> recovers {String.raw`\(r = 4\)`} and factors {String.raw`\(15 = 3 \times 5\)`}!
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In Shor's factoring circuit, do you apply the QFT to all qubits or only to the x register?"
+    answer="Only to the x register, where the periodic pattern lives."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`In the \(N = 15, a = 2\) Shor circuit, which four values are measured on the x register with 25% probability each?`}
+    answer="0, 4, 8, and 12."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="From measurement outcome 4 (or 12) on a 4-qubit x register, what period r do continued fractions return?"
+    answer="r = 4 (from 4/16 = 1/4 and 12/16 = 3/4)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Why does leaving the \(f(x)\) register unmeasured not spoil the QFT peak distribution on the x register?`}
+    answer="Each distinct value of f(x) corresponds to an evenly spaced subset of x with the same period r, so every branch produces the exact same QFT peak probabilities."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

@@ -1,0 +1,57 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorQftPeaks from '../../components/ShorQftPeaks.astro'
+---
+<TutorialLayout title={String.raw`Finding the Period \(r\)`} description="Extracting the period pattern with the QFT" section="Shor's Factoring Algorithm" locale="en" hasMath>
+
+<p>
+  Once {String.raw`\(f(x) = a^x \bmod N\)`} is encoded in superposition, the QFT reveals its period {String.raw`\(r\)`} as evenly spaced probability peaks.
+  Here we trace how classical continued fractions and <code>gcd</code> turn a measured peak into factors of {String.raw`\(N\)`}.
+</p>
+
+<h2>QFT Peaks and Continued Fractions</h2>
+
+<p>
+  For {String.raw`\(N = 15, a = 2\)`}, applying the QFT to the 4-qubit {String.raw`\(x\)`} register produces 4 equal 25% probability peaks at 0, 4, 8, and 12:
+</p>
+
+<figure>
+  <ShorQftPeaks />
+</figure>
+
+<p>
+  The number of peaks equals the period {String.raw`\(r = 4\)`}, spaced evenly starting from 0.
+  Measuring yields only a single random outcome among 0, 4, 8, and 12—not {String.raw`\(r\)`} directly.
+  However, knowing the register size ({String.raw`\(2^4 = 16\)`}) lets a classical computer estimate {String.raw`\(r\)`} via the <strong>continued fraction algorithm</strong><Sidenote id="cfa">For the full continued-fraction derivation, see standard references such as Nielsen &amp; Chuang or the Qiskit textbook.</Sidenote>.
+</p>
+
+<p>
+  Dividing the nonzero outcomes 4, 8, and 12 by 16 and reducing to lowest terms gives denominators 4, 2, and 4—producing candidates {String.raw`\(r = 2\)`} and {String.raw`\(r = 4\)`} (if we measure 0, we simply retry).
+  Testing each candidate classically with {String.raw`\(\gcd(N, a^{r/2} \pm 1)\)`} finds the nontrivial factors 3 and 5 for {String.raw`\(r = 4\)`}, completing the factorization of 15.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`For \(N = 15, a = 2\) on a 4-qubit QFT register, which four outcomes appear with 25% probability each?`}
+    answer="0, 4, 8, and 12."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What classical algorithm converts a single QFT measurement outcome into candidate periods r?"
+    answer="The continued fraction algorithm."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="On a 4-qubit register (16 states), what period candidate r comes from reducing measurement outcome 12/16 to lowest terms?"
+    answer="r = 4 (since 12/16 = 3/4)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What should you do if the QFT measurement returns 0?"
+    answer="Repeat the quantum measurement, because 0 yields no useful period candidate."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

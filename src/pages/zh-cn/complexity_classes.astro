@@ -1,0 +1,111 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="计算复杂度类的地图" description="P、NP、BPP、BQP 的关系以及量子计算机的擅长与局限" section="肖尔因数分解" locale="zh-cn" hasMath>
+
+<p>
+  至此我们学习了二次加速的格罗弗搜索，以及指数级加速的西蒙算法与肖尔算法。
+  本节用<strong>计算复杂度类</strong>（P、NP、BPP、BQP）的地图梳理量子计算机的擅长与局限。
+</p>
+
+<h2>P、BPP、BQP 与 NP 的关系</h2>
+
+<p>
+  在计算机科学中，按输入规模 {String.raw`\(n\)`} 增大时能否在多项式时间内求解，把问题划分为不同的<strong>计算复杂度类</strong>：
+</p>
+
+<ul>
+  <li><strong>P</strong>：经典计算机确定性地在多项式时间内可解的问题（排序、最短路径等）。</li>
+  <li><strong>BPP</strong>：经典计算机借助随机数以高概率在多项式时间内可解的问题。</li>
+  <li><strong>BQP</strong>：量子计算机以高概率在多项式时间内可解的问题（质因数分解等）。</li>
+  <li><strong>NP</strong>：给定候选答案后，经典计算机能在多项式时间内验证其正确性的问题（如 SAT）。</li>
+</ul>
+
+<figure class="map-figure" data-original-image>
+  <svg viewBox="0 0 520 250" role="img" aria-label="P、BPP、BQP、NP、PSPACE 包含关系的推测图">
+    <rect x="12" y="10" width="496" height="230" rx="14" class="box-pspace" />
+    <text x="28" y="34" class="lbl-muted">PSPACE</text>
+
+    <ellipse cx="320" cy="132" rx="158" ry="84" class="box-np" />
+    <text x="430" y="76" class="lbl-np">NP</text>
+    <text x="415" y="136" text-anchor="middle" class="lbl-item">NP 完全</text>
+    <text x="415" y="154" text-anchor="middle" class="lbl-sub">（SAT 等）</text>
+
+    <ellipse cx="204" cy="132" rx="156" ry="82" class="box-bqp" />
+    <text x="86" y="80" class="lbl-bqp">BQP</text>
+
+    <circle cx="292" cy="126" r="5" class="dot" />
+    <text x="292" y="114" text-anchor="middle" class="lbl-fact">质因数分解</text>
+
+    <ellipse cx="192" cy="146" rx="70" ry="44" class="box-p" />
+    <text x="192" y="144" text-anchor="middle" class="lbl-p">P / BPP</text>
+    <text x="192" y="162" text-anchor="middle" class="lbl-sub">（经典高速）</text>
+  </svg>
+  <figcaption>目前学界最主流的包含关系推测图（其中 P ⊆ BPP ⊆ BQP ⊆ PSPACE 已获证明）。</figcaption>
+</figure>
+
+<h2>常见误解：“量子计算机能瞬间解开 NP 完全问题”</h2>
+
+<p>
+  常有人说“量子计算机能同时尝试所有可能，所以能用多项式时间解开 SAT 等 NP 完全问题”，这是一种误解：
+</p>
+
+<ul>
+  <li>对于无结构搜索（直接穷举 SAT），格罗弗搜索的<strong>二次加速（{String.raw`\(O(\sqrt{2^n}) = O(2^{n/2})\)`}）已是理论极限</strong>，本质上仍需指数时间。</li>
+  <li>量子计算机只有在问题内部隐含周期性或对称结构、能够通过量子干涉加以提取时（如西蒙算法、QFT 与肖尔因数分解），才能实现<strong>指数级加速</strong>。</li>
+</ul>
+
+<p>
+  到目前为止我们都假设量子比特完全理想、没有噪声；接下来我们将面对真实量子硬件的噪声错误以及量子纠错技术。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子计算机以高概率在多项式时间内可解的问题属于哪一个复杂度类？"
+    answer="BQP（Bounded-error Quantum Polynomial time）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="直接把格罗弗搜索用于 SAT 等 NP 完全问题，能把它变成多项式时间吗？"
+    answer="不能。它只能把搜索次数从 2^n 降到 2^(n/2)（二次加速），依然是指数时间。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="在复杂度类的包含关系中，数学上已经严格证明的是 {P ⊆ BPP ⊆ BQP ⊆ PSPACE}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="西蒙算法、肖尔算法等获得指数级量子加速的问题有什么共同特征？"
+    answer="问题内部隐藏着周期或对称等结构，能够利用量子干涉在多项式时间内将其提取出来。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .map-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 14px 12px 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+  .map-figure svg { display: block; width: 100%; height: auto; }
+  .map-figure figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: #575653; text-align: center; }
+  .box-pspace { fill: #F2F0E5; stroke: #CECDC3; stroke-width: 1.5; }
+  .box-np { fill: rgba(218, 112, 44, 0.1); stroke: #DA702C; stroke-width: 1.8; }
+  .box-bqp { fill: rgba(32, 94, 166, 0.1); stroke: #205EA6; stroke-width: 1.8; }
+  .box-p { fill: #FFFCF0; stroke: #24837B; stroke-width: 1.8; }
+  .dot { fill: #100F0F; }
+  .lbl-muted { font-size: 12px; font-weight: 700; fill: #6F6E69; }
+  .lbl-np { font-size: 14px; font-weight: 700; fill: #BC5215; }
+  .lbl-bqp { font-size: 14px; font-weight: 700; fill: #205EA6; }
+  .lbl-p { font-size: 13px; font-weight: 700; fill: #24837B; }
+  .lbl-item { font-size: 13px; font-weight: 700; fill: #BC5215; }
+  .lbl-fact { font-size: 12px; font-weight: 700; fill: #100F0F; }
+  .lbl-sub { font-size: 11px; fill: #575653; }
+</style>
