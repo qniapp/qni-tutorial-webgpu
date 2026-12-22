@@ -39,11 +39,11 @@ const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 </p>
 
 <p>
-  Even so, several quantum algorithms are genuinely promising. Algorithms such as quantum search (Grover's search), quantum factoring, and <strong>HHL</strong><Sidenote id="hhl" numbered>A quantum algorithm for solving systems of linear equations, subject to several preconditions for speedup. HHL is named after its authors Harrow, Hassidim, and Lloyd. Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
+  Even so, several quantum algorithms are genuinely promising. Researchers are exploring broad applications for algorithms such as quantum search (Grover's search), quantum factoring, and <strong>HHL</strong><Sidenote id="hhl" numbered>A quantum algorithm for solving systems of linear equations, subject to several preconditions for speedup. HHL takes its name from its authors Harrow, Hassidim, and Lloyd. Aram W. Harrow, Avinatan Hassidim, Seth Lloyd,
   <a href="https://arxiv.org/abs/0811.3171" class="italic"
     >Quantum Algorithm for Linear Systems of Equations</a
   >
-  (2008)</Sidenote> are being researched for broad applications, and when the right conditions hold they promise meaningful speedups. That is why quantum computers are anticipated as specialized accelerators.
+  (2008)</Sidenote>, and when the right conditions hold they promise meaningful speedups. That is why people look to quantum computers as specialized accelerators.
 </p>
 
 <table class="task-comparison" role="table">
@@ -69,7 +69,7 @@ const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
     <tr class="quantum-tasks" role="row">
       <th scope="row" role="rowheader">Quantum search, quantum factoring, HHL, etc.</th>
       <td role="cell"><span class="mobile-label" aria-hidden="true">Best hardware</span>Quantum computer<span class="condition">When conditions hold</span></td>
-      <td role="cell"><strong>Conditional fit</strong>Small data with heavy computation—when the right conditions hold, significant speedup is expected.</td>
+      <td role="cell"><strong>Conditional fit</strong>Small data with heavy computation—when the right conditions hold, it promises significant speedup.</td>
     </tr>
   </tbody>
 </table>
@@ -122,6 +122,7 @@ const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
     src={`${base}images/en/qpu_gpu_vs_qpu.svg`}
     alt="Similarities between GPUs and QPUs. Both receive suitable sub-tasks from a CPU and use dedicated development environments. GPUs run the same operation in parallel across many cores using tools like CUDA or OpenACC; QPUs manipulate qubit states using simulators and specialized frameworks."
   />
+  <figcaption>Similarities between GPU and QPU</figcaption>
 </figure>
 
 <p>

@@ -69,6 +69,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/what_qpu_do_faster/qpu_input_vector_3qubit.svg`}
     alt="A 3-qubit input vector. Eight components (0.5, 0, 0, 0.707, 0, 0, 0.5, 0) are stacked vertically for the 2^3 = 8 bit combinations from 000 to 111."
   />
+  <figcaption>Input vector for 3 qubits</figcaption>
 </figure>
 
 <p>
@@ -114,6 +115,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/what_qpu_do_faster/qpu_norm_preserved.svg`}
     alt="Multiplying by a QPU matrix keeps the sum of squared absolute values equal to 1 for both the input vector and the resulting vector."
   />
+  <figcaption>Multiplying by a matrix keeps the sum of squared magnitudes equal to 1</figcaption>
 </figure>
 
 <p>
@@ -131,6 +133,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/what_qpu_do_faster/qpu_reversible_matrix.svg`}
     alt="Matrix reversibility. Multiplying the original state by matrix A produces a new state, and multiplying by matrix A' returns it to the original state."
   />
+  <figcaption>Reversibility: multiplying by A' restores the original</figcaption>
 </figure>
 
 <p>
@@ -181,6 +184,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/what_qpu_do_faster/qpu_measurement_prob.svg`}
     alt="Squaring each component gives its measurement probability. The nonzero components 0.5, 0.707, and 0.5 square to 25% for 001, 50% for 010, and 25% for 111, totaling 100%."
   />
+  <figcaption>Squaring each entry gives its measurement probability</figcaption>
 </figure>
 
 <p>
@@ -192,6 +196,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/en/what_qpu_do_faster/qpu_measurement_outcome.svg`}
     alt="Only one outcome is retrieved according to the probabilities: a single vector with 1 in either 001 (25%), 010 (50%), or 111 (25%)."
   />
+  <figcaption>You only get one outcome according to its probability</figcaption>
 </figure>
 
 <p>

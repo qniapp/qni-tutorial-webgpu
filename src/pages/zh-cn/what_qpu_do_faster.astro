@@ -69,6 +69,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/what_qpu_do_faster/qpu_input_vector_3qubit.svg`}
     alt="3 量子比特的输入向量。对应从 000 到 111 的 2^3 = 8 种 0/1 组合，纵向排列着 8 个分量（0.5, 0, 0, 0.707, 0, 0, 0.5, 0）。"
   />
+  <figcaption>3 量子比特的输入向量</figcaption>
 </figure>
 
 <p>
@@ -114,6 +115,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/what_qpu_do_faster/qpu_norm_preserved.svg`}
     alt="施加 QPU 矩阵乘法后，各分量绝对值的平方和依然为 1。无论输入向量还是相乘后的新向量，这一性质都保持不变。"
   />
+  <figcaption>乘以矩阵后各分量绝对值的平方和仍为 1</figcaption>
 </figure>
 
 <p>
@@ -131,6 +133,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/what_qpu_do_faster/qpu_reversible_matrix.svg`}
     alt="矩阵的可逆性。原始状态乘以矩阵 A 得到新状态后，再乘以矩阵 A' 即可回到原始状态。"
   />
+  <figcaption>矩阵的可逆性：乘以矩阵 A' 即可复原</figcaption>
 </figure>
 
 <p>
@@ -181,6 +184,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/what_qpu_do_faster/qpu_measurement_prob.svg`}
     alt="测量时各分量的平方即为概率。计算后状态的非零分量 0.5、0.707、0.5 平方后分别为 001 占 25%、010 占 50%、111 占 25%，合计 100%。"
   />
+  <figcaption>测量时各分量的平方即为对应概率</figcaption>
 </figure>
 
 <p>
@@ -192,6 +196,7 @@ const base = import.meta.env.BASE_URL
     src={`${base}images/zh-cn/what_qpu_do_faster/qpu_measurement_outcome.svg`}
     alt="只能按概率取出其中 1 个结果：以 25% 概率输出 001、50% 概率输出 010，或 25% 概率输出 111，且每次只有单个分量为 1。"
   />
+  <figcaption>只能按概率取出其中 1 个结果</figcaption>
 </figure>
 
 <p>
