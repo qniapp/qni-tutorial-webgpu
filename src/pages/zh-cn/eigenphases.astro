@@ -1,0 +1,208 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="固有相位" description="与固有态对应的相位旋转" section="量子相位估计" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  振幅放大与 QFT 都是从状态向量中提取信息的子程序。
+  本章学习提取<strong>QPU 指令本身的性质（固有相位）</strong>的<strong>量子相位估计（QPE）</strong>。
+</p>
+
+<h2>固有态与固有相位</h2>
+
+<p>
+  <h-gate></h-gate> 或 <x-gate></x-gate> 等每个 QPU 指令都有自己特有的状态向量，称为<strong>固有态（本征态）</strong>。
+  例如，对 <Ket label="0" /> 概率为 85.3553%、<Ket label="1" /> 概率为 14.6447% 的量子比特施加 <h-gate></h-gate>，其状态丝毫不变。
+  施加该 QPU 指令后物理状态保持不变的状态向量，就是它的固有态。
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{制备 H 的固有态\"],[\"|0>\"],[\"Ry(π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  一个 QPU 指令往往不止有一个固有态。把上面固有态的 <Ket label="0" /> 和 <Ket label="1" /> 互换并将 <Ket label="0" /> 的相位旋转 π，同样是 <h-gate></h-gate> 的固有态：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{制备 H 的固有态\"],[\"|0>\"],[\"Ry(5π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  左右两边看似不同，但正如<a href={href('global_relative_phase', 'zh-cn')}>全局相位与相对相位</a>所讲，乘在整个状态向量上的<strong>全局相位</strong>无法靠单独测量区分：左右两侧概率完全相同，相对相位差也同为 π，因此物理上是同一个状态。
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex h-8 w-8 justify-center">
+      <span>=</span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  固有态在施加操作后整体旋转的这个相位角，就称为<strong>固有相位（特征相位）</strong>。
+  上面第二个固有态的固有相位为 π，第一个固有态的固有相位为 0。
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>QPU 指令</th>
+        <th>固有态<br />（施加前）</th>
+        <th>固有态<br />（施加后）</th>
+        <th>固有相位</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><h-gate></h-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  下表列出了 <x-gate></x-gate>、<y-gate></y-gate>、<z-gate></z-gate> 与 <phase-gate></phase-gate> 的固有态与固有相位，建议在 Qni 中亲手验证一下：
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>QPU 指令</th>
+        <th>固有态</th>
+        <th>固有相位</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><x-gate></x-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="-0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><y-gate></y-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><span><z-gate></z-gate> (= <phase-gate></phase-gate> π )</span></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><span><phase-gate></phase-gate> Φ（Φ 为任意角度）</span></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">Φ</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>量子相位估计能做什么？</h2>
+
+<p>
+  量子相位估计是用来提取 QPU 指令（即<a href={href('unitary_observable', 'zh-cn')}>幺正矩阵</a>或量子电路）固有相位的子程序。
+  固有态与固有相位唯一刻画了算符的性质，因此量子相位估计是肖尔质因数分解、量子化学计算和量子机器学习等众多算法的核心组件。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="一个 QPU 指令（幺正算符）的“固有态”是指怎样的状态向量？"
+    answer="施加该 QPU 指令后最多只乘上一个全局相位、物理状态保持不变的状态向量。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="对固有态施加 QPU 指令后整体旋转的相位角叫什么？"
+    answer="固有相位（eigenphase）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Z 门（PHASE(π)）的两个固有态及其固有相位分别是什么？"
+    answer="|0⟩ 的固有相位为 0，|1⟩ 的固有相位为 π。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="X 门的两个固有态 |+⟩ 与 |-⟩ 的固有相位分别是多少？"
+    answer="|+⟩ 的固有相位为 0，|-⟩ 的固有相位为 π。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.mb-8 {margin-bottom:32px}.flex {display:flex}.flex-row {flex-direction:row}.items-center {align-items:center}.justify-center {justify-content:center}.space-x-2 {gap:8px}.relative {position:relative}.absolute {position:absolute}.inset-0 {inset:0}.m-auto {margin:auto}.h-8 {height:32px}.w-16 {width:64px}.w-8 {width:32px}.text-zinc-300 {color:#DAD8CE}.transition-arrow {display:flex;width:100%;height:100%}.transition-arrow :global(svg) {width:100%;height:100%}.relative :global(h-gate) {width:24px;height:24px;font-size:24px}.flex :global(qubit-circle) {margin-right:0;flex:none}
+table {width:100%;border-collapse:collapse;font-size:14px;line-height:24px}th {text-align:left;padding:0 8px 8px;border-bottom:1px solid #DAD8CE}td {padding:8px;border-bottom:1px solid #DAD8CE}th:first-child,td:first-child {padding-left:0}.align-middle {vertical-align:middle}
+@media(min-width:768px) {[class~='md:w-7/12'] {width:var(--prose-width);margin-right:auto}}
+</style>

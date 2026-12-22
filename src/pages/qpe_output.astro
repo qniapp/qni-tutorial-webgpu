@@ -1,14 +1,15 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="量子位相推定の出力" description="位相キックバックとQFTの結果を固有位相として解釈する" section="量子位相推定" hasMath>
 
-
 <p>
-  最後のまとめとして、量子位相推定回路の出力である QFT
-  の結果がなぜ固有位相として解釈できるかを確認しておきましょう。
+  前半の位相キックバックと後半の QFT をつなぐと、測定結果の整数から元の固有位相を逆算できます。
+  この節では、QFT の出力を固有位相へ換算する公式を確認します。
 </p>
+
+<h2>QFT の結果から固有位相を計算する</h2>
 
 <p>
   QPU 命令として π/4 回転の <phase-gate></phase-gate> (固有位相は π/4) を {String.raw`\(2^0, 2^1, 2^2,\dots\)`}
@@ -36,7 +37,7 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>
-  確認のために、<a href={`${base}quantum_phase_estimation_circuit/`}>量子位相推定回路</a>で見た QFT
+  確認のために、<a href={href('quantum_phase_estimation_circuit')}>量子位相推定回路</a>で見た QFT
   の結果 8 から、<h-gate></h-gate> の固有位相は π と解釈できることを見ておきましょう。
   この回路でもコントロールビットの数は 4 量子ビットだったので、式に代入すると、
 </p>
@@ -46,6 +47,29 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <p>となり、たしかに正しい固有位相が出力されていることが分かります。</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="コントロールビットが t ビットの量子位相推定で QFT の測定結果が k だったとき、固有位相（度数法）を求める公式は何ですか？"
+    answer={String.raw`\(\text{固有位相} = \frac{360^\circ \times k}{2^t}\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットのコントロールビットに π/4 刻みの回転パターンを書き込み QFT を適用すると、測定される周波数 k はいくつになりますか？"
+    answer="2（全体で 360° × 2 = 720° 回転し、720° ÷ 16 = 45° = π/4）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットの量子位相推定で QFT の測定結果が 8 だったとき、固有位相は何度（ラジアン）ですか？"
+    answer="180°（π）。360° × 8 ÷ 16 = 180°。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子位相推定の後半に QFT を使うのはなぜですか？"
+    answer="位相キックバックによってコントロールビットに書き込まれた周期的な位相回転の周波数 k を、測定可能な確率分布として読み出すため。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

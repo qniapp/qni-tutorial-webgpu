@@ -1,0 +1,83 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="量子相位估计的输出" description="把相位回踢与 QFT 的结果换算为固有相位" section="量子相位估计" locale="zh-cn" hasMath>
+
+<p>
+  把前半部分的相位回踢与后半部分的 QFT 衔接起来，就能从测得的整数反推出原来的固有相位。
+  本节总结把 QFT 输出换算为固有相位的公式。
+</p>
+
+<h2>由 QFT 结果计算固有相位</h2>
+
+<p>
+  对 <phase-gate></phase-gate>(π/4)（固有相位 π/4）执行 {String.raw`\(2^0, 2^1, 2^2, 2^3\)`} 次相位回踢后，4 个控制比特的状态向量如下：
+</p>
+
+<div class="my-5">
+  <div class="circle-row">
+    {freq2Amps.map((amp, i) => (
+      <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="base" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    ))}
+  </div>
+</div>
+
+<p>
+  送入 QFT 后会测得频率 <code>2</code>。
+  频率为 2 意味着总旋转角为 <code>360° × 2 = 720°</code>，平均分摊到 {String.raw`\(2^4 = 16\)`} 个状态上，每一步的角度（即固有相位）正好是 <code>720° / 16 = 45° = π/4</code>。
+</p>
+
+<p>综上，固有相位可由下式求得：</p>
+
+<p class="flex justify-center">
+  {String.raw`\(\text{固有相位} = \dfrac{360^\circ \times \text{QFT 结果}}{2^{\text{控制比特数}}}\)`}
+</p>
+
+<p>
+  代回<a href={href('quantum_phase_estimation_circuit', 'zh-cn')}>量子相位估计电路</a>中 <h-gate></h-gate> 门的例子（4 个控制比特、QFT 输出 <code>8</code>）：
+</p>
+
+<p class="flex justify-center">
+  {String.raw`\(\text{固有相位} = \dfrac{360^\circ \times 8}{2^4} = \dfrac{360^\circ \times 8}{16} = 180^\circ = \pi\)`}
+</p>
+
+<p>由此确认电路准确输出了固有相位 π。</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="在控制比特数为 t 的量子相位估计中，若 QFT 测得结果为 k，求固有相位（角度制）的公式是什么？"
+    answer={String.raw`\(\text{固有相位} = \frac{360^\circ \times k}{2^t}\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="将 4 个控制比特上步长为 π/4 的旋转模式送入 QFT，会测得频率 k 为多少？"
+    answer="2（总旋转 360° × 2 = 720°，720° ÷ 16 = 45° = π/4）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 控制比特的 QPE 电路中，若 QFT 测得结果为 8，对应的固有相位是多少度（弧度）？"
+    answer="180°（π），因为 360° × 8 ÷ 16 = 180°。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么 QPE 的后半部分要对控制比特施加 QFT？"
+    answer="为了把相位回踢写入控制比特的周期性相位旋转频率 k 转换为可测量的概率峰值读出。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.flex {display:flex}.justify-center {justify-content:center}
+.circle-row {display:grid;grid-template-columns:repeat(8,32px);gap:8px;width:max-content;max-width:100%}
+.circle-row :global(qubit-circle) {margin-right:0}
+@media(max-width:600px) {.circle-row {grid-template-columns:repeat(4,32px)}}
+</style>

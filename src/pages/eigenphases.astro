@@ -2,18 +2,13 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Ket from '../components/Ket.astro'
 import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="固有位相" description="固有状態に対応する位相回転" section="量子位相推定" hasMath hasCircuit>
 
-
 <p>
-  本節では、振幅増幅や QFT
-  と並び重要なサブルーチンである、<strong>量子位相推定</strong>を紹介します。
-  量子位相推定は、振幅増幅や QFT とはかなり異質のサブルーチンです。
-  状態ベクトルから情報を取り出すのではなく、<strong>QPU 命令に関する情報を取り出す</strong
-  >という特徴があります。
-  一見わかりづらいですが、動作イメージをつかむためにいくつかの新しい概念を導入します。
+  振幅増幅や QFT は状態ベクトルから情報を取り出すサブルーチンでした。
+  この章では、<strong>QPU 命令そのものの性質（固有位相）</strong>を取り出す<strong>量子位相推定</strong>を学びます。
 </p>
 
 <h2>固有状態と固有位相</h2>
@@ -74,12 +69,11 @@ const base = import.meta.env.BASE_URL
 <qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{Hの固有状態を作る\"],[\"|0>\"],[\"Ry(5π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
 
 <p>
-  「左と右の状態ベクトルはまったく違うじゃないか!」と思うかもしれません。 しかし<a
-    href={`${base}phase/`}
-    >位相</a
-  >で説明したように、量子コンピュータでは <Ket label="0" /> と <Ket label="1" /> の位相差 (相対位相)
-  のみが意味を持つのでした。 上の左右を見比べてみると、<Ket label="0" /> と <Ket label="1" />
-  の確率は等しく、またそれぞれの位相差は π であるため、これらは実は同じものです。
+  「左と右の状態ベクトルはまったく違うじゃないか!」と思うかもしれません。しかし<a
+    href={href('global_relative_phase')}
+    >全体位相と相対位相</a
+  >で学んだように、状態ベクトル全体に掛かる<strong>全体位相</strong>の違いは単体で測定しても区別できません。上の左右を見比べると、<Ket label="0" /> と <Ket label="1" />
+  の確率は等しく、両者の位相差（相対位相）も π で一致しているため、物理的には同じ状態です。
 </p>
 
 <div class="my-5 flex justify-center md:mr-auto md:w-7/12">
@@ -252,12 +246,33 @@ const base = import.meta.env.BASE_URL
 <h2>量子位相推定は何ができるか?</h2>
 
 <p>
-  量子位相推定は QPU 命令 (および QPU 命令のセット) の固有位相を取り出すためのサブルーチンです。
-  なぜ固有位相を取り出す必要があるのか、現時点では分からなくても大丈夫です。
-  固有状態と付随する固有位相はそれぞれの QPU
-  命令に固有であり、演算内容を一意的に特徴付ける重要な情報です。
-  実際にショアの量子因数分解アルゴリズムや、量子機械学習、量子化学計算など非常に多くのアルゴリズムの一部として、量子位相推定は使われます。
+  量子位相推定は QPU 命令（<a href={href('unitary_observable')}>ユニタリ行列</a>で表される演算やその組み合わせ）の固有位相を取り出すためのサブルーチンです。
+  固有状態と固有位相はそれぞれの QPU 命令に固有であり、演算の性質を特徴付ける重要な情報です。
+  ショアの量子因数分解アルゴリズムや量子機械学習、量子化学計算など、多くの量子アルゴリズムの中核部品として活躍します。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="ある QPU 命令（ユニタリ演算）の「固有状態」とは、どのような状態ベクトルですか？"
+    answer="その QPU 命令を適用しても、全体の位相が回転するだけで物理的な状態が変わらない状態ベクトル。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="固有状態に QPU 命令を適用したときに全体に掛かる位相回転の角度を何と呼びますか？"
+    answer="固有位相（eigenphase）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Z ゲート（PHASE(π)）の 2 つの固有状態と、それぞれの固有位相は何ですか？"
+    answer="|0⟩ の固有位相は 0、|1⟩ の固有位相は π。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="X ゲートの 2 つの固有状態（|+⟩ と |-⟩）の固有位相はそれぞれいくつですか？"
+    answer="|+⟩ の固有位相は 0、|-⟩ の固有位相は π。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

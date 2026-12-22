@@ -1,0 +1,98 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="Phase Kickback" description="Kicking a target gate's eigenphase back onto control qubits" section="Quantum Phase Estimation" locale="en" hasMath hasCircuit>
+
+<p>
+  The first half of QPE relies on <strong>phase kickback</strong>, where a target eigenphase bounces back onto the control qubits.
+  Generalizing the minimal example from <a href={href('deutsch_algorithm', 'en')}>Deutsch's Algorithm</a>, let's see how it works for arbitrary eigenstates.
+</p>
+
+<h2>Phase Rotations Bounce Back to Control Qubits</h2>
+
+<p>
+  To see phase kickback in action, inspect the circuit below:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[1,1,1,1,\"|1>\"],[\"•\",1,1,1,\"P(π_4)\"],[1,\"•\",1,1,\"P(π_4)\"],[1,\"•\",1,1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  The top 4 wires act as <strong>control qubits</strong> (<control-gate></control-gate>), while the bottom wire is initialized to <Ket label="1" /> and acts as the <strong>target qubit</strong> receiving <phase-gate></phase-gate>(π/4).
+</p>
+
+<p>
+  The result is wonderfully counterintuitive: the target qubit stays completely unchanged in <Ket label="1" />, whereas the 4 control qubits—which never received a <phase-gate></phase-gate> directly—end up with a clean π/4-per-step phase rotation pattern!
+</p>
+
+<div class="my-5">
+  <div class="flex flex-col space-y-4">
+    <div class="flex flex-col">
+      <span><strong>Top 4 qubits (control qubits with <control-gate></control-gate>):</strong></span>
+      <div class="circle-row">
+        {freq2Amps.map((amp, i) => (
+          <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="base" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        ))}
+      </div>
+    </div>
+    <div class="flex flex-col">
+      <span><strong>Bottom qubit (target qubit with <phase-gate></phase-gate>):</strong></span>
+      <div class="flex flex-row space-x-2">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p>
+  This phenomenon is <strong>phase kickback</strong>: because the target qubit is prepared in an eigenstate of <phase-gate></phase-gate> (namely <Ket label="1" />, with eigenphase π/4), applying the controlled gate leaves the target untouched and kicks the eigenphase π/4 back onto the control qubit.
+  Repeating this in powers of two (1, 2, 4, 8) across the control qubits writes a periodic phase rotation pattern into the control register.
+</p>
+
+<h2>Phase Kickback Inside the QPE Circuit</h2>
+
+<p>
+  The first half of QPE uses this exact mechanism for any operator.
+  To extract <h-gate></h-gate>'s eigenphase π, we initialize the target qubit in <h-gate></h-gate>'s corresponding eigenstate via <code>Ry(5π/4)</code> and apply controlled-<h-gate></h-gate> in powers of two—writing a π-per-step phase pattern onto the 4 control qubits:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{Prepare H eigenstate\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π/4)\"],[\"}\"],[1],[\"{Kick back H eigenphase (π)\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In phase kickback, which qubit receives the phase rotation when you execute a controlled gate?"
+    answer="The control qubit (with the ● dot), rather than the target qubit."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How must the target qubit be prepared to trigger clean phase kickback?"
+    answer="In an eigenstate of the controlled gate (for example, |1⟩ for a PHASE gate, or an eigenstate of H for controlled-H)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What happens to the target qubit's state after phase kickback?"
+    answer="It stays unchanged in its initial eigenstate while its eigenphase transfers to the control qubit."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does the first half of QPE apply the controlled gate 1, 2, 4, 8 (powers of 2) times across the control wires?"
+    answer="To write a periodic phase-rotation wave proportional to the eigenphase into the control register so the QFT can read it out."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.flex {display:flex}.flex-row {flex-direction:row}.flex-col {flex-direction:column}.space-x-2 {gap:8px}.space-y-4 {gap:16px}.flex :global(qubit-circle),.circle-row :global(qubit-circle) {margin-right:0;flex:none}
+.circle-row {display:grid;grid-template-columns:repeat(8,32px);gap:8px;width:max-content;max-width:100%}
+@media(max-width:600px) {.circle-row {grid-template-columns:repeat(4,32px)}}
+</style>

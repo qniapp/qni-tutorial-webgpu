@@ -1,0 +1,137 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+---
+<TutorialLayout title="量子相位估计电路" description="量子相位估计电路的搭建与用法" section="量子相位估计" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  <strong>量子相位估计（QPE）电路</strong>负责实际提取上一节介绍的固有相位。
+  本节以 <h-gate></h-gate> 门的固有相位 π 为例，学习电路的搭法以及如何提高输出精度。
+</p>
+
+<h2>将 H 门的固有态作为输入</h2>
+
+<p>
+  在拆解内部原理之前，先看看如何针对 <h-gate></h-gate> 门固有相位为 π 的固有态搭建并运行 QPE 电路：
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{制备 H 的固有态\"],[\"|0>\"],[\"Ry(5π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  QPE 电路包含两组寄存器：输入寄存器用来存放目标算符的固有态（此处是 <h-gate></h-gate> 的 1 个比特），输出寄存器由多个量子比特组成，用来读出估计出的固有相位。
+</p>
+
+<h2>前半部分：输入与受控幂次</h2>
+
+<p>
+  上方 4 个量子比特作为输出寄存器（比特数越多角度分辨率越高），最下方 1 个量子比特存放 <h-gate></h-gate> 的固有态：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{输入: H 的固有态\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π_4)\"],[\"}\"],[1],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{QPE 前半: 受控 H 重复 2^0, 2^1, ..., 2^n 次\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  先用 <h-gate></h-gate> 把输出寄存器变为均匀叠加态，再分别以第 1〜4 比特为控制位，按 2 的幂次（1、2、4、8 次）施加受控 <h-gate></h-gate>。
+  这种机制叫<strong>相位回踢</strong>，下一节会详细解释。
+</p>
+
+<h2>后半部分：QFT 与测量</h2>
+
+<p>
+  后半部分对 4 个输出量子比特施加 QFT 并测量，即可读出编码好的固有相位：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{QPE 后半: QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1],[\"{输出\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>运行完整的 QPE 电路</h2>
+
+<p>
+  运行下方完整电路可以看到，它以 100% 的概率输出 <code>8</code>（二进制 <code>1000</code>），正好代表 <h-gate></h-gate> 的固有相位 π：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{输入: H 的固有态\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π_4)\"],[\"}\"],[1],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{QPE 前半: 受控 H 重复 2^0, 2^1, ..., 2^n 次\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1],[\"{QPE 后半: QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1],[\"{输出\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>解读 QPE 的输出</h2>
+
+<p>
+  4 个输出量子比特能表示 16 个值，把整圆 360° 划分为 <code>360° / 16 = 22.5°</code> 一格。
+  <code>22.5° × 8 = 180° = π</code>，正好精确还原出固有相位。输出比特每增加 1 位，刻度间隔减半，分辨率翻倍。
+</p>
+
+<h2>提高精度</h2>
+
+<p>
+  下面试着估计 <phase-gate></phase-gate>(2π/3) 的固有相位 2π/3（120°）。用 3 个输出量子比特（45° 一格）时：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[估计固有相位 2π/3 (120°)\"],[1,1,1,\"|0>\"],[1,1,1,\"X\"],[\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"•\",1,1,\"P(2π_3)\"],[1,\"•\",1,\"P(2π_3)\"],[1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[\"Swap\",1,\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,1,\"H\"],[\"]\"],[1],[\"[输出\"],[\"Measure\",\"Measure\",\"Measure\"],[\"]\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  测得 <code>011</code>（3，即 <code>45° × 3 = 135°</code>）的概率为 68.8%，与真实值 120° 相差 +15°。
+  把输出寄存器增加到 4 个量子比特（22.5° 一格）：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[估计固有相位 2π/3 (120°)\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"X\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",1,1,1,\"P(2π_3)\"],[1,\"•\",1,1,\"P(2π_3)\"],[1,\"•\",1,1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"]\"],[1],[\"[输出\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"]\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  此时 <code>0101</code>（5 → <code>112.5°</code>，误差 −7.5°）的概率为 68.5%，紧邻的 <code>0110</code>（6 → <code>135°</code>）为 17.2%，合计 85.7% 达到或优于 3 比特精度。
+  一般而言，要以至少 {String.raw`\(1 - \epsilon\)`} 的概率获得 {String.raw`\(n\)`} 比特精度，所需的输出量子比特数 {String.raw`\(t\)`} 为：
+</p>
+
+<p class="flex justify-center">
+  {String.raw`\(t = n + \left\lceil \log \left(2 + \frac{1}{2\epsilon} \right) \right\rceil\)`}
+</p>
+
+<h2>小结</h2>
+
+<p>
+  QPE 电路由前半部分的相位回踢和后半部分的 QFT 组合而成。
+  输入目标算符的固有态，增加输出量子比特数即可同时提升固有相位的分辨率与命中概率。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子相位估计电路的前半部分和后半部分分别是什么模块？"
+    answer="前半部分是按 2^0, 2^1, 2^2, … 次施加受控算符的“相位回踢”；后半部分是读取频率的“QFT”。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当 QPE 输出寄存器有 4 个量子比特时，角度分辨率（每一格）是多少度？"
+    answer="22.5°（360° ÷ 2^4 = 360° ÷ 16 = 22.5°）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="用 4 个输出量子比特估计 H 门的固有相位 π（180°），以 100% 概率测得的整数是多少？"
+    answer="8（二进制 1000，因为 22.5° × 8 = 180°）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 QPE 电路中多增加 1 个输出量子比特，会带来哪两方面的好处？"
+    answer="不仅角度刻度减半、精度翻倍，落入目标误差范围内的成功概率也会提高。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.mb-8 {margin-bottom:32px}.flex {display:flex}.flex-row {flex-direction:row}.items-center {align-items:center}.justify-center {justify-content:center}.space-x-2 {gap:8px}.relative {position:relative}.absolute {position:absolute}.inset-0 {inset:0}.m-auto {margin:auto}.h-8 {height:32px}.w-16 {width:64px}.text-zinc-300 {color:#DAD8CE}.transition-arrow {display:flex;width:100%;height:100%}.transition-arrow :global(svg) {width:100%;height:100%}.relative :global(h-gate) {width:24px;height:24px;font-size:24px}.flex :global(qubit-circle) {margin-right:0;flex:none}
+@media(min-width:768px) {[class~='md:w-7/12'] {width:var(--prose-width);margin-right:auto}}
+</style>
