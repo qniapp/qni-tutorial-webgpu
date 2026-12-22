@@ -1,0 +1,138 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+---
+<TutorialLayout title="QPE Circuit" description="How to build and use the Quantum Phase Estimation circuit" section="Quantum Phase Estimation" locale="en" hasMath hasCircuit>
+
+<p>
+  The <strong>Quantum Phase Estimation (QPE) circuit</strong> actually extracts the eigenphases introduced in the previous section.
+  Using <h-gate></h-gate>'s eigenphase π as an example, we see how to build the circuit and boost its precision.
+</p>
+
+<h2>Feeding an Eigenstate of H as Input</h2>
+
+<p>
+  Before diving into the internal mechanics, let's see how to assemble and run a QPE circuit for the eigenstate of <h-gate></h-gate> whose eigenphase is π:
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{Prepare H eigenstate\"],[\"|0>\"],[\"Ry(5π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  A QPE circuit needs two registers: an input register holding the target operator's eigenstate (here 1 qubit for <h-gate></h-gate>), and an output register of multiple qubits to hold the estimated eigenphase.
+</p>
+
+<h2>First Half: Input and Controlled Powers</h2>
+
+<p>
+  The top 4 qubits form the output register (more qubits give finer angular resolution), and the bottom qubit holds the eigenstate of <h-gate></h-gate>:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{Input: H eigenstate\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π_4)\"],[\"}\"],[1],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{QPE first half: Controlled-H × 2^0, 2^1, ..., 2^n\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  We put the output qubits into a uniform superposition with <h-gate></h-gate>, then apply controlled-<h-gate></h-gate> 1 time controlled by wire 1, 2 times by wire 2, 4 times by wire 3, and 8 times by wire 4 (powers of 2).
+  This mechanism—<strong>phase kickback</strong>—is unpacked in the next section.
+</p>
+
+<h2>Second Half: QFT and Measurement</h2>
+
+<p>
+  The second half applies the QFT to the 4 output qubits and measures them to read out the encoded eigenphase:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"{QPE second half: QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1],[\"{Output\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Running the Full QPE Circuit</h2>
+
+<p>
+  Run the full circuit below: it outputs <code>8</code> (binary <code>1000</code>) with 100% probability, representing <h-gate></h-gate>'s eigenphase π:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{Input: H eigenstate\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π_4)\"],[\"}\"],[1],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{QPE first half: Controlled-H × 2^0, 2^1, ..., 2^n\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1],[\"{QPE second half: QFT\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"}\"],[1],[\"{Output\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<h2>Interpreting the Output</h2>
+
+<p>
+  With 4 output qubits (16 distinct values), the full 360° circle is divided into steps of <code>360° / 16 = 22.5°</code>.
+  Multiplying <code>22.5° × 8 = 180° = π</code> recovers the exact eigenphase.
+  Every extra output qubit halves the angular step size, doubling the precision.
+</p>
+
+<h2>Increasing Precision</h2>
+
+<p>
+  Now let's estimate the eigenphase 2π/3 (120°) of <phase-gate></phase-gate>(2π/3). With 3 output qubits (45° steps):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[Estimate eigenphase 2π/3 (120°)\"],[1,1,1,\"|0>\"],[1,1,1,\"X\"],[\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\"],[\"•\",1,1,\"P(2π_3)\"],[1,\"•\",1,\"P(2π_3)\"],[1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[1,1,\"•\",\"P(2π_3)\"],[\"Swap\",1,\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,1,\"H\"],[\"]\"],[1],[\"[Output\"],[\"Measure\",\"Measure\",\"Measure\"],[\"]\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  It measures <code>011</code> (3, meaning <code>45° × 3 = 135°</code>) with 68.8% probability—an error of +15° from 120°.
+  Increasing the output register to 4 qubits (22.5° steps):
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"[Estimate eigenphase 2π/3 (120°)\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"X\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"•\",1,1,1,\"P(2π_3)\"],[1,\"•\",1,1,\"P(2π_3)\"],[1,\"•\",1,1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,\"•\",1,\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[1,1,1,\"•\",\"P(2π_3)\"],[\"Swap\",1,1,\"Swap\"],[1,\"Swap\",\"Swap\"],[\"H\"],[\"P(-π_2)\",\"•\"],[\"P(-π_4)\",1,\"•\"],[\"P(-π_8)\",1,1,\"•\"],[1,\"H\"],[1,\"P(-π_2)\",\"•\"],[1,\"P(-π_4)\",1,\"•\"],[1,1,\"H\"],[1,1,\"P(-π_2)\",\"•\"],[1,1,1,\"H\"],[\"]\"],[1],[\"[Output\"],[\"Measure\",\"Measure\",\"Measure\",\"Measure\"],[\"]\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Now it measures <code>0101</code> (5 → <code>112.5°</code>, error −7.5°) with 68.5% probability, and its neighbor <code>0110</code> (6 → <code>135°</code>) with 17.2% probability—meaning 85.7% combined probability of getting at least 3-bit accuracy.
+  In general, to achieve {String.raw`\(n\)`}-bit precision with probability at least {String.raw`\(1 - \epsilon\)`}, you need {String.raw`\(t\)`} output qubits:
+</p>
+
+<p class="flex justify-center">
+  {String.raw`\(t = n + \left\lceil \log \left(2 + \frac{1}{2\epsilon} \right) \right\rceil\)`}
+</p>
+
+<h2>Summary</h2>
+
+<p>
+  A QPE circuit combines phase kickback in the first half with the QFT in the second half.
+  Pass an eigenstate as input, and add more output qubits to improve both the resolution and the success probability of the estimated eigenphase.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What two blocks make up the first and second halves of a Quantum Phase Estimation circuit?"
+    answer="First half: phase kickback (controlled powers 2^0, 2^1, 2^2, ... of the operator). Second half: the QFT to read out the frequency."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="With 4 output qubits in QPE, what is the angular resolution (step size)?"
+    answer="22.5° (360° / 2^4 = 360° / 16 = 22.5°)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When estimating H's eigenphase π (180°) with 4 output qubits, what integer is measured with 100% probability?"
+    answer="8 (binary 1000, since 22.5° × 8 = 180°)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How does adding one extra output qubit affect a QPE circuit?"
+    answer="It halves the angular step size (doubling precision) and also raises the probability of measuring within a target error bound."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.mb-8 {margin-bottom:32px}.flex {display:flex}.flex-row {flex-direction:row}.items-center {align-items:center}.justify-center {justify-content:center}.space-x-2 {gap:8px}.relative {position:relative}.absolute {position:absolute}.inset-0 {inset:0}.m-auto {margin:auto}.h-8 {height:32px}.w-16 {width:64px}.text-zinc-300 {color:#DAD8CE}.transition-arrow {display:flex;width:100%;height:100%}.transition-arrow :global(svg) {width:100%;height:100%}.relative :global(h-gate) {width:24px;height:24px;font-size:24px}.flex :global(qubit-circle) {margin-right:0;flex:none}
+@media(min-width:768px) {[class~='md:w-7/12'] {width:var(--prose-width);margin-right:auto}}
+</style>

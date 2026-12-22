@@ -5,10 +5,16 @@ import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
 ---
 <TutorialLayout title="量子位相推定回路" description="量子位相推定回路の作り方・使い方" section="量子位相推定" hasMath hasCircuit>
 
+<p>
+  前の節で学んだ固有位相を実際に取り出すのが<strong>量子位相推定回路</strong>です。
+  この節では、<h-gate></h-gate> の固有位相 π を例に、回路の組み立て方と出力精度の高め方を学びます。
+</p>
+
+<h2>H ゲートの固有状態を入力にする</h2>
 
 <p>
-  量子位相推定回路の仕組みの前に、回路の作り方と使い方を具体的に見ていきましょう。 ここでは例として
-  <h-gate></h-gate> の固有位相を取り出す場合について考えます。 前回見たように <h-gate></h-gate> には固有状態が 2 つありますが、今回はこのうち固有位相が π の場合について考えることとします。
+  量子位相推定回路の仕組みの前に、回路の作り方と使い方を具体的に見ていきましょう。
+  前回見た <h-gate></h-gate> の 2 つの固有状態のうち、ここでは固有位相が π の状態を考えます。
 </p>
 
 <div class="my-5 flex justify-center md:mr-auto md:w-7/12">
@@ -154,8 +160,31 @@ import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
   量子位相推定回路の作り方と使い方を見てきました。 作り方は、前半の位相キックバック
   (次回に仕組みを説明します) と後半の QFT を組合わせるだけです。
   使う時の注意点として、入力として固有位相に対応する固有状態が必要です。
-  また、出力用の量子ビット数を増やすほど取り出せる相対位相の精度と成功確率を上げることができます。
+  また、出力用の量子ビット数を増やすほど取り出せる固有位相の精度と成功確率を上げることができます。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="量子位相推定回路は、前半と後半でそれぞれどの 2 つのブロックを組み合わせて作りますか？"
+    answer="前半は制御ゲートを 2^0, 2^1, 2^2, … 回適用する「位相キックバック」、後半は周波数を読み出す「QFT」。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子位相推定回路の出力用量子ビットが 4 ビットのとき、表現できる角度の分解能（1 目盛り）は何度ですか？"
+    answer="22.5°（360° ÷ 2^4 = 360° ÷ 16 = 22.5°）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="出力用 4 量子ビットの量子位相推定回路で H ゲートの固有位相 π（180°）を推定すると、測定結果は何になりますか？"
+    answer="100% の確率で 8（二進数 1000、22.5° × 8 = 180°）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子位相推定回路で出力用量子ビットを 1 ビット増やすと、角度の分解能と近似値の成功確率はどう変わりますか？"
+    answer="分解能の刻み幅が 1/2 になって精度が上がるだけでなく、目標精度内の近似値を測れる成功確率も高まる。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

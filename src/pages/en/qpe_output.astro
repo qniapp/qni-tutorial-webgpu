@@ -1,0 +1,83 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="QPE Output" description="Interpreting the QFT measurement result as an eigenphase" section="Quantum Phase Estimation" locale="en" hasMath>
+
+<p>
+  Combining phase kickback with the QFT turns an eigenphase into a measurable integer.
+  Here we confirm the formula that converts the QFT's output back into the eigenphase.
+</p>
+
+<h2>Computing the Eigenphase from the QFT Result</h2>
+
+<p>
+  When we kick back <phase-gate></phase-gate>(π/4) (eigenphase π/4) {String.raw`\(2^0, 2^1, 2^2, 2^3\)`} times onto 4 control qubits, the control register reaches the state vector below:
+</p>
+
+<div class="my-5">
+  <div class="circle-row">
+    {freq2Amps.map((amp, i) => (
+      <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="base" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    ))}
+  </div>
+</div>
+
+<p>
+  Applying the QFT reads out frequency <code>2</code>.
+  A frequency of 2 means a total rotation of <code>360° × 2 = 720°</code> spread across {String.raw`\(2^4 = 16\)`} states, so each step rotates by <code>720° / 16 = 45° = π/4</code>—the exact eigenphase!
+</p>
+
+<p>In general, the eigenphase is given by:</p>
+
+<p class="flex justify-center">
+  {String.raw`\(\phi = \dfrac{360^\circ \times (\text{QFT result})}{2^{\text{control qubits}}}\)`}
+</p>
+
+<p>
+  Checking our <a href={href('quantum_phase_estimation_circuit', 'en')}>QPE Circuit</a> example for <h-gate></h-gate>, where 4 control qubits yielded QFT result <code>8</code>:
+</p>
+
+<p class="flex justify-center">
+  {String.raw`\(\phi = \dfrac{360^\circ \times 8}{2^4} = \dfrac{360^\circ \times 8}{16} = 180^\circ = \pi\)`}
+</p>
+
+<p>This confirms the circuit outputs the exact eigenphase π.</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="With t control qubits and QFT measurement outcome k, what formula gives the estimated eigenphase in degrees?"
+    answer={String.raw`\(\text{Eigenphase} = \frac{360^\circ \times k}{2^t}\)`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When a π/4-per-step phase pattern on 4 control qubits is fed into the QFT, what frequency k is measured?"
+    answer="2 (total rotation 360° × 2 = 720°, and 720° / 16 = 45° = π/4)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="In a 4-control-qubit QPE circuit, what eigenphase corresponds to a QFT output of 8?"
+    answer="180° (π), since 360° × 8 / 16 = 180°."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does the second half of QPE apply the QFT to the control qubits?"
+    answer="To read out the frequency k of the periodic phase rotation written by phase kickback as a measurable probability peak."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.flex {display:flex}.justify-center {justify-content:center}
+.circle-row {display:grid;grid-template-columns:repeat(8,32px);gap:8px;width:max-content;max-width:100%}
+.circle-row :global(qubit-circle) {margin-right:0}
+@media(max-width:600px) {.circle-row {grid-template-columns:repeat(4,32px)}}
+</style>

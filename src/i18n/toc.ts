@@ -151,6 +151,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'QFT Adder', slug: 'qft_adder' },
       ],
     },
+    {
+      title: 'Quantum Phase Estimation',
+      pages: [
+        { title: 'Eigenphases', slug: 'eigenphases' },
+        { title: 'QPE Circuit', slug: 'quantum_phase_estimation_circuit' },
+        { title: 'Phase Kickback', slug: 'phase_kickback' },
+        { title: 'QPE Output', slug: 'qpe_output' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -299,6 +308,15 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '逆 QFT', slug: 'inverse_qft' },
         { title: 'QFT 的内部', slug: 'inside_the_qft' },
         { title: 'QFT 加法', slug: 'qft_adder' },
+      ],
+    },
+    {
+      title: '量子相位估计',
+      pages: [
+        { title: '固有相位', slug: 'eigenphases' },
+        { title: '量子相位估计电路', slug: 'quantum_phase_estimation_circuit' },
+        { title: '相位回踢', slug: 'phase_kickback' },
+        { title: '量子相位估计的输出', slug: 'qpe_output' },
       ],
     },
   ],

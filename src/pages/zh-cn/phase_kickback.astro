@@ -1,0 +1,98 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+
+const freq2Amps = [
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+  '0.25', '0.17678 + 0.17678i', '0.25i', '-0.17678 + 0.17678i',
+  '-0.25', '-0.17678 - 0.17678i', '-0.25i', '0.17678 - 0.17678i',
+]
+---
+<TutorialLayout title="相位回踢" description="通过受控门把目标固有相位弹回控制比特" section="量子相位估计" locale="zh-cn" hasMath hasCircuit>
+
+<p>
+  量子相位估计的前半部分利用了把目标固有相位弹回控制比特的<strong>相位回踢</strong>。
+  本节将<a href={href('deutsch_algorithm', 'zh-cn')}>多伊奇算法</a>中的最小示例推广到任意固有态与受控门。
+</p>
+
+<h2>相位旋转弹回控制比特</h2>
+
+<p>
+  先通过下面这条电路观察相位回踢的效果：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[1,1,1,1,\"|1>\"],[\"•\",1,1,1,\"P(π_4)\"],[1,\"•\",1,1,\"P(π_4)\"],[1,\"•\",1,1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,\"•\",1,\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"],[1,1,1,\"•\",\"P(π_4)\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  上方 4 根导线是放置 <control-gate></control-gate> 的<strong>控制比特</strong>，最下方 1 根导线初始化为 <Ket label="1" />，是放置 <phase-gate></phase-gate>(π/4) 的<strong>目标比特</strong>。
+</p>
+
+<p>
+  运行结果出人意料：放置了相位门的目标比特始终停留在 <Ket label="1" /> 毫无变化，而从未直接施加相位门的 4 个控制比特却整齐地出现了步长为 π/4 的相位旋转模式！
+</p>
+
+<div class="my-5">
+  <div class="flex flex-col space-y-4">
+    <div class="flex flex-col">
+      <span><strong>上方 4 个比特（放置 <control-gate></control-gate> 的控制比特）：</strong></span>
+      <div class="circle-row">
+        {freq2Amps.map((amp, i) => (
+          <qubit-circle data-amplitude={amp} data-ket={String(i)} data-size="base" data-qubit-count="4" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        ))}
+      </div>
+    </div>
+    <div class="flex flex-col">
+      <span><strong>最下方 1 个比特（放置 <phase-gate></phase-gate> 的目标比特）：</strong></span>
+      <div class="flex flex-row space-x-2">
+        <qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+        <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p>
+  这就是<strong>相位回踢（Phase Kickback）</strong>：因为目标比特处于 <phase-gate></phase-gate> 的固有态 <Ket label="1" />（固有相位 π/4），施加受控门后目标态不变，固有相位 π/4 反而弹回到了控制比特上。
+  按 2 的幂次（1、2、4、8 次）依次对控制比特做相位回踢，就能在控制寄存器中写入周期性相位旋转模式。
+</p>
+
+<h2>QPE 电路中的相位回踢</h2>
+
+<p>
+  QPE 电路的前半部分正是这一原理的直接应用。
+  要提取 <h-gate></h-gate> 的固有相位 π，只需用 <code>Ry(5π/4)</code> 把目标比特初始化为对应固有态，再按 2 的幂次施加受控 <h-gate></h-gate>，即可把步长为 π 的旋转模式写入 4 个控制比特：
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{制备 H 的固有态\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π/4)\"],[\"}\"],[1],[\"{反复回踢 H 的固有相位 (π)\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="发生相位回踢时，受控门产生的相位旋转会出现在哪一侧的量子比特上？"
+    answer="出现在放置控制点（●）的控制比特一侧，而不是目标比特一侧。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="要触发相位回踢，目标比特必须预先初始化为什么状态？"
+    answer="所施加受控门的固有态（例如 PHASE 门对应 |1⟩，受控 H 门对应 H 的固有态）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="发生相位回踢之后，目标比特自身的状态会怎样？"
+    answer="保持初始的固有态不变，固有相位的效果转移到了控制比特上。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QPE 前半部分为什么要按 1、2、4、8（2 的幂次）次依次施加受控门？"
+    answer="为了在控制寄存器中写入与固有相位成正比的周期性相位旋转波形，供后半部分的 QFT 读出。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.flex {display:flex}.flex-row {flex-direction:row}.flex-col {flex-direction:column}.space-x-2 {gap:8px}.space-y-4 {gap:16px}.flex :global(qubit-circle),.circle-row :global(qubit-circle) {margin-right:0;flex:none}
+.circle-row {display:grid;grid-template-columns:repeat(8,32px);gap:8px;width:max-content;max-width:100%}
+@media(max-width:600px) {.circle-row {grid-template-columns:repeat(4,32px)}}
+</style>

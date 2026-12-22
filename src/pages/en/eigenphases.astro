@@ -1,0 +1,209 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import transitionSvg from '../../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Eigenphases" description="The phase rotation associated with an eigenstate" section="Quantum Phase Estimation" locale="en" hasMath hasCircuit>
+
+<p>
+  Amplitude amplification and the QFT extract information encoded in a state vector.
+  In this chapter, we learn <strong>Quantum Phase Estimation (QPE)</strong>, which extracts a property of a <strong>QPU operation itself—its eigenphase</strong>.
+</p>
+
+<h2>Eigenstates and Eigenphases</h2>
+
+<p>
+  Every QPU operation such as <h-gate></h-gate> or <x-gate></x-gate> has special state vectors called <strong>eigenstates</strong>.
+  For example, applying <h-gate></h-gate> to a qubit with 85.3553% probability on <Ket label="0" /> and 14.6447% on <Ket label="1" /> leaves the state completely unchanged.
+  An eigenstate is a state vector that stays physically unchanged when you apply the operation.
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{Prepare H eigenstate\"],[\"|0>\"],[\"Ry(π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  An operation can have more than one eigenstate. Swapping <Ket label="0" /> and <Ket label="1" /> above and rotating the phase of <Ket label="0" /> by π produces a second eigenstate of <h-gate></h-gate>:
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="relative h-8 w-16">
+      <div class="absolute inset-0 flex h-8 w-16 items-center text-zinc-300">
+        <span class="transition-arrow" set:html={transitionSvg}></span>
+      </div>
+      <h-gate class="qpu-operation-sm absolute inset-0 m-auto"></h-gate>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<qni-webgpu-circuit max-wire-count="2" palette={"[]"} circuit={"{\"cols\":[[\"{Prepare H eigenstate\"],[\"|0>\"],[\"Ry(5π/4)\"],[\"}\"],[\"H\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  At first glance, the left and right state vectors look different.
+  However, as we learned in <a href={href('global_relative_phase', 'en')}>Global vs. Relative Phase</a>, a <strong>global phase</strong> multiplying the entire state vector cannot be distinguished by measuring it alone: both states have identical probabilities and the same relative phase difference (π), so they represent the same physical state.
+</p>
+
+<div class="my-5 flex justify-center md:mr-auto md:w-7/12">
+  <div class="mb-8 flex flex-row items-center space-x-2">
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+
+    <div class="flex h-8 w-8 justify-center">
+      <span>=</span>
+    </div>
+
+    <div class="flex flex-row space-x-2">
+      <qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle>
+    </div>
+  </div>
+</div>
+
+<p>
+  The global phase rotation picked up by an eigenstate is called its <strong>eigenphase</strong>.
+  The second eigenstate of <h-gate></h-gate> has eigenphase π, while the first has eigenphase 0.
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>QPU Op</th>
+        <th>Eigenstate<br />(before)</th>
+        <th>Eigenstate<br />(after)</th>
+        <th>Eigenphase</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><h-gate></h-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.9238795325112868" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.3826834323650898" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="-0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.3826834323650898" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.9238795325112868" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Here are the eigenstates and eigenphases of <x-gate></x-gate>, <y-gate></y-gate>, <z-gate></z-gate>, and <phase-gate></phase-gate>—all easy to verify in Qni:
+</p>
+
+<div class="my-5 md:mr-auto md:w-7/12">
+  <table>
+    <thead>
+      <tr>
+        <th>QPU Op</th>
+        <th>Eigenstate</th>
+        <th>Eigenphase</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><x-gate></x-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="-0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><y-gate></y-gate></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0.7071067811865476i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0.7071067811865476" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="-0.7071067811865476i" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><span><z-gate></z-gate> (= <phase-gate></phase-gate> π )</span></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">π</td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="align-middle"><div class="flex justify-center"><span><phase-gate></phase-gate> Φ (any angle Φ)</span></div></td>
+        <td><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="1" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="0" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">0</td>
+      </tr>
+      <tr>
+        <td class="p-2"><div class="flex flex-row space-x-2"><qubit-circle data-amplitude="0" data-ket="0" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle> <qubit-circle data-amplitude="1" data-ket="1" data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase></qubit-circle></div></td>
+        <td class="align-middle">Φ</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>What Can Quantum Phase Estimation Do?</h2>
+
+<p>
+  Quantum Phase Estimation extracts the eigenphases of a QPU operation (any <a href={href('unitary_observable', 'en')}>unitary matrix</a> or circuit).
+  Because eigenstates and eigenphases characterize an operator uniquely, QPE serves as a core building block in Shor's factoring algorithm, quantum chemistry, and quantum machine learning.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What is an eigenstate of a QPU operation (unitary operator)?"
+    answer="A state vector that stays physically unchanged when you apply the operation, picking up at most a global phase rotation."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What is the global phase rotation angle picked up by an eigenstate called?"
+    answer="Its eigenphase."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What are the two eigenstates of the Z gate (PHASE(π)) and their eigenphases?"
+    answer="|0⟩ has eigenphase 0, and |1⟩ has eigenphase π."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What are the eigenphases of the X gate's two eigenstates |+⟩ and |-⟩?"
+    answer="|+⟩ has eigenphase 0, and |-⟩ has eigenphase π."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.my-5 {margin-block:20px}.mb-8 {margin-bottom:32px}.flex {display:flex}.flex-row {flex-direction:row}.items-center {align-items:center}.justify-center {justify-content:center}.space-x-2 {gap:8px}.relative {position:relative}.absolute {position:absolute}.inset-0 {inset:0}.m-auto {margin:auto}.h-8 {height:32px}.w-16 {width:64px}.w-8 {width:32px}.text-zinc-300 {color:#DAD8CE}.transition-arrow {display:flex;width:100%;height:100%}.transition-arrow :global(svg) {width:100%;height:100%}.relative :global(h-gate) {width:24px;height:24px;font-size:24px}.flex :global(qubit-circle) {margin-right:0;flex:none}
+table {width:100%;border-collapse:collapse;font-size:14px;line-height:24px}th {text-align:left;padding:0 8px 8px;border-bottom:1px solid #DAD8CE}td {padding:8px;border-bottom:1px solid #DAD8CE}th:first-child,td:first-child {padding-left:0}.align-middle {vertical-align:middle}
+@media(min-width:768px) {[class~='md:w-7/12'] {width:var(--prose-width);margin-right:auto}}
+</style>

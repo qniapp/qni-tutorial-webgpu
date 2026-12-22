@@ -2,12 +2,18 @@
 import TutorialLayout from '../layouts/TutorialLayout.astro'
 import Ket from '../components/Ket.astro'
 import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title="位相キックバック" description="位相回転をコントロールゲートで実行" section="量子位相推定" hasMath hasCircuit>
 
+<p>
+  量子位相推定の前半は、ターゲット側の固有位相がコントロール側へ跳ね返る<strong>位相キックバック</strong>を使っています。
+  <a href={href('deutsch_algorithm')}>ドイッチュのアルゴリズム</a>で見た最小例を一般化し、その仕組みを確かめます。
+</p>
+
+<h2>コントロールビットに位相回転が跳ね返る</h2>
 
 <p>
-  量子位相推定の前半は<strong>位相キックバック</strong>と呼ばれるおもしろい仕組みを使っています。
   位相キックバックの効果を知るために、次の回路を見てみましょう。
 </p>
 
@@ -83,6 +89,29 @@ import transitionSvg from '../assets/qubit-transition-arrow.svg?raw'
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette={"[]"} circuit={"{\"cols\":[[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"{Hの固有状態を準備\"],[1,1,1,1,\"|0>\"],[1,1,1,1,\"Ry(5π/4)\"],[\"}\"],[1],[\"{H の固有位相 (π) を繰り返しキックバック\"],[\"•\",1,1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,\"•\",1,1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,\"•\",1,\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[1,1,1,\"•\",\"H\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="位相キックバックとは、制御ゲートを実行したときにどちらの量子ビットに位相回転が現れる現象ですか？"
+    answer="ゲートを置いたターゲットビットではなく、制御点（●）を置いたコントロールビット側に位相回転が跳ね返る現象。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="位相キックバックを起こすために、ターゲットビットはどのような状態に初期化しておく必要がありますか？"
+    answer="適用するゲートの固有状態（例：PHASE ゲートなら |1⟩、H ゲートならその固有状態）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ターゲットビットを固有状態にして制御ゲートを適用したあと、ターゲットビット自身の状態はどうなりますか？"
+    answer="初期の固有状態のまま変化しない（固有位相の効果がコントロールビット側へ移る）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子位相推定の前半で、各コントロールビットに対して制御ゲートを 1 回、2 回、4 回、8 回と 2 のべき乗で増やしながら適用するのはなぜですか？"
+    answer="コントロールビット側に、固有位相に比例した周期的な位相回転パターン（QFT で読み出せる波形）を書き込むため。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>
