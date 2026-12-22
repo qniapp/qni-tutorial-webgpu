@@ -1,0 +1,111 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+---
+<TutorialLayout title="Map of Complexity Classes" description="How P, NP, BPP, and BQP relate and where quantum computers excel" section="Shor's Factoring Algorithm" locale="en" hasMath>
+
+<p>
+  We have now seen both quadratic speedup (Grover's search) and exponential speedups (Simon's and Shor's algorithms).
+  Here we organize what quantum computers can and cannot speed up on a map of <strong>complexity classes</strong> (P, NP, BPP, BQP).
+</p>
+
+<h2>How P, BPP, BQP, and NP Relate</h2>
+
+<p>
+  In computer science, a <strong>complexity class</strong> groups problems by the resources needed to solve them in polynomial time as input size {String.raw`\(n\)`} grows:
+</p>
+
+<ul>
+  <li><strong>P</strong>: Problems solvable deterministically in polynomial time by a classical computer (sorting, shortest paths).</li>
+  <li><strong>BPP</strong>: Problems solvable in polynomial time with high probability by a randomized classical computer.</li>
+  <li><strong>BQP</strong>: Problems solvable in polynomial time with high probability by a quantum computer (integer factoring).</li>
+  <li><strong>NP</strong>: Problems whose candidate solutions can be verified classically in polynomial time (such as SAT).</li>
+</ul>
+
+<figure class="map-figure" data-original-image>
+  <svg viewBox="0 0 520 250" role="img" aria-label="Conjectured inclusion map of P, BPP, BQP, NP, and PSPACE">
+    <rect x="12" y="10" width="496" height="230" rx="14" class="box-pspace" />
+    <text x="28" y="34" class="lbl-muted">PSPACE</text>
+
+    <ellipse cx="320" cy="132" rx="158" ry="84" class="box-np" />
+    <text x="430" y="76" class="lbl-np">NP</text>
+    <text x="415" y="136" text-anchor="middle" class="lbl-item">NP-complete</text>
+    <text x="415" y="154" text-anchor="middle" class="lbl-sub">(SAT, etc.)</text>
+
+    <ellipse cx="204" cy="132" rx="156" ry="82" class="box-bqp" />
+    <text x="86" y="80" class="lbl-bqp">BQP</text>
+
+    <circle cx="292" cy="126" r="5" class="dot" />
+    <text x="292" y="114" text-anchor="middle" class="lbl-fact">Factoring</text>
+
+    <ellipse cx="192" cy="146" rx="70" ry="44" class="box-p" />
+    <text x="192" y="144" text-anchor="middle" class="lbl-p">P / BPP</text>
+    <text x="192" y="162" text-anchor="middle" class="lbl-sub">(Fast classically)</text>
+  </svg>
+  <figcaption>The widely conjectured inclusion map (P ⊆ BPP ⊆ BQP ⊆ PSPACE is proven).</figcaption>
+</figure>
+
+<h2>Common Misconception: "Quantum Computers Solve NP-Complete Problems Instantly"</h2>
+
+<p>
+  You may hear that quantum computers try all answers in parallel and therefore solve NP-complete problems like SAT in polynomial time. That is a misconception:
+</p>
+
+<ul>
+  <li>For unstructured search (brute-forcing SAT), Grover's <strong>quadratic speedup ({String.raw`\(O(\sqrt{2^n}) = O(2^{n/2})\)`}) is provably optimal</strong>, which is still exponential time.</li>
+  <li>Quantum computers achieve <strong>exponential speedups</strong>—as in Simon's algorithm, the QFT, and Shor's factoring—only when the problem hides periodic or algebraic structure that quantum interference can extract.</li>
+</ul>
+
+<p>
+  Up to this point we assumed ideal, noise-free qubits. Next, we turn to the real-world errors quantum hardware faces and how quantum error correction protects quantum states.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What complexity class contains problems solvable in polynomial time with high probability by a quantum computer?"
+    answer="BQP (Bounded-error Quantum Polynomial time)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Does applying Grover's search to an NP-complete problem like SAT solve it in polynomial time?"
+    answer="No. It achieves only a quadratic speedup from 2^n to 2^(n/2), which is still exponential."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The mathematically proven chain of complexity class inclusions is {P ⊆ BPP ⊆ BQP ⊆ PSPACE}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What do problems with exponential quantum speedups (like Simon's and Shor's algorithms) share in common?"
+    answer="Hidden periodic or symmetric structure that quantum interference can extract in polynomial time."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+
+<style>
+  .map-figure {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--prose-width, 560px);
+    margin: 24px 0;
+    padding: 14px 12px 10px;
+    background: #FFFCF0;
+    border: 1px solid #DAD8CE;
+    border-radius: 10px;
+  }
+  .map-figure svg { display: block; width: 100%; height: auto; }
+  .map-figure figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: #575653; text-align: center; }
+  .box-pspace { fill: #F2F0E5; stroke: #CECDC3; stroke-width: 1.5; }
+  .box-np { fill: rgba(218, 112, 44, 0.1); stroke: #DA702C; stroke-width: 1.8; }
+  .box-bqp { fill: rgba(32, 94, 166, 0.1); stroke: #205EA6; stroke-width: 1.8; }
+  .box-p { fill: #FFFCF0; stroke: #24837B; stroke-width: 1.8; }
+  .dot { fill: #100F0F; }
+  .lbl-muted { font-size: 12px; font-weight: 700; fill: #6F6E69; }
+  .lbl-np { font-size: 14px; font-weight: 700; fill: #BC5215; }
+  .lbl-bqp { font-size: 14px; font-weight: 700; fill: #205EA6; }
+  .lbl-p { font-size: 13px; font-weight: 700; fill: #24837B; }
+  .lbl-item { font-size: 13px; font-weight: 700; fill: #BC5215; }
+  .lbl-fact { font-size: 12px; font-weight: 700; fill: #100F0F; }
+  .lbl-sub { font-size: 11px; fill: #575653; }
+</style>

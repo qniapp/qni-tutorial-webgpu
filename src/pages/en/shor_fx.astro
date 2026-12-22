@@ -1,0 +1,91 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorPowerDiagram from '../../components/ShorPowerDiagram.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title={String.raw`Computing \(a^x \bmod N\)`} description="Building the modular exponentiation quantum circuit" section="Shor's Factoring Algorithm" locale="en" hasMath hasCircuit>
+
+<p>
+  The quantum core of Shor's algorithm consists of computing {String.raw`\(f(x) = a^x \bmod N\)`} in superposition and reading out its period {String.raw`\(r\)`}.
+  Here we build the modular exponentiation circuit from controlled powers of a black-box gate U.
+</p>
+
+<h2>Computing {String.raw`\(f(x) = a^x \bmod N\)`} in Superposition</h2>
+
+<p>
+  First, prepare a uniform superposition of {String.raw`\(x = 0, 1, \dots, 15\)`} by applying <h-gate></h-gate> to 4 qubits initialized to <Ket label="0" />:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{Superposition 0..15\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"]]}"}></qni-webgpu-circuit>
+
+<p>
+  Below those 4 wires, allocate 4 output qubits to hold {String.raw`\(f(x)\)`}. Because {String.raw`\(f(0) = a^0 \bmod N = 1\)`}, initialize this output register to <Ket label="1" />:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{x\"],[\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{a^x mod(N)\"],[1,1,1,1,\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Now imagine a black-box gate U that multiplies the output register by {String.raw`\(a\)`} modulo {String.raw`\(N\)`}.
+  Applying U {String.raw`\(x\)`} times writes {String.raw`\(a^x \bmod N\)`} into the output register:
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="repeated" locale="en" />
+</figure>
+
+<p>
+  Since {String.raw`\(x\)`} is stored in binary across the top 4 wires (representing {String.raw`\(2^0, 2^1, 2^2, 2^3\)`}), we place controlled-U gates 1, 2, 4, and 8 times controlled by each bit of {String.raw`\(x\)`}:
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="controlled" locale="en" />
+</figure>
+
+<p>
+  Because {String.raw`\(x\)`} is a superposition of 0 through 15, this writes the superposition of all values {String.raw`\(a^x \bmod N\)`} into the lower 4 qubits at once.
+</p>
+
+<h2>Connection to Quantum Phase Estimation</h2>
+
+<p>
+  Notice that this controlled-powers layout looks identical to the first half of the <a href={href('quantum_phase_estimation_circuit', 'en')}>QPE Circuit</a>.
+  Appending a QFT to the top register to extract the period {String.raw`\(r\)`} makes the circuit mathematically equivalent to Quantum Phase Estimation<Sidenote id="qiskit_shor">For the mathematical details connecting order finding to phase estimation, see the Qiskit textbook chapter on Shor's algorithm.</Sidenote>:
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="qft" locale="en" />
+</figure>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<p>Next, we see how the QFT extracts the period {String.raw`\(r\)`} from this periodic superposition.</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`Why is the output register of the \(a^x \bmod N\) circuit initialized to \(|1\rangle\)?`}
+    answer={String.raw`Because \(f(0) = a^0 \bmod N = 1\), and multiplying by \(a \bmod N\) a total of \(x\) times then yields \(a^x \bmod N\).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What operation does the black-box gate U perform on the output register?"
+    answer={String.raw`It multiplies the current register value by \(a\) modulo \(N\) (\(\times a \bmod N\)).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="How many controlled-U gates are controlled by each binary bit of x from LSB to MSB?"
+    answer="Powers of two: 1, 2, 4, 8 (2^0, 2^1, 2^2, 2^3)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which circuit from the previous chapter is mathematically equivalent to controlled powers of U followed by QFT?"
+    answer="The Quantum Phase Estimation (QPE) circuit."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

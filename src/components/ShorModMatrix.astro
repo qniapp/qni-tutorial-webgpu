@@ -1,14 +1,21 @@
 ---
-interface Props {stage:'initial'|'shift1'|'shift2'}
-const {stage}=Astro.props
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props {stage:'initial'|'shift1'|'shift2'; locale?: Locale}
+const {stage, locale = defaultLocale}=Astro.props
+const labels: Record<Locale, { fTitle: string; xTitle: string; aria: string }> = {
+  ja: { fTitle: 'f(x) の値', xTitle: 'x の値', aria: `${stage}: xの各行とf(x)の各列` },
+  en: { fTitle: 'Value of f(x)', xTitle: 'Value of x', aria: `${stage}: rows of x and columns of f(x)` },
+  'zh-cn': { fTitle: 'f(x) 的值', xTitle: 'x 的值', aria: `${stage}: x 的各行与 f(x) 的各列` },
+}
+const t = labels[locale]
 // Author's fixed tables, not an executable quantum circuit or a simulator.
 const rows={initial:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],shift1:[1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2],shift2:[1,2,4,8,1,2,4,8,1,2,4,8,1,2,4,8]}[stage]
 ---
-<section data-shor-matrix={stage} aria-label={`${stage}: xの各行とf(x)の各列`}>
+<section data-shor-matrix={stage} aria-label={t.aria}>
   <div class="matrix">
-    <span class="f-title">f(x) の値</span>
+    <span class="f-title">{t.fTitle}</span>
     {rows.map((_,f)=><span class="column" style={`grid-column:${f+3};grid-row:2`} data-f={f}>{f}</span>)}
-    <span class="x-title">x の値</span>
+    <span class="x-title">{t.xTitle}</span>
     {rows.map((nonzero,x)=><>
       <span class="row" data-x={x} style={`grid-column:2;grid-row:${x+3}`}>{x}</span>
       {rows.map((_,f)=><qubit-circle style={`grid-column:${f+3};grid-row:${x+3}`} data-amplitude={f===nonzero?'0.25':'0'} data-ket={16*x+f} data-size="base" data-show-popup-amplitude data-show-popup-probability data-show-popup-phase tabindex="0"></qubit-circle>)}

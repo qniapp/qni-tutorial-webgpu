@@ -5,7 +5,6 @@ const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 const base = import.meta.env.BASE_URL
 // These additions are not yet synced into the legacy tutorial navigation.
 const newOnly = new Set([
-  'complexity_classes',
   'decoherence', 'bit_flip_code', 'phase_flip_code',
 ])
 

@@ -1,0 +1,106 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Reducing Factoring to Period Finding" description="Solving integer factoring via order (period) finding" section="Shor's Factoring Algorithm" locale="en" hasMath>
+
+<p>
+  Shor's algorithm factors large integers—the foundation of public-key cryptography—in polynomial time.
+  Here we see how factoring reduces to <strong>finding the period (order)</strong> of a modular exponential function.
+</p>
+
+<h2>Why Factoring Matters</h2>
+
+<p>
+  As introduced in <a href={href('', 'en')}>Getting Started</a>, fast factoring breaks public-key cryptography that underpins internet security and digital signatures.
+  The best-known classical factoring algorithm (the general number field sieve) runs in sub-exponential time in the number of input bits, whereas Shor's algorithm runs in polynomial time.
+</p>
+
+<h2>Reducing Factoring to Another Problem</h2>
+
+<p>
+  Many number-theoretic problems become tractable once reduced to an equivalent problem. Shor's algorithm reduces integer factoring to the following period-finding task:
+</p>
+
+<div class="definition">
+  <p><strong>Period-Finding (Order-Finding) Problem</strong></p>
+  <p>
+    Let {String.raw`\(N\)`} be the integer to factor. Choose an integer {String.raw`\(a < N\)`} that shares no common factor with {String.raw`\(N\)`}, and consider the function of integer {String.raw`\(x\)`}:
+  </p>
+  <p class="flex justify-center">
+    <fit-content>{String.raw`\(f(x) = a^x \bmod N\)`}</fit-content>
+  </p>
+  <p>This function is periodic, and its period {String.raw`\(r\)`} yields factors of {String.raw`\(N\)`}.</p>
+</div>
+
+<p>
+  Let's plug in concrete numbers: set {String.raw`\(N = 15\)`} and {String.raw`\(a = 2\)`} (which is smaller than 15 and shares no common factor with 15):
+</p>
+
+<p class="flex justify-center"><fit-content>{String.raw`\(f(x) = 2^x \bmod 15\)`}</fit-content></p>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<p>
+  The graph shows a repeating wave every 4 steps, so the period is {String.raw`\(r = 4\)`}.
+  Once we know an even period {String.raw`\(r\)`}, we compute two candidate factors of {String.raw`\(N\)`} using the greatest common divisor (<code>gcd</code>), which a classical computer evaluates quickly:
+</p>
+
+<ul>
+  <li><fit-content>{String.raw`\(\gcd(N, a^{r/2} + 1) = \gcd(15, 2^{4/2} + 1) = \gcd(15, 5) = 5\)`}</fit-content></li>
+  <li><fit-content>{String.raw`\(\gcd(N, a^{r/2} - 1) = \gcd(15, 2^{4/2} - 1) = \gcd(15, 3) = 3\)`}</fit-content></li>
+</ul>
+
+<p>We recovered {String.raw`\(15 = 5 \times 3\)`}!</p>
+
+<div class="caution">
+  <strong>Note:</strong> These formulas require {String.raw`\(r\)`} to be even, and even then <code>gcd</code> can occasionally return a trivial factor (1 or {String.raw`\(N\)`}). In practice, Shor's algorithm picks {String.raw`\(a\)`} at random and repeats until it finds an even {String.raw`\(r\)`} that yields a nontrivial factor between 1 and {String.raw`\(N\)`}.
+</div>
+
+<h2>What If We Run Period Finding Classically?</h2>
+
+<p>
+  Because each value in a single period of {String.raw`\(f(x)\)`} appears only once, a classical computer can find {String.raw`\(r\)`} by incrementing {String.raw`\(x\)`} until {String.raw`\(f(x)\)`} returns to 1:
+</p>
+
+<figure>
+  <ShorMod15Graph markedPeriod />
+</figure>
+
+<p>
+  The catch is that {String.raw`\(r\)`} can grow exponentially with the bit length of {String.raw`\(N\)`}, so scanning {String.raw`\(x\)`} sequentially takes exponential time in the worst case—which is why Shor's algorithm delegates period finding to a quantum computer.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="To what problem does Shor's algorithm reduce factoring an integer N?"
+    answer={String.raw`Finding the period (order) \(r\) of the modular exponential function \(f(x) = a^x \bmod N\).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`For \(N = 15, a = 2\), what is the period \(r\) of \(f(x) = 2^x \bmod 15\)?`}
+    answer="4 (the values cycle as 1, 2, 4, 8, 1, 2, 4, 8, ...)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Once an even period \(r\) is found, what two classical gcd expressions give candidate factors of \(N\)?`}
+    answer={String.raw`\(\gcd(N, a^{r/2} + 1)\) and \(\gcd(N, a^{r/2} - 1)\).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which part of Shor's algorithm actually runs on the quantum computer?"
+    answer={String.raw`Finding the period \(r\) of \(f(x) = a^x \bmod N\) (choosing \(a\) and computing gcd run on a classical computer).`}
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
+<style>
+.flex {display:flex}.justify-center {justify-content:center}
+.definition,.caution {border-left:4px solid #60a5fa;background:#eff6ff;padding:4px 16px;min-width:0}
+.caution {margin-block:20px;padding:16px}
+@media(min-width:768px) {.definition,.caution {width:var(--prose-width);margin-right:auto}}
+</style>

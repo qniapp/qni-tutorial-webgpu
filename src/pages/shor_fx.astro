@@ -4,22 +4,14 @@ import Ket from '../components/Ket.astro'
 import Sidenote from '../components/Sidenote.astro'
 import ShorPowerDiagram from '../components/ShorPowerDiagram.astro'
 import ShorMod15Graph from '../components/ShorMod15Graph.astro'
-const base = import.meta.env.BASE_URL
+import { href } from '../data/navigation'
 ---
 <TutorialLayout title={String.raw`\(a^x\,mod(N)\) の計算`} description="べき乗余を計算する量子回路" section="ショアの因数分解" hasMath hasCircuit>
 
-
 <p>
-  ショアの因数分解回路の具体的な実装に移る前に、計算の流れ全体を押さえておきましょう。
-  ショアのアルゴリズムの量子部分は、大きく分けて次の 2 ステップからなります。
+  ショアのアルゴリズムの量子部分は「{String.raw`\(f(x) = a^x\,mod(N)\)`} の計算」と「周期 {String.raw`\(r\)`} の読み出し」の 2 ステップからなります。
+  この節では、制御つきゲート U を使って {String.raw`\(a^x\,mod(N)\)`} を重ね合わせ上で計算する回路を組み立てます。
 </p>
-
-<ul class="list-decimal">
-  <li>{String.raw`\(f(x) = a^x\,mod(N)\)`} を計算する</li>
-  <li>{String.raw`\(f(x)\)`} の周期 {String.raw`\(r\)`} を求める</li>
-</ul>
-
-<p>今回はこのうち、最初の {String.raw`\(f(x) = a^x\,mod(N)\)`} を重ね合わせで計算する部分を見ていきます。</p>
 
 <h2>{String.raw`\(f(x) = a^x\,mod(N)\)`} を計算する</h2>
 
@@ -73,7 +65,7 @@ const base = import.meta.env.BASE_URL
 
 <p>
   この回路の形を見て、何か思い出した人はいるでしょうか？ そう、<a
-    href={`${base}quantum_phase_estimation_circuit/`}
+    href={href('quantum_phase_estimation_circuit')}
     >量子位相推定回路</a
   >の前半とそっくりです。 実際にショアの因数分解回路の後半では、{String.raw`\(f(x)\)`} の周期 {String.raw`\(r\)`} を求めるために
   QFT を実行します。 こうなると量子位相推定回路と完全に一緒で、実際に数学的にも同等な回路です。
@@ -105,6 +97,29 @@ const base = import.meta.env.BASE_URL
 </figure>
 
 <p>ここから周期 {String.raw`\(r\)`} を取り出すには、パターンを取り出すツールであるおなじみ QFT を使います。</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`\(a^x \bmod N\) を計算する量子回路で、出力用レジスタを最初に \(|1\rangle\) に初期化するのはなぜですか？`}
+    answer={String.raw`\(x = 0\) のとき \(f(0) = a^0 \bmod N = 1\) であり、そこに \(a\) 倍の操作を \(x\) 回掛けることで \(a^x \bmod N\) を得るため。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="ブラックボックスゲート U は、計算結果用レジスタの値にどのような演算を行いますか？"
+    answer={String.raw`現在の値を \(a\) 倍して \(N\) で割った余り（\(\times a \bmod N\)）に更新する。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="二進数で表された x の各ビットを制御点として、制御つき U を何回ずつ配置しますか？"
+    answer="最下位ビットから順に 2^0 (=1), 2^1 (=2), 2^2 (=4), 2^3 (=8) 回と 2 のべき乗回ずつ配置する。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="制御つき U のべき乗配置に QFT を組み合わせたショアの量子回路は、前の章で学んだどの回路と数学的に同等ですか？"
+    answer="量子位相推定（QPE）回路。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>
 <style>

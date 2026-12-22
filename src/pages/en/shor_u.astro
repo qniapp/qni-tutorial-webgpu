@@ -1,0 +1,105 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorPowerDiagram from '../../components/ShorPowerDiagram.astro'
+import ShorMod15Graph from '../../components/ShorMod15Graph.astro'
+import ShorModMatrix from '../../components/ShorModMatrix.astro'
+import VedralCircuitDiagram from '../../components/VedralCircuitDiagram.astro'
+---
+<TutorialLayout title={String.raw`Implementing \(a^x \bmod N\)`} description="Implementing modular exponentiation on a quantum circuit" section="Shor's Factoring Algorithm" locale="en" hasMath hasCircuit>
+
+<p>
+  So far we treated {String.raw`\(a^x \bmod N\)`} as a black-box gate U.
+  Here we implement a compact <strong>modular exponentiation circuit</strong> for {String.raw`\(N = 15, a = 2\)`} in Qni using bit shifts and wraparound.
+</p>
+
+<h2>The General Implementation</h2>
+
+<p>
+  Building a fully general modular exponentiation circuit takes many qubits and layers. V. Vedral et al.<Sidenote id="vedral">V. Vedral, A. Barenco, A. Ekert, <a href="https://arxiv.org/abs/quant-ph/9511018" class="italic">Quantum Networks for Elementary Arithmetic Operations</a> (1996)</Sidenote> detail how it decomposes hierarchically into controlled modular multipliers (<code>Ctrl MULT MOD</code>) and modular adders (<code>ADDER MOD</code>):
+</p>
+
+<figure>
+  <ShorPowerDiagram variant="controlled" locale="en" />
+</figure>
+
+<figure>
+  <img src={`${import.meta.env.BASE_URL}images/axmodN.png`} alt="General modular exponentiation circuit diagram" class="h-auto w-full" />
+</figure>
+
+<p>Note: The output label {String.raw`\(x^a \bmod N\)`} in the figure should read {String.raw`\(a^x \bmod N\)`}.</p>
+
+<figure>
+  <VedralCircuitDiagram />
+</figure>
+
+<p>
+  Implementing that general construction directly would exceed Qni's 16-qubit limit, so we use a compact specialized circuit for {String.raw`\(N = 15, a = 2\)`}.
+</p>
+
+<h2>A Compact (Compiled) Circuit for {String.raw`\(2^x \bmod 15\)`}</h2>
+
+<p>
+  Choosing {String.raw`\(a = 2\)`} turns multiplication by 2 into a 1-bit left shift, which we implement with <swap-gate></swap-gate> gates.
+  Wrapping the most significant bit back to the least significant bit on 4 qubits automatically computes {String.raw`\(\bmod 15\)`}: for example, shifting <code>1000</code> (8) left wraps to <code>0001</code> (1), matching {String.raw`\(16 \bmod 15 = 1\)`}.
+</p>
+
+<h2>The Modular Exponentiation Circuit</h2>
+
+<p>
+  Here is the complete {String.raw`\(2^x \bmod 15\)`} circuit<Sidenote id="register_order">For display convenience, the 4 output wires holding {String.raw`\(2^x \bmod 15\)`} are placed above the 4 input wires holding {String.raw`\(x\)`}.</Sidenote>:
+</p>
+
+<qni-webgpu-circuit max-wire-count="1" palette={"[]"} run-button circuit={"{\"cols\":[[\"{f(x) register\"],[\"|1>\",\"|0>\",\"|0>\",\"|0>\"],[\"}\"],[1],[\"{x=0..15\"],[1,1,1,1,\"|0>\",\"|0>\",\"|0>\",\"|0>\"],[1,1,1,1,\"H\",\"H\",\"H\",\"H\"],[\"}\"],[1],[\"{Left shift mod 15\"],[1,1,\"Swap\",\"Swap\",\"•\"],[1,\"Swap\",\"Swap\",1,\"•\"],[\"Swap\",\"Swap\",1,1,\"•\"],[\"}\"],[1],[\"{Left shift x2 mod 15\"],[1,\"Swap\",1,\"Swap\",1,\"•\"],[\"Swap\",1,\"Swap\",1,1,\"•\"],[\"}\"],[1]]}"}></qni-webgpu-circuit>
+
+<p>
+  Right after applying <h-gate></h-gate> to the {String.raw`\(x\)`} register, arranging the 256 amplitudes as a 16×16 grid (rows = {String.raw`\(x\)`}, columns = {String.raw`\(f(x)\)`}) shows every row sitting in column 1 (<Ket label="1" />):
+</p>
+
+<ShorModMatrix stage="initial" locale="en" />
+
+<p>
+  The first controlled shift block multiplies {String.raw`\(f(x)\)`} by 2 mod 15 whenever the least significant bit of {String.raw`\(x\)`} is 1 (odd {String.raw`\(x\)`}):
+</p>
+
+<ShorModMatrix stage="shift1" locale="en" />
+
+<p>
+  The second controlled shift block multiplies {String.raw`\(f(x)\)`} by 4 mod 15 whenever the second bit of {String.raw`\(x\)`} is 1:
+</p>
+
+<ShorModMatrix stage="shift2" locale="en" />
+
+<p>
+  Notice that the nonzero cells form the exact 90°-rotated graph of {String.raw`\(2^x \bmod 15\)`}! All that remains is applying the QFT to extract this periodic pattern.
+</p>
+
+<figure>
+  <ShorMod15Graph />
+</figure>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`Why does choosing \(a = 2\) simplify computing \(2^x\) on a quantum circuit?`}
+    answer="Multiplying by 2 becomes a bit left shift, which can be built directly from SWAP gates."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Which modulo operation corresponds to wrapping the MSB back to the LSB on a 4-qubit left shift?"
+    answer={String.raw`\(\bmod 15\) (for example, \(8 \times 2 = 16 \equiv 1 \pmod{15}\), turning 1000 into 0001).`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`In the \(2^x \bmod 15\) circuit, what happens to the \(f(x)\) register when bit 0 (\(2^0\)) of \(x\) is 1?`}
+    answer="A 1-bit cyclic left shift (multiplying f(x) by 2 mod 15)."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What happens to the \(f(x)\) register when bit 1 (\(2^1\)) of \(x\) is 1?`}
+    answer="A 2-bit cyclic left shift (multiplying f(x) by 4 mod 15)."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

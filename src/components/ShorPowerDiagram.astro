@@ -1,15 +1,34 @@
 ---
-interface Props { variant: 'repeated' | 'controlled' | 'qft' }
-const {variant} = Astro.props
+import { defaultLocale, type Locale } from '../i18n/routing'
+interface Props { variant: 'repeated' | 'controlled' | 'qft'; locale?: Locale }
+const {variant, locale = defaultLocale} = Astro.props
 const repeated = variant === 'repeated'
 const width = repeated ? 1272 : variant === 'qft' ? 1772 : 1676
 const height = repeated ? 900 : 824
 const positions = repeated ? [209,309,409,509,609,709,809,1109,1209] : Array.from({length:15},(_,i)=>209+100*i)
 const control = (i:number) => i === 0 ? 0 : i < 3 ? 1 : i < 7 ? 2 : 3
 const image = repeated ? 'shor_xtimes_u.png' : variant === 'qft' ? 'shor_us_and_inv_qft.png' : 'shor_us.png'
+const copy: Record<Locale, { repeatedLabel: string; repeatedAria: string; controlledAria: string }> = {
+  ja: {
+    repeatedLabel: 'U を x 回置く',
+    repeatedAria: 'Uをx回置く回路。4つのHと4bitのtarget register',
+    controlledAria: `controlごとにUを1、2、4、8回配置する回路${variant==='qft'?'とQFT':''}`,
+  },
+  en: {
+    repeatedLabel: 'Apply U x times',
+    repeatedAria: 'Circuit applying U x times with 4 H gates and a 4-bit target register',
+    controlledAria: `Circuit applying controlled-U 1, 2, 4, and 8 times${variant==='qft'?' followed by QFT':''}`,
+  },
+  'zh-cn': {
+    repeatedLabel: '施加 U 门 x 次',
+    repeatedAria: '施加 U 门 x 次的电路：4 个 H 门与 4 比特目标寄存器',
+    controlledAria: `按控制位依次施加 1、2、4、8 次受控 U 门的电路${variant==='qft'?'及 QFT':''}`,
+  },
+}
+const t = copy[locale]
 ---
 <div data-shor-power={variant} data-original-image={image}>
-  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={repeated ? 'Uをx回置く回路。4つのHと4bitのtarget register' : `controlごとにUを1、2、4、8回配置する回路${variant==='qft'?'とQFT':''}`}>
+  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={repeated ? t.repeatedAria : t.controlledAria}>
     <rect width={width} height={height} fill="white" />
     {Array.from({length:8},(_,wire)=><g data-wire={wire}>
       <line x1="48" x2={width} y1={50+100*wire} y2={50+100*wire} stroke="#333" stroke-width="2.5" />
@@ -31,7 +50,7 @@ const image = repeated ? 'shor_xtimes_u.png' : variant === 'qft' ? 'shor_us_and_
     {repeated && <>
       <rect x="880" y="528" width="170" height="47" fill="white" />
       <text x="965" y="565" text-anchor="middle" font-size="44">… …</text>
-      <text x="700" y="864" text-anchor="middle" font-size="48" fill="#00a8da">U を x 回置く</text>
+      <text x="700" y="864" text-anchor="middle" font-size="48" fill="#00a8da">{t.repeatedLabel}</text>
     </>}
     {variant==='qft' && <g data-qft>
       <rect x="1669" y="10" width="80" height="380" fill="white" stroke="#333" stroke-width="2.5" />

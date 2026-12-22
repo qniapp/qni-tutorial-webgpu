@@ -1,0 +1,56 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Sidenote from '../../components/Sidenote.astro'
+import ShorQftPeaks from '../../components/ShorQftPeaks.astro'
+---
+<TutorialLayout title={String.raw`求周期 \(r\)`} description="用 QFT 提取周期模式并推算因数" section="肖尔因数分解" locale="zh-cn" hasMath>
+
+<p>
+  将 {String.raw`\(f(x) = a^x \bmod N\)`} 写入叠加态后，QFT 会把周期 {String.raw`\(r\)`} 转化为等间距的概率峰值。
+  本节介绍如何用经典连分数算法与 <code>gcd</code> 从测量峰值推出 {String.raw`\(N\)`} 的因数。
+</p>
+
+<h2>QFT 峰值与连分数算法</h2>
+
+<p>
+  以 {String.raw`\(N = 15, a = 2\)`} 为例，对 4 比特的 {String.raw`\(x\)`} 寄存器施加 QFT 并测量，会在 0、4、8、12 处出现 4 个各占 25% 的等高概率峰：
+</p>
+
+<figure>
+  <ShorQftPeaks />
+</figure>
+
+<p>
+  峰值的个数恰好等于周期 {String.raw`\(r = 4\)`}，且从 0 起等间隔排列。
+  单次测量只会随机得到 0、4、8、12 中的一个值，而不会直接给出 {String.raw`\(r\)`}；但利用寄存器大小（{String.raw`\(2^4 = 16\)`}），经典计算机可通过<strong>连分数算法</strong>估计出 {String.raw`\(r\)`} 的候选值<Sidenote id="cfa">关于连分数算法的完整数学推导，可参考 Nielsen &amp; Chuang 或 Qiskit 教材。</Sidenote>。
+</p>
+
+<p>
+  把非零测量值 4、8、12 分别除以 16 并约分，分母为 4、2、4，从而得到候选周期 {String.raw`\(r = 2, 4\)`}（若测得 0 则重新测量）。
+  在经典计算机上用 {String.raw`\(\gcd(N, a^{r/2} \pm 1)\)`} 检验，当 {String.raw`\(r = 4\)`} 时即可算出非平凡因数 3 和 5，完成 15 的因数分解。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`当 \(N = 15, a = 2\) 时，4 比特 QFT 寄存器上各以 25% 概率出现的 4 个测量峰值是什么？`}
+    answer="0、4、8、12。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在经典计算机上根据单个 QFT 测量值推算周期 r 候选值的算法叫什么？"
+    answer="连分数算法（continued fraction algorithm）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 4 量子比特寄存器（共 16 个状态）中，测得 12 后把 12/16 约分得到的周期候选 r 是多少？"
+    answer="r = 4（因为 12/16 = 3/4，分母为 4）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="如果 QFT 的测量结果恰好是 0，应该怎么办？"
+    answer="0 无法提供有效的周期候选，重新运行并测量量子电路即可。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>
