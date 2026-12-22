@@ -230,7 +230,7 @@ function genFactoringTime(t) {
 
 // 5. qpu_cpu_roles
 function genQpuCpuRoles(t) {
-  return wrapSvg(320, 286, `
+  return wrapSvg(254, 222, `
 ${cpuIcon(96, 98)}
   <text x="96" y="166" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="16" font-weight="600">CPU</text>
   <text x="96" y="188" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="12.5" font-weight="500">${esc(t.cpuRole)}</text>
@@ -260,8 +260,7 @@ ${qpuIcon(396, 98)}
 
   <path d="M164 196V205H336V196 M250 205V212" stroke="#92BFDB" stroke-width="1.5" />
   <text x="250" y="229" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13" font-weight="500">${esc(t.repeat)}</text>
-
-  <text x="250" y="286" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="16.5" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 6. qpu_gpu_vs_qpu
@@ -279,7 +278,7 @@ function genQpuGpuVsQpu(t) {
   <circle cx="${b.cx}" cy="224" r="1.8" fill="#205EA6" />
   <line x1="${b.cx}" y1="224" x2="${b.cx + b.dx}" y2="${224 + b.dy}" stroke="#205EA6" stroke-width="1.6" marker-end="url(#arrow-blue)" />`).join('\n')
 
-  return wrapSvg(480, 354, `
+  return wrapSvg(386, 354, `
 ${cpuIcon(232, 58)}
   <text x="272" y="63" fill="#100F0F" font-family="${MONO}" font-size="15.5" font-weight="600">CPU</text>
 
@@ -307,9 +306,7 @@ ${miniBlochs}
   <rect x="272" y="290" width="164" height="72" rx="6" fill="#F2F0E5" stroke="#DAD8CE" stroke-width="1.3" />
   <text x="354" y="317" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="500">${esc(t.devEnv)}</text>
   <text x="354" y="342" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="13.5" font-weight="600">${esc(t.qpuEnv)}</text>
-
-  <line x1="52" y1="390" x2="448" y2="390" stroke="#92BFDB" stroke-width="1.2" stroke-dasharray="2 4" />
-  <text x="250" y="432" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="16.5" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 7. qpu_matrix_and_state
@@ -345,7 +342,7 @@ function genMatrixAndState(t) {
   <text x="405" y="${y}" text-anchor="middle" fill="${hi ? '#24837B' : '#6F6E69'}" font-family="${MONO}" font-size="12.5" font-weight="${hi ? '700' : '400'}">${v}</text>`
   }).join('\n')
 
-  return wrapSvg(382, 294, `
+  return wrapSvg(326, 294, `
   <text x="116" y="48" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.op)}</text>
   <text x="116" y="72" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="12">${esc(t.matrixSize)}</text>
   <text x="252" y="40" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.state1)}</text>
@@ -365,9 +362,7 @@ ${leftRows}
 
 ${vectorBracket(374, 76, 62, 196)}
 ${rightRows}
-
-  <line x1="40" y1="324" x2="460" y2="324" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="356" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15.5" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 8. qpu_input_vector_3qubit
@@ -383,7 +378,7 @@ function genInputVector3Qubit(t) {
   <text x="222" y="${y}" text-anchor="middle" fill="${hi ? '#205EA6' : '#6F6E69'}" font-family="${MONO}" font-size="14.5" font-weight="${hi ? '700' : '400'}">${v}</text>`
   }).join('\n')
 
-  return wrapSvg(392, 304, `
+  return wrapSvg(336, 304, `
   <text x="176" y="42" text-anchor="end" fill="#6F6E69" font-family="${SANS}" font-size="12">${esc(t.combos)}</text>
   <text x="222" y="42" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.components)}</text>
 
@@ -393,14 +388,12 @@ ${rows}
   <path d="M294 62H304V290H294" stroke="#4385BE" stroke-width="1.6" />
   <text x="382" y="164" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.qubits)}</text>
   <text x="382" y="188" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.count)}</text>
-
-  <line x1="40" y1="334" x2="460" y2="334" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="366" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="16" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 9. qpu_norm_preserved
 function genNormPreserved(t) {
-  return wrapSvg(404, 300, `
+  return wrapSvg(332, 300, `
   <text x="108" y="60" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.matrix)}</text>
   <text x="234" y="60" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.input)}</text>
   <text x="380" y="60" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.newVec)}</text>
@@ -438,15 +431,12 @@ ${vectorBracket(354, 88, 52, 88)}
   <text x="376" y="220" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="11.5" font-weight="500">${esc(t.normLine1)}</text>
   <text x="376" y="240" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13" font-weight="700">${esc(t.normLine2)}</text>
   <text x="376" y="274" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13" font-weight="700">${esc(t.unchanged)}</text>
-
-  <line x1="40" y1="326" x2="460" y2="326" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="356" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15.5" font-weight="700">${esc(t.title1)}</text>
-  <text x="250" y="378" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15.5" font-weight="700">${esc(t.title2)}</text>`)
+`)
 }
 
 // 10. qpu_reversible_matrix
 function genReversibleMatrix(t) {
-  return wrapSvg(414, 320, `
+  return wrapSvg(352, 320, `
   <text x="250" y="54" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.mulA)}</text>
   <path d="M116 98V72H384V96" stroke="#205EA6" stroke-width="1.6" marker-end="url(#arrow-blue)" />
 
@@ -468,9 +458,7 @@ ${vectorBracket(354, 144, 60, 66)}
 
   <path d="M384 250V282H116V252" stroke="#24837B" stroke-width="1.6" marker-end="url(#arrow-teal)" />
   <text x="250" y="309" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.mulAInv)}</text>
-
-  <line x1="40" y1="354" x2="460" y2="354" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="386" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 11. qpu_measurement_prob
@@ -496,7 +484,7 @@ function genMeasurementProb(t) {
   <text x="376" y="${y}" text-anchor="middle" fill="${hi ? '#24837B' : '#6F6E69'}" font-family="${MONO}" font-size="13.5" font-weight="${hi ? '700' : '400'}">${rv}</text>`
   }).join('\n')
 
-  return wrapSvg(426, 336, `
+  return wrapSvg(368, 336, `
   <text x="130" y="54" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.afterState)}</text>
   <text x="256" y="58" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="13" font-weight="700">${esc(t.squareEach)}</text>
   <line x1="204" y1="76" x2="308" y2="76" stroke="#205EA6" stroke-width="1.6" marker-end="url(#arrow-blue)" />
@@ -506,9 +494,7 @@ ${vectorBracket(110, 88, 72, 210)}
 ${vectorBracket(326, 88, 100, 210)}
 ${rows}
 
-  <text x="376" y="324" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13" font-weight="700">${esc(t.total)}</text>
-  <line x1="40" y1="368" x2="460" y2="368" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="400" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15.5" font-weight="700">${esc(t.title)}</text>`)
+  <text x="376" y="324" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13" font-weight="700">${esc(t.total)}</text>`)
 }
 
 // 12. qpu_measurement_outcome
@@ -542,7 +528,7 @@ ${vectorBracket(c.x, 120, 40, 194)}
 ${rows}`
   }).join('\n')
 
-  return wrapSvg(434, 342, `
+  return wrapSvg(374, 342, `
   <text x="100" y="78" text-anchor="middle" fill="#24837B" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.prob)}</text>
   <text x="196" y="46" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="11.5" font-weight="700">${esc(t.choose1)}</text>
   <text x="196" y="64" text-anchor="middle" fill="#205EA6" font-family="${SANS}" font-size="11.5" font-weight="700">${esc(t.choose2)}</text>
@@ -554,14 +540,12 @@ ${candSvgs}
   <text x="299" y="216" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11">${esc(t.or)}</text>
   <text x="389" y="216" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11">${esc(t.or)}</text>
 
-  <text x="250" y="340" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="12">${esc(t.caption)}</text>
-  <line x1="40" y1="376" x2="460" y2="376" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="408" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="15.5" font-weight="700">${esc(t.title)}</text>`)
+  <text x="250" y="340" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="12">${esc(t.caption)}</text>`)
 }
 
 // 13. circuit_matrix_bridge
 function genCircuitMatrixBridge(t) {
-  return wrapSvg(338, 266, `
+  return wrapSvg(298, 266, `
   <text x="56" y="36" fill="#6F6E69" font-family="${SANS}" font-size="11" font-weight="600">${esc(t.topLabel)}</text>
   <text x="408" y="36" text-anchor="end" fill="#878580" font-family="${SANS}" font-size="10.5">${esc(t.execDir)}</text>
   <line x1="414" y1="32.5" x2="444" y2="32.5" stroke="#878580" stroke-width="1.2" marker-end="url(#arrow-muted)" />
@@ -628,15 +612,13 @@ function genCircuitMatrixBridge(t) {
   <text x="402" y="244" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="9.5">${esc(t.card4Note)}</text>
 
   <text x="60" y="274" fill="#6F6E69" font-family="${SANS}" font-size="11" font-weight="600">${esc(t.bottomLabel)}</text>
-
-  <line x1="40" y1="292" x2="460" y2="292" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="320" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="13.5" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 14. probability_data_encoding (p_bit Fig 3)
 function genProbabilityDataEncoding(t) {
   // Binary 0.11001001011... ≈ 0.7865 -> x on line from (332, 92) to (432, 192) is 332 + 78.6 = 410.6, y = 192 - 21.4 = 170.6
-  return wrapSvg(294, 218, `
+  return wrapSvg(250, 218, `
   <!-- Step labels -->
   <text x="108" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step1)}</text>
   <text x="234" y="42" text-anchor="middle" fill="#6F6E69" font-family="${SANS}" font-size="11.5" font-weight="600">${esc(t.step2)}</text>
@@ -695,14 +677,12 @@ function genProbabilityDataEncoding(t) {
   <text x="401" y="117" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="10" font-weight="700">${esc(t.binaryValue)}</text>
   <line x1="404.6" y1="124" x2="404.6" y2="162" stroke="#205EA6" stroke-width="1.2" marker-end="url(#arrow-blue)" />
 
-  <!-- Title -->
-  <line x1="40" y1="244" x2="460" y2="244" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="272" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+  <!-- Title -->`)
 }
 
 // 15. p_bit_line_01 (quiz answer attachment — exact 45-degree 1:1 square plot)
 function genPBitLine01(t) {
-  return wrapSvg(320, 244, `
+  return wrapSvg(276, 244, `
   <!-- Subtle 50% guide lines (plot square: x=170..330, y=54..214, dx=dy=160) -->
   <line x1="250" y1="54" x2="250" y2="214" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
   <line x1="170" y1="134" x2="330" y2="134" stroke="#E6E4D9" stroke-width="1" stroke-dasharray="3 3" />
@@ -740,9 +720,7 @@ function genPBitLine01(t) {
   <text x="182" y="58" fill="#AF3029" font-family="${MONO}" font-size="11" font-weight="600">${esc(t.end1)}</text>
   <text x="342" y="203" fill="#AF3029" font-family="${MONO}" font-size="11" font-weight="600">${esc(t.end0)}</text>
   <text x="263" y="130" fill="#24837B" font-family="${MONO}" font-size="11" font-weight="600">${esc(t.mid)}</text>
-
-  <line x1="40" y1="270" x2="460" y2="270" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="298" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 // 16–18. superposition quiz circle diagrams (Flexoki blue, no phase needle)
@@ -753,7 +731,7 @@ function genSuperpositionCircles(p0, p1) {
     const r1 = (R * Math.sqrt(p1)).toFixed(2)
     const disc0 = p0 > 0 ? `<circle cx="176" cy="108" r="${r0}" fill="#4385BE" />` : ''
     const disc1 = p1 > 0 ? `<circle cx="324" cy="108" r="${r1}" fill="#4385BE" />` : ''
-    return wrapSvg(250, 174, `
+    return wrapSvg(206, 174, `
   <!-- |0> circle -->
   <circle cx="176" cy="108" r="${R}" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
   ${disc0}
@@ -763,9 +741,7 @@ function genSuperpositionCircles(p0, p1) {
   <circle cx="324" cy="108" r="${R}" fill="#FFFCF0" stroke="#4385BE" stroke-width="2" />
   ${disc1}
   <text x="324" y="180" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="14" font-weight="600">|1⟩</text>
-
-  <line x1="40" y1="202" x2="460" y2="202" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="230" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+`)
   }
 }
 
@@ -786,16 +762,14 @@ function genPhaseCircles(p0, deg0, p1, deg1) {
   ${needle}
   <text x="${cx}" y="180" text-anchor="middle" fill="#100F0F" font-family="${MONO}" font-size="14" font-weight="600">${ket}</text>`
     }
-    return wrapSvg(250, 174, `${circleMarkup(176, p0, deg0, '|0⟩')}${circleMarkup(324, p1, deg1, '|1⟩')}
-
-  <line x1="40" y1="202" x2="460" y2="202" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="230" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+    return wrapSvg(206, 174, `${circleMarkup(176, p0, deg0, '|0⟩')}${circleMarkup(324, p1, deg1, '|1⟩')}
+`)
   }
 }
 
 // 21. argument_of_complex (circle_notation quiz diagram)
 function genArgumentOfComplex(t) {
-  return wrapSvg(280, 204, `
+  return wrapSvg(236, 204, `
   <!-- Axes through center (250, 128) -->
   <path d="M110 128 H392 M250 212 V34" fill="none" stroke="#6F6E69" stroke-width="1.4" />
   <path d="M387 124.5 L394 128 L387 131.5" fill="none" stroke="#6F6E69" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -816,9 +790,7 @@ function genArgumentOfComplex(t) {
 
   <text x="319" y="77" fill="#100F0F" font-family="${MONO}" font-size="12" font-weight="600">${esc(t.point)}</text>
   <text x="292" y="116" fill="#24837B" font-family="${SANS}" font-size="12" font-weight="700">${esc(t.arg)}</text>
-
-  <line x1="40" y1="232" x2="460" y2="232" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="260" text-anchor="middle" fill="#100F0F" font-family="${SANS}" font-size="14" font-weight="700">${esc(t.title)}</text>`)
+`)
 }
 
 const specs = [

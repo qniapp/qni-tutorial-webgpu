@@ -1,4 +1,4 @@
-<svg width="500" height="320" viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="500" height="254" viewBox="0 0 500 254" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
       <rect width="1" height="1" fill="#DAD8CE" />
@@ -13,8 +13,8 @@
       <path d="M1 1L7 4L1 7Z" fill="#878580" />
     </marker>
   </defs>
-  <rect width="500" height="320" fill="#FFFCF0" />
-  <rect x="40" y="16" width="420" height="286" fill="url(#dot-grid)" />
+  <rect width="500" height="254" fill="#FFFCF0" />
+  <rect x="40" y="16" width="420" height="222" fill="url(#dot-grid)" />
 
   <g transform="translate(96, 98)">
     <line x1="-12" y1="-26" x2="-12" y2="-18" stroke="#205EA6" stroke-width="1.6" stroke-linecap="round" />
@@ -76,5 +76,4 @@
   <path d="M164 196V205H336V196 M250 205V212" stroke="#92BFDB" stroke-width="1.5" />
   <text x="250" y="229" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13" font-weight="500">Repeat as needed</text>
 
-  <text x="250" y="286" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="16.5" font-weight="700">Division of roles: CPU and QPU</text>
 </svg>

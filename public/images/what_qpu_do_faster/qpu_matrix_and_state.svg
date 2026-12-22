@@ -1,4 +1,4 @@
-<svg width="500" height="382" viewBox="0 0 500 382" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="500" height="326" viewBox="0 0 500 326" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="dot-grid" width="10" height="10" patternUnits="userSpaceOnUse">
       <rect width="1" height="1" fill="#DAD8CE" />
@@ -13,7 +13,7 @@
       <path d="M1 1L7 4L1 7Z" fill="#878580" />
     </marker>
   </defs>
-  <rect width="500" height="382" fill="#FFFCF0" />
+  <rect width="500" height="326" fill="#FFFCF0" />
   <rect x="40" y="16" width="420" height="294" fill="url(#dot-grid)" />
 
   <text x="116" y="48" text-anchor="middle" fill="#205EA6" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="13.5" font-weight="700">QPU 命令</text>
@@ -201,6 +201,4 @@
   <rect x="383" y="248" width="44" height="19" rx="3" fill="#E1EEEA" />
   <text x="405" y="262" text-anchor="middle" fill="#24837B" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">0.5</text>
 
-  <line x1="40" y1="324" x2="460" y2="324" stroke="#DAD8CE" stroke-width="1" stroke-dasharray="2 4" />
-  <text x="250" y="356" text-anchor="middle" fill="#100F0F" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Yu Gothic', sans-serif" font-size="15.5" font-weight="700">QPU 命令による状態の更新（3 量子ビットの例）</text>
 </svg>
