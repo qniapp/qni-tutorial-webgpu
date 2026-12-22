@@ -1,0 +1,72 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Decoherence" description="Why entanglement with the environment destroys quantum interference" section="Noise & Quantum Error Correction" locale="en" hasCircuit hasMath>
+
+<p>
+  In real quantum computers, qubits interact with their surrounding environment and lose superposition and interference.
+  Here we use a 2-qubit circuit to see how <strong>decoherence</strong> works.
+</p>
+
+<h2>Entangling with Just One Environment Qubit Erases Interference</h2>
+
+<p>
+  As we saw in <a href={href('entangled_state', 'en')}>Inseparable States</a>, once two qubits become entangled, looking at one qubit alone no longer leaves a pure superposition (the same mechanism as uncleaned garbage bits in <a href={href('uncompute', 'en')}>Garbage Bits and Uncomputation</a>).
+  Decoherence follows the exact same principle: <strong>a computation qubit unintentionally entangles with a qubit in its environment</strong>.
+</p>
+
+<p>
+  Recall the <code>H → H</code> circuit from <a href={href('quantum_interference', 'en')}>Quantum Interference</a>.
+  Without environmental interaction, two <h-gate></h-gate> gates always return <Ket label="0" /> to <Ket label="0" /> with 100% probability.
+  If a single CNOT leaks information to an environment wire (bottom wire) in between, the environment records whether the computation qubit was <Ket label="0" /> or <Ket label="1" />, preventing the second <h-gate></h-gate> from canceling the <Ket label="1" /> amplitude.
+</p>
+
+<h2>Hands-On</h2>
+
+<p>
+  In the 2-qubit circuit below, the top wire represents the computation qubit and the bottom wire represents an environment qubit.
+  The middle CNOT models interaction with the environment.
+</p>
+
+<ul>
+  <li>Inspect the final step as given: the top qubit yields <Ket label="0" /> and <Ket label="1" /> with 50% probability each, showing that interference has vanished (all four states <code>00, 01, 10, 11</code> have 25% probability each).</li>
+  <li>Remove the middle CNOT to isolate the qubit from the environment, and confirm that the top qubit returns to <Ket label="0" /> with 100% probability as interference reappears.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="3"
+></qni-webgpu-circuit>
+
+<p>
+  Decoherence acts just like the environment secretly measuring your computation qubit.
+  In the next section, <a href={href('bit_flip_code', 'en')}>Bit-Flip Error Correction</a>, we learn how to detect and repair noise-induced errors without destroying the quantum state.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="In terms of entanglement, what is the essence of decoherence in quantum computing?"
+    answer="Computation qubits unintentionally entangle with their external environment, destroying the coherence needed for quantum interference."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="If a CNOT to an environment qubit occurs between two H gates (H → H), how do the measurement probabilities of the computation qubit change?"
+    answer="Instead of returning to |0⟩ with 100% probability, interference disappears and it measures |0⟩ 50% and |1⟩ 50% of the time (like a classical coin)."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="When a computation qubit leaks information to the environment, the effect is identical to the environment {measuring} the qubit mid-circuit, destroying interference."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="What technique is essential for running large-scale quantum algorithms such as Shor's factoring on noisy physical hardware?"
+    answer="Quantum error correction (QEC), which detects and corrects noise-induced errors during computation."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

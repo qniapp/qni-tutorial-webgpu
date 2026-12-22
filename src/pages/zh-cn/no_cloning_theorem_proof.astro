@@ -1,0 +1,65 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="不可克隆定理的证明" description="利用幺正性与内积证明不可克隆定理" section="附录" locale="zh-cn" hasMath>
+
+<p>
+  本节对“<a href={href('no_cloning_theorem', 'zh-cn')}>CLONE 指令！？</a>”中介绍的“无法复制任意未知量子态”这一不可克隆定理给出数学证明。
+  证明仅需用到<a href={href('basis_inner_product', 'zh-cn')}>内积</a>与<a href={href('unitary_observable', 'zh-cn')}>幺正性</a>。
+</p>
+
+<h2>反证法证明</h2>
+
+<p>
+  假设存在能够复制任意量子比特状态的幺正算子 {String.raw`\(U_{CLONE}\)`}。
+  那么对任意两个量子比特状态 {String.raw`\(|🍎\rangle\)`} 与 {String.raw`\(|👶\rangle\)`}，都应当满足：
+</p>
+
+<p>
+  <fit-content>{String.raw`\[\left\{ \begin{array}{l} U_{CLONE}(|🍎\rangle|0\rangle) = |🍎\rangle|🍎\rangle \\
+  U_{CLONE}(|👶\rangle|0\rangle) = |👶\rangle|👶\rangle \end{array} \right.\]`}</fit-content>
+</p>
+
+<p>对第 1 个等式取共轭转置，得到：</p>
+
+<p><fit-content>{String.raw`$$(\langle🍎|\langle 0|)U^{\dagger}_{CLONE} = \langle🍎|\langle🍎|$$`}</fit-content></p>
+
+<p>将该式与第 2 个等式两边取内积，可得：</p>
+
+<p>
+  <fit-content>{String.raw`$$\begin{array}{l} &(\langle🍎|\langle 0|)U^{\dagger}_{CLONE}U_{CLONE}(|👶\rangle|0\rangle) =
+  \langle🍎|\langle🍎|👶\rangle|👶\rangle \\ \Rightarrow &(\langle🍎|\langle 0|)(|👶\rangle|0\rangle) =
+  \langle🍎|\langle🍎|👶\rangle|👶\rangle \\ \Rightarrow &\langle🍎|👶\rangle\langle 0|0\rangle =
+  \langle🍎|👶\rangle\langle🍎|👶\rangle \\ \Rightarrow &\langle🍎|👶\rangle =
+  (\langle🍎|👶\rangle)^2 \\ \end{array}$$`}</fit-content>
+</p>
+
+<p>
+  由此可知 {String.raw`\(\langle🍎|👶\rangle\)`} 只能等于 {String.raw`\(0\)`} 或 {String.raw`\(1\)`}，这与 {String.raw`\(|🍎\rangle\)`} 和 {String.raw`\(|👶\rangle\)`} 为任意状态的假设矛盾。
+  因此，这样的幺正算子 {String.raw`\(U_{CLONE}\)`} 并不存在。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`在不可克隆定理的反证法中，为什么可以把 $U_{\text{CLONE}}^\dagger U_{\text{CLONE}}$ 化简为单位算子 $I$？`}
+    answer="因为量子门操作必然是幺正算子，满足 U†U = I 且保持内积不变。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`假设能复制任意两个状态 $|🍎\rangle$ 和 $|👶\rangle$ 并对两式取内积，会推导出什么方程？`}
+    answer={String.raw`$\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`满足 $\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$ 的 $\langle🍎|👶\rangle$ 有哪些可能取值？`}
+    answer="只有 0（两状态正交）或 1（两状态相同）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="不可克隆定理的证明表明，虽然可以复制{已知的相互正交的基态}（如 |0⟩ 与 |1⟩），但不存在能复制任意未知量子态的单一幺正算子。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

@@ -171,6 +171,20 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: 'Map of Complexity Classes', slug: 'complexity_classes' },
       ],
     },
+    {
+      title: 'Noise & Quantum Error Correction',
+      pages: [
+        { title: 'Decoherence', slug: 'decoherence' },
+        { title: 'Bit-Flip Error Correction', slug: 'bit_flip_code' },
+        { title: 'Phase-Flip Error Correction', slug: 'phase_flip_code' },
+      ],
+    },
+    {
+      title: 'Appendix',
+      pages: [
+        { title: 'Proof of the No-Cloning Theorem', slug: 'no_cloning_theorem_proof' },
+      ],
+    },
   ],
   'zh-cn': [
     {
@@ -339,6 +353,20 @@ const localizedChapters: Record<Exclude<Locale, 'ja'>, TocChapter[]> = {
         { title: '实现 aˣ mod N', slug: 'shor_u' },
         { title: '读取周期模式', slug: 'shor_qft' },
         { title: '计算复杂度类的地图', slug: 'complexity_classes' },
+      ],
+    },
+    {
+      title: '噪声与量子纠错',
+      pages: [
+        { title: '退相干', slug: 'decoherence' },
+        { title: '比特翻转纠错', slug: 'bit_flip_code' },
+        { title: '相位翻转纠错', slug: 'phase_flip_code' },
+      ],
+    },
+    {
+      title: '附录',
+      pages: [
+        { title: '不可克隆定理的证明', slug: 'no_cloning_theorem_proof' },
       ],
     },
   ],

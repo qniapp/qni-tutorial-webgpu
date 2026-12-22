@@ -1,0 +1,65 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Proof of the No-Cloning Theorem" description="Proving the no-cloning theorem using unitarity and inner products" section="Appendix" locale="en" hasMath>
+
+<p>
+  In <a href={href('no_cloning_theorem', 'en')}>CLONE Operation!?</a>, we learned that no operation can copy an arbitrary unknown quantum state.
+  Here we prove the <strong>no-cloning theorem</strong> using only <a href={href('basis_inner_product', 'en')}>inner products</a> and <a href={href('unitary_observable', 'en')}>unitarity</a>.
+</p>
+
+<h2>Proof by Contradiction</h2>
+
+<p>
+  Suppose a unitary operator {String.raw`\(U_{CLONE}\)`} can copy any qubit state.
+  Then for arbitrary qubit states {String.raw`\(|🍎\rangle\)`} and {String.raw`\(|👶\rangle\)`}, the following must hold:
+</p>
+
+<p>
+  <fit-content>{String.raw`\[\left\{ \begin{array}{l} U_{CLONE}(|🍎\rangle|0\rangle) = |🍎\rangle|🍎\rangle \\
+  U_{CLONE}(|👶\rangle|0\rangle) = |👶\rangle|👶\rangle \end{array} \right.\]`}</fit-content>
+</p>
+
+<p>Taking the conjugate transpose of the first equation gives:</p>
+
+<p><fit-content>{String.raw`$$(\langle🍎|\langle 0|)U^{\dagger}_{CLONE} = \langle🍎|\langle🍎|$$`}</fit-content></p>
+
+<p>Taking the inner product of this equation with the second equation yields:</p>
+
+<p>
+  <fit-content>{String.raw`$$\begin{array}{l} &(\langle🍎|\langle 0|)U^{\dagger}_{CLONE}U_{CLONE}(|👶\rangle|0\rangle) =
+  \langle🍎|\langle🍎|👶\rangle|👶\rangle \\ \Rightarrow &(\langle🍎|\langle 0|)(|👶\rangle|0\rangle) =
+  \langle🍎|\langle🍎|👶\rangle|👶\rangle \\ \Rightarrow &\langle🍎|👶\rangle\langle 0|0\rangle =
+  \langle🍎|👶\rangle\langle🍎|👶\rangle \\ \Rightarrow &\langle🍎|👶\rangle =
+  (\langle🍎|👶\rangle)^2 \\ \end{array}$$`}</fit-content>
+</p>
+
+<p>
+  Therefore {String.raw`\(\langle🍎|👶\rangle\)`} must be either {String.raw`\(0\)`} or {String.raw`\(1\)`}, which contradicts the assumption that {String.raw`\(|🍎\rangle\)`} and {String.raw`\(|👶\rangle\)`} are arbitrary states.
+  Hence no such unitary operator {String.raw`\(U_{CLONE}\)`} exists.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`In the proof by contradiction of the no-cloning theorem, why can we replace $U_{\text{CLONE}}^\dagger U_{\text{CLONE}}$ with $I$?`}
+    answer="Every quantum gate operation is unitary, so it satisfies U†U = I and preserves inner products."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`Assuming two arbitrary states $|🍎\rangle$ and $|👶\rangle$ can be cloned and taking their inner product produces what equation?`}
+    answer={String.raw`$\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`What are the only solutions to $\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$?`}
+    answer="0 (the two states are orthogonal) or 1 (the two states are identical)."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="The proof shows that while a circuit can copy {known orthogonal basis states} (such as |0⟩ and |1⟩), no single unitary operator can clone arbitrary unknown quantum states."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

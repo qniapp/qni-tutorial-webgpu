@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="相位翻转纠错" description="用 H 门夹住电路，把相位噪声转化为比特翻转错误并修复" section="噪声与量子纠错" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  <a href={href('bit_flip_code', 'zh-cn')}>上一节</a>我们用 3 个量子比特修复了比特翻转错误（<x-gate></x-gate>）。
+  本节只需在电路前后夹上 <h-gate></h-gate> 门，就能用完全相同的机制修复<strong>相位翻转错误（<code>Z</code>）</strong>。
+</p>
+
+<h2>利用 HZH = X 把相位翻转转为比特翻转</h2>
+
+<p>
+  在<a href={href('gate_combination', 'zh-cn')}>组合门</a>一节我们验证过，在 <code>Z</code> 门两侧夹上 <h-gate></h-gate> 门就会变成 <x-gate></x-gate> 门（<code>H Z H = X</code>）。
+  我们直接把这条恒等式应用到 3 量子比特码中。
+</p>
+
+<p>
+  在编码结束后立刻对全部 3 条导线施加 <h-gate></h-gate> 门，状态便转换到 <Ket label="+" /> / <Ket label="-" /> 基下的纠缠态：
+</p>
+
+<p class="formula">
+  {String.raw`\[ \alpha|000\rangle + \beta|111\rangle \xrightarrow{H^{\otimes 3}} \alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle \]`}
+</p>
+
+<p>
+  此时若任意 1 条导线发生相位翻转错误（<code>Z</code>），只有那一条导线的 <Ket label="+" /> 与 <Ket label="-" /> 互换。
+  在解码前再次对全部 3 条导线施加 <h-gate></h-gate> 门，<code>H Z H = X</code> 就会把相位翻转错误<strong>恰好转化为比特翻转错误</strong>，随后用上一节完全相同的解码电路即可修复。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  下方电路在上一节的 3 量子比特比特翻转码中间夹入两层 <h-gate></h-gate> 门，构成 3 量子比特相位翻转码，并在中央对第 1 条导线注入了相位翻转错误（<code>Z</code>）。
+</p>
+
+<ul>
+  <li>查看最后一步，确认第 1 条导线完全恢复到出错前的状态（<code>H → P(π/2)</code>）。</li>
+  <li>将中央的 <code>Z</code> 错误移到第 2 或第 3 条导线上，确认第 1 条导线依然能正确复原。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["H","H","H"],["Z",1,1],["H","H","H"],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["Z","H","•"]'
+  selected-step="10"
+></qni-webgpu-circuit>
+
+<h2>从肖尔 9 量子比特码到表面码</h2>
+
+<p>
+  将 3 量子比特比特翻转码与 3 量子比特相位翻转码嵌套组合，就能用 3 × 3 = <strong>9 个量子比特</strong>同时纠正比特翻转和相位翻转错误（<strong>肖尔 9 量子比特码</strong>）。
+  而且，任意单量子比特噪声都可以写成 <code>I, X, Z, XZ</code> 的线性组合，因此只要能纠正这两种离散错误，就能<strong>一并纠正任意连续的微小噪声</strong>。
+</p>
+
+<p>
+  现代容错量子计算（FTQC）研究将这一思想推广到二维量子比特格点上的<strong>表面码（Surface Code）</strong>等方案，致力于实现大规模可靠量子计算。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="要把 3 量子比特比特翻转码改造成能够纠正相位翻转（Z）错误，需要添加什么门？"
+    answer="在可能发生错误的区间前后，对全部 3 条导线施加 H 门（利用 HZH = X）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`在 3 量子比特相位翻转码中，$\alpha|0\rangle + \beta|1\rangle$ 会被编码成哪个 3 量子比特状态？`}
+    answer={String.raw`$\alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="将比特翻转码与相位翻转码嵌套组合得到的 9 量子比特纠错方案称为{肖尔 9 量子比特码}。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="为什么只需纠正比特翻转（X）和相位翻转（Z）两种错误，就能修复任意连续角度偏差的单量子比特噪声？"
+    answer="因为任意单量子比特错误都是 I, X, Z, XZ 的线性组合，伴随式测量会将其投影为离散的 X/Z 错误并加以纠正。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

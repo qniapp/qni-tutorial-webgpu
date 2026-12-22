@@ -13,7 +13,7 @@ import { href } from '../data/navigation'
 <h2>HZH = X で位相反転をビット反転に変える</h2>
 
 <p>
-  組み合わせゲートの節で、<code>Z</code> ゲートを両側から <h-gate></h-gate> で挟むと <x-gate></x-gate> になる（<code>H Z H = X</code>）ことを確かめました。
+  <a href={href('gate_combination')}>組み合わせゲートの節</a>で、<code>Z</code> ゲートを両側から <h-gate></h-gate> で挟むと <x-gate></x-gate> になる（<code>H Z H = X</code>）ことを確かめました。
   この性質をそのまま 3 量子ビット符号に応用します。
 </p>
 
@@ -38,8 +38,8 @@ import { href } from '../data/navigation'
 </p>
 
 <ul>
-  <li>最終ステップで、1 本目のワイヤがエラー前の状態（<code>H → P(π/2)</code>）へ完全に復元されることを確認しましょう。</li>
-  <li>中央の <code>Z</code> エラーを 2 本目や 3 本目のワイヤへ移しても、1 本目のワイヤが正しく修復されることを確かめましょう。</li>
+  <li>最終ステップで、1 本目のワイヤがエラー前の状態（<code>H → P(π/2)</code>）に戻ることを確認しましょう。</li>
+  <li>中央の <code>Z</code> エラーを 2 本目や 3 本目のワイヤへ移しても、1 本目のワイヤが正しく元に戻ることを確かめましょう。</li>
 </ul>
 
 <qni-webgpu-circuit
