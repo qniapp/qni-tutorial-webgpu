@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Phase-Flip Error Correction" description="Using H gates to turn phase-flip noise into bit-flip noise and correct it" section="Noise & Quantum Error Correction" locale="en" hasCircuit hasMath>
+
+<p>
+  In the <a href={href('bit_flip_code', 'en')}>previous section</a>, we repaired bit-flip (<x-gate></x-gate>) errors using three qubits.
+  Here we sandwich that circuit with <h-gate></h-gate> gates to correct <strong>phase-flip (<code>Z</code>) errors</strong> in the exact same way.
+</p>
+
+<h2>Turning Phase Flips into Bit Flips with HZH = X</h2>
+
+<p>
+  In <a href={href('gate_combination', 'en')}>Combining Gates</a>, we saw that sandwiching a <code>Z</code> gate between two <h-gate></h-gate> gates turns it into an <x-gate></x-gate> gate (<code>H Z H = X</code>).
+  We apply that identity directly to the 3-qubit code.
+</p>
+
+<p>
+  Applying <h-gate></h-gate> to all three wires right after encoding maps the state into an entangled superposition of <Ket label="+" /> and <Ket label="-" />:
+</p>
+
+<p class="formula">
+  {String.raw`\[ \alpha|000\rangle + \beta|111\rangle \xrightarrow{H^{\otimes 3}} \alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle \]`}
+</p>
+
+<p>
+  If a phase-flip error (<code>Z</code>) hits any single wire, only that wire swaps <Ket label="+" /> and <Ket label="-" />.
+  Applying <h-gate></h-gate> to all three wires again right before decoding turns the phase-flip error into an <strong>exact bit-flip error</strong> via <code>H Z H = X</code>, so the identical decoding circuit repairs it.
+</p>
+
+<h2>Hands-On</h2>
+
+<p>
+  The circuit below wraps the 3-qubit bit-flip code with layers of <h-gate></h-gate> gates to form the 3-qubit phase-flip code, with a <code>Z</code> error injected on wire 1 in the center.
+</p>
+
+<ul>
+  <li>Check the final step and verify that wire 1 returns completely to its original state (<code>H → P(π/2)</code>).</li>
+  <li>Move the middle <code>Z</code> error to wire 2 or wire 3 and confirm that wire 1 still recovers the exact initial state.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["H","H","H"],["Z",1,1],["H","H","H"],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["Z","H","•"]'
+  selected-step="10"
+></qni-webgpu-circuit>
+
+<h2>From Shor's 9-Qubit Code to Surface Codes</h2>
+
+<p>
+  Nesting the 3-qubit bit-flip code inside the 3-qubit phase-flip code uses 3 × 3 = <strong>9 qubits</strong> to correct both bit-flip and phase-flip errors simultaneously (<strong>Shor's 9-qubit code</strong>).
+  Moreover, because any single-qubit error is a linear combination of <code>I, X, Z, XZ</code>, correcting these two discrete error types allows a quantum computer to <strong>correct arbitrary continuous small errors</strong> as well.
+</p>
+
+<p>
+  Modern research on fault-tolerant quantum computers (FTQC) extends these ideas to 2D qubit lattices such as the <strong>Surface Code</strong> to enable large-scale quantum computation.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="What gates do you add to the 3-qubit bit-flip code to make it correct phase-flip (Z) errors?"
+    answer="Apply H gates to all three wires before and after the noisy region, using the identity HZH = X."
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`In the 3-qubit phase-flip code, what state encodes $\alpha|0\rangle + \beta|1\rangle$?`}
+    answer={String.raw`$\alpha|{+}{+}{+}\rangle + \beta|{-}{-}{-}\rangle$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Combining the 3-qubit bit-flip code and the 3-qubit phase-flip code in a nested 9-qubit scheme produces {Shor's 9-qubit code}."
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Why does correcting only bit-flip (X) and phase-flip (Z) errors suffice to fix arbitrary continuous single-qubit errors?"
+    answer="Any single-qubit error is a linear combination of I, X, Z, and XZ; syndrome measurement projects it onto discrete X/Z errors that the code can repair."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

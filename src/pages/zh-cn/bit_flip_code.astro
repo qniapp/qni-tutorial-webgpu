@@ -1,0 +1,83 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import BitFlipErrorRateExplorer from '../../components/BitFlipErrorRateExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="比特翻转纠错" description="在不违反不可克隆定理的前提下用 3 量子比特修复比特翻转错误" section="噪声与量子纠错" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  受<a href={href('no_cloning_theorem', 'zh-cn')}>不可克隆定理</a>限制，我们不能像经典计算那样简单复制三份来保护量子比特。
+  本节学习利用纠缠修复比特翻转错误（<x-gate></x-gate>）的 <strong>3 量子比特码</strong>。
+</p>
+
+<h2>用“纠缠”而非“复制”进行编码</h2>
+
+<p>
+  将未知状态 {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} 放在第 1 条导线上，再对初始化为 <Ket label="0" /> 的第 2、3 条导线施加 CNOT 门，会得到如下 3 量子比特纠缠态，而非三份独立复制：
+</p>
+
+<p class="formula">
+  {String.raw`\[ (\alpha|0\rangle + \beta|1\rangle)|00\rangle \longrightarrow \alpha|000\rangle + \beta|111\rangle \]`}
+</p>
+
+<p>
+  这种编码并不违反不可克隆定理。
+  即使 3 条导线中有<strong>任意 1 条</strong>发生了比特翻转错误（<x-gate></x-gate>），之后再次施加相同的两个 CNOT 解码，就能把出错位置的信息（伴随式 / syndrome）集中到下方 2 条导线上，从而无需直接测量 {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} 就能修复第 1 条导线。
+</p>
+
+<h2>3 量子比特码能把错误率降低多少？</h2>
+
+<p>
+  设单个物理量子比特的翻转概率为 \(p\)。3 比特多数表决码只有在“至少 2 个比特同时翻转”时才会失败，失败概率为 {String.raw`\(3p^2 - 2p^3\)`}。
+  拖动下方滑块，对比未编码与编码后的错误率。
+</p>
+
+<BitFlipErrorRateExplorer locale="zh-cn" />
+
+<h2>动手实验</h2>
+
+<p>
+  下方电路在第 1 条导线上制备状态（<code>H → P(π/2)</code>），用两个 CNOT 编码到 3 个量子比特，在中间对第 1 条导线注入比特翻转错误（<x-gate></x-gate>），最后用解码 CNOT 和托佛利门完成修复。
+</p>
+
+<ul>
+  <li>查看最后一步，确认第 1 条导线完全恢复到出错前的状态（<code>H → P(π/2)</code>）。</li>
+  <li>将中间的 <x-gate></x-gate> 错误移到第 2 或第 3 条导线上（或直接删除），确认第 1 条导线始终能回到原始状态。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["X",1,1],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["X","H","•"]'
+  selected-step="8"
+></qni-webgpu-circuit>
+
+<p>
+  不过，量子比特除了比特翻转（<x-gate></x-gate>），还会发生<strong>相位翻转（<code>Z</code>）</strong>错误。
+  下一节<a href={href('phase_flip_code', 'zh-cn')}>相位翻转纠错</a>展示如何只需在前后夹上 <h-gate></h-gate> 门，就能用同样的方法修复相位错误。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`3 量子比特的比特翻转码如何编码状态 $\alpha|0\rangle + \beta|1\rangle$？`}
+    answer={String.raw`通过两个 CNOT 门，将其编码为纠缠态 $\alpha|000\rangle + \beta|111\rangle$。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="这种 3 量子比特编码会违反不可克隆定理吗？为什么？"
+    answer={String.raw`不会。它并不是独立复制出三份 $|\psi\rangle|\psi\rangle|\psi\rangle$，而只是沿着基底 $|0\rangle, |1\rangle$ 建立纠缠。`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="当单比特错误率 p 小于 50% 时，3 量子比特多数表决码的逻辑错误率是否低于 p？"
+    answer="是的。只有至少 2 比特同时出错（概率 3p² − 2p³）时才会失败，只要 0 < p < 0.5 就必然优于未编码。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="量子纠错不直接测量数据本体的叠加态，而是只把{出错位置的信息（伴随式）}提取到辅助比特上来进行修复。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

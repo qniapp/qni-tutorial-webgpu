@@ -1,0 +1,71 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="退相干" description="为什么与环境纠缠会破坏量子干涉" section="噪声与量子纠错" locale="zh-cn" hasCircuit hasMath>
+
+<p>
+  在真实量子计算机中，量子比特会与外部环境相互作用，导致叠加态和干涉遭到破坏。
+  本节通过 2 量子比特电路理解<strong>退相干</strong>的原理。
+</p>
+
+<h2>只要与 1 个环境比特纠缠，干涉就会消失</h2>
+
+<p>
+  正如<a href={href('entangled_state', 'zh-cn')}>不可分解的状态</a>一节所见，两个量子比特一旦纠缠，单独观察其中一个比特就不再是纯叠加态（与<a href={href('uncompute', 'zh-cn')}>垃圾比特与反计算</a>中残留垃圾比特的机制完全相同）。
+  退相干的本质正是如此：<strong>参与计算的量子比特在不知不觉中与环境量子比特发生了纠缠</strong>。
+</p>
+
+<p>
+  回想<a href={href('quantum_interference', 'zh-cn')}>量子干涉</a>中的 <code>H → H</code> 电路。
+  没有环境干扰时，连续两次 <h-gate></h-gate> 门会让 <Ket label="0" /> 以 100% 的概率回到 <Ket label="0" />。
+  但只要中途通过一次 CNOT 把信息泄漏到环境导线（下方导线），环境就记录了计算比特是 <Ket label="0" /> 还是 <Ket label="1" />，第二次 <h-gate></h-gate> 门便无法再让 <Ket label="1" /> 的振幅相消。
+</p>
+
+<h2>动手实验</h2>
+
+<p>
+  在下面的 2 量子比特电路中，上方导线代表“计算比特”，下方导线代表“环境比特”，中间的 CNOT 模拟与环境的相互作用。
+</p>
+
+<ul>
+  <li>先直接查看最后一步：计算比特（上方导线）测得 <Ket label="0" /> 和 <Ket label="1" /> 的概率各为 50%，干涉完全消失（4 个基态 <code>00, 01, 10, 11</code> 各占 25%）。</li>
+  <li>移除中间的 CNOT 将其与环境隔离，确认上方比特重新以 100% 概率回到 <Ket label="0" />，量子干涉随之恢复。</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="2"
+  circuit='{"cols":[["|0>","|0>"],["H",1],["•","X"],["H",1]]}'
+  palette='["H","•","X"]'
+  selected-step="3"
+></qni-webgpu-circuit>
+
+<p>
+  退相干的效果等价于“环境在暗中测量了计算比特”。
+  下一节<a href={href('bit_flip_code', 'zh-cn')}>比特翻转纠错</a>将介绍如何在不破坏量子态的前提下检测并修复噪声引起的错误。
+</p>
+
+<h2>测验</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="用量子纠缠的语言概括，量子计算中退相干（decoherence）的本质是什么？"
+    answer="计算用的量子比特与外部环境发生了非预期的纠缠，导致叠加态的相干性与干涉能力丧失。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="在 H → H 之间插入一个作用到环境比特的 CNOT 后，计算比特的测量概率会如何变化？"
+    answer="原本应以 100% 概率回到 |0⟩，但干涉消失后变为 |0⟩ 50%、|1⟩ 50%（与经典抛硬币相同）。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="当计算比特的状态信息泄漏到环境时，效果等同于环境在中途对计算比特执行了一次{测量}，从而破坏量子干涉。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="要在真实含噪量子硬件上运行肖尔因数分解等大规模算法，必不可少的核心技术是什么？"
+    answer="在计算过程中持续检测并修复噪声错误的量子纠错（QEC）。"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

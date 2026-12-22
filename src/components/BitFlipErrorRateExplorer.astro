@@ -1,41 +1,94 @@
 ---
+import { defaultLocale, type Locale } from '../i18n/routing'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = defaultLocale } = Astro.props
+
+interface Strings {
+  sliderLabel: string
+  rawLabel: string
+  codeLabel: string
+  captionZero: string
+  captionBetter: string
+  captionHalf: string
+}
+
+const copy: Record<Locale, Strings> = {
+  ja: {
+    sliderLabel: '1 量子ビットあたりの誤り率 p',
+    rawLabel: '符号なし（1 量子ビット）',
+    codeLabel: '3 量子ビット符号（多数決）',
+    captionZero: '誤り率 0% ならどちらも誤りは起きません。',
+    captionBetter: 'p = {p}% のとき、3 量子ビット符号を使うと論理誤り率は {logical}%（約 {factor} 分の 1）まで下がります。',
+    captionHalf: 'p = 50% に達すると 2 ビット以上同時に誤る確率が増え、多数決の優位がなくなります。',
+  },
+  en: {
+    sliderLabel: 'Single-qubit error rate p',
+    rawLabel: 'Uncoded (1 qubit)',
+    codeLabel: '3-qubit code (majority vote)',
+    captionZero: 'At 0% physical error rate, neither scheme fails.',
+    captionBetter: 'At p = {p}%, the 3-qubit code lowers the logical error rate to {logical}% (about {factor}× lower).',
+    captionHalf: 'At p = 50%, multi-bit errors occur too often and majority voting no longer helps.',
+  },
+  'zh-cn': {
+    sliderLabel: '单量子比特错误率 p',
+    rawLabel: '未编码（1 量子比特）',
+    codeLabel: '3 量子比特码（多数表决）',
+    captionZero: '错误率为 0% 时，两种方案都不会出错。',
+    captionBetter: '当 p = {p}% 时，3 量子比特码将逻辑错误率降至 {logical}%（约为原来的 1/{factor}）。',
+    captionHalf: '当 p = 50% 时，同时出错 2 个以上比特的概率过大，多数表决不再占优。',
+  },
+}
+
+const t = copy[locale]
+const inputId = `bf-p-${locale}`
 ---
-<bit-flip-rate-explorer data-original-image>
+<bit-flip-rate-explorer data-original-image data-strings={JSON.stringify(t)}>
   <div class="card">
     <div class="slider-row">
-      <label for="bf-p">1 量子ビットあたりの誤り率 p</label>
+      <label for={inputId}>{t.sliderLabel}</label>
       <span class="val"><strong data-p-val>10%</strong></span>
     </div>
-    <input id="bf-p" type="range" min="0" max="50" step="1" value="10" data-slider />
+    <input id={inputId} type="range" min="0" max="50" step="1" value="10" data-slider />
 
     <div class="bars">
       <div class="bar-item">
         <div class="bar-head">
-          <span>符号なし（1 量子ビット）</span>
+          <span>{t.rawLabel}</span>
           <strong data-raw-val>10.0%</strong>
         </div>
         <div class="track"><div class="fill fill-raw" data-raw-bar style="width: 20%"></div></div>
       </div>
       <div class="bar-item">
         <div class="bar-head">
-          <span>3 量子ビット符号（多数決）</span>
-          <strong data-code-val>2.8%</strong>
+          <span>{t.codeLabel}</span>
+          <strong data-code-val>2.80%</strong>
         </div>
         <div class="track"><div class="fill fill-code" data-code-bar style="width: 5.6%"></div></div>
       </div>
     </div>
 
     <p class="caption" data-caption>
-      p = 10% のとき、3 量子ビット符号を使うと論理誤り率は 2.8%（約 3.6 分の 1）まで下がります。
+      {t.captionBetter.replace('{p}', '10').replace('{logical}', '2.80').replace('{factor}', '3.6')}
     </p>
   </div>
 </bit-flip-rate-explorer>
 
 <script>
+  interface ExplorerStrings {
+    captionZero: string
+    captionBetter: string
+    captionHalf: string
+  }
+
   class BitFlipRateExplorer extends HTMLElement {
     connectedCallback() {
       if (this.dataset.ready) return
       this.dataset.ready = '1'
+      const strings: ExplorerStrings = JSON.parse(this.dataset.strings || '{}')
       const slider = this.querySelector<HTMLInputElement>('[data-slider]')!
       const pVal = this.querySelector<HTMLElement>('[data-p-val]')!
       const rawVal = this.querySelector<HTMLElement>('[data-raw-val]')!
@@ -57,12 +110,15 @@
         codeBar.style.width = `${(logicalPct / 50) * 100}%`
 
         if (pct === 0) {
-          caption.textContent = '誤り率 0% ならどちらも誤りは起きません。'
+          caption.textContent = strings.captionZero
         } else if (pct < 50) {
           const factor = p / logical
-          caption.textContent = `p = ${pct}% のとき、3 量子ビット符号を使うと論理誤り率は ${logicalPct.toFixed(2)}%（約 ${factor.toFixed(1)} 分の 1）まで下がります。`
+          caption.textContent = strings.captionBetter
+            .replace('{p}', String(pct))
+            .replace('{logical}', logicalPct.toFixed(2))
+            .replace('{factor}', factor.toFixed(1))
         } else {
-          caption.textContent = 'p = 50% に達すると 2 ビット以上同時に誤る確率が増え、多数決の優位がなくなります。'
+          caption.textContent = strings.captionHalf
         }
       }
 

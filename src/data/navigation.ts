@@ -3,10 +3,8 @@ import { defaultLocale, isLocalePageAvailable, localeHref, type Locale } from '.
 
 const migration = Boolean(import.meta.env.PUBLIC_QNI_TUTORIAL_MIGRATION)
 const base = import.meta.env.BASE_URL
-// These additions are not yet synced into the legacy tutorial navigation.
-const newOnly = new Set([
-  'decoherence', 'bit_flip_code', 'phase_flip_code',
-])
+// All sections are now synced into the legacy tutorial navigation.
+const newOnly = new Set<string>()
 
 export const isAvailable = (slug: string, locale: Locale = defaultLocale): boolean => {
   if (locale !== defaultLocale) return isLocalePageAvailable(locale, slug)

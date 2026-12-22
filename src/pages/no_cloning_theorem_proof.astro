@@ -1,8 +1,15 @@
 ---
 import TutorialLayout from '../layouts/TutorialLayout.astro'
+import { href } from '../data/navigation'
 ---
-<TutorialLayout title="クローン禁止定理の証明" section="ふろく" hasMath>
+<TutorialLayout title="クローン禁止定理の証明" description="ユニタリ性と内積を用いたクローン禁止定理の証明" section="ふろく" hasMath>
 
+<p>
+  「<a href={href('no_cloning_theorem')}>CLONE 命令！？</a>」で紹介した「未知の量子状態は複製できない」というクローン禁止定理を数学的に証明します。
+  証明には<a href={href('basis_inner_product')}>内積</a>と<a href={href('unitary_observable')}>ユニタリ性</a>だけを使います。
+</p>
+
+<h2>背理法による証明</h2>
 
 <p>
   量子ビットの情報を複製できるユニタリ演算子 {String.raw`\(U_{CLONE}\)`} があったとする。
@@ -32,5 +39,27 @@ import TutorialLayout from '../layouts/TutorialLayout.astro'
   よって {String.raw`\(\langle🍎|👶\rangle\)`} は {String.raw`\(0\)`} または {String.raw`\(1\)`} となり、{String.raw`\(|🍎\rangle\)`} と {String.raw`\(|👶\rangle\)`}
   が任意であることに矛盾する。 以上より、そのようなユニタリ演算子 {String.raw`\(U_{CLONE}\)`} は存在しない。
 </p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`クローン禁止定理の背理法による証明で、$U_{\text{CLONE}}^\dagger U_{\text{CLONE}} = I$ を使える理由は?`}
+    answer="量子操作（量子ゲート）は必ずユニタリ演算子であり、内積を保存するから"
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`任意の 2 状態 $|🍎\rangle, |👶\rangle$ を複製できると仮定して内積を取ると、どのような方程式が導かれる?`}
+    answer={String.raw`$\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question={String.raw`$\langle🍎|👶\rangle = (\langle🍎|👶\rangle)^2$ を満たす $\langle🍎|👶\rangle$ の値は?`}
+    answer="0（2 状態が直交）または 1（2 状態が一致）だけ"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="クローン禁止定理の証明から、互いに{直交する既知の基底状態}（たとえば |0⟩ と |1⟩）だけなら複製できても、任意の未知状態すべてを複製する単一のユニタリ演算子は存在しないことが分かる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 </TutorialLayout>

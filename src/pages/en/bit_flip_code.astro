@@ -1,0 +1,84 @@
+---
+import TutorialLayout from '../../layouts/TutorialLayout.astro'
+import Ket from '../../components/Ket.astro'
+import BitFlipErrorRateExplorer from '../../components/BitFlipErrorRateExplorer.astro'
+import { href } from '../../data/navigation'
+---
+<TutorialLayout title="Bit-Flip Error Correction" description="Protecting a qubit against bit-flip errors with three qubits without violating no-cloning" section="Noise & Quantum Error Correction" locale="en" hasCircuit hasMath>
+
+<p>
+  Because of the <a href={href('no_cloning_theorem', 'en')}>no-cloning theorem</a>, we cannot protect a qubit by making three independent copies as in classical computing.
+  In this section we learn the <strong>3-qubit bit-flip code</strong>, which uses entanglement to repair <x-gate></x-gate> errors.
+</p>
+
+<h2>Encoding with Entanglement Instead of Copying</h2>
+
+<p>
+  Place an unknown state {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} on the top wire and apply CNOT gates to two ancilla wires initialized to <Ket label="0" />.
+  Rather than cloning the state, this produces an entangled 3-qubit state:
+</p>
+
+<p class="formula">
+  {String.raw`\[ (\alpha|0\rangle + \beta|1\rangle)|00\rangle \longrightarrow \alpha|000\rangle + \beta|111\rangle \]`}
+</p>
+
+<p>
+  This does not violate the no-cloning theorem.
+  If a bit-flip error (<x-gate></x-gate>) strikes <strong>any single wire</strong>, applying the same two CNOT gates again concentrates the error-location information (the syndrome) into the bottom two wires, allowing us to repair the top wire without ever measuring {String.raw`\(\alpha|0\rangle + \beta|1\rangle\)`} directly.
+</p>
+
+<h2>How Much Does the 3-Qubit Code Lower the Error Rate?</h2>
+
+<p>
+  If each physical qubit flips independently with probability \(p\), the 3-qubit majority-vote code fails only when two or more qubits flip simultaneously, which occurs with probability {String.raw`\(3p^2 - 2p^3\)`}.
+  Move the slider below to compare the uncoded and encoded error rates.
+</p>
+
+<BitFlipErrorRateExplorer locale="en" />
+
+<h2>Hands-On</h2>
+
+<p>
+  The circuit below prepares a state (<code>H → P(π/2)</code>) on the top wire, encodes it across three qubits with two CNOTs, injects a bit-flip error (<x-gate></x-gate>) on wire 1 in the middle, and repairs it using decoding CNOTs and a Toffoli gate.
+</p>
+
+<ul>
+  <li>Inspect the final step and confirm that wire 1 returns completely to its pre-error state (<code>H → P(π/2)</code>).</li>
+  <li>Move the middle <x-gate></x-gate> error to wire 2 or wire 3—or remove it altogether—and verify that wire 1 always recovers the original state.</li>
+</ul>
+
+<qni-webgpu-circuit
+  max-wire-count="3"
+  circuit='{"cols":[["|0>","|0>","|0>"],["H",1,1],["P(π/2)",1,1],["•","X",1],["•",1,"X"],["X",1,1],["•","X",1],["•",1,"X"],["X","•","•"]]}'
+  palette='["X","H","•"]'
+  selected-step="8"
+></qni-webgpu-circuit>
+
+<p>
+  However, qubits suffer not only bit-flip (<x-gate></x-gate>) errors but also <strong>phase-flip (<code>Z</code>)</strong> errors.
+  In the next section, <a href={href('phase_flip_code', 'en')}>Phase-Flip Error Correction</a>, we sandwich this same circuit with <h-gate></h-gate> gates to fix phase errors as well.
+</p>
+
+<h2>Quiz</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question={String.raw`How does the 3-qubit bit-flip code encode the state $\alpha|0\rangle + \beta|1\rangle$?`}
+    answer={String.raw`It uses two CNOT gates to create the entangled state $\alpha|000\rangle + \beta|111\rangle$.`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="Does this 3-qubit encoding violate the no-cloning theorem? Why or why not?"
+    answer={String.raw`No. It entangles the wires along the $|0\rangle, |1\rangle$ basis rather than producing three independent copies $|\psi\rangle|\psi\rangle|\psi\rangle$.`}
+  ></orbit-prompt>
+  <orbit-prompt
+    question="When the single-qubit error rate p is below 50%, is the 3-qubit code's logical error rate lower than p?"
+    answer="Yes. Failure requires at least two simultaneous flips (probability 3p² − 2p³), which is strictly smaller than p whenever 0 < p < 0.5."
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="Quantum error correction repairs the data without measuring its superposition directly by extracting only the {error-location information (syndrome)} onto ancilla qubits."
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+</TutorialLayout>

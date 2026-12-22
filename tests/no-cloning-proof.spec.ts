@@ -9,7 +9,7 @@ for(const width of [390,1440])for(const dpr of [1,2])test(`No-cloning B1-B3 Math
  try{
  await page.goto('/qni-tutorial-webgpu/no_cloning_theorem_proof/');await page.waitForFunction(()=>document.documentElement.dataset.mathjax==='ready');await page.evaluate(()=>document.fonts.ready)
  const root=page.locator('.content-with-margin')
- expect(await root.evaluate(root=>{const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let text='',node;while(node=walk.nextNode()){if(!node.parentElement!.closest('footer,script,style,mjx-container'))text+=node.textContent}return text.replace(/\s+/g,'').normalize('NFC')})).toBe(fixed.text)
+ expect(await root.evaluate(root=>{const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let text='',node;while(node=walk.nextNode()){if(!node.parentElement!.closest('footer,script,style,mjx-container,orbit-reviewarea'))text+=node.textContent}return text.replace(/\s+/g,'').normalize('NFC')})).toBe(fixed.text)
  expect(await page.evaluate(()=>Array.from((window as any).MathJax.startup.document.math as Iterable<any>).filter(item=>document.querySelector('.content-with-margin')!.contains(item.typesetRoot)&&!item.typesetRoot.closest('footer')).map(item=>({tex:item.math.replace(/\s+/g,'').normalize('NFC'),display:item.display})))).toEqual(fixed.math)
  await expect(root.locator('mjx-container')).toHaveCount(12);await expect(root.locator('mjx-container[display="true"]')).toHaveCount(3);await expect(root.locator('mjx-merror,[data-mjx-error]')).toHaveCount(0)
  for(const emoji of ['🍎','👶']){
