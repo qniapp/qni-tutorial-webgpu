@@ -217,7 +217,8 @@ test('migrated measurement embed swipes to later steps on a 390px GPU phone', as
   // Upstream's article canvas starts at y=40. Use its canvas-local y=295,
   // but derive the swipe's right edge from the narrower tutorial canvas.
   const box = (await circuit.locator('canvas').boundingBox())!
-  await swipe(page, await canvasPoint(circuit, box.width - 40, 295), await canvasPoint(circuit, 60, 295))
+  // Start left of the right-edge horizontal-scroll chevron button (x ≈ width - 42..width - 16).
+  await swipe(page, await canvasPoint(circuit, box.width - 64, 295), await canvasPoint(circuit, 60, 295))
   const tap = await canvasPoint(circuit, 144, 295)
   await page.touchscreen.tap(tap.x, tap.y)
   await expect.poll(() => circuit.evaluate(element => (element as CircuitElement).runner.selectedStep())).toBeGreaterThan(1)
