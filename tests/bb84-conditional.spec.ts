@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
     })).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     const link = embed.locator('a.open-link')
     await link.dispatchEvent('pointerdown')
-    const exported = JSON.parse(decodeURIComponent(new URL((await link.getAttribute('href'))!, page.url()).hash.slice(1)))
+    const exported = JSON.parse(decodeURIComponent(new URL((await link.getAttribute('href'))!, page.url()).pathname.slice(1)))
     expect(exported.cols.flat().filter((token: unknown) => typeof token === 'string' && /^(Measure>|[HX]<)/.test(token))).toEqual(original.circuits[0].cols.flat().filter(token => typeof token === 'string' && /^(Measure>|[HX]<)/.test(token)))
     expect(errors).toEqual([])
   })

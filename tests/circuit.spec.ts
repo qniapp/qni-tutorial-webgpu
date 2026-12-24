@@ -381,9 +381,9 @@ test('open link has the exact label, safe new-tab attributes and encoded circuit
   const link = page.locator('qni-webgpu-circuit').getByRole('link', { name: 'Qniで開く', exact: true })
   expect(await link.evaluate((a: HTMLAnchorElement) => ({
     label: a.textContent, target: a.target, rel: a.rel,
-    href: a.href, path: new URL(a.href).pathname, circuit: JSON.parse(decodeURIComponent(new URL(a.href).hash.slice(1))),
-  }))).toEqual({ label: 'Qniで開く', target: '_blank', rel: 'noopener', href: 'https://qniapp.net/#%7B%22cols%22%3A%5B%5B%22%7C0%3E%22%5D%5D%7D', path: '/', circuit: { cols: [['|0>']] } })
-  expect(await link.getAttribute('href')).toBe(`${QNI_APP_BASE_URL}#${encodeURIComponent('{"cols":[["|0>"]]}')}`)
+    href: a.href, hash: new URL(a.href).hash, circuit: JSON.parse(decodeURIComponent(new URL(a.href).pathname.slice(1))),
+  }))).toEqual({ label: 'Qniで開く', target: '_blank', rel: 'noopener', href: 'https://qniapp.net/%7B%22cols%22%3A%5B%5B%22%7C0%3E%22%5D%5D%7D', hash: '', circuit: { cols: [['|0>']] } })
+  expect(await link.getAttribute('href')).toBe(`${QNI_APP_BASE_URL}${encodeURIComponent('{"cols":[["|0>"]]}')}`)
 })
 
 for (const event of ['pointerdown', 'focus', 'keydown', 'click', 'auxclick']) {
@@ -395,8 +395,8 @@ for (const event of ['pointerdown', 'focus', 'keydown', 'click', 'auxclick']) {
     const link = page.locator('qni-webgpu-circuit').getByRole('link', { name: 'Qniで開く', exact: true })
     await link.evaluate(a => a.addEventListener('click', e => e.preventDefault()))
     await link.dispatchEvent(event)
-    expect(await link.getAttribute('href')).toBe(`${QNI_APP_BASE_URL}#${encodeURIComponent(current)}`)
-    expect(await link.evaluate((a: HTMLAnchorElement) => JSON.parse(decodeURIComponent(new URL(a.href).hash.slice(1))))).toEqual(JSON.parse(current))
+    expect(await link.getAttribute('href')).toBe(`${QNI_APP_BASE_URL}${encodeURIComponent(current)}`)
+    expect(await link.evaluate((a: HTMLAnchorElement) => JSON.parse(decodeURIComponent(new URL(a.href).pathname.slice(1))))).toEqual(JSON.parse(current))
   })
 }
 

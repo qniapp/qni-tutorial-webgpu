@@ -3,5 +3,5 @@ export const QNI_APP_BASE_URL = 'https://qniapp.net/'
 
 /** Preserve the complete serialized circuit, including any additional keys. */
 export function buildQniAppUrl(circuitJson: string): string {
-  return `${QNI_APP_BASE_URL}#${encodeURIComponent(circuitJson)}`
+  return `${QNI_APP_BASE_URL}${encodeURIComponent(circuitJson)}`
 }
