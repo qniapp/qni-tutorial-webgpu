@@ -77,7 +77,7 @@ for (const width of [390, 1440]) {
       'クイズ',
       'フィードバックを歓迎します',
     ])
-    await expect(page.locator('#margin-note-qni + .margin-note a').first()).toHaveAttribute('href', /^https:\/\/qniapp\.net\/#/)
+    await expect(page.locator('#margin-note-qni + .margin-note a').first()).toHaveAttribute('href', /^https:\/\/qniapp\.net\/%7B/)
     await expect(page.locator('main h3')).toHaveText([
       '複雑な数学なしで学べる', 'Qni で実験できる', 'クイズで定着する',
     ])
