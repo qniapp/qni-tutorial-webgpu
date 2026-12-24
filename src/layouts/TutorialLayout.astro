@@ -54,6 +54,7 @@ const next = index < 0 ? undefined : pages.slice(index + 1).find(page => isAvail
       <link rel="alternate" hreflang={localeMeta[altLocale].hreflang} href={new URL(href(slug, altLocale), Astro.site)} />
     ))}
     <title>{title} | Qni Tutorial</title>
+    <script is:inline defer data-domain="qniapp.github.io" src="https://plausible.io/js/plausible.js"></script>
     {hasMath && <Fragment>
       <script is:inline>
         window.MathJax = {
