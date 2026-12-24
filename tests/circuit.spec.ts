@@ -382,7 +382,7 @@ test('open link has the exact label, safe new-tab attributes and encoded circuit
   expect(await link.evaluate((a: HTMLAnchorElement) => ({
     label: a.textContent, target: a.target, rel: a.rel,
     href: a.href, path: new URL(a.href).pathname, circuit: JSON.parse(decodeURIComponent(new URL(a.href).hash.slice(1))),
-  }))).toEqual({ label: 'Qniで開く', target: '_blank', rel: 'noopener', href: 'https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7C0%3E%22%5D%5D%7D', path: '/qni-webgpu/', circuit: { cols: [['|0>']] } })
+  }))).toEqual({ label: 'Qniで開く', target: '_blank', rel: 'noopener', href: 'https://qniapp.net/#%7B%22cols%22%3A%5B%5B%22%7C0%3E%22%5D%5D%7D', path: '/', circuit: { cols: [['|0>']] } })
   expect(await link.getAttribute('href')).toBe(`${QNI_APP_BASE_URL}#${encodeURIComponent('{"cols":[["|0>"]]}')}`)
 })
 
