@@ -1,0 +1,138 @@
+name: Sync pinned qni-webgpu ref
+
+on:
+  repository_dispatch:
+    types: [sync-qni-webgpu]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Optional 40-char qni-webgpu commit SHA (defaults to latest published embed release)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-qni-webgpu
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Select auth token
+        id: auth
+        env:
+          QNI_SYNC_TOKEN: ${{ secrets.QNI_SYNC_TOKEN }}
+          DEFAULT_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$QNI_SYNC_TOKEN" ]]; then
+            echo "::add-mask::$QNI_SYNC_TOKEN"
+            echo "token=$QNI_SYNC_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "can_trigger_ci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "token=$DEFAULT_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "can_trigger_ci=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout tutorial
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ steps.auth.outputs.token }}
+
+      - name: Resolve latest published qni-webgpu embed release
+        id: resolve
+        env:
+          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          REQUESTED_SHA: ${{ github.event.inputs.sha || github.event.client_payload.sha || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CURRENT=$(tr -d '\r\n ' < qni-webgpu.ref)
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            gh api "repos/qniapp/qni-webgpu/releases/tags/embed-${REQUESTED_SHA}" --jq '.draft' | grep -qx 'false'
+            TARGET="$REQUESTED_SHA"
+          else
+            TARGET=$(gh api "repos/qniapp/qni-webgpu/releases?per_page=20" \
+              --jq '[.[] | select(.draft == false and (.tag_name | test("^embed-[0-9a-f]{40}$")))][0].tag_name | sub("^embed-"; "")')
+          fi
+          if [[ ! "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Could not resolve a valid 40-char embed release SHA (got: $TARGET)" >&2
+            exit 1
+          fi
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "short=${TARGET:0:8}" >> "$GITHUB_OUTPUT"
+          if [[ "$CURRENT" == "$TARGET" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "qni-webgpu.ref is already at $TARGET"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Updating qni-webgpu.ref: $CURRENT -> $TARGET"
+          fi
+
+      - name: Create or update pin PR
+        if: steps.resolve.outputs.changed == 'true'
+        id: pr
+        env:
+          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          TARGET: ${{ steps.resolve.outputs.target }}
+          SHORT: ${{ steps.resolve.outputs.short }}
+          CURRENT: ${{ steps.resolve.outputs.current }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="auto/pin-qni-webgpu"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          printf '%s\n' "$TARGET" > qni-webgpu.ref
+          git add qni-webgpu.ref
+          git commit -m "Bump pinned qni-webgpu ref to ${SHORT}"
+          git push --force origin "$BRANCH"
+
+          EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          TITLE="Bump pinned qni-webgpu ref to ${SHORT}"
+          BODY=$(cat <<EOF
+          Automated pin update for \`qni-webgpu.ref\`.
+
+          - Previous: \`${CURRENT}\`
+          - New: \`${TARGET}\` (release \`embed-${TARGET}\`)
+
+          This PR will auto-merge once all CI checks pass.
+          EOF
+          )
+          if [[ -n "$EXISTING" ]]; then
+            gh pr edit "$EXISTING" --title "$TITLE" --body "$BODY"
+            PR_NUM="$EXISTING"
+          else
+            PR_URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY")
+            PR_NUM="${PR_URL##*/}"
+          fi
+          echo "number=$PR_NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for CI and auto-merge
+        if: steps.resolve.outputs.changed == 'true' && steps.auth.outputs.can_trigger_ci == 'true'
+        env:
+          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          PR_NUM: ${{ steps.pr.outputs.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 12); do
+            COUNT=$(gh pr view "$PR_NUM" --json statusCheckRollup --jq '.statusCheckRollup | length')
+            if [[ "$COUNT" -gt 0 ]]; then
+              break
+            fi
+            sleep 5
+          done
+          gh pr checks "$PR_NUM" --watch --interval 15
+          gh pr merge "$PR_NUM" --squash --delete-branch
