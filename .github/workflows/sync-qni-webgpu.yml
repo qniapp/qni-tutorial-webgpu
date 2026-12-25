@@ -15,43 +15,31 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: sync-qni-webgpu
   cancel-in-progress: false
 
 jobs:
-  sync:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.resolve.outputs.changed }}
+      branch: ${{ steps.pr.outputs.branch }}
+      pr_number: ${{ steps.pr.outputs.number }}
     steps:
-      - name: Select auth token
-        id: auth
-        env:
-          QNI_SYNC_TOKEN: ${{ secrets.QNI_SYNC_TOKEN }}
-          DEFAULT_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -n "$QNI_SYNC_TOKEN" ]]; then
-            echo "::add-mask::$QNI_SYNC_TOKEN"
-            echo "token=$QNI_SYNC_TOKEN" >> "$GITHUB_OUTPUT"
-            echo "can_trigger_ci=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "token=$DEFAULT_TOKEN" >> "$GITHUB_OUTPUT"
-            echo "can_trigger_ci=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Checkout tutorial
         uses: actions/checkout@v7
         with:
           ref: main
-          token: ${{ steps.auth.outputs.token }}
 
       - name: Resolve latest published qni-webgpu embed release
         id: resolve
         env:
-          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           REQUESTED_SHA: ${{ github.event.inputs.sha || github.event.client_payload.sha || '' }}
         shell: bash
         run: |
@@ -61,8 +49,8 @@ jobs:
             gh api "repos/qniapp/qni-webgpu/releases/tags/embed-${REQUESTED_SHA}" --jq '.draft' | grep -qx 'false'
             TARGET="$REQUESTED_SHA"
           else
-            TARGET=$(gh api "repos/qniapp/qni-webgpu/releases?per_page=20" \
-              --jq '[.[] | select(.draft == false and (.tag_name | test("^embed-[0-9a-f]{40}$")))][0].tag_name | sub("^embed-"; "")')
+            TARGET=$(gh api "repos/qniapp/qni-webgpu/releases?per_page=30" \
+              --jq '[.[] | select(.draft == false and .published_at != null and (.tag_name | test("^embed-[0-9a-f]{40}$")))] | sort_by(.published_at) | reverse | .[0].tag_name | sub("^embed-"; "")')
           fi
           if [[ ! "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Could not resolve a valid 40-char embed release SHA (got: $TARGET)" >&2
@@ -83,7 +71,7 @@ jobs:
         if: steps.resolve.outputs.changed == 'true'
         id: pr
         env:
-          GH_TOKEN: ${{ steps.auth.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           TARGET: ${{ steps.resolve.outputs.target }}
           SHORT: ${{ steps.resolve.outputs.short }}
           CURRENT: ${{ steps.resolve.outputs.current }}
@@ -107,7 +95,7 @@ jobs:
           - Previous: \`${CURRENT}\`
           - New: \`${TARGET}\` (release \`embed-${TARGET}\`)
 
-          This PR will auto-merge once all CI checks pass.
+          This PR auto-merges once the full tutorial verification suite passes.
           EOF
           )
           if [[ -n "$EXISTING" ]]; then
@@ -117,22 +105,37 @@ jobs:
             PR_URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY")
             PR_NUM="${PR_URL##*/}"
           fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "number=$PR_NUM" >> "$GITHUB_OUTPUT"
 
-      - name: Wait for CI and auto-merge
-        if: steps.resolve.outputs.changed == 'true' && steps.auth.outputs.can_trigger_ci == 'true'
+  verify:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.prepare.outputs.branch }}
+      deploy: false
+
+  merge:
+    needs: [prepare, verify]
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Squash merge verified pin PR
         env:
-          GH_TOKEN: ${{ steps.auth.outputs.token }}
-          PR_NUM: ${{ steps.pr.outputs.number }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ needs.prepare.outputs.pr_number }}
         shell: bash
         run: |
           set -euo pipefail
-          for _ in $(seq 1 12); do
-            COUNT=$(gh pr view "$PR_NUM" --json statusCheckRollup --jq '.statusCheckRollup | length')
-            if [[ "$COUNT" -gt 0 ]]; then
-              break
-            fi
-            sleep 5
-          done
-          gh pr checks "$PR_NUM" --watch --interval 15
-          gh pr merge "$PR_NUM" --squash --delete-branch
+          gh pr merge "$PR_NUM" --repo "${{ github.repository }}" --squash --delete-branch
+
+  deploy:
+    needs: [prepare, merge]
+    if: needs.prepare.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: main
+      deploy: true
+    secrets: inherit
