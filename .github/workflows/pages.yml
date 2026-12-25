@@ -110,10 +110,12 @@ jobs:
           GH_TOKEN: ${{ env.QNI_EMBED_PREBUILT == '1' && github.token || '' }}
         run: pnpm run typecheck && pnpm run build
       - name: Upload Pages artifact
+        if: (github.event_name != 'pull_request' && github.event_name != 'workflow_call') || inputs.deploy == true
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - name: Upload built site for Playwright
+        if: inputs.deploy != true
         uses: actions/upload-artifact@v4
         with:
           name: site-dist
@@ -121,6 +123,7 @@ jobs:
           retention-days: 7
 
   mobile-acceptance:
+    if: inputs.deploy != true
     needs: build
     runs-on: ubuntu-latest
     container:
@@ -181,6 +184,7 @@ jobs:
           retention-days: 14
 
   migration-test:
+    if: inputs.deploy != true
     needs: build
     runs-on: ubuntu-latest
     container:
@@ -225,6 +229,7 @@ jobs:
           retention-days: 14
 
   test:
+    if: inputs.deploy != true
     needs: build
     runs-on: ubuntu-latest
     container:
